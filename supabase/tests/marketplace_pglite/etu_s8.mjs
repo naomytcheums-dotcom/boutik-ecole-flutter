@@ -237,6 +237,11 @@ export async function run(db) {
   await as(U(11));
 
   // ============================================================ S8-15 / S8-17 : mentors
+  // 20261202000000 : un étudiant sans diplôme vérifié ne peut pas devenir mentor ; la suite se déroule avec un compte professionnel
+  await as(U(18));
+  await fails('alumni : un étudiant sans diplôme ne devient pas mentor', `select mentor_save('Eneo', 'Promo 2022', array['Flutter'], 'Je peux aider en mobile', 'available', true)`, /réservé aux anciens/);
+  check('alumni : son état est « student »', (await q(`select alumni_status() r`))[0].r === 'student');
+  await db.exec(`reset role; set session_replication_role = replica; update profiles set role = 'company' where id = '${U(18)}'; set session_replication_role = origin`);
   await as(U(18));
   await q(`select mentor_save('Eneo', 'Promo 2022', array['Flutter'], 'Je peux aider en mobile', 'available', true)`);
   check('S8-15 : un nouveau profil mentor sans preuve est « pending »', (await q(`select my_mentor() r`))[0].r.status === 'pending');
@@ -263,11 +268,11 @@ export async function run(db) {
   await db.exec('reset role');
   check('S8-15 : la personne est prévenue du refus avec le motif', await n(`select count(*)::int n from notifications where user_id = '${U(18)}' and kind = 'mentor_profile' and body like '%Profil incomplet%'`) === 1);
   // preuve réelle : une pièce vérifiée par l'équipe publie automatiquement le profil
-  await db.exec(`insert into storage.objects (bucket_id, name) values ('profile-documents', '${U(18)}/student_card/c.pdf')`);
+  await db.exec(`insert into storage.objects (bucket_id, name) values ('profile-documents', '${U(18)}/diploma/c.pdf')`);
   await as(U(18));
   await q(`select mentor_save('Eneo', 'Promo 2022', array['Flutter'], 'Je peux aider en mobile', 'available', true)`);
   check('S8-15 : un profil refusé modifié repasse en attente', (await q(`select my_mentor() r`))[0].r.status === 'pending');
-  const d3 = (await q(`select document_register('student_card', '${U(18)}/student_card/c.pdf', 'carte.pdf', 'application/pdf', 1000) id`))[0].id;
+  const d3 = (await q(`select document_register('diploma', '${U(18)}/diploma/c.pdf', 'diplome.pdf', 'application/pdf', 1000) id`))[0].id;
   await as(U(15));
   await q(`select document_review('${d3}', 'verified')`);
   await as(U(19));

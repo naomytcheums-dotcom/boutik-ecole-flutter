@@ -139,6 +139,9 @@ class _AppRootState extends State<AppRoot> {
   /// Session ouverte : accueil du rôle. Premier démarrage : présentation S1 (qui passe seule à 01). Sinon : accueil visiteur.
   String get _startLocation {
     if (KioskTerminal.active) return '/s/206';
+    // adresse « …/#/s/01 » ou « …/#/s/02 » : la présentation s'ouvre à la demande, même avec une session
+    final demande = Uri.base.fragment;
+    if (demande == '/s/01' || demande == '/s/02') return demande;
     if (_expired) return '/s/150-2';
     if (_loggedOut) return '/s/03';
     final a = widget.remembered;

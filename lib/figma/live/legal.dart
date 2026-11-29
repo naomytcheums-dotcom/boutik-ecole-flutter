@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../i18n.dart' show Text;
 import '../nav.dart';
-import 'auth.dart' show IntState, FlagOff;
+import 'auth.dart' show IntState, FlagOff, authProvider, kSalesTermsVersion, termsOutdated;
 import 'backend.dart' show Backend;
 
 /// Texte des conditions (écran 17) : trois onglets réels, du contenu lisible hors démonstration.
@@ -32,6 +32,41 @@ final termsCguProvider = NotifierProvider<FlagOff, bool>(FlagOff.new);
 final termsCgvProvider = NotifierProvider<FlagOff, bool>(FlagOff.new);
 
 const _tabs = ['Conditions', 'Ventes', 'Confidentialité', 'Consentements'];
+
+/// Vrai quand le compte connecté a déjà accepté les CGU et les CGV en vigueur.
+final termsAcceptedProvider = FutureProvider.autoDispose<bool>((ref) async {
+  ref.watch(authProvider.select((a) => a.current?.serverId));
+  if (!Backend.ready || Backend.currentUserId == null) return false;
+  final cgu = await Backend.rpc('my_terms', const {});
+  final cgv = await Backend.rpc('my_sales_terms', const {});
+  return cgu.error == null && cgv.error == null && !termsOutdated(cgu.data) && cgv.data is String && '${cgv.data}'.compareTo(kSalesTermsVersion) >= 0;
+});
+
+/// Écran 274, quand tout est déjà accepté : remplace les cases et le bouton par la confirmation.
+class TermsAcceptedPanel extends ConsumerWidget {
+  const TermsAcceptedPanel({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(termsAcceptedProvider).value != true) return const SizedBox.shrink();
+    return ColoredBox(
+      color: const Color(0xFFF5EEE9),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Icons.verified_rounded, color: Color(0xFF0F7A52), size: 22),
+          const SizedBox(width: 8),
+          Flexible(child: Text('Vous avez déjà accepté ces conditions.', style: _st(13.5, w: FontWeight.w700, c: _ink))),
+        ]),
+        const SizedBox(height: 4),
+        Text('Rien d’autre à faire : elles ne vous seront redemandées que si elles changent.', textAlign: TextAlign.center, style: _st(12)),
+        const Spacer(),
+        GestureDetector(
+          onTap: () => gBack(context),
+          child: Container(height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(26)), child: Text('Retour', style: _st(15, w: FontWeight.w600, c: Colors.white))),
+        ),
+      ]),
+    );
+  }
+}
 
 const termsSections = <List<(String, String)>>[
   [

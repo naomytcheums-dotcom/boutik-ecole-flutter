@@ -1,5 +1,7 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran 10 (nœud Figma 15:96). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
+import '../live/desktop_pages.dart';
+import '../live/stories.dart' show StoryHalo;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
@@ -53,6 +55,8 @@ class G_10 extends ConsumerWidget {
     // Une organisation a le même écran 10 (design du Figma) avec son propre contenu : nom, type, secteur, présentation, chiffres, vérification.
     final isView = viewProfile != null;
     final isCo = !isView && !demoContent && me != null && me.role == 2 && me.staff.isEmpty;
+    // le profil d'une organisation ou d'une autre personne garde la présentation actuelle
+    if (!isView && !isCo && wideLayout(context)) return const WideProfile();
     final hideLinks = isCo || isView || !demoContent; // connecté : seuls les liens réellement enregistrés s'affichent (ProfileLinkIcons)
     final isClient = !isView && !isCo && !demoContent && me != null && me.role == 0 && me.staff.isEmpty;
     // Un Client n'a ni boutique ni talent à certifier : le Talent Passport et la demande de certification ne lui sont proposés que si son compte est déjà certifié ou en cours d'examen.
@@ -85,7 +89,8 @@ class G_10 extends ConsumerWidget {
       gP(334.05, 88.05, 7.9, 7.9, gImg('assets/figma/v/fd509ee195da6b.svg')),
       gP(334.05, 93.592, 7.9, 7.9, gImg('assets/figma/v/c2a19bebfb5925.svg')),
       gP(140, 68, 102, 19, gText(demoContent ? 'Profil étudiant' : (isView ? (viewProfile!.role == 'student' ? 'Profil étudiant' : 'Profil') : (isCo ? 'Profil organisation' : 'Mon profil')), 15, Color(0xFF111015), weight: 600)),
-      gP(138, 273, 114, 114, gBox(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFFF4B6E), Color(0xFFFF8A3D), Color(0xFF9B7BFF)], stops: [0, 0.5, 1]), oval: true)),
+      gP(138, 273, 114, 114, gBox(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFFF4B6E), Color(0xFFFF8A3D), Color(0xFF9B7BFF)], stops: [0, 0.5, 1]), oval: true), show: demoContent),
+      if (!demoContent) gP(138, 273, 114, 114, StoryHalo(userId: viewProfile?.id ?? me?.serverId ?? '')),
       gP(143, 278, 104, 104, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x1A403366), offset: Offset(0, 4), blurRadius: 12, spreadRadius: 0)], oval: true)),
       if (co != null) companyAvatarLayer(co, 149, 284, 92) else profileAvatar(149, 284, 92),
       if (!demoContent && !isView && co == null) gTap(149, 284, 92, 92, () => changeProfilePhoto(context, ref)),

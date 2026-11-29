@@ -1,3 +1,5 @@
+import 'profile_data.dart' show importDocument;
+import 'skills_field.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +32,44 @@ Future<List<Map<String, dynamic>>> _list(String fn, Map<String, dynamic> p) asyn
 }
 
 final mentorsProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>((ref, topic) => _list('mentors_list', {if (topic.isNotEmpty) 'p_topic': topic}));
+/// 'alumni' (diplôme vérifié), 'pending' (diplôme en cours de vérification), 'student', ou 'other' (autre compte, ou lecture impossible :
+/// le serveur reste juge au moment d'enregistrer).
+final alumniStatusProvider = FutureProvider.autoDispose<String>((ref) async {
+  ref.watch(authProvider.select((a) => a.current?.serverId));
+  final r = await marcheCall('alumni_status', const {});
+  return r.error == null && r.data is String ? r.data as String : 'other';
+});
+
+/// Étudiant sans diplôme vérifié : ce qu'il peut faire (chercher un mentor) et comment devenir alumni.
+class AlumniCard extends ConsumerWidget {
+  const AlumniCard({super.key, required this.pending});
+  final bool pending;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(18)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(pending ? 'Diplôme en cours de vérification' : 'Tu as terminé tes études ?', style: mst(14.5, w: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(
+            pending
+                ? 'Dès que ton diplôme est vérifié, tu deviens alumni et tu peux proposer ton aide comme mentor.'
+                : 'En tant qu’étudiant, tu peux demander un mentor. Pour devenir mentor, dépose ton diplôme : une fois vérifié, tu deviens alumni.',
+            style: mst(12.5, c: kGrey).copyWith(height: 1.45),
+          ),
+          if (!pending) ...[
+            const SizedBox(height: 10),
+            mButton('Déposer mon diplôme', () async {
+              final d = await importDocument(context, ref, kind: 'diploma', replacePrevious: false);
+              if (d != null) ref.invalidate(alumniStatusProvider);
+            }, icon: Icons.school_outlined),
+          ],
+        ]),
+      );
+}
+
 final mentorStoriesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => _list('mentor_stories', const {'p_limit': 20}));
 final myMentorProvider = FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
   ref.watch(authProvider.select((a) => a.current?.serverId));
@@ -130,11 +170,15 @@ class _MentorsState extends ConsumerState<MentorsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
           child: Row(children: [
-            Expanded(child: mButton(mine == null ? 'Devenir mentor' : 'Mon profil mentor', () => context.push('/mentors/profil'), dark: false, icon: Icons.volunteer_activism_outlined)),
-            const SizedBox(width: 10),
+            if (mine != null || !const {'student', 'pending'}.contains(ref.watch(alumniStatusProvider).value)) ...[
+              Expanded(child: mButton(mine == null ? 'Devenir mentor' : 'Mon profil mentor', () => context.push('/mentors/profil'), dark: false, icon: Icons.volunteer_activism_outlined)),
+              const SizedBox(width: 10),
+            ],
             Expanded(child: mButton('Mes demandes', () => context.push('/mentors/demandes'), dark: false, icon: Icons.inbox_outlined)),
           ]),
         ),
+        if (mine == null && const {'student', 'pending'}.contains(ref.watch(alumniStatusProvider).value))
+          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: AlumniCard(pending: ref.watch(alumniStatusProvider).value == 'pending')),
         _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Trouver mon mentor', style: mst(15, w: FontWeight.w800)),
           const SizedBox(height: 8),
@@ -463,6 +507,10 @@ class _MentorProfileState extends ConsumerState<MentorProfileScreen> {
     _fill(mine.value);
     final isMentor = mine.value != null;
     final status = '${mine.value?['status'] ?? ''}';
+    final alumni = ref.watch(alumniStatusProvider).value;
+    if (!isMentor && (alumni == 'student' || alumni == 'pending')) {
+      return MarchePage(title: 'Devenir mentor', child: ListView(padding: const EdgeInsets.all(16), children: [AlumniCard(pending: alumni == 'pending')]));
+    }
     return MarchePage(
       title: isMentor ? 'Mon profil mentor' : 'Devenir mentor',
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 90), children: [
@@ -484,7 +532,8 @@ class _MentorProfileState extends ConsumerState<MentorProfileScreen> {
         const SizedBox(height: 10),
         TextField(controller: _promo, decoration: _deco('Ma promo', hint: 'Ex. Promo 2021')),
         const SizedBox(height: 10),
-        TextField(controller: _topics, decoration: _deco('Je peux aider en…', hint: 'Séparés par des virgules : Flutter, entretien d’embauche')),
+        const Padding(padding: EdgeInsets.only(bottom: 6), child: Text('Sujets sur lesquels vous pouvez aider')),
+        SkillsField(controller: _topics, max: 10),
         const SizedBox(height: 10),
         TextField(controller: _bio, maxLines: 4, maxLength: 600, decoration: _deco('Présentation')),
         MDropdown(label: 'Disponibilité', value: _avail, items: availabilityLabels, onChanged: (v) => setState(() => _avail = v)),

@@ -1,3 +1,4 @@
+import 'legal.dart' show termsAcceptedProvider;
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -336,6 +337,7 @@ Future<void> acceptTerms(BuildContext context, WidgetRef ref, {bool confirmed = 
     }
   }
   ref.read(termsProvider.notifier).set(true);
+  ref.invalidate(termsAcceptedProvider);
   if (!context.mounted) return;
   gToast(context, 'Conditions acceptées.');
   gBack(context);

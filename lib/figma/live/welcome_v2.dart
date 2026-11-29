@@ -1,3 +1,4 @@
+import 'backend.dart' show Backend;
 import 'package:flutter/material.dart' hide Text;
 
 import '../i18n.dart' show Text;
@@ -117,7 +118,7 @@ class WelcomeCapsules extends StatelessWidget {
                           button: true,
                           label: 'Commencer',
                           child: GestureDetector(
-                            onTap: () => gVisiteStart(context),
+                            onTap: () => Backend.ready && Backend.currentUserId != null ? gTab(context, '03') : gVisiteStart(context),
                             child: Container(
                               width: 240,
                               height: 56,

@@ -64,6 +64,7 @@ class G_274 extends ConsumerWidget {
       gP(30, 615.5, 13, 19, gText('✓', 15, Color(0xFFFFFFFF), weight: 700), show: demoContent || ref.watch(termsCgvProvider)),
       if (!demoContent) gTap(24, 574, 300, 36, () { ref.read(termsCguProvider.notifier).toggle(); }),
       if (!demoContent) gTap(24, 608, 300, 36, () { ref.read(termsCgvProvider.notifier).toggle(); }),
+      if (!demoContent) gP(24, 560, 342, 262, const TermsAcceptedPanel()),
       if (!demoContent) gP(0, 100, 390, 660, const CmsPageOverlay(title: 'Conditions générales', height: 660)),
     ]);
   }

@@ -1,3 +1,4 @@
+import 'skills_field.dart';
 import '../gdata.dart' show gNetImage;
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
@@ -154,7 +155,7 @@ class _SkillFormPageState extends ConsumerState<SkillFormPage> {
   SkillCatalog? cat;
   String domain = '', job = '', skill = '', level = '';
   String? proofId, proofName;
-  final years = TextEditingController(), desc = TextEditingController();
+  final years = TextEditingController(), desc = TextEditingController(), several = TextEditingController();
   bool busy = false;
 
   @override
@@ -182,6 +183,7 @@ class _SkillFormPageState extends ConsumerState<SkillFormPage> {
   void dispose() {
     years.dispose();
     desc.dispose();
+    several.dispose();
     super.dispose();
   }
 
@@ -209,18 +211,27 @@ class _SkillFormPageState extends ConsumerState<SkillFormPage> {
   Future<void> _save() async {
     final y = years.text.trim().isEmpty ? null : double.tryParse(years.text.trim().replaceAll(',', '.'));
     if (domain.isEmpty) return gToast(context, 'Choisissez un domaine.');
-    if (skill.isEmpty) return gToast(context, 'Choisissez ou saisissez une compétence.');
+    // ajout : une ou plusieurs compétences ; modification : celle de la fiche
+    final noms = widget.existing != null ? [skill] : [for (final n in several.text.split(',')) if (n.trim().isNotEmpty) n.trim()];
+    if (noms.isEmpty || noms.first.isEmpty) return gToast(context, 'Choisissez ou saisissez une compétence.');
     if (level.isEmpty) return gToast(context, 'Choisissez votre niveau.');
     if (years.text.trim().isNotEmpty && (y == null || y < 0 || y > 60)) return gToast(context, 'Expérience : nombre d’années entre 0 et 60.');
     setState(() => busy = true);
-    final r = await Backend.rpc('skill_save', {
-      'p_id': widget.existing?['id'], 'p_domain': domain, 'p_job': job, 'p_skill': skill, 'p_level': level,
-      'p_years': y, 'p_description': desc.text.trim(), 'p_proof': proofId,
-    });
+    String? erreur;
+    for (final nom in noms) {
+      final r = await Backend.rpc('skill_save', {
+        'p_id': widget.existing?['id'], 'p_domain': domain, 'p_job': job, 'p_skill': nom, 'p_level': level,
+        'p_years': y, 'p_description': desc.text.trim(), 'p_proof': proofId,
+      });
+      if (r.error != null) {
+        erreur = '$nom : ${Backend.userMessage(r.error!)}';
+        break;
+      }
+    }
     if (!mounted) return;
     setState(() => busy = false);
-    if (r.error != null) return gToast(context, Backend.userMessage(r.error!));
-    gToast(context, 'Compétence enregistrée');
+    if (erreur != null) return gToast(context, erreur);
+    gToast(context, noms.length > 1 ? '${noms.length} compétences enregistrées' : 'Compétence enregistrée');
     Navigator.of(context).pop(true);
   }
 
@@ -246,7 +257,14 @@ class _SkillFormPageState extends ConsumerState<SkillFormPage> {
               job = v;
               skill = '';
             }), enabled: domain.isNotEmpty, emptyHint: 'Choisissez d’abord un domaine.', customLabel: 'Autre métier (saisir)'),
-        TpSelect('Compétence', skill, skills, (v) => setState(() => skill = v), required: true, enabled: domain.isNotEmpty, emptyHint: 'Choisissez d’abord un domaine.', customLabel: 'Autre compétence (saisir)'),
+        if (widget.existing != null)
+          TpSelect('Compétence', skill, skills, (v) => setState(() => skill = v), required: true, enabled: domain.isNotEmpty, emptyHint: 'Choisissez d’abord un domaine.', customLabel: 'Autre compétence (saisir)')
+        else ...[
+          Text('Compétences *', style: tpSt(12.5, w: FontWeight.w600)),
+          const SizedBox(height: 6),
+          SkillsField(controller: several, suggestions: {...skills, ...skillSuggestions}.toList()),
+          const SizedBox(height: 12),
+        ],
         tpNote('Votre domaine, métier ou compétence n’est pas dans la liste ? Choisissez « Autre » : la liste s’enrichit avec vos propositions.'),
         const SizedBox(height: 6),
         TpChoice('Niveau', skillLevels, level, (v) => setState(() => level = v), required: true),

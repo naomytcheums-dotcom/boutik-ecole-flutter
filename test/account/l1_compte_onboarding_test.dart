@@ -11,8 +11,8 @@ void main() {
   const admin = Account(name: 'Adm', phone: '', email: 'ad@b.cm', password: '', role: 1, staff: 'Admin global');
 
   group('routage par rôle après connexion', () {
-    test('un étudiant-vendeur arrive sur son profil, les autres comptes sur l’accueil', () {
-      expect(homeScreenFor(student), '10');
+    test('tous les comptes arrivent sur l’accueil', () {
+      expect(homeScreenFor(student), '03');
       expect(homeScreenFor(client), '03');
       expect(homeScreenFor(company), '03');
       expect(homeScreenFor(admin), '03');

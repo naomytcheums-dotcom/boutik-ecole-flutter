@@ -132,6 +132,7 @@ class ReferralTiers extends ConsumerWidget {
         ),
       );
     }
+    const couleurs = [Color(0xFFB26A3B), Color(0xFF8A93A6), Color(0xFFC9970A)];
     return Column(children: [
       ClipRRect(
         borderRadius: BorderRadius.circular(5),
@@ -140,28 +141,49 @@ class ReferralTiers extends ConsumerWidget {
           FractionallySizedBox(widthFactor: s.progress, child: Container(height: 10, color: const Color(0xFF6A4DFF))),
         ]),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 14),
       Expanded(
         child: ListView.separated(
-          scrollDirection: Axis.horizontal,
           padding: EdgeInsets.zero,
           itemCount: s.rules.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (_, i) {
             final r = s.rules[i];
             final here = r.tier == s.tier;
             final next = i + 1 < s.rules.length ? s.rules[i + 1].minActive - 1 : null;
+            final couleur = couleurs[i % couleurs.length];
             return Container(
-              width: 96,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(color: here ? const Color(0xFFEEE9FF) : const Color(0xFFF6F3FA), borderRadius: BorderRadius.circular(22)),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(r.tier, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: here ? const Color(0xFF5A3FE0) : const Color(0xFF111015))),
-                const SizedBox(height: 3),
-                Text(next == null ? '${r.minActive} et + amis' : '${r.minActive} à $next amis', style: const TextStyle(fontSize: 9.5, color: Color(0xFF57545F))),
-                const SizedBox(height: 5),
-                Text(ruleReward(r), textAlign: TextAlign.center, style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: Color(0xFF111015))),
-                Text(r.sharePct > 0 ? 'par inscrit + % des achats' : 'par inscrit', style: const TextStyle(fontSize: 9, color: Color(0xFF57545F))),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: here ? const Color(0xFFEEE9FF) : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: here ? const Color(0xFF6A4DFF) : const Color(0xFFECE8F2), width: here ? 1.5 : 1),
+              ),
+              child: Row(children: [
+                Container(width: 40, height: 40, decoration: BoxDecoration(color: couleur.withValues(alpha: 0.14), shape: BoxShape.circle), child: Icon(Icons.workspace_premium_rounded, color: couleur, size: 23)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Text(r.tier, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF111015))),
+                      if (here) ...[
+                        const SizedBox(width: 8),
+                        const Text('Votre niveau', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF5A3FE0))),
+                      ],
+                    ]),
+                    const SizedBox(height: 2),
+                    Text(next == null ? '${r.minActive} amis et plus' : '${r.minActive} à $next amis', style: const TextStyle(fontSize: 11.5, color: Color(0xFF57545F))),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text(ruleReward(r), textAlign: TextAlign.right, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: couleur)),
+                    const SizedBox(height: 2),
+                    Text(r.sharePct > 0 ? 'par inscrit + part des achats' : 'par inscrit', textAlign: TextAlign.right, style: const TextStyle(fontSize: 10, color: Color(0xFF57545F))),
+                  ]),
+                ),
               ]),
             );
           },

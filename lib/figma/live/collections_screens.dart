@@ -1,3 +1,5 @@
+import 'seller_new_product.dart' show VideoPreview;
+import 'package:go_router/go_router.dart' show GoRouter;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -132,7 +134,7 @@ class CollectionSheet extends ConsumerWidget {
         const SizedBox(height: 10),
         if (c.items.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('Cette collection est vide. Ajoutez des produits depuis vos favoris ci-dessous.', style: mst(13, c: kGrey))),
         for (final t in c.items)
-          ListTile(contentPadding: EdgeInsets.zero, title: Text(t, style: mst(13.5, w: FontWeight.w600)), trailing: IconButton(tooltip: 'Retirer', icon: const Icon(Icons.remove_circle_outline), onPressed: () => toggle(t))),
+          ListTile(contentPadding: EdgeInsets.zero, leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: SizedBox(width: 48, height: 48, child: _media(_cardOf(ref.watch(pinCardsProvider).value ?? const [], t)))), title: Text(t, style: mst(13.5, w: FontWeight.w600)), trailing: IconButton(tooltip: 'Retirer', icon: const Icon(Icons.remove_circle_outline), onPressed: () => toggle(t))),
         if (addable.isNotEmpty) ...[
           mSectionTitle('Ajouter depuis mes favoris'),
           for (final t in addable) ListTile(contentPadding: EdgeInsets.zero, title: Text(t, style: mst(13.5)), trailing: IconButton(tooltip: 'Ajouter', icon: const Icon(Icons.add_circle_outline), onPressed: () => toggle(t))),
@@ -143,51 +145,259 @@ class CollectionSheet extends ConsumerWidget {
   }
 }
 
-/// Page « Mes collections » (connecté) : mes listes, bouton de création, puis tous mes favoris.
+/// Annonces publiées (avec photo), pour les couvertures des collections et les idées à enregistrer. Une lecture impossible : aucune image.
+final pinCardsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final r = await marcheCall('marketplace_search', const {'p_sort': 'recent', 'p_limit': 60});
+  if (r.error != null || r.data is! List) return const <Map<String, dynamic>>[];
+  return [for (final x in r.data as List) Map<String, dynamic>.from(x as Map)];
+}, retry: (_, _) => null);
+
+Map<String, dynamic>? _cardOf(List<Map<String, dynamic>> cards, String title) => cards.where((c) => '${c['title']}' == title).firstOrNull;
+
+int pinColumns(double w) => w < 600 ? 2 : (w < 900 ? 3 : (w < 1300 ? 4 : 5));
+
+/// Image (ou vidéo) d'une idée, sinon un fond neutre avec le titre.
+Widget _media(Map<String, dynamic>? card) {
+  final image = mImageUrl(card?['image']);
+  final video = '${card?['video_url'] ?? ''}';
+  if (image.isEmpty && video.startsWith('http')) return VideoPreview(video);
+  return MImage(image);
+}
+
+/// Feuille « Enregistrer dans… » : cocher une collection, ou en créer une sans quitter la page.
+Future<void> saveToCollection(BuildContext context, WidgetRef ref, String title, {Map<String, dynamic>? card}) async {
+  if (!await requireLogin(context, ref, 'créer une collection') || !context.mounted) return;
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+    builder: (_) => SaveSheet(title: title, card: card),
+  );
+}
+
+class SaveSheet extends ConsumerStatefulWidget {
+  const SaveSheet({super.key, required this.title, this.card});
+  final String title;
+  final Map<String, dynamic>? card;
+  @override
+  ConsumerState<SaveSheet> createState() => _SaveSheetState();
+}
+
+class _SaveSheetState extends ConsumerState<SaveSheet> {
+  final _name = TextEditingController();
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle(String id) async {
+    setState(() => _busy = true);
+    if (await _call(context, 'collection_item_toggle', {'p_id': id, 'p_title': widget.title})) ref.invalidate(collectionsProvider);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _create() async {
+    final name = _name.text.trim();
+    if (name.isEmpty) return gToast(context, 'Donnez un nom à la collection.');
+    setState(() => _busy = true);
+    final r = await marcheCall('collection_save', {'p_id': null, 'p_name': name, 'p_visibility': 'private'});
+    if (!mounted) return;
+    if (r.error != null) {
+      setState(() => _busy = false);
+      return gToast(context, Backend.userMessage('${r.error}'));
+    }
+    await _call(context, 'collection_item_toggle', {'p_id': '${r.data}', 'p_title': widget.title}, ok: 'Enregistré dans « $name »');
+    ref.invalidate(collectionsProvider);
+    if (!mounted) return;
+    _name.clear();
+    setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cols = ref.watch(collectionsProvider).value ?? const <ProductCollection>[];
+    final id = '${widget.card?['id'] ?? ''}';
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
+        child: ListView(padding: const EdgeInsets.all(20), shrinkWrap: true, children: [
+          Row(children: [
+            ClipRRect(borderRadius: BorderRadius.circular(14), child: SizedBox(width: 64, height: 64, child: _media(widget.card))),
+            const SizedBox(width: 12),
+            Expanded(child: Text(widget.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(15, w: FontWeight.w800))),
+          ]),
+          const SizedBox(height: 14),
+          Text('Enregistrer dans', style: mst(13, w: FontWeight.w700, c: kGrey)),
+          for (final c in cols)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(c.name, style: mst(14, w: FontWeight.w600)),
+              subtitle: Text(collectionSubtitle(c), style: mst(11.5, c: kGrey)),
+              trailing: Icon(c.items.contains(widget.title) ? Icons.check_circle : Icons.add_circle_outline, color: c.items.contains(widget.title) ? kGreen : kInk),
+              onTap: _busy ? null : () => _toggle(c.id),
+            ),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: TextField(controller: _name, maxLength: 60, onSubmitted: (_) => _create(), decoration: InputDecoration(counterText: '', hintText: 'Nouvelle collection', isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))))),
+            const SizedBox(width: 8),
+            mButton('Créer', _busy ? null : _create),
+          ]),
+          if (id.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            mButton('Voir le produit', () {
+              final router = GoRouter.of(context);
+              Navigator.pop(context);
+              router.push('/marche/produit/$id');
+            }, dark: false, width: double.infinity),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Mur d'images en colonnes de hauteurs variées.
+class PinWall extends StatelessWidget {
+  const PinWall({super.key, required this.titles, required this.cards, required this.onTap});
+  final List<String> titles;
+  final List<Map<String, dynamic>> cards;
+  final void Function(String title, Map<String, dynamic>? card) onTap;
+
+  static const _ratios = [0.72, 1.0, 0.8, 1.2, 0.66];
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final n = pinColumns(c.maxWidth);
+        final columns = List.generate(n, (_) => <Widget>[]);
+        for (var i = 0; i < titles.length; i++) {
+          final t = titles[i];
+          final card = _cardOf(cards, t);
+          columns[i % n].add(Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Semantics(
+              button: true,
+              label: 'Enregistrer $t',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onTap(t, card),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: AspectRatio(
+                      aspectRatio: _ratios[i % _ratios.length],
+                      child: Stack(fit: StackFit.expand, children: [
+                        _media(card),
+                        const Positioned(right: 8, top: 8, child: DecoratedBox(decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Padding(padding: EdgeInsets.all(6), child: Icon(Icons.bookmark_add_outlined, size: 18, color: kInk)))),
+                      ]),
+                    ),
+                  ),
+                  Padding(padding: const EdgeInsets.fromLTRB(4, 6, 4, 0), child: Text(t, maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(12.5, w: FontWeight.w600))),
+                ]),
+              ),
+            ),
+          ));
+        }
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (var k = 0; k < n; k++) ...[if (k > 0) const SizedBox(width: 12), Expanded(child: Column(children: columns[k]))],
+        ]);
+      });
+}
+
+/// Couverture d'une collection : jusqu'à trois images de son contenu.
+class _Board extends StatelessWidget {
+  const _Board({required this.c, required this.cards, required this.onTap});
+  final ProductCollection c;
+  final List<Map<String, dynamic>> cards;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget slot(int i) => i < c.items.length ? SizedBox.expand(child: _media(_cardOf(cards, c.items[i]))) : const ColoredBox(color: Color(0xFFEFEBFA));
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: AspectRatio(
+            aspectRatio: 1.45,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(flex: 2, child: slot(0)),
+              const SizedBox(width: 2),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: slot(1)), const SizedBox(height: 2), Expanded(child: slot(2))])),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(13.5, w: FontWeight.w700)),
+        Text(collectionSubtitle(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(11.5, c: kGrey)),
+      ]),
+    );
+  }
+}
+
+/// Mes collections (connecté), à la manière d'un mur d'idées : collections avec couvertures, favoris et annonces en images.
 class CollectionsPanel extends ConsumerWidget {
-  const CollectionsPanel({super.key, this.width = 342, this.height = 560});
-  final double width, height;
+  const CollectionsPanel({super.key, this.width, this.height});
+  final double? width, height;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (Backend.ready && ref.watch(authProvider.select((a) => a.current == null))) return SizedBox(width: width, height: 140, child: Center(child: Text('Connectez-vous pour voir vos collections.', style: mst(13, c: kGrey))));
     final cols = ref.watch(collectionsProvider);
     final favs = ref.watch(favoritesProvider);
+    final cards = ref.watch(pinCardsProvider).value ?? const <Map<String, dynamic>>[];
+    final ideas = [for (final c in cards) if (!favs.contains('${c['title']}') && c['is_mine'] != true) '${c['title']}'];
+    void pin(String t, Map<String, dynamic>? card) => saveToCollection(context, ref, t, card: card);
     return SizedBox(
       width: width,
       height: height,
-      child: ListView(padding: EdgeInsets.zero, children: [
-        Text('Mes listes', style: mst(15, w: FontWeight.w800)),
+      child: ListView(padding: const EdgeInsets.only(bottom: 100), children: [
+        Text('Mes collections', style: mst(15, w: FontWeight.w800)),
         const SizedBox(height: 8),
         cols.when(
           loading: () => const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
           error: (e, _) => Text(e is MarcheException ? e.toString() : marcheErrorText('$e'), style: mst(13, c: kGrey)),
-          data: (rows) => Column(children: [
-            if (rows.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Align(alignment: Alignment.centerLeft, child: Text('Aucune collection pour le moment.', style: mst(13, c: kGrey)))),
-            for (final c in rows)
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(8))), builder: (_) => CollectionSheet(id: c.id)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(children: [
-                    Container(width: 44, height: 44, decoration: BoxDecoration(color: const Color(0xFFEFEBFA), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.collections_bookmark_outlined, color: Color(0xFF5A3FE0))),
-                    const SizedBox(width: 12),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(13.5, w: FontWeight.w700)), Text(collectionSubtitle(c), style: mst(11.5, c: kGrey))])),
-                    const Icon(Icons.chevron_right, color: kGrey),
-                  ]),
-                ),
-              ),
-          ]),
+          data: (rows) => rows.isEmpty
+              ? Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text('Aucune collection pour le moment. Touchez une image ci-dessous pour créer la première.', style: mst(13, c: kGrey)))
+              : LayoutBuilder(builder: (context, c) {
+                  final n = pinColumns(c.maxWidth);
+                  final w = (c.maxWidth - 12 * (n - 1)) / n;
+                  return Wrap(spacing: 12, runSpacing: 14, children: [
+                    for (final col in rows)
+                      SizedBox(width: w, child: _Board(c: col, cards: cards, onTap: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, backgroundColor: Colors.white, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (_) => CollectionSheet(id: col.id)))),
+                  ]);
+                }),
         ),
-        const SizedBox(height: 8),
-        mButton('Créer une collection', () => editCollection(context, ref), dark: false, icon: Icons.add),
+        const SizedBox(height: 10),
+        Align(alignment: Alignment.centerLeft, child: mButton('Créer une collection', () => editCollection(context, ref), dark: false, icon: Icons.add)),
         const SizedBox(height: 18),
         Text('Tous mes favoris', style: mst(15, w: FontWeight.w800)),
         const SizedBox(height: 8),
-        if (favs.isEmpty) Text('Aucun favori pour le moment.\nTouchez le cœur d’un produit pour l’ajouter ici.', style: mst(13, c: kGrey).copyWith(height: 1.5)),
-        for (final t in favs) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [const Icon(Icons.favorite, size: 18, color: Color(0xFFE5484D)), const SizedBox(width: 12), Expanded(child: Text(t, style: mst(13.5, w: FontWeight.w600)))])),
+        if (favs.isEmpty)
+          Text('Aucun favori pour le moment.\nTouchez le cœur d’un produit pour l’ajouter ici.', style: mst(13, c: kGrey).copyWith(height: 1.5))
+        else
+          PinWall(titles: favs, cards: cards, onTap: pin),
+        if (ideas.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Text('Idées à enregistrer', style: mst(15, w: FontWeight.w800)),
+          const SizedBox(height: 8),
+          PinWall(titles: ideas, cards: cards, onTap: pin),
+        ],
       ]),
     );
   }
+}
+
+/// Page « Mes collections » : toute la largeur disponible.
+class CollectionsPage extends ConsumerWidget {
+  const CollectionsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => const MarchePage(title: 'Mes collections', child: Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: CollectionsPanel(width: double.infinity)));
 }

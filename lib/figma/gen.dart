@@ -849,7 +849,9 @@ Widget gText(String s, double size, Color color,
       overflow: maxLines != null ? TextOverflow.ellipsis : TextOverflow.visible,
       textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even)));
   if (wrap) return GTextBox(label: s, child: t);
-  return GTextBox(label: s, child: OverflowBox(alignment: Alignment.topLeft, minWidth: 0, maxWidth: double.infinity, child: t));
+  // le texte garde sa largeur naturelle ; il reste centré (ou à droite) dans sa case quand la maquette le demande
+  final place = switch (align) { TextAlign.center => Alignment.topCenter, TextAlign.right || TextAlign.end => Alignment.topRight, _ => Alignment.topLeft };
+  return GTextBox(label: s, child: OverflowBox(alignment: place, minWidth: 0, maxWidth: double.infinity, child: t));
 }
 
 /// Texte de la maquette : garde son libellé pour reconstruire les menus latéraux des consoles web en tiroir.

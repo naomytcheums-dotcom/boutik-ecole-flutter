@@ -1,3 +1,4 @@
+import 'skills_field.dart';
 import '../gdata.dart' show gNetImage;
 import 'dart:async';
 
@@ -457,8 +458,8 @@ void finishAuthFlow(WidgetRef ref, BuildContext context, {String? fallback}) {
   }
 }
 
-/// Écran d'accueil propre au rôle : un étudiant-vendeur arrive sur son profil, tous les autres comptes (client, organisation, équipe) sur l'accueil.
-String homeScreenFor(Account? a) => a != null && a.role == 1 && a.staff.isEmpty ? '10' : '03';
+/// Écran d'arrivée : l'accueil pour tous les comptes (le profil reste à un toucher, dans le menu).
+String homeScreenFor(Account? a) => '03';
 
 /// Destination « hors visite » d'un écran d'accueil : [preferred] si le rôle connecté peut l'ouvrir, sinon l'accueil de son rôle.
 String gDest(WidgetRef ref, String preferred) {
@@ -2049,15 +2050,11 @@ Future<void> editProfileDialog(BuildContext context, WidgetRef ref) async {
               ),
               const SizedBox(height: 8),
               Text(
-                'Compétences (séparées par des virgules)',
+                'Compétences',
                 style: st.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
-              TextField(
-                controller: skills,
-                style: st,
-                decoration: deco('Python, React, Design'),
-              ),
+              SkillsField(controller: skills, style: st, decoration: deco('Tapez une compétence…')),
               const SizedBox(height: 4),
               Text(
                 'Les compétences ajoutées dans votre Talent Passport restent affichées.',

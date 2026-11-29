@@ -1,3 +1,4 @@
+import 'skills_field.dart';
 import 'form_options.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
@@ -1051,7 +1052,8 @@ class _EditState extends ConsumerState<OpportunityEditScreen> {
           if (d != null) setState(() => _deadline = d);
         }, dark: false, width: double.infinity),
         const SizedBox(height: 10),
-        MultiPickField(label: 'Compétences demandées', options: commonSkills, value: _c['skills']!.text, emptyText: 'Choisir dans la liste', onChanged: (v) => setState(() => _c['skills']!.text = v)),
+        const Padding(padding: EdgeInsets.only(bottom: 6), child: Text('Compétences demandées')),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: SkillsField(controller: _c['skills']!, suggestions: {...commonSkills, ...skillSuggestions}.toList())),
         _f('description', 'Description', lines: 5),
         _f('missions', 'Missions (une par ligne)', lines: 4),
         _f('profile', 'Profil recherché', lines: 3),

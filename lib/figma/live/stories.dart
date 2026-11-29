@@ -231,6 +231,27 @@ class StoriesBar extends ConsumerWidget {
   }
 }
 
+/// Cercle coloré derrière la photo de l'écran 10 : visible seulement si la personne a une histoire active.
+class StoryHalo extends ConsumerWidget {
+  const StoryHalo({super.key, required this.userId});
+  final String userId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final groups = ref.watch(storiesProvider).value ?? const <StoryGroup>[];
+    final g = groups.where((x) => x.authorId == userId).firstOrNull;
+    if (g == null) return const SizedBox.shrink();
+    return Semantics(
+      button: true,
+      label: 'Voir l’histoire',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => openStories(context, groups, groups.indexOf(g)),
+        child: const DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFF4B6E), Color(0xFFFF8A3D), Color(0xFF9B7BFF)]))),
+      ),
+    );
+  }
+}
+
 /// Anneau d'histoire autour de la photo d'un profil : touchez pour ouvrir ses histoires actives ; sans histoire, aucun anneau.
 class ProfileStoryRing extends ConsumerWidget {
   const ProfileStoryRing({super.key, required this.userId, required this.child});

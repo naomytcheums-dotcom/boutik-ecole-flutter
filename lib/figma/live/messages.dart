@@ -191,9 +191,14 @@ String _initials(String name) {
 }
 
 /// Liste réelle des conversations (écran 52).
-Widget conversationsPanel() => gP(
-      24, 180, 342, 560,
-      Consumer(builder: (context, ref, _) {
+Widget conversationsPanel() => gP(24, 180, 342, 560, const ConversationsList(), show: !demoContent);
+
+/// Liste des conversations réelles (téléphone et ordinateur).
+class ConversationsList extends StatelessWidget {
+  const ConversationsList({super.key});
+
+  @override
+  Widget build(BuildContext context) => Consumer(builder: (context, ref, _) {
         final items = ref.watch(conversationsProvider);
         if (items.isEmpty && Backend.ready) {
           switch (ref.watch(conversationsStatusProvider)) {
@@ -260,9 +265,8 @@ Widget conversationsPanel() => gP(
             );
           },
         );
-      }),
-      show: !demoContent,
-    );
+      });
+}
 
 /// Titre de l'écran 53 : interlocuteur réel. Hors connexion, le nom d'exemple de la maquette est conservé.
 Widget chatHeaderName(String demo) => gP(

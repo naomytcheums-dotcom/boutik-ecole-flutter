@@ -1,5 +1,6 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran 244 (nœud Figma 152:17). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
+import '../live/desktop_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart' show GoRouterState;
@@ -35,6 +36,7 @@ class G_244 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (wideLayout(context)) return WideSocial(focusPostId: _focusPost(context));
     // l'ancienne présentation (fil et histoires de la maquette) reste affichée tant qu'aucune publication réelle n'existe
     final demoFeed = demoContent; // connecté : jamais de publication de maquette ; sans publication réelle, l'état vide du fil s'affiche
     return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [

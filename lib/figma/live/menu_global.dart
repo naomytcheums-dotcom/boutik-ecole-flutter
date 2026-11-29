@@ -1,4 +1,5 @@
-import 'responsive.dart' show SidebarScope;
+import 'responsive.dart' show SidebarScope, tabletFrom;
+import '../gen.dart' show GScreen;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -110,7 +111,9 @@ class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
     if (SidebarScope.of(context)) return widget.child;
     final mq = MediaQuery.of(context);
     final loggedIn = ref.watch(authProvider.select((a) => a.current != null));
-    final active = loggedIn && SharedBottomMenu.eligible(_path) && mq.size.width < 700 && !KioskTerminal.active && mq.viewInsets.bottom == 0;
+    // pages « larges » : sur tablette elles reçoivent ce menu ; sur ordinateur, la barre latérale suffit
+    final tablette = !GScreen.mockupFrame && mq.size.width >= tabletFrom && const {'/s/03', '/s/10', '/s/52', '/s/61', '/s/78', '/s/231', '/s/244'}.contains(_path);
+    final active = loggedIn && ((SharedBottomMenu.eligible(_path) && mq.size.width < 700) || tablette) && !KioskTerminal.active && mq.viewInsets.bottom == 0;
     if (!active) return widget.child;
     final padded = MediaQuery(
       data: mq.copyWith(padding: mq.padding + const EdgeInsets.only(bottom: SharedBottomMenu.reserve), viewPadding: mq.viewPadding + const EdgeInsets.only(bottom: SharedBottomMenu.reserve)),

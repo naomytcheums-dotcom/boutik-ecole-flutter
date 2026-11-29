@@ -177,6 +177,54 @@ class _ProjectCardsState extends ConsumerState<ProjectCards> {
   }
 }
 
+/// Projets en grille (tablette et ordinateur) : 2 colonnes, puis 3 et 4.
+class ProjectGrid extends ConsumerStatefulWidget {
+  const ProjectGrid({super.key, this.limit, this.search = true});
+  final int? limit;
+  final bool search;
+
+  @override
+  ConsumerState<ProjectGrid> createState() => _ProjectGridState();
+}
+
+class _ProjectGridState extends ConsumerState<ProjectGrid> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    Widget note(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(t, style: _st(13.5, c: _grey, h: 1.5)));
+    final all = ref.watch(projectsFeedProvider);
+    final tab = widget.search ? ref.watch(projectTabProvider) : 0;
+    if (all == null) return note('Chargement…');
+    if (ref.read(projectsFeedProvider.notifier).error) return note('Les projets ne peuvent pas être chargés pour le moment.');
+    final q = normText(_q.trim());
+    var rows = [
+      for (final p in all)
+        if (_inTab(p, tab) && (q.isEmpty || normText('${p['title'] ?? ''} ${p['summary'] ?? ''} ${p['department'] ?? ''} ${_detailsOf(p)['domain'] ?? ''}').contains(q))) p,
+    ];
+    if (widget.limit != null) rows = rows.take(widget.limit!).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (widget.search)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: TextField(
+            onChanged: (v) => setState(() => _q = v),
+            style: _st(14),
+            decoration: InputDecoration(hintText: 'Rechercher un projet', prefixIcon: const Icon(Icons.search_rounded, color: _grey), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(28))),
+          ),
+        ),
+      if (rows.isEmpty)
+        note(all.isEmpty ? 'Aucun projet validé pour le moment.\nLes projets des étudiants apparaissent ici après validation.' : 'Aucun projet ne correspond.')
+      else
+        LayoutBuilder(builder: (context, c) {
+          final n = (c.maxWidth / 320).floor().clamp(2, 4);
+          final w = (c.maxWidth - 16 * (n - 1)) / n;
+          return Wrap(spacing: 16, runSpacing: 22, children: [for (final p in rows) SizedBox(width: w, child: _Card(p: p, width: w))]);
+        }),
+    ]);
+  }
+}
+
 class _Card extends StatelessWidget {
   const _Card({required this.p, required this.width});
   final Map<String, dynamic> p;

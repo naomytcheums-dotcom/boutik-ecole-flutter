@@ -112,14 +112,40 @@ class HomeTalents extends ConsumerWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (_, i) {
           final t = items[i];
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => gOpenProfile(context, t.id),
-            child: _TalentStory(t: t),
+          return SizedBox(
+            width: 172,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => gOpenProfile(context, t.id),
+              child: _TalentStory(t: t),
+            ),
           );
         },
       ),
     );
+  }
+}
+
+/// Talents en grille (tablette et ordinateur).
+class TalentGrid extends ConsumerWidget {
+  const TalentGrid({super.key, this.limit = 10});
+  final int limit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    Widget note(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 20), child: Text(t, style: _st(13.5, c: _grey).copyWith(height: 1.5)));
+    if (ref.watch(authProvider.select((a) => a.current == null))) return note('Connectez-vous pour découvrir les talents.');
+    final list = ref.watch(liveTalentsProvider);
+    if (list == null) return note('Chargement des talents…');
+    if (list.isEmpty) return note(ref.read(liveTalentsProvider.notifier).error ? 'Les talents ne peuvent pas être chargés pour le moment.' : 'Aucun talent à présenter pour le moment.');
+    return LayoutBuilder(builder: (context, c) {
+      final n = (c.maxWidth / 210).floor().clamp(2, 6);
+      final w = (c.maxWidth - 14 * (n - 1)) / n;
+      return Wrap(spacing: 14, runSpacing: 14, children: [
+        for (final t in list.take(limit))
+          SizedBox(width: w, height: w * 1.35, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => gOpenProfile(context, t.id), child: _TalentStory(t: t))),
+      ]);
+    });
   }
 }
 
@@ -134,7 +160,7 @@ class _TalentStory extends StatelessWidget {
     const ring = LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFFFFB400), Color(0xFFFF2D87), Color(0xFFB026FF)]);
     final hasPhoto = t.avatarUrl.isNotEmpty;
     return SizedBox(
-      width: 172,
+      width: double.infinity,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: Stack(fit: StackFit.expand, children: [

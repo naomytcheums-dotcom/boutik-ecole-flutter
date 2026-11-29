@@ -1,5 +1,6 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran 03 (nœud Figma 3:3). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
+import '../live/desktop_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
@@ -47,6 +48,7 @@ class G_03 extends ConsumerWidget {
     } catch (_) {}
     if (!demoContent && vue != 'standard') openConsoleOnWide(context, me);
     if (!demoContent && me != null && me.role == 2 && me.staff.isEmpty && vue != 'standard') return const CompanyHomeScreen();
+    if (wideLayout(context)) return const WideHome();
     // connecté : la page s'allonge pour recevoir la liste réelle des talents ; le menu reste au bas de la page
     final dr = demoContent ? 0.0 : 285.0; // bloc « Recommandé pour vous » inséré entre les produits et les talents
     final dy = demoContent ? 0.0 : 191.0 + dr;

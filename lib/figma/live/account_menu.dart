@@ -25,7 +25,6 @@ import 'top100_admin_common.dart' show kRankingPerms;
 
 Future<void> _livraisonVendeur(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/marche/livraison');
 Future<void> _livraisonPlateforme(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/marche/livraison?plateforme=1');
-Future<void> _accueilCommun(BuildContext context, WidgetRef ref) async => GoRouter.of(context).go('/s/03?vue=standard');
 Future<void> _marketplace(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/marche');
 Future<void> _innovations(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/innovations');
 Future<void> _concours(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/concours');
@@ -118,8 +117,8 @@ Future<void> _suppressionsCompte(BuildContext c, WidgetRef r) => accountDeletion
 
 final _groups = <_Group>[
   const _Group('Pages de base', [
-    _Entry('Accueil Boutik-École', action: _accueilCommun),
     _Entry('Marketplace', action: _marketplace),
+    _Entry('Revoir la présentation', screen: '02'),
   ]),
   const _Group('Mes achats', [
     _Entry('Mes commandes', screen: '45'),

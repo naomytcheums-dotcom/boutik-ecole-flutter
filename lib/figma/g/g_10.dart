@@ -55,8 +55,8 @@ class G_10 extends ConsumerWidget {
     // Une organisation a le même écran 10 (design du Figma) avec son propre contenu : nom, type, secteur, présentation, chiffres, vérification.
     final isView = viewProfile != null;
     final isCo = !isView && !demoContent && me != null && me.role == 2 && me.staff.isEmpty;
-    // le profil d'une organisation ou d'une autre personne garde la présentation actuelle
-    if (!isView && !isCo && wideLayout(context)) return const WideProfile();
+    // le profil d'une organisation garde la présentation actuelle
+    if (!isCo && wideLayout(context)) return WideProfile(view: viewProfile, onPrimary: onPrimary);
     final hideLinks = isCo || isView || !demoContent; // connecté : seuls les liens réellement enregistrés s'affichent (ProfileLinkIcons)
     final isClient = !isView && !isCo && !demoContent && me != null && me.role == 0 && me.staff.isEmpty;
     // Un Client n'a ni boutique ni talent à certifier : le Talent Passport et la demande de certification ne lui sont proposés que si son compte est déjà certifié ou en cours d'examen.

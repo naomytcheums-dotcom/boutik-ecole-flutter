@@ -414,7 +414,7 @@ class MChip extends StatelessWidget {
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
-            child: Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: selected ? kInk : Colors.white, borderRadius: BorderRadius.circular(4), border: Border.all(color: selected ? kInk : kLine)), child: Text(label, style: mst(12.5, w: FontWeight.w600, c: selected ? Colors.white : kInk)))),
+            child: Center(widthFactor: 1, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: selected ? kInk : Colors.white, borderRadius: BorderRadius.circular(4), border: Border.all(color: selected ? kInk : kLine)), child: Text(label, style: mst(12.5, w: FontWeight.w600, c: selected ? Colors.white : kInk)))),
           ),
         ),
       );

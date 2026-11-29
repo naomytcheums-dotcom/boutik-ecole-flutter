@@ -112,7 +112,7 @@ class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
     final mq = MediaQuery.of(context);
     final loggedIn = ref.watch(authProvider.select((a) => a.current != null));
     // pages « larges » : sur tablette elles reçoivent ce menu ; sur ordinateur, la barre latérale suffit
-    final tablette = !GScreen.mockupFrame && mq.size.width >= tabletFrom && const {'/s/03', '/s/10', '/s/52', '/s/61', '/s/78', '/s/231', '/s/244'}.contains(_path);
+    final tablette = !GScreen.mockupFrame && mq.size.width >= tabletFrom && const {'/s/03', '/s/10', '/s/52', '/s/61', '/s/78', '/s/231', '/s/244', '/s/06', '/s/45', '/s/50', '/s/74', '/s/100', '/s/240'}.contains(_path);
     final active = loggedIn && ((SharedBottomMenu.eligible(_path) && mq.size.width < 700) || tablette) && !KioskTerminal.active && mq.viewInsets.bottom == 0;
     if (!active) return widget.child;
     final padded = MediaQuery(

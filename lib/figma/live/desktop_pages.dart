@@ -1,3 +1,4 @@
+import 'social_profile.dart' show SocialProfile, profileSubtitle;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +13,7 @@ import 'circle_feed.dart';
 import 'collections_screens.dart' show pinCardsProvider;
 import 'home_hero.dart';
 import 'home_live.dart' show TalentGrid;
-import 'inert_actions.dart' show shareMyProfile;
+import 'inert_actions.dart' show shareMyProfile, shareProfile;
 import 'marche/marche_data.dart' show MarcheFilters, marcheFiltersProvider, mFcfa;
 import 'marche/marche_widgets.dart' show MarcheGrid;
 import 'l9_common.dart' show requireProjectOwner;
@@ -21,6 +22,8 @@ import 'profile_links.dart' show ProfileLinkIcons;
 import 'project_cards.dart' show ProjectGrid;
 import 'project_pages.dart' show MyProjectsPage;
 import 'responsive.dart';
+import 'talent_pages.dart' show PortfolioPage;
+import 'talent_passport.dart' show TalentPassportPage;
 import 'seller.dart';
 import 'searches.dart' show conversationSearch;
 import 'seller_live.dart' show listingSubtitle, openListing;
@@ -33,6 +36,12 @@ import 'vendeur.dart' show MyProfileCard;
 
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
+
+/// Blocs communs aux pages larges.
+TextStyle wideStyle(BuildContext c, double size, {FontWeight w = FontWeight.w500, Color color = _ink}) => _st(c, size, w: w, color: color);
+Widget wideButton(BuildContext c, String label, VoidCallback onTap, {IconData? icon, bool dark = true}) => _button(c, label, onTap, icon: icon, dark: dark);
+Widget wideCard({required Widget child, EdgeInsets padding = const EdgeInsets.all(18)}) => _card(child: child, padding: padding);
+Widget wideSearch(BuildContext c, String hint, {ValueChanged<String>? onChanged}) => _search(c, hint, onChanged: onChanged);
 
 /// Faux en démonstration, dans les rendus de maquette et sur téléphone.
 bool wideLayout(BuildContext context) => !demoContent && !GScreen.mockupFrame && MediaQuery.of(context).size.width >= tabletFrom;
@@ -362,10 +371,15 @@ class WideProjects extends ConsumerWidget {
 // ------------------------------------------------------------------ profil (10)
 
 class WideProfile extends ConsumerWidget {
-  const WideProfile({super.key});
+  const WideProfile({super.key, this.view, this.onPrimary});
+
+  /// Profil d'une autre personne ; nul : le mien.
+  final SocialProfile? view;
+  final VoidCallback? onPrimary;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (view != null) return _other(context, ref, view!, onPrimary);
     final a = ref.watch(authProvider.select((x) => x.current));
     if (a == null) {
       return WidePage(title: 'Mon profil', children: [_note(context, 'Connectez-vous pour voir votre profil.'), const SizedBox(height: 12), Align(alignment: Alignment.centerLeft, child: _button(context, 'Se connecter', () => gOpen(context, '11')))]);
@@ -429,7 +443,7 @@ class WideProfile extends ConsumerWidget {
         ]),
       ],
       const SizedBox(height: 22),
-      _card(child: LayoutBuilder(builder: (context, c) => MyProfileCard(width: c.maxWidth))),
+      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFFEEE9F4), borderRadius: BorderRadius.circular(24)), child: LayoutBuilder(builder: (context, c) => MyProfileCard(width: c.maxWidth))),
     ]);
     return WidePage(
       title: 'Mon profil',
@@ -440,6 +454,76 @@ class WideProfile extends ConsumerWidget {
       ],
     );
   }
+}
+
+// ------------------------------------------------------------------ profil d'une autre personne
+
+Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback? onPrimary) {
+  final me = Backend.userId ?? '';
+  final products = [for (final x in ref.watch(allProductsProvider)) if (x.sellerId == p.id && p.id != me) x];
+  Widget stat(String value, String label) => Expanded(child: Column(children: [Text(value, style: _st(context, 18, w: FontWeight.w800)), Text(label, style: _st(context, 11.5, color: _grey))]));
+  final identity = _card(
+    child: Column(children: [
+      CircleAvatar(
+        radius: 56,
+        backgroundColor: const Color(0xFFEDE9F6),
+        foregroundImage: p.avatarUrl.isEmpty ? null : NetworkImage(p.avatarUrl),
+        child: Text(p.name.isEmpty ? '?' : p.name.characters.first.toUpperCase(), style: _st(context, 30, w: FontWeight.w800, color: _grey)),
+      ),
+      const SizedBox(height: 12),
+      Text(p.name, textAlign: TextAlign.center, style: _st(context, 20, w: FontWeight.w800)),
+      Text(profileSubtitle(p), textAlign: TextAlign.center, style: _st(context, 12.5, color: _grey)),
+      if (p.bio.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(p.bio.trim(), textAlign: TextAlign.center, style: _st(context, 13))),
+      const SizedBox(height: 14),
+      Row(children: [stat('${p.postsCount}', 'Publications'), stat('${p.followersCount}', 'Abonnés'), stat('${p.followingCount}', 'Suivis')]),
+      const SizedBox(height: 14),
+      Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
+        _button(context, 'Écrire', () => onPrimary?.call(), icon: Icons.chat_bubble_outline),
+        _button(context, 'Partager', () => shareProfile(context, id: p.id, name: p.name, department: p.department, institution: p.institution), icon: Icons.ios_share_rounded, dark: false),
+        _button(context, 'Portfolio', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PortfolioPage(userId: p.id, ownerName: p.name))), icon: Icons.work_outline, dark: false),
+        if (p.role == 'student') _button(context, 'Talent Passport', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TalentPassportPage(userId: p.id, ownerName: p.name))), icon: Icons.verified_outlined, dark: false),
+      ]),
+      const SizedBox(height: 12),
+      SizedBox(height: 40, child: ProfileLinkIcons(userId: p.id)),
+    ]),
+  );
+  final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text('Photos et vidéos phares', style: _st(context, 16, w: FontWeight.w800)),
+    const SizedBox(height: 10),
+    Row(children: [
+      for (var i = 0; i < 3; i++) ...[
+        if (i > 0) const SizedBox(width: 14),
+        Expanded(child: AspectRatio(aspectRatio: 0.7, child: FeaturedVideo(slot: i, userId: p.id))),
+      ],
+    ]),
+    if (p.skills.trim().isNotEmpty) ...[
+      _section(context, 'Compétences'),
+      Wrap(spacing: 8, runSpacing: 8, children: [for (final s in p.skills.split(RegExp(r'[,;\n]'))) if (s.trim().isNotEmpty) Chip(label: Text(s.trim(), style: _st(context, 12, w: FontWeight.w600)))]),
+    ],
+    if (products.isNotEmpty) ...[
+      _section(context, 'Ses annonces'),
+      TileGrid(minTile: 210, children: [
+        for (final x in products)
+          _card(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(x.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(context, 13.5, w: FontWeight.w700)),
+              Text(mFcfa(x.price), style: _st(context, 12.5, color: _grey)),
+              if (x.id != null) TextButton(onPressed: () => context.push('/marche/produit/${x.id}'), child: const Text('Voir le produit')),
+            ]),
+          ),
+      ]),
+    ],
+  ]);
+  return WidePage(
+    title: p.role == 'student' ? 'Profil étudiant' : 'Profil',
+    children: [
+      if (Navigator.of(context).canPop()) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back), label: const Text('Retour'))),
+      if (MediaQuery.of(context).size.width >= 1100)
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 340, child: identity), const SizedBox(width: 22), Expanded(child: content)])
+      else ...[identity, const SizedBox(height: 22), content],
+    ],
+  );
 }
 
 // ------------------------------------------------------------------ messages (52), réseau social (244), Kéla (231)

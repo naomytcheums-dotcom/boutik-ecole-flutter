@@ -137,9 +137,14 @@ class CompanyHomeScreen extends ConsumerWidget {
     // Un membre d'équipe (vue partagée) consulte les offres de l'organisation depuis son espace : lecture ouverte par le serveur (20261118000100).
     final viaTeam = shared;
     final open99 = canOpen(account, '99') && !shared;
+    final large = MediaQuery.of(context).size.width >= 1100;
     return Scaffold(
       backgroundColor: const Color(0xFFF7F4FA),
       body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1300),
         child: Stack(children: [
           d.when(
             loading: () => ListView(padding: const EdgeInsets.fromLTRB(11, 12, 11, 130), children: [_header(context, ref, 'Mon organisation'), const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))]),
@@ -200,18 +205,14 @@ class CompanyHomeScreen extends ConsumerWidget {
               ),
               if (!roleCanPayHome(myRole)) Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 10), child: Text('Seuls le propriétaire, les administrateurs et la finance de l’organisation peuvent changer de forfait.', style: mst(12, c: kGrey))),
               if (shared) Padding(padding: const EdgeInsets.fromLTRB(8, 0, 8, 10), child: Text('Les candidatures et statistiques des offres se consultent depuis les cases Offres actives, Candidatures et Recrutés (décisions réservées aux administrateurs). Les besoins, la publication et les concours se gèrent depuis le compte du propriétaire.', style: mst(12, c: kGrey))),
-              Row(children: [
+              for (final rangee in _rangees([
                 _tile(context, Icons.assignment_outlined, '${n('needs_open')}', 'Besoins ouverts', open99 ? '/s/99' : null),
                 _tile(context, Icons.mark_email_unread_outlined, '${n('proposals_new')}', 'Propositions à traiter', open99 ? '/s/93' : null),
-              ]),
-              Row(children: [
                 _tile(context, Icons.work_outline, '${n('offers_active')}', 'Offres actives', (org || viaTeam) ? '/opportunites/mes' : null),
                 _tile(context, Icons.how_to_reg_outlined, '${n('applications_new')}', 'Candidatures reçues', (org || viaTeam) ? '/opportunites/mes' : null),
-              ]),
-              Row(children: [
                 _tile(context, Icons.emoji_events_outlined, '${n('contests_active')}', 'Concours actifs', org ? '/concours/mes' : null),
                 _tile(context, Icons.celebration_outlined, '${n('recruits')}', 'Recrutés', (org || viaTeam) ? '/opportunites/mes' : null),
-              ]),
+              ], large ? 6 : 2)) Row(children: rangee),
               Padding(padding: const EdgeInsets.fromLTRB(5, 6, 5, 0), child: mButton('Équipe de l’organisation · ${n('members')} personne${n('members') > 1 ? 's' : ''}', () => context.push('/entreprise/equipe'), dark: false, icon: Icons.groups_2_outlined)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(5, 8, 5, 0),
@@ -249,12 +250,17 @@ class CompanyHomeScreen extends ConsumerWidget {
               ),
             ]);
           }),
-          const Positioned(left: 0, right: 0, bottom: 14, child: Center(child: MateNavPill())),
+          // sur ordinateur, la barre latérale remplace ce menu
+          if (!large) const Positioned(left: 0, right: 0, bottom: 14, child: Center(child: MateNavPill())),
         ]),
+          ),
+        ),
       ),
     );
   }
 }
+
+List<List<Widget>> _rangees(List<Widget> tiles, int n) => [for (var i = 0; i < tiles.length; i += n) tiles.sublist(i, i + n > tiles.length ? tiles.length : i + n)];
 
 /// Forfaits proposés (prix et quotas fixés par l'administrateur) et demande de forfait.
 Future<void> showCompanyPlans(BuildContext context, WidgetRef ref) => showModalBottomSheet<void>(

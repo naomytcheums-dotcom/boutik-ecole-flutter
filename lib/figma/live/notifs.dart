@@ -574,9 +574,14 @@ Widget _row(BuildContext context, WidgetRef ref, NotificationItem n) => InkWell(
     );
 
 /// Liste réelle des notifications, dessinée dans le style de l'écran 50.
-Widget notificationsPanel() => gP(
-      24, 196, 342, 540,
-      Consumer(builder: (context, ref, _) {
+Widget notificationsPanel() => gP(24, 196, 342, 540, const NotificationsList(), show: !demoContent); // hors connexion (aperçu, tests) : les lignes d'exemple de la maquette restent affichées
+
+/// Liste réelle des notifications (téléphone et ordinateur).
+class NotificationsList extends StatelessWidget {
+  const NotificationsList({super.key});
+
+  @override
+  Widget build(BuildContext context) => Consumer(builder: (context, ref, _) {
         final f = ref.watch(notifFilterProvider);
         final all = ref.watch(notifsProvider);
         final items = [for (final n in all) if (_inGroup(n, f)) n];
@@ -594,9 +599,8 @@ Widget notificationsPanel() => gP(
           separatorBuilder: (_, _) => const Divider(height: 1, indent: 64, color: Color(0xFFF2EFF6)),
           itemBuilder: (context, i) => _row(context, ref, items[i]),
         );
-      }),
-      show: !demoContent, // hors connexion (aperçu, tests) : les lignes d'exemple de la maquette restent affichées
-    );
+      });
+}
 
 /// « Tout lire » : visible seulement quand il reste des notifications non lues.
 Widget markAllReadLink() => gP(

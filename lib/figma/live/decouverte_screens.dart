@@ -1,3 +1,4 @@
+import 'responsive.dart' show tabletFrom;
 import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
@@ -101,6 +102,16 @@ final recentSearchesProvider = NotifierProvider<RecentSearches, List<String>>(Re
 // ------------------------------------------------------------------ cadre commun
 
 /// Page de découverte : fond du site, retour, titre, contenu. [search] ajoute la loupe vers l'écran de recherche.
+/// Sur tablette et ordinateur, les pages de découverte (listes et grilles) prennent toute la largeur, jusqu'à 1500 px.
+class _Frame extends StatelessWidget {
+  const _Frame({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => MediaQuery.of(context).size.width >= tabletFrom
+      ? Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1500), child: child))
+      : TpFrame(child: child);
+}
+
 class DiscoPage extends StatelessWidget {
   const DiscoPage({super.key, required this.title, required this.child, this.search = true});
   final String title;
@@ -114,7 +125,7 @@ class DiscoPage extends StatelessWidget {
         body: DecoratedBox(
           decoration: tpBackground,
           child: SafeArea(
-            child: TpFrame(
+            child: _Frame(
               child: Column(children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),

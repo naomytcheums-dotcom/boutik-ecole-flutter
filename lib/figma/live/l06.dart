@@ -1,3 +1,4 @@
+import 'desktop_pages.dart' show WidePage, wideButton, wideCard, wideStyle;
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +30,87 @@ const _figmaImages = {
 List<Widget> liveCart(BuildContext context, WidgetRef ref) => [
       Positioned.fill(child: Consumer(builder: (context, ref, _) => _Cart(ref: ref))),
     ];
+
+/// Panier sur tablette et ordinateur : les lignes à gauche, le récapitulatif à droite. Mêmes quantités, mêmes totaux, même commande.
+class WideCart extends ConsumerWidget {
+  const WideCart({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lines = ref.watch(cartProvider);
+    final t = ref.watch(totalsProvider);
+    final cart = ref.read(cartProvider.notifier);
+    final helper = _Cart(ref: ref);
+    Widget row(int i, CartLine l) {
+      final img = l.image.startsWith('assets/') ? l.image : neutralProductImage;
+      final stock = l.packId == null ? _Cart._knownStock(l) : null;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: wideCard(
+          child: Row(children: [
+            ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(img, width: 96, height: 96, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 96, height: 96, child: ColoredBox(color: Color(0xFFF1EEFB))))),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(l.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: wideStyle(context, 15, w: FontWeight.w700)),
+                Text((l.variant ?? '').isNotEmpty ? l.variant! : l.department, maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 12, color: _grey)),
+                const SizedBox(height: 6),
+                Text(fcfa(l.price * l.qty), style: wideStyle(context, 14, w: FontWeight.w700, color: _violet)),
+                if (stock != null) Text(_Cart._stockLabel(stock, l.qty), style: wideStyle(context, 11.5, color: stock <= 5 ? const Color(0xFFE5484D) : _grey)),
+              ]),
+            ),
+            IconButton(tooltip: 'Diminuer la quantité', onPressed: () => cart.setQty(i, l.qty - 1), icon: const Icon(Icons.remove_circle_outline)),
+            Text('${l.qty}', style: wideStyle(context, 14, w: FontWeight.w700)),
+            IconButton(tooltip: 'Augmenter la quantité', onPressed: () => helper._more(context, cart, i, l), icon: const Icon(Icons.add_circle_outline)),
+            IconButton(
+              tooltip: 'Retirer du panier',
+              onPressed: () {
+                cart.remove(i);
+                gToast(context, '« ${l.title} » retiré du panier');
+              },
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ]),
+        ),
+      );
+    }
+
+    Widget total(String label, String value, {bool strong = false}) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(children: [
+            Expanded(child: Text(label, style: wideStyle(context, strong ? 16 : 13, w: strong ? FontWeight.w800 : FontWeight.w500, color: strong ? _ink : _grey))),
+            Text(value, style: wideStyle(context, strong ? 16 : 13, w: FontWeight.w700, color: strong ? _ink : _violet)),
+          ]),
+        );
+    final items = Column(children: [
+      if (lines.isEmpty) wideCard(child: Text('Votre panier est vide', style: wideStyle(context, 14, color: _grey))),
+      for (var i = 0; i < lines.length; i++) row(i, lines[i]),
+    ]);
+    final summary = wideCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        total(t.discount > 0 ? 'Sous-total après promo' : 'Sous-total', fcfa(t.subtotal)),
+        total('Livraison', t.feePending ? 'Selon l’adresse' : (t.fee == 0 ? 'Gratuit' : fcfa(t.fee))),
+        const Divider(),
+        total('Total', fcfa(t.total), strong: true),
+        const SizedBox(height: 12),
+        wideButton(context, 'Passer la commande', () async {
+          if (lines.isEmpty) return gToast(context, 'Ajoutez un article pour commander');
+          if (!await requireLogin(context, ref, 'passer votre commande') || !context.mounted) return;
+          gOpen(context, '07');
+        }),
+        if (lines.isNotEmpty) ...[const SizedBox(height: 10), const Center(child: MarcheLink('Par boutique · code promo', '/marche/panier'))],
+      ]),
+    );
+    final wide = MediaQuery.of(context).size.width >= 1100;
+    return WidePage(
+      title: 'Mon panier',
+      children: [
+        if (wide) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: items), const SizedBox(width: 22), SizedBox(width: 360, child: summary)])
+        else ...[items, const SizedBox(height: 8), summary],
+      ],
+    );
+  }
+}
 
 class _Cart extends StatelessWidget {
   const _Cart({required this.ref});

@@ -85,6 +85,43 @@ class OrdersListView extends ConsumerWidget {
   }
 }
 
+/// Commandes en cartes (tablette et ordinateur) : mêmes filtres et mêmes messages que la liste du téléphone.
+class OrderCards extends ConsumerWidget {
+  const OrderCards({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    Widget note(String t, {VoidCallback? onTap}) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: gText(t, 14, const Color(0xFF57545F), lh: 21, wrap: true)),
+        );
+    final all = ref.watch(ordersAllProvider);
+    if (Backend.ready && all.isEmpty && !ref.watch(ordersLoadedProvider)) {
+      final failed = ref.watch(ordersFailedProvider);
+      return note(failed ? 'Vos commandes ne peuvent pas être chargées pour le moment. Vérifiez votre connexion puis touchez ici pour réessayer.' : 'Chargement de vos commandes…', onTap: failed ? () => ref.read(ordersProvider.notifier).refresh() : null);
+    }
+    final list = filterOrders(all, query: ref.watch(ordersQueryProvider), filter: ref.watch(ordersFilterProvider), sort: ref.watch(ordersSortProvider));
+    if (list.isEmpty) return note(all.isEmpty ? 'Vous n’avez pas encore de commande. Vos achats apparaîtront ici, avec leur suivi.' : 'Aucune commande ne correspond à votre recherche.');
+    return LayoutBuilder(builder: (context, c) {
+      final n = (c.maxWidth / 420).floor().clamp(1, 3);
+      final w = (c.maxWidth - 14 * (n - 1)) / n;
+      return Wrap(spacing: 14, runSpacing: 14, children: [
+        for (final order in list)
+          Container(
+            width: w,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFECE8F2))),
+            child: _OrderRow(order, onTap: () {
+              ref.read(selectedOrderIdProvider.notifier).set(order.id);
+              gOpen(context, '09');
+            }),
+          ),
+      ]);
+    });
+  }
+}
+
 class _OrderRow extends StatelessWidget {
   const _OrderRow(this.o, {required this.onTap});
   final Order o;

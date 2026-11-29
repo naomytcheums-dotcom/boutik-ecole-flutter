@@ -9,6 +9,8 @@ import '../nav.dart';
 import 'auth.dart';
 import 'backend.dart';
 import 'seller.dart';
+import 'seller_new_product.dart';
+import 'offer_types.dart' show offerTypeOfCategory;
 import 'seller_live.dart' show sellerShopProvider;
 import 'store.dart';
 
@@ -95,6 +97,9 @@ Future<void> submitCurrentListing(WidgetRef ref, BuildContext context) async {
   if (l.status == 'approved') return gToast(context, 'Cette annonce est déjà publiée.');
   if (l.status == 'pending') return gToast(context, 'Cette annonce est déjà en validation.');
   if (!Backend.ready) return gToast(context, 'La publication nécessite la connexion au serveur.');
+  if (offerTypeOfCategory(l.category) == 'product' && (l.images.length < minListingPhotos || l.video.isEmpty)) {
+    return gAlert(context, 'Annonce incomplète', 'Pour publier, il faut au moins $minListingPhotos photos (${l.images.length} pour le moment) et une vidéo. Touchez « Modifier » pour les ajouter.');
+  }
   final err = await ref.read(listingsProvider.notifier).submit(l.title);
   if (!context.mounted) return;
   if (err != null) return gAlert(context, 'Annonce non soumise', err);
@@ -115,6 +120,7 @@ Future<void> editListingDialog(BuildContext context, WidgetRef ref) async {
   String? error;
   var busy = false;
   var images = [...l0.images];
+  var hasVideo = l0.video.isNotEmpty;
   var gone = false;
   const st = TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 13.5, color: _ink, textBaseline: TextBaseline.alphabetic);
   InputDecoration deco(String h) => InputDecoration(hintText: h, hintStyle: st.copyWith(color: const Color(0xFF57545F)), isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)));
@@ -149,6 +155,21 @@ Future<void> editListingDialog(BuildContext context, WidgetRef ref) async {
           } catch (_) {
             set(() => error = 'Impossible d’ajouter cette photo.');
           }
+        }
+
+        Future<void> addVideo() async {
+          set(() {
+            busy = true;
+            error = null;
+          });
+          final r = await pickListingVideo();
+          var err = r.error;
+          if (r.video != null) err = await uploadListingVideo(l0.id, r.video!);
+          if (r.video != null && err == null) hasVideo = true;
+          set(() {
+            busy = false;
+            error = err;
+          });
         }
 
         Future<void> save() async {
@@ -251,6 +272,9 @@ Future<void> editListingDialog(BuildContext context, WidgetRef ref) async {
                     child: Container(width: 72, height: 72, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(12)), child: Text('+', style: st.copyWith(fontSize: 26, color: const Color(0xFF5A3FE0)))),
                   ),
                 ]),
+                const SizedBox(height: 12),
+                Text(hasVideo ? 'Vidéo : ajoutée' : 'Vidéo : aucune', style: st.copyWith(fontWeight: FontWeight.w600)),
+                TextButton.icon(onPressed: busy ? null : addVideo, icon: const Icon(Icons.videocam_outlined, size: 18), label: Text(hasVideo ? 'Remplacer la vidéo (3 min max.)' : 'Ajouter la vidéo (3 min max.)', style: st.copyWith(color: const Color(0xFF5A3FE0)))),
                 if (error != null) ...[const SizedBox(height: 10), Text(error!, style: st.copyWith(color: const Color(0xFFD64545), fontSize: 12.5, fontWeight: FontWeight.w600))],
                 const SizedBox(height: 10),
                 GestureDetector(onTap: busy ? null : remove, child: Text('Supprimer l’annonce', style: st.copyWith(color: const Color(0xFFD64545), fontSize: 12.5, fontWeight: FontWeight.w600))),

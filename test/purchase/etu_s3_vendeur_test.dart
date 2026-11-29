@@ -39,11 +39,13 @@ void main() {
       final c = ProviderContainer();
       addTearDown(c.dispose);
       await _pump(tester, const G_58(), c);
-      expect(find.text('Ex. 5 000'), findsOneWidget, reason: 'champ de prix saisissable');
-      expect(find.text('Ex. 10'), findsOneWidget, reason: 'champ de stock vide, valeur obligatoire');
+      expect(find.text('Prix (FCFA) *'), findsOneWidget, reason: 'champ de prix saisissable');
+      expect(find.text('Quantité en stock *'), findsOneWidget, reason: 'champ de stock vide, valeur obligatoire');
       expect(find.text('25 000'), findsNothing);
       expect(find.text('15'), findsNothing);
-      await tester.enterText(find.byType(TextField).at(1), '7500');
+      final prix = find.byType(TextField).at(1);
+      expect(tester.widget<TextField>(prix).controller!.text, isEmpty);
+      await tester.enterText(prix, '7500');
       expect(c.read(formProvider)['np_price'], '7500', reason: 'la valeur saisie est la valeur retenue');
     });
 

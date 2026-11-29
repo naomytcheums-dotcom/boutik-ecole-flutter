@@ -563,11 +563,18 @@ class Backend {
 
   /// URL publique d'une photo d'annonce (le stockage `listing-images` est en lecture publique, écriture réservée au propriétaire).
   static String listingImageUrl(String path) {
+    if (path.startsWith('http')) return path;
     try {
       return _c?.storage.from('listing-images').getPublicUrl(path) ?? '';
     } catch (_) {
       return '';
     }
+  }
+
+  /// Chemin dans le compartiment [bucket] d'une valeur qui est soit déjà un chemin, soit son adresse publique.
+  static String storagePathOf(String bucket, String value) {
+    final i = value.indexOf('/$bucket/');
+    return value.startsWith('http') && i >= 0 ? Uri.decodeComponent(value.substring(i + bucket.length + 2)) : value;
   }
 
   static Future<({String? error, List<String> images})> addListingImage(String listingId, List<String> current, Uint8List bytes, String name, String mime) async {
@@ -585,7 +592,8 @@ class Backend {
       if (m.contains('413') || m.contains('too large')) return (error: 'Photo trop lourde (5 Mo maximum).', images: current);
       return (error: 'Envoi de la photo impossible.', images: current);
     }
-    final next = [...current, path];
+    // le serveur n'accepte que des adresses complètes du stockage de l'application
+    final next = [for (final p in current) listingImageUrl(p), c.storage.from('listing-images').getPublicUrl(path)];
     final err = await updateListing(listingId, {'images': next});
     if (err != null) {
       try {
@@ -599,11 +607,11 @@ class Backend {
   static Future<({String? error, List<String> images})> removeListingImage(String listingId, List<String> current, String path) async {
     final c = _c;
     if (c == null) return (error: 'Connexion requise.', images: current);
-    final next = [for (final p in current) if (p != path) p];
+    final next = [for (final p in current) if (p != path) listingImageUrl(p)];
     final err = await updateListing(listingId, {'images': next});
     if (err != null) return (error: err, images: current);
     try {
-      await c.storage.from('listing-images').remove([path]);
+      await c.storage.from('listing-images').remove([storagePathOf('listing-images', path)]);
     } catch (_) {}
     return (error: null, images: next);
   }

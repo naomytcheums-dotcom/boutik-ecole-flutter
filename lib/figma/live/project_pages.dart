@@ -11,6 +11,8 @@ import 'l9_common.dart';
 import 'l9_projets.dart' show ProjectTeamPage;
 import 'talent_pages.dart' show SkillCatalog;
 import 'tp_ui.dart';
+import 'form_options.dart' show studyFields;
+import 'seller_new_product.dart' show VideoPreview, pickListingVideo;
 
 /// Projets et innovations : fiche complète, NON préremplie, brouillon enregistrable, modification, publication (envoi à l'établissement)
 /// quand les conditions sont remplies. Les contrôles de publication sont refaits côté serveur (`project_save_full`).
@@ -202,7 +204,15 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
   Future<void> _addMedia(String type) async {
     if (type == 'image' && media.where((m) => m['type'] == 'image').length >= 5) return gToast(context, '5 images au maximum.');
     if (type == 'video' && media.any((m) => m['type'] == 'video')) return gToast(context, 'Une seule vidéo : retirez l’actuelle pour la remplacer.');
-    final f = await tpPickFile(context, images: type == 'image', videos: type == 'video', maxMb: 50);
+    PickedFile? f;
+    if (type == 'video') {
+      final r = await pickListingVideo(maxBytes: 50 * 1024 * 1024, allowMov: true);
+      if (!mounted) return;
+      if (r.error != null) return gToast(context, r.error!);
+      if (r.video != null) f = PickedFile(r.video!.name, r.video!.bytes, r.video!.mime);
+    } else {
+      f = await tpPickFile(context, images: true, maxMb: 50);
+    }
     if (f == null || !mounted) return;
     setState(() => uploading = true);
     final p = await tpUpload(context, 'project-media', 'projects', f);
@@ -311,13 +321,14 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
       TpChoice('Type', projectKinds, kind, (v) => setState(() => kind = v), required: true),
       TpField('Titre', title, required: true, maxLength: 120),
       TpSelect('Domaine', domain, domains, (v) => setState(() => domain = v), required: true, customLabel: 'Autre domaine (saisir)'),
-      TpField('Département ou filière', department, maxLength: 120),
-      TpField('Description', summary, lines: 4, required: true, maxLength: 4000),
-      TpField('Problème résolu', problem, lines: 3, required: true, maxLength: 2000),
-      TpField('Solution proposée', solution, lines: 3, required: true, maxLength: 2000),
-      TpChoice('État d’avancement', projectProgress, progress, (v) => setState(() => progress = v), required: true),
-      TpField('Étapes réalisées (une par ligne)', doneSteps, lines: 4, maxLength: 3000),
-      TpField('Objectifs', objectives, lines: 3, maxLength: 2000),
+      TpSelect('Filière', department.text.isEmpty ? 'Choisir' : department.text, studyFields, (v) => setState(() => department.text = v), customLabel: 'Autre filière (saisir)'),
+      TpField(kind == 'innovation' ? 'Description de l’innovation' : 'Description du projet', summary, lines: 4, required: true, maxLength: 4000),
+      TpField(kind == 'innovation' ? 'Problème que l’innovation résout' : 'Besoin auquel le projet répond', problem, lines: 3, required: true, maxLength: 2000),
+      TpField(kind == 'innovation' ? 'Ce qui est nouveau par rapport à l’existant' : 'Solution proposée', solution, lines: 3, required: true, maxLength: 2000),
+      TpSelect(kind == 'innovation' ? 'Niveau de maturité' : 'État d’avancement', projectProgress[progress] ?? 'Choisir', projectProgress.values.toList(),
+          (v) => setState(() => progress = projectProgress.entries.firstWhere((e) => e.value == v).key), required: true, allowCustom: false),
+      if (kind != 'innovation') TpField('Étapes réalisées (une par ligne)', doneSteps, lines: 4, maxLength: 3000),
+      if (kind != 'innovation') TpField('Objectifs', objectives, lines: 3, maxLength: 2000),
       tpSection('Équipe', hint: 'Les étudiants invités depuis l’écran « Équipe » reçoivent une notification et apparaissent sur la fiche une fois qu’ils ont accepté. La liste ci-dessous est du texte libre : ces personnes ne sont ni notifiées ni liées à un compte.'),
       TpButton(id == null ? 'Inviter des étudiants (après le premier enregistrement)' : 'Inviter des étudiants', id == null ? null : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProjectTeamPage(projectId: id))), dark: false, compact: true, icon: Icons.group_add_outlined),
       const SizedBox(height: 12),
@@ -331,7 +342,7 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
           Padding(padding: const EdgeInsets.only(top: 24, left: 4), child: IconButton(tooltip: 'Retirer ce membre', icon: const Icon(Icons.close_rounded, color: tpGrey), onPressed: () => setState(() => team.removeAt(i).dispose()))),
         ]),
       TpButton('Ajouter un membre', () => setState(() => team.add(_Member())), dark: false, compact: true, icon: Icons.person_add_alt_rounded),
-      tpSection('Images et vidéo', hint: '5 images (JPG, PNG, WebP) et 1 vidéo explicative (MP4, WebM, MOV), 50 Mo maximum chacune.'),
+      tpSection('Images et vidéo', hint: '5 images (JPG, PNG, WebP, 50 Mo max.) et 1 vidéo explicative de 3 minutes au maximum (MP4, WebM, MOV, 50 Mo max.).'),
       Wrap(spacing: 10, runSpacing: 10, children: [
         for (final m in media)
           Stack(clipBehavior: Clip.none, children: [
@@ -342,7 +353,7 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
               clipBehavior: Clip.antiAlias,
               child: m['type'] == 'image'
                   ? gNetImage(Backend.publicUrl('project-media', m['path']!), fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.image_outlined, color: tpViolet))
-                  : const Icon(Icons.play_circle_outline_rounded, color: tpViolet, size: 36),
+                  : VideoPreview(Backend.publicUrl('project-media', m['path']!), key: ValueKey(m['path'])),
             ),
             Positioned(right: -6, top: -6, child: GestureDetector(onTap: () => _removeMedia(m), child: Container(width: 26, height: 26, decoration: const BoxDecoration(color: tpInk, shape: BoxShape.circle), child: const Icon(Icons.close_rounded, size: 15, color: Colors.white)))),
           ]),
@@ -359,7 +370,7 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
       TpField('Lien de démonstration', demo, keyboard: TextInputType.url, maxLength: 500),
       TpField('Lien de la documentation', docs, keyboard: TextInputType.url, maxLength: 500),
       tpSection('Besoins'),
-      TpField('Besoin de financement (FCFA)', funding, keyboard: TextInputType.number, maxLength: 12, formatters: [FilteringTextInputFormatter.digitsOnly]),
+      if (kind != 'innovation') TpField('Besoin de financement (FCFA)', funding, keyboard: TextInputType.number, maxLength: 12, formatters: [FilteringTextInputFormatter.digitsOnly]),
       TpField('Accompagnement recherché (mentor, matériel, compétences…)', support, lines: 3, maxLength: 2000),
       tpSection('Propriété intellectuelle (facultatif)', hint: 'Auteurs, encadrant, licence et droits : ils apparaissent sur la fiche publique du projet.'),
       ...ipFormFields(ip, (v) => setState(() => ip.license = v == ip.license ? '' : v)),
@@ -393,7 +404,14 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
                   if (ok && context.mounted) Navigator.of(context).pop(true);
                 }, busy: busy)
               : Row(children: [
-              Expanded(child: TpButton('Enregistrer le brouillon', busy ? null : () => _save(publish: false), dark: false, busy: busy)),
+              Expanded(
+                  child: TpButton('Brouillon', busy
+                      ? null
+                      : () async {
+                          final ok = await _save(publish: false);
+                          // le brouillon enregistré se retrouve dans « Mes projets »
+                          if (ok && context.mounted) Navigator.of(context).pushReplacement(MaterialPageRoute<bool>(builder: (_) => const MyProjectsPage()));
+                        }, dark: false, busy: busy)),
               const SizedBox(width: 10),
               Expanded(
                   child: TpButton('Publier', busy

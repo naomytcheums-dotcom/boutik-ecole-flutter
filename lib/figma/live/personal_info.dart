@@ -113,7 +113,7 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
         TpCard(margin: const EdgeInsets.only(bottom: 4), child: Row(children: [const Icon(Icons.lock_outline, size: 18, color: tpGrey), const SizedBox(width: 10), Expanded(child: Text(a.email.isEmpty ? 'Aucune adresse enregistrée' : a.email, style: tpSt(14)))])),
         tpNote('L’adresse e-mail est celle de votre connexion : elle ne se modifie pas depuis cet écran.'),
         const SizedBox(height: 10),
-        TpField('Date de naissance (JJ/MM/AAAA)', _birth, keyboard: TextInputType.datetime, maxLength: 10, formatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9/.-]'))]),
+        TpDateField('Date de naissance', _birth, slash: true),
         const SizedBox(height: 6),
         TpButton('Enregistrer', _busy ? null : () => _save(a), busy: _busy),
         const SizedBox(height: 14),

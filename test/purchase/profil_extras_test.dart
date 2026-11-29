@@ -44,8 +44,8 @@ void main() {
     ]);
     expect(find.text('Stage, Mission · à partir du 15/01/2027'), findsOneWidget);
     expect(find.text('Libre le soir'), findsOneWidget);
-    expect(find.text('Français · Langue maternelle'), findsOneWidget);
-    expect(find.text('Anglais · Avancé'), findsOneWidget);
+    expect(find.text('🇫🇷 Français · Langue maternelle'), findsOneWidget);
+    expect(find.text('🇬🇧 Anglais · Avancé'), findsOneWidget);
     expect(find.text('Modifier'), findsNothing);
     expect(find.text('Ajouter'), findsNothing);
   });

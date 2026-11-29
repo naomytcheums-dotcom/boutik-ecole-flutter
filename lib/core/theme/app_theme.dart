@@ -73,6 +73,7 @@ abstract final class AppTheme {
       onSurface: AppColors.ink,
     );
     return ThemeData(
+      switchTheme: const SwitchThemeData(overlayColor: WidgetStatePropertyAll(Color(0x00000000)), splashRadius: 0),
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: family,

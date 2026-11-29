@@ -10,6 +10,7 @@ import 'auth.dart';
 import 'access.dart' show roleKey;
 import 'dossier.dart' show isStudentDossier;
 import 'profile_extras.dart';
+import 'lists.dart';
 import 'backend.dart';
 import 'profile_data.dart';
 import 'tp_ui.dart';
@@ -581,6 +582,8 @@ class _PortfolioFormPageState extends ConsumerState<PortfolioFormPage> {
     super.dispose();
   }
 
+  String field = '';
+
   Future<void> _pick() async {
     final f = await tpPickFile(context, images: kind != 'video', videos: kind == 'video' || kind == 'realisation', maxMb: 50);
     if (f != null && mounted) setState(() => file = f);
@@ -627,18 +630,24 @@ class _PortfolioFormPageState extends ConsumerState<PortfolioFormPage> {
         TpChoice('Type', portfolioKinds, kind, (v) => setState(() {
               kind = v;
               file = null;
-            }), required: true),
-        TpField('Titre', title, required: true, maxLength: 120),
-        TpField('Catégorie', category, maxLength: 80),
-        TpField('Date', date, maxLength: 40),
-        TpField('Description (contexte, rôle, résultats)', desc, lines: 4, maxLength: 2000),
-        TpField(kind == 'link' ? 'Lien externe' : 'Lien externe (facultatif)', url, keyboard: TextInputType.url, required: kind == 'link', maxLength: 500),
+            }), required: true, oneLine: true),
+        // le fichier ou le lien vient tout de suite après le type : le formulaire change avec le choix
         if (media) ...[
-          Text(kind == 'video' ? 'Fichier vidéo (MP4, WebM, MOV — 50 Mo max.)' : 'Image ou capture (JPG, PNG, WebP — 50 Mo max.)', style: tpSt(12.5, w: FontWeight.w600)),
+          Text(kind == 'video' ? 'Fichier vidéo (MP4, WebM, MOV — 50 Mo max.)' : (kind == 'image' ? 'Image (JPG, PNG, WebP — 50 Mo max.)' : 'Image ou capture (JPG, PNG, WebP — 50 Mo max.)'), style: tpSt(12.5, w: FontWeight.w600)),
           const SizedBox(height: 6),
-          TpButton(file != null ? file!.name : (oldPath != null ? 'Remplacer le fichier' : 'Choisir un fichier'), _pick, dark: false, icon: Icons.upload_file_rounded, compact: true),
+          TpButton(file != null ? file!.name : (oldPath != null ? 'Remplacer le fichier' : (kind == 'video' ? 'Choisir une vidéo' : 'Choisir un fichier')), _pick, dark: false, icon: kind == 'video' ? Icons.videocam_outlined : Icons.upload_file_rounded, compact: true),
           const SizedBox(height: 14),
         ],
+        if (kind == 'link') TpField('Lien externe', url, keyboard: TextInputType.url, required: true, maxLength: 500),
+        TpField('Titre', title, required: true, maxLength: 120),
+        TpSelect('Filière', field.isEmpty ? 'Choisir' : field, portfolioCategoriesByField.keys.toList(), (v) => setState(() {
+              field = v;
+              category.clear();
+            }), allowCustom: false),
+        TpSelect('Catégorie', category.text.isEmpty ? 'Choisir' : category.text, portfolioCategoriesByField[field] ?? [for (final l in portfolioCategoriesByField.values) ...l], (v) => setState(() => category.text = v), customLabel: 'Autre catégorie (saisir)'),
+        TpDateField('Date', date),
+        TpField('Description (contexte, rôle, résultats)', desc, lines: 4, maxLength: 2000),
+        if (kind != 'link') TpField('Lien externe (facultatif)', url, keyboard: TextInputType.url, maxLength: 500),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: featured,

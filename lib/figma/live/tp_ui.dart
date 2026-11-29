@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../gen.dart' show gToast;
 import '../gsound.dart' show GSound;
 import 'backend.dart';
+import 'date_pick.dart';
 import 'profile_data.dart' show mimeFromName, sizeLabel;
 
 /// Éléments d'interface communs aux pages « réelles » (talents, portfolio, projets, services) : fond de page, champs vides (jamais
@@ -275,6 +276,29 @@ class TpField extends StatelessWidget {
       );
 }
 
+/// Champ de date : le toucher ouvre le calendrier.
+class TpDateField extends StatelessWidget {
+  const TpDateField(this.label, this.c, {super.key, this.slash = false, this.required = false});
+  final String label;
+  final TextEditingController c;
+  final bool slash, required;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(required ? '$label *' : label, style: tpSt(12.5, w: FontWeight.w600)),
+          const SizedBox(height: 6),
+          TextField(
+            controller: c,
+            onTap: () => pickDateInto(context, c, slash: slash),
+            keyboardType: TextInputType.none,
+            style: tpSt(14),
+            decoration: _dec().copyWith(suffixIcon: IconButton(tooltip: 'Ouvrir le calendrier', icon: const Icon(Icons.calendar_month_rounded, color: tpViolet), onPressed: () => pickDateInto(context, c, slash: slash))),
+          ),
+        ]),
+      );
+}
+
 /// Champ à choix (fenêtre de sélection avec recherche et saisie libre pour étendre la liste).
 class TpSelect extends StatelessWidget {
   const TpSelect(this.label, this.value, this.options, this.onChanged, {super.key, this.required = false, this.allowCustom = true, this.customLabel = 'Autre (saisir)', this.enabled = true, this.emptyHint});
@@ -404,19 +428,22 @@ class _PickSheetState extends State<_PickSheet> {
 
 /// Pastilles à choix unique.
 class TpChoice extends StatelessWidget {
-  const TpChoice(this.label, this.options, this.value, this.onChanged, {super.key, this.required = false});
+  const TpChoice(this.label, this.options, this.value, this.onChanged, {super.key, this.required = false, this.oneLine = false});
   final String label;
   final Map<String, String> options; // clé → libellé
   final String value;
   final ValueChanged<String> onChanged;
-  final bool required;
+  final bool required, oneLine;
+  Widget _row(List<Widget> chips) => oneLine
+      ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [for (final c in chips) Padding(padding: const EdgeInsets.only(right: 8), child: c)]))
+      : Wrap(spacing: 8, runSpacing: 8, children: chips);
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(required ? '$label *' : label, style: tpSt(12.5, w: FontWeight.w600)),
           const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          _row([
             for (final e in options.entries)
               GestureDetector(
                 behavior: HitTestBehavior.opaque,

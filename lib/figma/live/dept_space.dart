@@ -873,8 +873,8 @@ class _PartnershipFormState extends ConsumerState<_PartnershipForm> {
               TpField('Interlocuteur', contact, maxLength: 120),
               TpField('E-mail', mail, keyboard: TextInputType.emailAddress, maxLength: 120),
               TpField('Téléphone', phone, keyboard: TextInputType.phone, maxLength: 30),
-              TpField('Début (AAAA-MM-JJ)', start, maxLength: 10),
-              TpField('Fin (AAAA-MM-JJ)', end, maxLength: 10),
+              TpDateField('Début', start),
+              TpDateField('Fin', end),
               TpField('Montant (FCFA)', amount, keyboard: TextInputType.number, maxLength: 10),
               TpField('Étudiants concernés', students, keyboard: TextInputType.number, maxLength: 6),
               TpField('Description', desc, lines: 3, maxLength: 2000),
@@ -1043,8 +1043,8 @@ class _ReportsState extends ConsumerState<DepartmentReportsScreen> {
                   report = null;
                 })),
             if (kind != 'synthese' && kind != 'competences' && kind != 'partenariats') ...[
-              TpField('Du (AAAA-MM-JJ, facultatif)', from, maxLength: 10),
-              TpField('Au (AAAA-MM-JJ, facultatif)', to, maxLength: 10),
+              TpDateField('Du (facultatif)', from),
+              TpDateField('Au (facultatif)', to),
             ],
             TpButton('Générer le rapport', () => generate(c), busy: busy, icon: Icons.description_outlined),
             if (error != null) tpNote(error!, c: tpRed),

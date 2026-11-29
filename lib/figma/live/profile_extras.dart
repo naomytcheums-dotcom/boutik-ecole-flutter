@@ -5,6 +5,9 @@ import '../gen.dart' show gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'backend.dart';
+import 'date_pick.dart';
+import 'lists.dart';
+import 'tp_ui.dart' show tpPick;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
 
@@ -36,56 +39,76 @@ class ProfileExtrasCard extends ConsumerWidget {
   Future<void> _editAvailability(BuildContext context, WidgetRef ref, Map<String, dynamic>? cur) async {
     final selected = {for (final k in (cur?['kinds'] as List? ?? const [])) '$k'};
     final note = TextEditingController(text: '${cur?['note'] ?? ''}');
-    final from = TextEditingController(text: cur?['available_from'] == null ? '' : '${cur!['available_from']}');
-    final ok = await showDialog<bool>(
+    var from = DateTime.tryParse('${cur?['available_from']}');
+    final ok = await showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      constraints: const BoxConstraints(maxWidth: 480),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (c) => StatefulBuilder(
-        builder: (c, setS) => AlertDialog(
-          title: Text('Mes disponibilités'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 8, children: [for (final e in availabilityKinds.entries) FilterChip(label: Text(e.value), selected: selected.contains(e.key), onSelected: (v) => setS(() => v ? selected.add(e.key) : selected.remove(e.key)))]),
-              const SizedBox(height: 10),
-              TextField(controller: from, keyboardType: TextInputType.datetime, decoration: const InputDecoration(labelText: 'Disponible à partir du', hintText: 'AAAA-MM-JJ')),
-              TextField(controller: note, maxLength: 300, maxLines: 2, decoration: const InputDecoration(labelText: 'Précisions (facultatif)', hintText: 'Libre le soir et le week-end')),
-            ]),
-          ),
-          actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Annuler')), TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Enregistrer'))],
-        ),
+        builder: (c, setS) {
+          final today = DateTime.now();
+          final first = from != null && from!.isBefore(today) ? from! : today;
+          return Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
+            child: SafeArea(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .9),
+                child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(18, 18, 18, 14), children: [
+                  Text('Mes disponibilités', style: mst(18, w: FontWeight.w800)),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(children: [
+                      for (final e in availabilityKinds.entries)
+                        Padding(padding: const EdgeInsets.only(right: 8), child: FilterChip(label: Text(e.value), selected: selected.contains(e.key), onSelected: (v) => setS(() => v ? selected.add(e.key) : selected.remove(e.key)))),
+                    ]),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Expanded(child: Text(from == null ? 'Disponible à partir du : choisissez un jour' : 'Disponible à partir du ${dateText(from!, slash: true)}', style: mst(13, w: FontWeight.w700))),
+                    if (from != null) TextButton(onPressed: () => setS(() => from = null), child: Text('Effacer')),
+                  ]),
+                  CalendarDatePicker(key: ValueKey(from == null), initialDate: from, firstDate: first, lastDate: DateTime(today.year + 3), onDateChanged: (d) => setS(() => from = d)),
+                  TextField(
+                    controller: note,
+                    maxLength: 300,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => Navigator.pop(c, true),
+                    decoration: InputDecoration(
+                      hintText: 'Précisions (facultatif)',
+                      counterText: '',
+                      filled: true,
+                      fillColor: const Color(0xFFF4F2F8),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
+                      suffixIcon: IconButton(tooltip: 'Enregistrer', icon: const Icon(Icons.send_rounded, color: Color(0xFF5A3FE0)), onPressed: () => Navigator.pop(c, true)),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          );
+        },
       ),
     );
-    final n = note.text, f = from.text.trim();
-    note.dispose();
-    from.dispose();
+    final n = note.text;
     if (ok != true || !context.mounted) return;
-    if (f.isNotEmpty && DateTime.tryParse(f) == null) return gToast(context, 'Date invalide : utilisez AAAA-MM-JJ.');
-    final r = await marcheCall('availability_save', {'p': {'kinds': selected.toList(), 'note': n, 'available_from': f}});
+    final r = await marcheCall('availability_save', {'p': {'kinds': selected.toList(), 'note': n, 'available_from': from == null ? '' : dateText(from!)}});
     if (!context.mounted) return;
     gToast(context, r.error != null ? Backend.userMessage('${r.error}') : 'Disponibilités enregistrées.');
     ref.invalidate(profileExtrasProvider);
   }
 
   Future<void> _addLanguage(BuildContext context, WidgetRef ref) async {
-    final name = TextEditingController();
-    var level = 'intermediate';
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, setS) => AlertDialog(
-          title: Text('Ajouter une langue'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, autofocus: true, decoration: const InputDecoration(labelText: 'Langue', hintText: 'Anglais')),
-            const SizedBox(height: 10),
-            MDropdown(label: 'Niveau', value: level, items: languageLevels, onChanged: (v) => setS(() => level = v)),
-          ]),
-          actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Annuler')), TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Ajouter'))],
-        ),
-      ),
-    );
-    final lang = name.text;
-    name.dispose();
-    if (ok != true || !context.mounted) return;
-    final r = await marcheCall('language_save', {'p_language': lang, 'p_level': level});
+    final picked = await tpPick(context, 'Choisir une langue', [for (final e in languagesWithFlags.entries) '${e.value}  ${e.key}'], allowCustom: false);
+    if (picked == null || !context.mounted) return;
+    final language = picked.substring(picked.indexOf('  ') + 2);
+    final level = await tpPick(context, 'Niveau en ${language.toLowerCase()}', languageLevels.values.toList(), allowCustom: false);
+    if (level == null || !context.mounted) return;
+    final key = languageLevels.entries.firstWhere((e) => e.value == level).key;
+    final r = await marcheCall('language_save', {'p_language': language, 'p_level': key});
     if (!context.mounted) return;
     gToast(context, r.error != null ? Backend.userMessage('${r.error}') : 'Langue enregistrée.');
     ref.invalidate(profileExtrasProvider);
@@ -130,7 +153,7 @@ class ProfileExtrasCard extends ConsumerWidget {
             Wrap(spacing: 8, runSpacing: 6, children: [
               for (final l in langs)
                 Chip(
-                  label: Text('${l['language']} · ${languageLevels['${l['level']}'] ?? l['level']}', style: mst(12, w: FontWeight.w600)),
+                  label: Text('${languagesWithFlags['${l['language']}'] ?? ''} ${l['language']} · ${languageLevels['${l['level']}'] ?? l['level']}', style: mst(12, w: FontWeight.w600)),
                   onDeleted: mine ? () => _removeLanguage(context, ref, '${l['language']}') : null,
                   deleteButtonTooltipMessage: 'Retirer',
                 ),

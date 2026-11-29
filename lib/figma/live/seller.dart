@@ -19,7 +19,7 @@ import 'seller_new_product.dart';
 // ------------------------------------------------------------------ annonces
 
 class Listing {
-  const Listing({required this.title, required this.category, required this.price, required this.stock, this.published = true, this.inReview = false, this.description = '', this.id = '', this.status = '', this.note = '', this.images = const [], this.department = '', this.platform = false, this.showcase = false, this.supervisor = '', this.sellerId, this.recycled = false, this.recycledKg});
+  const Listing({required this.title, required this.category, required this.price, required this.stock, this.published = true, this.inReview = false, this.description = '', this.id = '', this.status = '', this.note = '', this.images = const [], this.department = '', this.platform = false, this.showcase = false, this.supervisor = '', this.sellerId, this.recycled = false, this.recycledKg, this.video = ''});
   final String title, category, description, department;
 
   /// Identifiant du vendeur (colonne `seller_id`) ; nul pour un produit de la plateforme ou hors connexion.
@@ -31,6 +31,9 @@ class Listing {
   /// Déclaration « matériaux récupérés » (colonnes `recycled` et `recycled_kg`, poids par article) : alimente l'économie circulaire et les déchets valorisés.
   final bool recycled;
   final double? recycledKg;
+
+  /// Adresse de la vidéo de présentation (colonne `video_url`).
+  final String video;
   final int price, stock;
   final bool published, inReview;
 
@@ -70,6 +73,7 @@ class Listing {
       sellerId: r['seller_id']?.toString(),
       recycled: r['recycled'] == true,
       recycledKg: (r['recycled_kg'] as num?)?.toDouble(),
+      video: (r['video_url'] ?? '').toString(),
     );
   }
 
@@ -100,7 +104,8 @@ class Listing {
         sellerId: sellerId,
         supervisor: supervisor,
         recycled: recycled,
-        recycledKg: recycledKg);
+        recycledKg: recycledKg,
+        video: video);
 }
 
 class Listings extends Notifier<List<Listing>> {
@@ -594,12 +599,17 @@ Future<void> _submitListing(WidgetRef ref, BuildContext context, {required bool 
     return;
   }
   final photos = ref.read(newProductPhotosProvider);
-  if (publish && Backend.ready && photos.isEmpty) {
-    await gAlert(context, 'Ajoutez une photo', 'Une annonce sans photo ne peut pas être envoyée en validation. Touchez « Ajouter des photos », ou enregistrez un brouillon pour continuer plus tard.');
+  final video = ref.read(newProductVideoProvider);
+  if (publish && Backend.ready && photos.length < minListingPhotos) {
+    await gAlert(context, 'Ajoutez des photos', 'Il faut au moins $minListingPhotos photos pour publier (${photos.length} pour le moment). Vous pouvez aussi enregistrer un brouillon.');
+    return;
+  }
+  if (publish && Backend.ready && video == null) {
+    await gAlert(context, 'Ajoutez une vidéo', 'Une vidéo de 3 minutes au maximum est obligatoire pour publier. Vous pouvez aussi enregistrer un brouillon.');
     return;
   }
   ref.read(errorsProvider.notifier).clear();
-  final catShort = cat.toLowerCase().contains('maison') ? 'Maison' : (cat.toLowerCase().contains('mode') ? 'Mode' : (cat.toLowerCase().contains('tech') ? 'Tech' : (cat.toLowerCase().contains('art') ? 'Art' : (cat.toLowerCase().contains('alim') ? 'Alimentation' : cat))));
+  final catShort = cat == 'Maison et déco' ? 'Maison' : cat;
   final nouvelle = Listing(
     title: title,
     category: catShort,
@@ -610,8 +620,10 @@ Future<void> _submitListing(WidgetRef ref, BuildContext context, {required bool 
     description: f['np_desc'] ?? '',
     supervisor: (f['np_sup'] ?? '').trim(),
   );
+  // avec des médias, l'annonce naît en brouillon : le serveur n'accepte la validation qu'une fois les photos enregistrées
+  final hasMedia = photos.isNotEmpty || video != null;
   if (Backend.ready) {
-    final err = await ref.read(listingsProvider.notifier).create(nouvelle, submit: publish);
+    final err = await ref.read(listingsProvider.notifier).create(nouvelle, submit: publish && !hasMedia);
     if (err != null) {
       if (context.mounted) await gAlert(context, 'Annonce non enregistrée', err);
       return;
@@ -620,18 +632,30 @@ Future<void> _submitListing(WidgetRef ref, BuildContext context, {required bool 
     ref.read(listingsProvider.notifier).add(nouvelle);
   }
   var photosFailed = 0;
+  String? videoError, submitError;
   final created = ref.read(listingsProvider.notifier).lastCreated;
-  if (Backend.ready && photos.isNotEmpty && created != null && created.id.isNotEmpty) {
+  if (Backend.ready && hasMedia && created != null && created.id.isNotEmpty) {
     photosFailed = await uploadPickedPhotos(created.id, photos);
+    if (video != null) videoError = await uploadListingVideo(created.id, video);
+    if (publish && photosFailed == 0 && videoError == null) submitError = await Backend.setListingStatus(created.id, 'pending');
     await ref.read(listingsProvider.notifier).refresh();
   }
   resetNewProduct(ref);
-  ref.read(sellerFilterProvider.notifier).set(0);
+  // un brouillon se retrouve sous « Non publiés », une annonce envoyée sous « Tous »
+  ref.read(sellerFilterProvider.notifier).set(publish && photosFailed == 0 && videoError == null && submitError == null ? 0 : 2);
   ref.read(auditProvider.notifier).log(ref.read(profileAccountProvider).name, publish ? 'Annonce soumise' : 'Brouillon créé', title, 'Validations');
   if (!context.mounted) return;
-  gToast(context, photosFailed > 0
-      ? 'Annonce enregistrée, mais $photosFailed photo${photosFailed > 1 ? 's' : ''} n’a pas pu être envoyée : ajoutez-la depuis « Modifier ».'
-      : (publish ? 'Annonce envoyée en validation au département' : 'Brouillon enregistré'));
+  final problems = [
+    if (photosFailed > 0) '$photosFailed photo${photosFailed > 1 ? 's' : ''} non envoyée${photosFailed > 1 ? 's' : ''}',
+    ?videoError,
+    ?submitError,
+  ];
+  if (problems.isNotEmpty) {
+    await gAlert(context, 'Enregistrée en brouillon', '${problems.join(' · ')}. Ouvrez l’annonce dans « Non publiés » puis « Modifier » pour compléter.');
+    if (!context.mounted) return;
+  } else {
+    gToast(context, publish ? 'Annonce envoyée en validation' : 'Brouillon enregistré dans « Non publiés »');
+  }
   gOpen(context, '61');
 }
 

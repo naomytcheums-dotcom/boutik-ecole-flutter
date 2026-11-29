@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'date_pick.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1036,9 +1037,9 @@ class _PartnershipsState extends ConsumerState<PartnershipsPanel> {
                   const SizedBox(height: 6),
                   TextField(controller: domains, decoration: const InputDecoration(labelText: 'Domaines (séparés par des virgules, 8 au plus)', border: OutlineInputBorder())),
                   const SizedBox(height: 10),
-                  TextField(controller: starts, decoration: const InputDecoration(labelText: 'Début (AAAA-MM-JJ)', border: OutlineInputBorder())),
+                  TextField(controller: starts, onTap: () => pickDateInto(context, starts), decoration: const InputDecoration(suffixIcon: Icon(Icons.calendar_month_rounded), labelText: 'Début (AAAA-MM-JJ)', border: OutlineInputBorder())),
                   const SizedBox(height: 10),
-                  TextField(controller: ends, decoration: const InputDecoration(labelText: 'Fin (AAAA-MM-JJ)', border: OutlineInputBorder())),
+                  TextField(controller: ends, onTap: () => pickDateInto(context, ends), decoration: const InputDecoration(suffixIcon: Icon(Icons.calendar_month_rounded), labelText: 'Fin (AAAA-MM-JJ)', border: OutlineInputBorder())),
                   if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: _st(12, c: const Color(0xFFB3261E)))),
                 ]),
               ),

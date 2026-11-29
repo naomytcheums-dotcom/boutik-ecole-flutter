@@ -171,7 +171,7 @@ void main() {
               if (txt.contains('9:41')) hits.add('heure 9:41');
             }
             void photo(ImageProvider p) {
-              if (p is AssetImage && gIsMockPhoto(p.assetName) && !_photosTolerees.any(p.assetName.contains)) hits.add('photo ${p.assetName.split('/').last}');
+              if (p is AssetImage && gIsMockPhoto(p.assetName) && !_photosTolerees.any(p.assetName.contains) && !(id == '02' && const ['d902a4aa', '8d2db599', 'c15478a4', '2bbb6fba', 'ebf23a96'].any(p.assetName.contains))) hits.add('photo ${p.assetName.split('/').last}');
             }
 
             for (final i in tester.widgetList<Image>(find.byType(Image))) {

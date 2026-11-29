@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
+import '../live/tp_ui.dart' show TpRound;
 import '../live/marche/marche_widgets.dart' show MarcheLink;
 import '../nav.dart';
 import '../live/store.dart';
@@ -45,12 +46,13 @@ class G_61 extends ConsumerWidget {
       gP(331.5, 19.5, 28, 17, gImg('assets/figma/v/6a818f3296df50.svg')),
       gP(333.5, 21.5, 22, 13, gImg('assets/figma/v/270d9e714b8cbf.svg')),
       gP(355, 23, 8, 10, gImg('assets/figma/v/6ed615efa73f1c.svg')),
-      if (!demoContent) gP(214, 62, 152, 48, const MarcheLink('Gérer ma boutique', '/marche/ma-boutique')),
-      gP(24, 70, 153, 26, gText('Mon catalogue', 21, Color(0xFF111015), weight: 700)),
+      if (!demoContent) gP(214, 62, 152, 48, const MarcheLink('Ma boutique', '/marche/ma-boutique')),
+      gP(demoContent ? 24 : 66, 70, 153, 26, gText('Mon catalogue', 21, Color(0xFF111015), weight: 700)),
+      if (!demoContent) gP(12, 59, 48, 48, TpRound(icon: Icons.arrow_back, label: 'Retour', onTap: () => gBack(context))),
       gP(342.583, 79, 18.833, 6, gImg('assets/figma/v/6fe571ab77e960.svg')),
       gP(349, 72.583, 6, 18.833, gImg('assets/figma/v/87cbf4a9a18b64.svg')),
       gP(24, 120, 342, 48, GField(hint: 'Rechercher une annonce', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, onChanged: (v) { ref.read(sellerQueryProvider.notifier).set(v); })),
-      gP(40.5, 134.5, 19, 19, const SizedBox.expand(), tap: () => gTab(context, '19')),
+      if (demoContent) gP(40.5, 134.5, 19, 19, const SizedBox.expand(), tap: () => gTab(context, '19')),
       gP(39.875, 133.875, 18.667, 18.667, gImg('assets/figma/v/50f467eb8a9b46.svg')),
       gP(50.721, 144.721, 9.404, 9.404, gImg('assets/figma/v/18d279137d73d9.svg')),
       gP(338.583, 134.667, 11.542, 6, gImg('assets/figma/v/e35f2f0eee5049.svg')),

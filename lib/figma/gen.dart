@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart' hide Text;
 import 'i18n.dart' show Text;
 import 'package:flutter/services.dart';
+import 'live/date_pick.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'gsound.dart';
@@ -1137,6 +1138,10 @@ class _GFieldState extends State<GField> {
     }
   }
 
+  Future<void> _openCalendar() async {
+    if (await pickDateInto(context, c, slash: true)) widget.onChanged?.call(c.text);
+  }
+
   @override
   void dispose() {
     c.dispose();
@@ -1159,13 +1164,14 @@ class _GFieldState extends State<GField> {
       excludeFromSemantics: true, // le TextField porte déjà l'action et le libellé : pas de nœud tactile vide en plus
       onTap: f.requestFocus,
       child: Padding(
-        padding: EdgeInsets.only(left: widget.padL, right: widget.obscure ? 56 : 14, top: widget.multiline ? widget.padT : 0),
+        padding: EdgeInsets.only(left: widget.padL, right: widget.obscure || (widget.dateMask && Backend.ready) ? 56 : 14, top: widget.multiline ? widget.padT : 0),
         // Le champ occupe toute la hauteur du cadre (≥ 48 dp) : la zone tactile annoncée à TalkBack est celle du cadre entier.
         child: Align(
           alignment: Alignment.center,
           child: TextField(
             controller: c,
             focusNode: f,
+            onTap: widget.dateMask && Backend.ready ? _openCalendar : null,
             style: st,
             obscureText: hide,
             keyboardType: widget.numeric || widget.dateMask ? TextInputType.number : null,
@@ -1197,6 +1203,12 @@ class _GFieldState extends State<GField> {
         ),
       ),
     );
+    if (widget.dateMask && Backend.ready) {
+      return Stack(children: [
+        Positioned.fill(child: field),
+        Positioned(right: 4, top: 0, bottom: 0, width: 48, child: IconButton(tooltip: 'Ouvrir le calendrier', icon: const Icon(Icons.calendar_month_rounded, size: 20, color: Color(0xFF5A3FE0)), onPressed: _openCalendar)),
+      ]);
+    }
     if (!widget.obscure) return field;
     return Stack(children: [
       Positioned.fill(child: field),

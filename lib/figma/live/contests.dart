@@ -1,3 +1,4 @@
+import 'date_pick.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -275,10 +276,10 @@ Future<void> publishContestDialog(BuildContext context, WidgetRef ref) async {
           TextField(controller: ctl['reglement'], maxLines: 4, decoration: const InputDecoration(labelText: 'Règlement que les candidats acceptent (facultatif)')),
           TextField(controller: ctl['lieu'], decoration: const InputDecoration(labelText: 'Lieu ou « En ligne »')),
           TextField(controller: ctl['frais'], keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Frais d’inscription en FCFA (0 = gratuit ; réglés à l’organisateur)')),
-          TextField(controller: ctl['debut'], decoration: const InputDecoration(labelText: 'Début du concours (AAAA-MM-JJ, facultatif)')),
-          TextField(controller: ctl['fin'], decoration: const InputDecoration(labelText: 'Fin du concours (AAAA-MM-JJ, facultatif)')),
-          TextField(controller: ctl['inscriptions'], decoration: const InputDecoration(labelText: 'Clôture des inscriptions (AAAA-MM-JJ)')),
-          TextField(controller: ctl['depots'], decoration: const InputDecoration(labelText: 'Clôture des dépôts (AAAA-MM-JJ)')),
+          TextField(controller: ctl['debut'], onTap: () => pickDateInto(context, ctl['debut']!), decoration: const InputDecoration(labelText: 'Début du concours (AAAA-MM-JJ, facultatif)')),
+          TextField(controller: ctl['fin'], onTap: () => pickDateInto(context, ctl['fin']!), decoration: const InputDecoration(labelText: 'Fin du concours (AAAA-MM-JJ, facultatif)')),
+          TextField(controller: ctl['inscriptions'], onTap: () => pickDateInto(context, ctl['inscriptions']!), decoration: const InputDecoration(labelText: 'Clôture des inscriptions (AAAA-MM-JJ)')),
+          TextField(controller: ctl['depots'], onTap: () => pickDateInto(context, ctl['depots']!), decoration: const InputDecoration(labelText: 'Clôture des dépôts (AAAA-MM-JJ)')),
           TextField(controller: ctl['places'], keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Places (équipes)')),
           TextField(controller: ctl['dotation'], keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Dotation en FCFA (versée par l’organisateur)')),
         ]),

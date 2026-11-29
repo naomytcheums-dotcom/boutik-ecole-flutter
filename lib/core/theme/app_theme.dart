@@ -73,6 +73,8 @@ abstract final class AppTheme {
       onSurface: AppColors.ink,
     );
     return ThemeData(
+      bottomSheetTheme: const BottomSheetThemeData(constraints: BoxConstraints(maxWidth: 640)),
+      dialogTheme: const DialogThemeData(constraints: BoxConstraints(minWidth: 280, maxWidth: 560)),
       switchTheme: const SwitchThemeData(overlayColor: WidgetStatePropertyAll(Color(0x00000000)), splashRadius: 0),
       useMaterial3: true,
       colorScheme: scheme,

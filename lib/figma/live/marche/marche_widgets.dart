@@ -1,3 +1,4 @@
+import '../responsive.dart' show gridColumns;
 import '../../gdata.dart' show gNetImage;
 import 'dart:async';
 
@@ -86,7 +87,8 @@ class MarchePage extends StatelessWidget {
                 ]),
               ),
             ),
-            Expanded(child: child),
+            // contenu centré : au-delà de 1600 px les grilles ne s'étirent plus
+            Expanded(child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1600), child: child))),
           ]),
         ),
       );
@@ -183,7 +185,7 @@ class MarcheGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final cols = c.maxWidth >= 900 ? 5 : (c.maxWidth >= 600 ? 3 : 2);
+        final cols = gridColumns(c.maxWidth);
         return GridView.builder(
           shrinkWrap: shrink,
           physics: shrink ? const NeverScrollableScrollPhysics() : null,

@@ -1,3 +1,4 @@
+import 'responsive.dart' show SidebarScope;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -106,6 +107,7 @@ class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
 
   @override
   Widget build(BuildContext context) {
+    if (SidebarScope.of(context)) return widget.child;
     final mq = MediaQuery.of(context);
     final loggedIn = ref.watch(authProvider.select((a) => a.current != null));
     final active = loggedIn && SharedBottomMenu.eligible(_path) && mq.size.width < 700 && !KioskTerminal.active && mq.viewInsets.bottom == 0;

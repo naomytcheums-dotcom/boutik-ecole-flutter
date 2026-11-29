@@ -1,3 +1,4 @@
+import '../responsive.dart' show gridColumns;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -181,7 +182,7 @@ class _PagedCatalogState extends ConsumerState<PagedCatalog> {
     final status = _status();
     if (widget.scrollable) {
       return LayoutBuilder(builder: (context, c) {
-        final cols = c.maxWidth >= 900 ? 5 : (c.maxWidth >= 600 ? 3 : 2);
+        final cols = gridColumns(c.maxWidth);
         return CustomScrollView(controller: _scroll, slivers: [
           if (widget.header != null) SliverToBoxAdapter(child: widget.header),
           if (_items.isEmpty) SliverToBoxAdapter(child: status),

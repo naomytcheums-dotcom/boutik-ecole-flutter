@@ -11,6 +11,7 @@ import '../gen.dart' show gToast;
 import '../gsound.dart' show GSound;
 import 'backend.dart';
 import 'date_pick.dart';
+import 'responsive.dart';
 import 'profile_data.dart' show mimeFromName, sizeLabel;
 
 /// Éléments d'interface communs aux pages « réelles » (talents, portfolio, projets, services) : fond de page, champs vides (jamais
@@ -38,6 +39,10 @@ class TpFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
         if (!c.hasBoundedWidth || !c.hasBoundedHeight || c.maxWidth <= 0 || c.maxHeight <= 0) return child;
+        if (c.maxWidth >= tabletFrom) {
+          // tablette et ordinateur : pas d'agrandissement, le contenu prend une largeur confortable et centrée
+          return Align(alignment: Alignment.topCenter, child: SizedBox(width: math.min(c.maxWidth - 48, pageMaxWidth(c.maxWidth)), height: c.maxHeight, child: child));
+        }
         final w = math.min(c.maxWidth, 480.0) / 390;
         final s = w; // pleine largeur du téléphone, comme les autres écrans (jamais plus étroit)
         return Align(

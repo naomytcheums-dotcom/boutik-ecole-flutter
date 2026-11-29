@@ -1,3 +1,4 @@
+import 'package:boutik_ecole/figma/live/responsive.dart' show desktopFrom, sidebarWidth;
 import 'package:boutik_ecole/app.dart';
 import 'package:boutik_ecole/figma/g/g_03.dart';
 import 'package:boutik_ecole/figma/g/g_175.dart';
@@ -74,16 +75,21 @@ void main() {
       final scroll = find.byType(SingleChildScrollView);
       expect(tester.getSize(scroll).width, GScreen.maxColumn);
       expect(tester.getSize(scroll).height, size.height);
-      // la colonne est centrée
-      expect(tester.getCenter(scroll).dx, closeTo(size.width / 2, 0.5));
+      // à partir de 1024 px, la barre latérale prend la gauche ; la colonne est centrée dans la place restante
+      final side = size.width >= desktopFrom ? sidebarWidth(size.width) : 0.0;
+      expect(tester.getCenter(scroll).dx, closeTo(side + (size.width - side) / 2, 0.5));
       // aucun débordement : le contenu défile jusqu'au bout
       final st = tester.state<ScrollableState>(find.descendant(of: scroll, matching: find.byType(Scrollable)));
       st.position.jumpTo(st.position.maxScrollExtent);
       await tester.pumpAndSettle();
       // le menu du bas reste utilisable : le Réseau social ouvre 244
-      final s = GScreen.maxColumn / 390;
-      final left = (size.width - GScreen.maxColumn) / 2;
-      await tester.tapAt(Offset(left + 266 * s, size.height - (915 - 883) * s));
+      if (side == 0) {
+        final s = GScreen.maxColumn / 390;
+        final left = (size.width - GScreen.maxColumn) / 2;
+        await tester.tapAt(Offset(left + 266 * s, size.height - (915 - 883) * s));
+      } else {
+        await tester.tap(find.text('Réseau social'));
+      }
       await tester.pumpAndSettle();
       expect(r.state.uri.path, '/s/244');
     });

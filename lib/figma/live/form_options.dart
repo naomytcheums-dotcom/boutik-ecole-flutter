@@ -1,3 +1,4 @@
+import 'lists.dart' show iutFilieres;
 import 'package:flutter/material.dart' hide Text;
 
 import '../i18n.dart' show Text;
@@ -32,11 +33,7 @@ const companySectors = [
 ];
 
 /// Filières proposées, selon le domaine de l'annonce.
-const studyFields = [
-  'Informatique et numérique', 'Gestion et commerce', 'Comptabilité et finance', 'Communication et marketing', 'Génie civil et BTP',
-  'Génie électrique et énergie', 'Génie mécanique et industriel', 'Agronomie et agroalimentaire', 'Santé', 'Droit', 'Lettres et langues',
-  'Arts, design et audiovisuel', 'Sciences', 'Toutes les filières',
-];
+const studyFields = [...iutFilieres, 'Toutes les filières'];
 
 /// Compétences courantes proposées dans les offres.
 const commonSkills = [

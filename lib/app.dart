@@ -1,3 +1,4 @@
+import 'figma/live/responsive.dart';
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -214,7 +215,7 @@ class _BoutikEcoleAppState extends ConsumerState<BoutikEcoleApp> {
               highContrast: mq.highContrast || settings.highContrast || accContrast,
               disableAnimations: mq.disableAnimations || settings.reduceMotion || accMotion,
             ),
-            child: TestAccountBanner(child: SharedBottomMenu(router: _router, child: KioskTerminal.active ? KioskIdleGuard(child: child!) : child!)),
+            child: TestAccountBanner(child: ResponsiveShell(router: _router, child: SharedBottomMenu(router: _router, child: KioskTerminal.active ? KioskIdleGuard(child: child!) : child!))),
           ),
         ),
         );

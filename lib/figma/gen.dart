@@ -6,6 +6,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'i18n.dart' show Text;
 import 'package:flutter/services.dart';
 import 'live/date_pick.dart';
+import 'live/responsive.dart' show SidebarScope;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'gsound.dart';
@@ -521,7 +522,9 @@ class GScreen extends StatelessWidget {
     }
     final content = [for (var i = 0; i < children.length; i++) if (!band.contains(i) && !hidden.contains(i)) children[i]];
     final fixed = [for (var i = 0; i < children.length; i++) if (band.contains(i) && !swapped.contains(i)) children[i], ...extra];
-    final bandH = band.isEmpty ? 0.0 : (bandBottom - bandTop + 8) * s;
+    // barre latérale visible : le menu à cinq onglets du bas ferait double emploi (les barres d'actions restent)
+    final sansMenu = swapped.isNotEmpty && SidebarScope.of(context);
+    final bandH = band.isEmpty || sansMenu ? 0.0 : (bandBottom - bandTop + 8) * s;
     // Barre d'actions pleine largeur (Continuer, Passer…) : les boutons reposent directement sur le fond de l'écran. Le contenu qui
     // défile derrière est masqué par le même fond, aligné sur le dégradé de l'écran entier (aucun aplat visible).
     Decoration? backing;
@@ -543,7 +546,7 @@ class GScreen extends StatelessWidget {
       child: _PhoneBody(
         padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom + bandH + keyboard),
         content: layer(content, contentFrom, contentTo, clip: single ? Clip.none : Clip.hardEdge),
-        fixed: band.isEmpty ? null : (swapped.isEmpty ? layer(fixed, bandTop, bandBottom) : KeyedSubtree(key: gMenuKey, child: layer(fixed, bandTop, bandBottom))),
+        fixed: band.isEmpty || sansMenu ? null : (swapped.isEmpty ? layer(fixed, bandTop, bandBottom) : KeyedSubtree(key: gMenuKey, child: layer(fixed, bandTop, bandBottom))),
         bottom: pad.bottom,
         backing: backing,
         backingHeight: backingH,

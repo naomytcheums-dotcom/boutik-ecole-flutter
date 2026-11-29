@@ -32,6 +32,7 @@ void main() {
     final b = f.copy(need: 'coder');
     expect(b.productParams['p_terms'], containsAll(['code', 'développeur']));
     expect(b.active, isTrue);
-    expect(marcheFilieres.values, containsAll(['Génie électrique', 'Génie informatique', 'Génie civil', 'Agroalimentaire']));
+    expect(marcheFilieres.values, containsAll(['Génie Électrique & Informatique Industrielle', 'Génie Informatique', 'Génie Civil', 'Biotechnologie & Technologie Alimentaire']));
+    expect(marcheFilieres.length, 20); // « toutes » et les 19 filières de l’IUT
   });
 }

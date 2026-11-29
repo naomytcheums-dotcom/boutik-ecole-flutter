@@ -37,6 +37,7 @@ void main() {
   });
 
   test('au moins 10 catégories par filière, et des langues avec drapeau', () {
+    expect(portfolioCategoriesByField.keys, iutFilieres);
     for (final e in portfolioCategoriesByField.entries) {
       expect(e.value.length, greaterThanOrEqualTo(10), reason: e.key);
     }

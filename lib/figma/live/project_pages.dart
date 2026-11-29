@@ -11,10 +11,10 @@ import 'l9_common.dart';
 import 'l9_projets.dart' show ProjectTeamPage;
 import 'talent_pages.dart' show SkillCatalog;
 import 'tp_ui.dart';
-import 'form_options.dart' show studyFields;
+import 'lists.dart' show iutFilieres;
 import 'seller_new_product.dart' show VideoPreview, pickListingVideo;
 
-/// Projets et innovations : fiche complète, NON préremplie, brouillon enregistrable, modification, publication (envoi à l'établissement)
+/// Projets et innovations : fiche complète, NON préremplie, brouillon enregistrable, modification, publication (validation par l'administrateur)
 /// quand les conditions sont remplies. Les contrôles de publication sont refaits côté serveur (`project_save_full`).
 
 const projectKinds = {'innovation': 'Innovation', 'projet': 'Projet'};
@@ -262,8 +262,8 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
       }
       if (!await tpConfirm(context, status == 'approved' ? 'Renvoyer ce projet en validation ?' : (kind == 'innovation' ? 'Publier cette innovation ?' : 'Publier ce projet ?'),
           status == 'approved'
-              ? 'Ce projet est publié. Vos modifications le retirent du catalogue public jusqu’à la nouvelle décision du département (sa campagne éventuelle reste ouverte). Vous serez notifié.'
-              : 'Il sera envoyé à votre établissement pour examen. Pendant l’examen, vous ne pourrez plus le modifier.',
+              ? 'Ce projet est publié. Vos modifications le retirent du catalogue public jusqu’à la nouvelle décision de l’administrateur (sa campagne éventuelle reste ouverte). Vous serez notifié.'
+              : 'Il sera envoyé à l’administrateur pour validation. Pendant l’examen, vous ne pourrez plus le modifier.',
           yes: status == 'approved' ? 'Renvoyer en validation' : 'Publier')) return false;
     }
     setState(() => busy = true);
@@ -321,7 +321,7 @@ class _ProjectFormPageState extends ConsumerState<ProjectFormPage> {
       TpChoice('Type', projectKinds, kind, (v) => setState(() => kind = v), required: true),
       TpField('Titre', title, required: true, maxLength: 120),
       TpSelect('Domaine', domain, domains, (v) => setState(() => domain = v), required: true, customLabel: 'Autre domaine (saisir)'),
-      TpSelect('Filière', department.text.isEmpty ? 'Choisir' : department.text, studyFields, (v) => setState(() => department.text = v), customLabel: 'Autre filière (saisir)'),
+      TpSelect('Filière', department.text.isEmpty ? 'Choisir' : department.text, iutFilieres, (v) => setState(() => department.text = v), customLabel: 'Autre filière (saisir)'),
       TpField(kind == 'innovation' ? 'Description de l’innovation' : 'Description du projet', summary, lines: 4, required: true, maxLength: 4000),
       TpField(kind == 'innovation' ? 'Problème que l’innovation résout' : 'Besoin auquel le projet répond', problem, lines: 3, required: true, maxLength: 2000),
       TpField(kind == 'innovation' ? 'Ce qui est nouveau par rapport à l’existant' : 'Solution proposée', solution, lines: 3, required: true, maxLength: 2000),

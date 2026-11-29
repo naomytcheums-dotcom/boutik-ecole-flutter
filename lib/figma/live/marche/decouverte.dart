@@ -2,14 +2,10 @@
 /// Aucune intelligence cachée : les mots de la phrase tapée (« mon stock se perd ») sont comparés au titre et à la description des offres,
 /// complétés par quelques synonymes métier ; le serveur classe les offres par nombre de mots retrouvés.
 
-/// Filières proposées : libellé affiché → mot recherché dans la filière de l'offre.
-const marcheFilieres = {
-  '': 'Toutes les filières',
-  'lectrique': 'Génie électrique',
-  'informatique': 'Génie informatique',
-  'civil': 'Génie civil',
-  'agro': 'Agroalimentaire',
-};
+import '../lists.dart' show iutFiliereSearch;
+
+/// Filières proposées : mot recherché dans la filière de l'offre → libellé affiché.
+const marcheFilieres = {'': 'Toutes les filières', ...iutFiliereSearch};
 
 /// Besoins courants : libellé affiché → mots recherchés.
 const marcheBesoins = {

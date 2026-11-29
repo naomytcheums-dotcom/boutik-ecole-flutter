@@ -48,7 +48,7 @@ class WelcomeCapsules extends StatelessWidget {
   Widget _portraits() => FittedBox(
         child: SizedBox(
           width: 350,
-          height: 380,
+          height: 410,
           child: ShaderMask(
             // les colonnes se fondent dans le fond en bas, comme sur le modèle
             shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Colors.white, Color(0x00FFFFFF)], stops: [0, .86, 1]).createShader(r),

@@ -175,13 +175,8 @@ class TestAccountBanner extends ConsumerWidget {
     final isTest = ref.watch(isTestAccountProvider).asData?.value ?? false;
     final name = ref.watch(authProvider.select((a) => a.current?.name ?? ''));
     if (!isTest) return child;
-    return Stack(children: [
-      child,
-      Positioned(
-        left: 0,
-        right: 0,
-        top: 0,
-        child: Material(
+    return Column(children: [
+      Material(
           color: const Color(0xFFB45309),
           child: SafeArea(
             bottom: false,
@@ -195,7 +190,7 @@ class TestAccountBanner extends ConsumerWidget {
             ),
           ),
         ),
-      ),
+      Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
     ]);
   }
 }

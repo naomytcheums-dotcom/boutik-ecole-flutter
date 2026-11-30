@@ -573,22 +573,15 @@ class WideSocial extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tab = ref.watch(circleTabProvider);
-    final h = MediaQuery.of(context).size.height - 270;
+    final h = MediaQuery.of(context).size.height - 130;
     final three = MediaQuery.of(context).size.width >= 1200;
-    final feed = Column(children: [
-      const SizedBox(height: 96, child: StoriesBar()),
-      const SizedBox(height: 10),
-      Wrap(spacing: 10, children: [
-        for (final (i, label) in const ['Pour toi', 'Abonnements', 'Vidéos', 'Boutiques'].indexed)
-          ChoiceChip(label: Text(label, style: _st(context, 13, w: FontWeight.w600)), selected: tab == i, onSelected: (_) => ref.read(circleTabProvider.notifier).set(i)),
-      ]),
-      const SizedBox(height: 12),
-      LayoutBuilder(builder: (context, c) {
-        final w = c.maxWidth > 640 ? 640.0 : c.maxWidth;
-        return Center(child: CircleFeed(width: w, height: h < 420 ? 420 : h, focusPostId: focusPostId));
-      }),
-    ]);
+    // histoires et filtres défilent avec le fil
+    final feed = LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth > 640 ? 640.0 : c.maxWidth;
+      return Center(
+        child: CircleFeed(width: w, height: h < 420 ? 420 : h, focusPostId: focusPostId, header: const [SizedBox(height: 96, child: StoriesBar()), SizedBox(height: 10), CircleTabs(), SizedBox(height: 12)]),
+      );
+    });
     final links = _card(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (final (icon, label, id) in const [

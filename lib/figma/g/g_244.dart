@@ -86,7 +86,7 @@ class G_244 extends ConsumerWidget {
       gP(327, 107, 50, 50, gBox(color: Color(0xFFFFFFFF), oval: true), show: demoFeed),
       gP(329, 109, 46, 46, gBox(image: 'assets/figma/img/2bbb6fbaae9e6d864765beabd4e677ca34d5a95e.png', fit: BoxFit.cover, radii: [23, 23, 23, 23]), show: demoFeed),
       gP(335.5, 172, 33, 12, gText('Équipe', 9.5, Color(0xFF111015), weight: 500), show: demoFeed),
-      Positioned.fill(child: GChoiceGroup(chips: [GChip(20, 200, 74, 32, 'Pour toi', 11.5, 500), GChip(102, 200, 100, 32, 'Abonnements', 11.5, 400), GChip(210, 200, 64, 32, 'Vidéos', 11.5, 400), GChip(282, 200, 84, 32, 'Boutiques', 11.5, 400)], selected: ref.watch(circleTabProvider), selFill: Color(0xFF111015), unselFill: Color(0xFFFFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 16, onChanged: (i) { ref.read(circleTabProvider.notifier).set(i); })),
+      if (demoFeed) Positioned.fill(child: GChoiceGroup(chips: [GChip(20, 200, 74, 32, 'Pour toi', 11.5, 500), GChip(102, 200, 100, 32, 'Abonnements', 11.5, 400), GChip(210, 200, 64, 32, 'Vidéos', 11.5, 400), GChip(282, 200, 84, 32, 'Boutiques', 11.5, 400)], selected: ref.watch(circleTabProvider), selFill: Color(0xFF111015), unselFill: Color(0xFFFFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 16, onChanged: (i) { ref.read(circleTabProvider.notifier).set(i); })),
       gP(20, 246, 350, 300, gBox(image: 'assets/figma/img/3772da6500f3556774cbcb6de8b57dfe17455f32.png', fit: BoxFit.cover, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 14), blurRadius: 26, spreadRadius: 0)], radii: [38, 38, 38, 38]), show: demoFeed),
       gP(34, 260, 76, 25, gBox(color: Color(0xD1FFFFFF), radii: [100, 100, 100, 100]), show: demoFeed),
       gP(46, 266, 52, 13, gText('Génie civil', 10.5, Color(0xFF111015), weight: 600), show: demoFeed),
@@ -147,8 +147,8 @@ class G_244 extends ConsumerWidget {
       if (demoFeed) gTap(231, 674, 137, 25, () => gOpen(context, '248')),
       if (demoFeed) gTap(288, 566, 80, 26, () { uiFollow(context); }), // audit 01/11 : « S’abonner » n'avait aucun effet
       if (demoFeed) gTap(16.5, 639, 59, 32, () { gOpen(context, '252'); }), // audit 01/11 : « Voir plus » n'avait aucun effet
-      if (!demoFeed) gP(0, 100, 390, 92, const StoriesBar()),
-      if (!demoFeed) gP(20, 248, 350, 520, CircleFeed(width: 350, height: 520, focusPostId: _focusPost(context))),
+      // connecté : histoires et filtres défilent avec le fil, qui occupe tout l'écran sous le logo
+      if (!demoFeed) gP(20, 84, 350, 760, CircleFeed(width: 350, height: 760, focusPostId: _focusPost(context), header: const [SizedBox(height: 92, child: StoriesBar()), SizedBox(height: 8), CircleTabs(), SizedBox(height: 12)])),
     ]);
   }
 

@@ -105,8 +105,11 @@ List<Reel> filterCircle(List<Reel> all, int tab, {Set<String>? following}) => sw
     };
 
 class CircleFeed extends ConsumerWidget {
-  const CircleFeed({super.key, this.width = 350, this.height = 560, this.focusPostId = ''});
+  const CircleFeed({super.key, this.width = 350, this.height = 560, this.focusPostId = '', this.header = const []});
   final double width, height;
+
+  /// Histoires et filtres : ils défilent avec le fil au lieu de rester figés au-dessus des publications.
+  final List<Widget> header;
 
   /// Publication visée par un lien partagé (`?post=<id>`) : remontée en tête du fil si elle s'y trouve, sinon ignorée.
   final String focusPostId;
@@ -119,7 +122,8 @@ class CircleFeed extends ConsumerWidget {
     final followingProfiles = ref.watch(followingIdsProvider);
     final shopOwners = ref.watch(followedShopOwnersProvider).asData?.value ?? const <String>{};
     final following = followingProfiles == null ? null : {...followingProfiles, ...shopOwners};
-    Widget note(String t, {String? action, VoidCallback? onTap}) => Column(mainAxisSize: MainAxisSize.min, children: [
+    Widget framed(Widget body) => header.isEmpty ? body : SizedBox(width: width, height: height, child: ListView(padding: const EdgeInsets.only(bottom: 120), children: [...header, body]));
+    Widget note(String t, {String? action, VoidCallback? onTap}) => framed(Column(mainAxisSize: MainAxisSize.min, children: [
           SizedBox(width: width, child: const PendingPostsBanner()),
           Container(
           width: width,
@@ -138,7 +142,7 @@ class CircleFeed extends ConsumerWidget {
             ],
           ]),
         ),
-        ]);
+        ]));
     if (all == null) {
       if (failed) return note('Les publications ne peuvent pas être chargées pour le moment.', action: 'Réessayer', onTap: () => ref.read(reelsProvider.notifier).retry());
       return note('Chargement des publications…');
@@ -175,6 +179,7 @@ class CircleFeed extends ConsumerWidget {
         itemBuilder: (_, i) {
           if (i == 0) {
             return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ...header,
               Semantics(
                 button: true,
                 label: 'Nouvelle publication',
@@ -202,6 +207,39 @@ class CircleFeed extends ConsumerWidget {
           return PostCard(key: ValueKey('post-${post.id}'), post: post, index: all.indexWhere((r) => r.id == post.id));
         },
       ),
+    );
+  }
+}
+
+/// Filtres du fil : « Pour toi », « Abonnements », « Vidéos », « Boutiques ».
+class CircleTabs extends ConsumerWidget {
+  const CircleTabs({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tab = ref.watch(circleTabProvider);
+    return SizedBox(
+      height: 36,
+      child: ListView(scrollDirection: Axis.horizontal, children: [
+        for (final (i, label) in const ['Pour toi', 'Abonnements', 'Vidéos', 'Boutiques'].indexed)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Semantics(
+              button: true,
+              selected: tab == i,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => ref.read(circleTabProvider.notifier).set(i),
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(color: tab == i ? _ink : Colors.white, borderRadius: BorderRadius.circular(18)),
+                  child: Text(label, style: _st(11.5, w: tab == i ? FontWeight.w600 : FontWeight.w400, c: tab == i ? Colors.white : _ink)),
+                ),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }

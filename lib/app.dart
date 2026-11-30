@@ -1,3 +1,4 @@
+import 'figma/live/desktop_rest.dart' show registerAsides;
 import 'figma/live/responsive.dart';
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -38,6 +39,8 @@ class BoutikEcoleApp extends ConsumerStatefulWidget {
 
 class _BoutikEcoleAppState extends ConsumerState<BoutikEcoleApp> {
   late final GoRouter _router = buildRouter(initial: widget.initialLocation);
+  // volets de droite des écrans de la maquette sur ordinateur
+  final bool asidesPretes = registerAsides();
 
   @override
   void initState() {

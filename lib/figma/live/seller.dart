@@ -253,8 +253,8 @@ class PublicListings extends Notifier<List<Listing>> {
   }
 
   Future<void> refresh() async {
-    final l = await Backend.publicListings();
-    if (ref.mounted) state = l;
+    final l = await Backend.publicListingsOrNull();
+    if (l != null && ref.mounted) state = l; // en cas d'échec, la dernière lecture réussie reste affichée
   }
 }
 
@@ -531,7 +531,9 @@ final currentSellerOrderProvider = Provider<SellerOrder>((ref) {
   final id = ref.watch(selectedSellerOrderProvider);
   // aucune commande (compte réel sans vente) : fiche vide plutôt qu'une erreur d'affichage
   if (all.isEmpty) return const SellerOrder('', 'Aucune commande à préparer', '', 0, 0, status: 0);
-  return all.firstWhere((o) => o.id == id, orElse: () => all.first);
+  if (id.isEmpty) return all.first;
+  // une commande demandée mais absente (autre boutique, liste pas encore à jour) : jamais une autre commande à sa place
+  return all.firstWhere((o) => o.id == id, orElse: () => const SellerOrder('', 'Commande introuvable dans la boutique affichée', '', 0, 0, status: 0));
 });
 
 // ------------------------------------------------------------------ formulaire « Nouveau produit »
@@ -683,6 +685,7 @@ String orderActionLabel(int status) => switch (status) {
 /// Étape suivante de la commande ouverte (le serveur impose l'ordre et notifie l'acheteur).
 Future<void> advanceCurrentOrder(WidgetRef ref, BuildContext context) async {
   final o = ref.read(currentSellerOrderProvider);
+  if (o.id.isEmpty) return gToast(context, 'Commande introuvable dans la boutique affichée.');
   final st = statusOf(ref.read(sellerStatusProvider), o.id);
   if (st >= 4) return gToast(context, 'Cette commande est déjà livrée.');
   final next = st + 1;

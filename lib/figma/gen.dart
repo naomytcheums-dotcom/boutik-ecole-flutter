@@ -290,6 +290,24 @@ class GScreen extends StatelessWidget {
           final cw = math.min(c.maxWidth, maxColumn);
           final column = _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight));
           if (c.maxWidth <= cw + 0.5) return column;
+          final aside = c.maxWidth >= 840 ? GScreen.asides[_screenId(context)] : null;
+          if (aside != null) {
+            return DecoratedBox(
+              decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                SizedBox(width: cw, height: c.maxHeight, child: column),
+                const SizedBox(width: 24),
+                SizedBox(width: math.min(380.0, c.maxWidth - cw - 48), height: c.maxHeight, child: Align(alignment: Alignment.center, child: SingleChildScrollView(child: Material(type: MaterialType.transparency, child: aside(context))))),
+              ]),
+            );
+          }
+          if (c.maxWidth >= 900 && const {'01', 'S1'}.contains(_screenId(context))) {
+            return Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/figma/img/b896412c022a294df9eb3c04f2396e17da24d53c.png', fit: BoxFit.cover, excludeFromSemantics: true),
+              const ColoredBox(color: Color(0x99120F1A)),
+              Center(child: SizedBox(width: cw, height: c.maxHeight, child: column)),
+            ]);
+          }
           if (c.maxWidth >= 900 && _isAccountScreen(context)) {
             return DecoratedBox(
               decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
@@ -422,17 +440,22 @@ class GScreen extends StatelessWidget {
 
   static const _accountScreens = {'11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c'};
 
-  bool _isAccountScreen(BuildContext context) {
+  /// Volets affichés à droite de certains écrans sur ordinateur (numéro d'écran → contenu), enregistrés au démarrage.
+  static final Map<String, WidgetBuilder> asides = {};
+
+  String _screenId(BuildContext context) {
     try {
       final path = GoRouterState.of(context).uri.path;
-      return path.startsWith('/s/') && _accountScreens.contains(path.substring(3));
+      return path.startsWith('/s/') ? path.substring(3) : '';
     } catch (_) {
-      return false;
+      return '';
     }
   }
 
+  bool _isAccountScreen(BuildContext context) => _accountScreens.contains(_screenId(context));
+
   /// Écrans qui gardent une seule colonne : démarrage, présentation et connexion.
-  static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '245', 'A1'};
+  static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '232', '245', '252', 'A1', 'A3', '41'};
 
   /// Mise en colonnes d'un écran de format mobile sur tablette et ordinateur. Chaque bloc (groupe d'éléments qui se touchent en
   /// hauteur) garde sa composition d'origine, ses boutons et ses données ; les blocs sont répartis, dans l'ordre de lecture, sur

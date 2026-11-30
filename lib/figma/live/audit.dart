@@ -50,7 +50,7 @@ Set<String>? _cats(int tab, bool institutional) {
   if (institutional) {
     return const [<String>{'Connexions'}, <String>{'Validations', 'Modération'}, <String>{'Paramètres'}, <String>{'Suppressions'}][tab - 1];
   }
-  return const [<String>{'Comptes', 'Connexions'}, <String>{'Finances'}, <String>{'Modération', 'Validations'}, <String>{'Paramètres'}][tab - 1];
+  return const [<String>{'Comptes', 'Connexions'}, <String>{'Finances', 'Finance'}, <String>{'Modération', 'Validations'}, <String>{'Paramètres'}][tab - 1];
 }
 
 List<AuditEntry> _filtered(Ref ref, bool institutional) {

@@ -21,7 +21,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     // client réel pointé vers une adresse inaccessible : toutes les lectures échouent proprement, comme un serveur muet
     await Supabase.initialize(url: 'http://127.0.0.1:9', publishableKey: 'sb_publishable_test',
-        authOptions: const FlutterAuthClientOptions(localStorage: EmptyLocalStorage(), autoRefreshToken: false));
+        authOptions: const FlutterAuthClientOptions(localStorage: EmptyLocalStorage(), autoRefreshToken: false, detectSessionInUri: false));
   });
   setUp(() {
     GAnim.enabled = false;

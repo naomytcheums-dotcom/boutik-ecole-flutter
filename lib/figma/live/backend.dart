@@ -470,14 +470,17 @@ class Backend {
     }
   }
 
-  static Future<List<Listing>> publicListings() async {
+  static Future<List<Listing>> publicListings() async => await publicListingsOrNull() ?? const [];
+
+  /// Null quand la lecture échoue : l'appelant garde alors ce qu'il affichait.
+  static Future<List<Listing>?> publicListingsOrNull() async {
     final c = _c;
     if (c == null) return const [];
     try {
       final rows = await c.from('listings').select().eq('status', 'approved').not('seller_id', 'is', null).order('created_at', ascending: false).limit(200);
       return [for (final r in rows) Listing.fromRow(r)];
     } catch (_) {
-      return const [];
+      return null;
     }
   }
 

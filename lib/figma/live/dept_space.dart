@@ -569,7 +569,7 @@ class _ProjectsState extends ConsumerState<DepartmentProjectsScreen> {
         builder: (context, c) => [
           TpChoice('Type', const {'': 'Tous', 'projet': 'Projets', 'innovation': 'Innovations'}, kind, (v) => setState(() => kind = v)),
           TpChoice('Statut', const {'': 'Tous', 'submitted': 'À valider', 'approved': 'Validés', 'draft': 'Brouillons', 'rejected': 'Refusés'}, status, (v) => setState(() => status = v)),
-          if (c.canWrite) TpButton('Examiner les projets à valider', () => reviewProjectsDialog(context, ref), dark: false, icon: Icons.fact_check_outlined),
+          if (c.canWrite && roleKey(ref.read(authProvider).current) == 'admin') TpButton('Examiner les projets à valider', () => reviewProjectsDialog(context, ref), dark: false, icon: Icons.fact_check_outlined),
           const SizedBox(height: 12),
           DeptData(DeptCall('dept_projects', c.a({if (kind.isNotEmpty) 'p_kind': kind, if (status.isNotEmpty) 'p_status': status})), (d) {
             final rows = deptList(d);
@@ -907,7 +907,10 @@ class DepartmentValidationsScreen extends ConsumerWidget {
               row(Icons.verified_user_outlined, 'certifications', 'Certifications', 'Dossiers étudiants à examiner', w ? () => certificationQueueDialog(context, ref) : null),
               row(Icons.badge_outlined, 'documents', 'Pièces d’étudiant', 'Cartes et certificats de scolarité', w ? () => documentReviewDialog(context, ref) : null),
               row(Icons.storefront_outlined, 'listings', 'Annonces de vos vendeurs', 'Produits et services à valider', w ? () => _go(context, '/departement/annonces') : null),
-              row(Icons.lightbulb_outline_rounded, 'projects', 'Projets soumis', 'Projets et innovations à valider', w ? () => reviewProjectsDialog(context, ref) : null),
+              if (roleKey(ref.read(authProvider).current) == 'admin')
+                row(Icons.lightbulb_outline_rounded, 'projects', 'Projets soumis', 'Projets et innovations à valider', w ? () => reviewProjectsDialog(context, ref) : null)
+              else
+                _tile(Icons.lightbulb_outline_rounded, 'Projets soumis', 'Validés par l’administrateur', () => gToast(context, 'Les projets sont validés par l’administrateur.')),
               row(Icons.campaign_outlined, 'campaigns', 'Campagnes de financement', 'Campagnes à valider', w ? () => reviewCampaignsDialog(context, ref) : null),
               row(Icons.flag_outlined, 'milestones', 'Jalons de campagne', 'Jalons déclarés atteints, à valider sur preuve', w ? () => reviewMilestonesDialog(context, ref) : null),
               row(Icons.support_agent_outlined, 'support_requests', 'Demandes d’accompagnement', 'Mentor, financement, matériel, compétences', w ? () => _go(context, '/accompagnement') : null),

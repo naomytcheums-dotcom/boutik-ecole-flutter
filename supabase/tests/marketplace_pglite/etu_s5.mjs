@@ -197,15 +197,17 @@ export async function run(db) {
   const P1 = (await q(save(1, 'Informatique', { prototype_url: 'https://exemple.cm/demo', funding_xaf: '150000', evil: 'x' })))[0].id;
   const stored = (await qa(`select details from projects where id = '${P1}'`))[0].details;
   check('project_save_full : clés inconnues ignorées, liens et montant conservés', stored.evil === undefined && stored.prototype_url === 'https://exemple.cm/demo' && stored.funding_xaf === '150000', JSON.stringify(stored));
-  check('S5-6 : seuls l\'administration et les responsables du département concerné sont prévenus', (await notifs(U(10), 'project', 'Projet à examiner')).length === 1 && (await notifs(U(11), 'project', 'Projet à examiner')).length === 1 && (await notifs(U(14), 'project', 'Projet à examiner')).length === 0);
+  check('S5-6 : seuls l\'administration et les responsables du département concerné sont prévenus', (await notifs(U(10), 'project', 'Projet à examiner')).length === 0 && (await notifs(U(11), 'project', 'Projet à examiner')).length === 1 && (await notifs(U(14), 'project', 'Projet à examiner')).length === 0);
   await as(U(14));
-  await fails('review_project : un responsable d\'un autre département ne valide pas', `select review_project('${P1}', true, '')`, /autre département/);
-  await as(U(10)); await q(`select review_project('${P1}', true, '')`);
-  check('review_project : le responsable du département valide', (await qa(`select status from projects where id = '${P1}'`))[0].status === 'approved');
+  await fails('review_project (29/11) : un responsable de département ne valide plus', `select review_project('${P1}', true, '')`, /administrateur/);
+  await fails('review_project (29/11) : même le département du porteur', `select review_project('${P1}', true, '')`, /administrateur/);
+  await as(U(10)); await fails('review_project (29/11) : refus pour le département du porteur', `select review_project('${P1}', true, '')`, /administrateur/);
+  await as(U(11)); await q(`select review_project('${P1}', true, '')`);
+  check('review_project : l’administrateur valide', (await qa(`select status from projects where id = '${P1}'`))[0].status === 'approved');
   await as(U(1));
   const P2 = (await q(save(1, 'Génie civil')))[0].id;
   await as(U(14));
-  await fails('review_project : sans responsable du département du porteur, un autre responsable ne valide plus (H2)', `select review_project('${P2}', true, '')`, /autre département/);
+  await fails('review_project (29/11) : un autre responsable ne valide pas', `select review_project('${P2}', true, '')`, /administrateur/);
   await as(U(11)); await q(`select review_project('${P2}', true, '')`);
   check('review_project : l\'administration valide un projet sans responsable correspondant', (await qa(`select status from projects where id = '${P2}'`))[0].status === 'approved');
 
@@ -281,7 +283,7 @@ export async function run(db) {
   await as(U(1));
   await fails('S5-5 : un projet publié ne se modifie pas sans revalidation', save(1, 'Informatique', {}, false, `'${P1}'`), /revalidation|renvoyant/);
   await q(save(1, 'Informatique', { demo_url: 'https://exemple.cm/v2' }, true, `'${P1}'`));
-  check('S5-5 / S5-41 : modification d\'un projet publié = revalidation, porteur et responsables prévenus', (await qa(`select status from projects where id = '${P1}'`))[0].status === 'submitted' && (await notifs(U(1), 'project', 'Projet renvoyé en validation')).length === 1 && (await notifs(U(10), 'project', 'Projet modifié à revalider')).length === 1 && (await notifs(U(14), 'project', 'Projet modifié à revalider')).length === 0);
+  check('S5-5 / S5-41 : modification d\'un projet publié = revalidation, porteur et administrateur prévenus', (await qa(`select status from projects where id = '${P1}'`))[0].status === 'submitted' && (await notifs(U(1), 'project', 'Projet renvoyé en validation')).length === 1 && (await notifs(U(10), 'project', 'Projet modifié à revalider')).length === 0 && (await notifs(U(14), 'project', 'Projet modifié à revalider')).length === 0);
 
   // ============================================================ S5-3 / 4 / 28 / 31 / 32 / 33 / 35 : campagnes de financement
   await db.exec('reset role');

@@ -166,7 +166,7 @@ class FakeSupabase {
       url: url,
       publishableKey: 'sb_publishable_test',
       httpClient: sessionAware ? sessionAwareHttpClient() : null,
-      authOptions: FlutterAuthClientOptions(localStorage: _SessionStorage(session), autoRefreshToken: false),
+      authOptions: FlutterAuthClientOptions(localStorage: _SessionStorage(session), autoRefreshToken: false, detectSessionInUri: false),
     );
     Backend.ready = true;
   }

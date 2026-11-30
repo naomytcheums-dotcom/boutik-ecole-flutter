@@ -306,8 +306,7 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
       r.push('/marche/boutique/$slug');
       return true;
     case 'live':
-      gOpen(context, 'L1');
-      return true;
+      return _openLiveNotification(r, first(['live']), first(['recording']));
     case 'event':
       if (s('event').isEmpty) {
         gOpen(context, '101');
@@ -455,10 +454,20 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
       r.push('/offres');
       return true;
     case 'live_reminder':
-      gOpen(context, 'L1');
-      return true;
+      return _openLiveNotification(r, first(['live']), first(['recording']));
   }
   return false;
+}
+
+bool _openLiveNotification(GoRouter r, String live, String recording) {
+  if (live.isNotEmpty) {
+    r.push('/s/222?live=$live');
+  } else if (recording.isNotEmpty) {
+    r.push('/replays');
+  } else {
+    r.push('/s/246');
+  }
+  return true;
 }
 
 /// Libellé du bouton d'action du détail ; null quand le type n'a pas d'écran propre.

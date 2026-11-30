@@ -76,7 +76,8 @@ void main() {
       expect(await ouvrir(t, etudiant, notif('duel')), '/s/220');
       expect(await ouvrir(t, etudiant, notif('teammate_invite')), '/s/163');
       expect(await ouvrir(t, etudiant, notif('subscription')), '/offres');
-      expect(await ouvrir(t, etudiant, notif('live_reminder')), '/s/L1');
+      expect(await ouvrir(t, etudiant, notif('live_reminder')), '/s/246');
+      expect(await ouvrir(t, etudiant, notif('live_reminder', {'live': wishId})), '/s/222?live=$wishId');
       expect(await ouvrir(t, etudiant, notif('moderation')), '/s/244');
     });
 

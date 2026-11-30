@@ -293,7 +293,7 @@ final auditServerProvider = NotifierProvider<RpcRows, List<Map<String, dynamic>>
 const _auditTabs = <Set<String>?>[
   null,
   {'Comptes', 'Connexions'},
-  {'Finances'},
+  {'Finances', 'Finance'},
   {'Modération', 'Validations'},
   {'Paramètres', 'Réglages', 'Configuration'},
 ];

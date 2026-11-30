@@ -82,7 +82,7 @@ void main() {
       await Supabase.initialize(
         url: 'http://127.0.0.1:9',
         publishableKey: 'sb_publishable_test',
-        authOptions: const FlutterAuthClientOptions(localStorage: EmptyLocalStorage(), autoRefreshToken: false),
+        authOptions: const FlutterAuthClientOptions(localStorage: EmptyLocalStorage(), autoRefreshToken: false, detectSessionInUri: false),
       );
     });
     setUp(() {

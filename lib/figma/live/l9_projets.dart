@@ -555,7 +555,7 @@ class _LinksBodyState extends ConsumerState<_LinksBody> with _MyProjectsLoader<_
     final status = '${p['status']}';
     if (status == 'submitted') return gToast(context, 'Ce projet est en cours d’examen : il ne peut pas être modifié avant la décision.');
     if (status == 'approved' &&
-        !await tpConfirm(context, 'Renvoyer le projet en validation ?', 'Ce projet est publié. Modifier ses liens le renverra au département : il sera retiré du catalogue public jusqu’à sa nouvelle validation.', yes: 'Enregistrer')) {
+        !await tpConfirm(context, 'Renvoyer le projet en validation ?', 'Ce projet est publié. Modifier ses liens le renverra à l’administrateur : il sera retiré du catalogue public jusqu’à sa nouvelle validation.', yes: 'Enregistrer')) {
       return;
     }
     setState(() => busy = true);

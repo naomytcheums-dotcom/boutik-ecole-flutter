@@ -229,20 +229,22 @@ Future<void> reportDialog(BuildContext context, WidgetRef ref, Report r) {
                 // Statut enregistré par le serveur ; rien n'est annoncé sans sa confirmation.
                 if (r.id.isEmpty) return;
                 final code = _reportStatusLabels.entries.firstWhere((e) => e.value == status, orElse: () => const MapEntry('open', 'Ouvert')).key;
-                final err = await Backend.setReportStatus(r.id, code);
-                if (!ctx.mounted) return;
-                if (err != null) {
-                  await gAlert(ctx, 'Signalement non modifié', err);
-                  return;
-                }
                 var removed = false;
                 if (remove) {
                   final e2 = await Backend.decideListing(r.listingId, false, 'Retirée par la modération à la suite d’un signalement');
                   if (!ctx.mounted) return;
-                  if (e2 != null) await gAlert(ctx, 'Annonce non retirée', e2);
-                  removed = e2 == null;
+                  if (e2 != null) {
+                    await gAlert(ctx, 'Annonce non retirée', '$e2\nLe signalement reste ouvert.');
+                    return;
+                  }
+                  removed = true;
                 }
+                final err = await Backend.setReportStatus(r.id, code);
                 if (!ctx.mounted) return;
+                if (err != null) {
+                  await gAlert(ctx, 'Signalement non modifié', removed ? 'L’annonce a été retirée, mais le signalement n’a pas été mis à jour : $err' : err);
+                  return;
+                }
                 Navigator.of(ctx).pop();
                 await ref.read(serverReportsProvider.notifier).refresh();
                 if (context.mounted) gToast(context, removed ? 'Statut enregistré, annonce retirée du catalogue' : 'Statut enregistré par le serveur');

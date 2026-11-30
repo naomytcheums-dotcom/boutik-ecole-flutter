@@ -245,7 +245,7 @@ final _groups = <_Group>[
     _Entry('Vœux à valider', action: reviewWishesDialog, roles: {'dept', 'admin'}),
     _Entry('Campagnes à valider', action: reviewCampaignsDialog, roles: {'dept', 'admin'}),
     _Entry('Jalons de campagne à valider', action: reviewMilestonesDialog, roles: {'dept', 'admin'}),
-    _Entry('Projets à examiner', action: reviewProjectsDialog, roles: {'dept', 'admin'}),
+    _Entry('Projets à examiner', action: reviewProjectsDialog, roles: {'admin'}),
     _Entry('Attribuer un besoin', action: _assign, roles: {'dept', 'admin'}),
     _Entry('Émettre un certificat', action: issueCertificateDialog, roles: {'dept', 'admin'}),
     _Entry('Révoquer un certificat', action: revokeCertificateDialog, roles: {'dept', 'admin'}),

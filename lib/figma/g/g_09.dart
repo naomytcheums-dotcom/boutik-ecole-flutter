@@ -31,7 +31,9 @@ class G_09 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    // connecté : la page s’allonge pour le bouton « Suivi et actions » sous « Contacter le vendeur »
+    final bas = demoContent ? 0.0 : 62.0;
+    return GScreen(w: 390, h: 900 + bas, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(37.176, 18.604, 31, 19, gText('9:41', 14.73, Color(0xFF111015), weight: 700)),
@@ -90,25 +92,27 @@ class G_09 extends ConsumerWidget {
       gP(129.766, 755.077, 16.835, 16.835, const SizedBox.expand(), tap: () => contactOrderSeller(ref, context)),
       gP(128.169, 754.176, 19.333, 19.333, gImg('assets/figma/v/75d0468dc3438b.svg')),
       gP(155.018, 756.494, 114, 14, gText('Contacter le vendeur', 11.223, Color(0xFF111015), weight: 600)),
-      gP(136.079, 881.933, 119.946, 2.677, gBox(color: Color(0xFF111015), radii: [2.104, 2.104, 2.104, 2.104])),
-      gP(22, 812, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
-      gP(47.5, 833.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),
-      gP(47.125, 833.125, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg')),
-      gP(59.113, 845.113, 9.762, 9.762, gImg('assets/figma/v/524f40fa464a05.svg')),
-      gP(113.5, 833.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '52')),
-      gP(112.25, 833.118, 22.632, 22.632, gImg('assets/figma/v/5610544a74c77c.svg')),
-      gP(255.5, 833.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '230')),
-      gP(260.375, 832.25, 11.25, 16.5, gImg('assets/figma/v/3adad339ddf7e4.svg')),
-      gP(256.875, 839.25, 18.25, 13, gImg('assets/figma/v/9c6e9349b8c3b4.svg')),
-      gP(263, 846.25, 6, 9.5, gImg('assets/figma/v/c403dd00a5d407.svg')),
-      gP(321.5, 833.5, 21, 21, const SizedBox.expand(), tap: () => gOpen(context, '10')),
-      gP(324.625, 833.125, 14.75, 14.75, gImg('assets/figma/v/c6a28fb600186c.svg')),
-      gP(322, 841.875, 20, 13, gImg('assets/figma/v/de7faa24b27dad.svg')),
-      gP(169, 818, 52, 52, gBox(gradient: RadialGradient(center: Alignment(0, 0), radius: 0.5, colors: [Color(0xFF2A2D36), Color(0xFF0E0F14)], stops: [0, 1]), border: Color(0xFFFF8A3D), bw: 2.5, shadows: [BoxShadow(color: Color(0x59FF8A3D), offset: Offset(-2, 2), blurRadius: 10, spreadRadius: 0), BoxShadow(color: Color(0x594F8CFF), offset: Offset(2, -1), blurRadius: 10, spreadRadius: 0)], oval: true), tap: () => gTab(context, '03')),
-      gP(184, 833, 22, 22, const SizedBox.expand(), tap: () => gTab(context, '03')),
-      gP(183.75, 831.852, 22.5, 23.398, gImg('assets/figma/v/af3cc156833fdf.svg')),
+      gP(136.079, 881.933 + bas, 119.946, 2.677, gBox(color: Color(0xFF111015), radii: [2.104, 2.104, 2.104, 2.104])),
+      gP(22, 812 + bas, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
+      gP(47.5, 833.5 + bas, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),
+      gP(47.125, 833.125 + bas, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg')),
+      gP(59.113, 845.113 + bas, 9.762, 9.762, gImg('assets/figma/v/524f40fa464a05.svg')),
+      gP(113.5, 833.5 + bas, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '52')),
+      gP(112.25, 833.118 + bas, 22.632, 22.632, gImg('assets/figma/v/5610544a74c77c.svg')),
+      gP(255.5, 833.5 + bas, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '230')),
+      gP(260.375, 832.25 + bas, 11.25, 16.5, gImg('assets/figma/v/3adad339ddf7e4.svg')),
+      gP(256.875, 839.25 + bas, 18.25, 13, gImg('assets/figma/v/9c6e9349b8c3b4.svg')),
+      gP(263, 846.25 + bas, 6, 9.5, gImg('assets/figma/v/c403dd00a5d407.svg')),
+      gP(321.5, 833.5 + bas, 21, 21, const SizedBox.expand(), tap: () => gOpen(context, '10')),
+      gP(324.625, 833.125 + bas, 14.75, 14.75, gImg('assets/figma/v/c6a28fb600186c.svg')),
+      gP(322, 841.875 + bas, 20, 13, gImg('assets/figma/v/de7faa24b27dad.svg')),
+      gP(169, 818 + bas, 52, 52, gBox(gradient: RadialGradient(center: Alignment(0, 0), radius: 0.5, colors: [Color(0xFF2A2D36), Color(0xFF0E0F14)], stops: [0, 1]), border: Color(0xFFFF8A3D), bw: 2.5, shadows: [BoxShadow(color: Color(0x59FF8A3D), offset: Offset(-2, 2), blurRadius: 10, spreadRadius: 0), BoxShadow(color: Color(0x594F8CFF), offset: Offset(2, -1), blurRadius: 10, spreadRadius: 0)], oval: true), tap: () => gTab(context, '03')),
+      gP(184, 833 + bas, 22, 22, const SizedBox.expand(), tap: () => gTab(context, '03')),
+      gP(183.75, 831.852 + bas, 22.5, 23.398, gImg('assets/figma/v/af3cc156833fdf.svg')),
       gTap(26, 64, 22, 22, () => gBack(context)),
       gTap(32, 739, 326, 48, () { contactOrderSeller(ref, context); }),
+      if (!demoContent) gP(32, 797, 326, 46, gBox(color: Color(0xFF111015), radii: [23, 23, 23, 23]), tap: () => gOpen(context, '29')),
+      if (!demoContent) gP(32, 810, 326, 20, gText('Suivi, annulation, réception, remboursement', 14, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center)),
     ]);
   }
 }

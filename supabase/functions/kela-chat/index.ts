@@ -34,6 +34,8 @@ Deno.serve(async (req) => {
   if (!c.ok) return json(c.body, c.status);
   const u = { user: { id: c.uid } };
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // client agissant avec les droits de la personne qui écrit (kela_context ne lit que son propre compte)
+  const asUser = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
 
   const message = String(body.message ?? "").trim().slice(0, 2000);
   if (message.length < 2) return json({ error: "empty", message: "Message vide." }, 400);

@@ -3933,7 +3933,7 @@
    "gP(24, 614, 22, 22, gBox(color: Color(0xFF111015), radii: [7, 7, 7, 7])),": "gP(24, 614, 22, 22, GCheck(on: false, onColor: Color(0xFF111015), offColor: Color(0xFFFFFFFF), border: Color(0xFFCFCBD6), radius: 7)),"
   }
  },
- "_frozen": [
+ "_frozen": ["06", "174", "270", "45", "74", 
   "130",
   "56",
   "P3",

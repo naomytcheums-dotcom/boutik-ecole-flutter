@@ -37,6 +37,25 @@ bool gIsMockPhoto(String a) =>
 const _jakarta = 'PlusJakartaSans';
 const _inter = 'Inter';
 
+/// Volet de gauche des écrans de compte sur ordinateur : l'image et le texte de l'écran de démarrage.
+class _BrandPane extends StatelessWidget {
+  const _BrandPane();
+
+  @override
+  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
+        Image.asset('assets/figma/img/b896412c022a294df9eb3c04f2396e17da24d53c.png', fit: BoxFit.cover, excludeFromSemantics: true),
+        const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33120F1F), Color(0xCC120F1F)]))),
+        const Padding(
+          padding: EdgeInsets.all(40),
+          child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Boutik-École', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white, textBaseline: TextBaseline.alphabetic)),
+            SizedBox(height: 8),
+            Text('La marketplace de l’expertise et des productions de l’IUT de Douala', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 16, height: 1.45, color: Color(0xE5FFFFFF), textBaseline: TextBaseline.alphabetic)),
+          ]),
+        ),
+      ]);
+}
+
 /// Bloc d'un écran : étendue en hauteur et éléments qu'il contient.
 typedef _Group = ({double from, double to, List<int> members});
 
@@ -271,6 +290,15 @@ class GScreen extends StatelessWidget {
           final cw = math.min(c.maxWidth, maxColumn);
           final column = _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight));
           if (c.maxWidth <= cw + 0.5) return column;
+          if (c.maxWidth >= 900 && _isAccountScreen(context)) {
+            return DecoratedBox(
+              decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
+              child: Row(children: [
+                const Expanded(child: _BrandPane()),
+                SizedBox(width: math.max(cw, c.maxWidth * 0.45), child: Center(child: SizedBox(width: cw, height: c.maxHeight, child: column))),
+              ]),
+            );
+          }
           return DecoratedBox(
             decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
             child: Center(child: SizedBox(width: cw, height: c.maxHeight, child: column)),
@@ -392,6 +420,17 @@ class GScreen extends StatelessWidget {
     );
   }
 
+  static const _accountScreens = {'11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c'};
+
+  bool _isAccountScreen(BuildContext context) {
+    try {
+      final path = GoRouterState.of(context).uri.path;
+      return path.startsWith('/s/') && _accountScreens.contains(path.substring(3));
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Écrans qui gardent une seule colonne : démarrage, présentation et connexion.
   static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '245', 'A1'};
 
@@ -407,9 +446,8 @@ class GScreen extends StatelessWidget {
       return null;
     }
     if (!id.startsWith('/s/') || _oneColumn.contains(id.substring(3))) return null;
-    if (children.where((e) => e is GPos && e.kind == 'field').length >= 2) {
-      return null;
-    }
+    // formulaire : les blocs ne sont séparés que par un espace net, jamais entre un libellé et son champ
+    final joint = children.where((e) => e is GPos && e.kind == 'field').length >= 2 ? 12.0 : 7.0;
 
     final blocks = <({Rect rect, List<Widget> kids, bool nav})>[];
     Rect? pill;
@@ -451,7 +489,7 @@ class GScreen extends StatelessWidget {
     final groups = <_Group>[];
     for (final i in order) {
       final r = blocks[i].rect;
-      if (groups.isNotEmpty && r.top < groups.last.to + 7) {
+      if (groups.isNotEmpty && r.top < groups.last.to + joint) {
         final last = groups.removeLast();
         groups.add((from: last.from, to: math.max(last.to, r.bottom), members: [...last.members, i]));
       } else {

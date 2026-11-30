@@ -73,72 +73,107 @@ class WelcomeCapsules extends StatelessWidget {
         ),
       );
 
+  Widget _back(BuildContext context) => Row(children: [
+        Semantics(
+          button: true,
+          label: 'Retour',
+          child: GestureDetector(
+            onTap: () => gBack(context),
+            child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.chevron_left_rounded, color: _ink)),
+          ),
+        ),
+        for (var i = 0; i < 3; i++) Expanded(child: Container(height: 4, margin: const EdgeInsets.only(left: 8), decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(2)))),
+      ]);
+
+  Widget _texts() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Column(children: [
+          Text('BIENVENUE SUR', textAlign: TextAlign.center, style: _st(11, c: const Color(0xFF6B5E55), ls: 2.2)),
+          const SizedBox(height: 4),
+          Image.asset(_img('2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png'), width: 44, height: 36, fit: BoxFit.contain, semanticLabel: 'Boutik-École'),
+          const SizedBox(height: 10),
+          Text('Des talents étudiants,\ndes créations uniques,\nun même espace.', textAlign: TextAlign.center, style: _st(25, w: FontWeight.w800, c: Colors.black, h: 1.2)),
+          const SizedBox(height: 12),
+          Text('Découvrez, achetez et soutenez les produits,\nservices, compétences, projets et innovations\ndes étudiants de l’IUT de Douala.', textAlign: TextAlign.center, style: _st(13.5, c: const Color(0xFF2E2B31), h: 1.5)),
+        ]),
+      );
+
+  Widget _start(BuildContext context) => Semantics(
+        button: true,
+        label: 'Commencer',
+        child: GestureDetector(
+          onTap: () => Backend.ready && Backend.currentUserId != null ? gTab(context, '03') : gVisiteStart(context),
+          child: Container(
+            width: 240,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0xFFFFC9A0)), boxShadow: const [BoxShadow(color: Color(0x4DFF9D57), blurRadius: 16, offset: Offset(0, 4))]),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('Commencer', style: _st(15, w: FontWeight.w700, c: Colors.white)),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+            ]),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: _bg,
         body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: LayoutBuilder(
-                builder: (context, c) => SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: c.maxHeight),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                        Column(children: [
-                          Row(children: [
-                            Semantics(
-                              button: true,
-                              label: 'Retour',
-                              child: GestureDetector(
-                                onTap: () => gBack(context),
-                                child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.chevron_left_rounded, color: _ink)),
-                              ),
-                            ),
-                            for (var i = 0; i < 3; i++) Expanded(child: Container(height: 4, margin: const EdgeInsets.only(left: 8), decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(2)))),
-                          ]),
-                          const SizedBox(height: 18),
-                          SizedBox(height: (c.maxHeight * .47).clamp(230.0, 430.0), width: double.infinity, child: _portraits()),
-                        ]),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          child: Column(children: [
-                            Text('BIENVENUE SUR', textAlign: TextAlign.center, style: _st(11, c: const Color(0xFF6B5E55), ls: 2.2)),
-                            const SizedBox(height: 4),
-                            Image.asset(_img('2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png'), width: 44, height: 36, fit: BoxFit.contain, semanticLabel: 'Boutik-École'),
-                            const SizedBox(height: 10),
-                            Text('Des talents étudiants,\ndes créations uniques,\nun même espace.', textAlign: TextAlign.center, style: _st(25, w: FontWeight.w800, c: Colors.black, h: 1.2)),
+          child: LayoutBuilder(builder: (context, c) {
+            // ordinateur : portraits à gauche, texte et bouton à droite
+            if (c.maxWidth >= 900) {
+              final height = (c.maxHeight - 80).clamp(360.0, 620.0);
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1200),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                    child: Row(children: [
+                      Expanded(child: SizedBox(height: height, child: _portraits())),
+                      const SizedBox(width: 32),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            SizedBox(width: 460, child: _back(context)),
+                            const SizedBox(height: 24),
+                            _texts(),
                             const SizedBox(height: 12),
-                            Text('Découvrez, achetez et soutenez les produits,\nservices, compétences, projets et innovations\ndes étudiants de l’IUT de Douala.', textAlign: TextAlign.center, style: _st(13.5, c: const Color(0xFF2E2B31), h: 1.5)),
+                            _start(context),
                           ]),
                         ),
-                        Semantics(
-                          button: true,
-                          label: 'Commencer',
-                          child: GestureDetector(
-                            onTap: () => Backend.ready && Backend.currentUserId != null ? gTab(context, '03') : gVisiteStart(context),
-                            child: Container(
-                              width: 240,
-                              height: 56,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0xFFFFC9A0)), boxShadow: const [BoxShadow(color: Color(0x4DFF9D57), blurRadius: 16, offset: Offset(0, 4))]),
-                              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                Text('Commencer', style: _st(15, w: FontWeight.w700, c: Colors.white)),
-                                const SizedBox(width: 8),
-                                const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
-                              ]),
-                            ),
-                          ),
-                        ),
-                      ]),
+                      ),
+                    ]),
+                  ),
+                ),
+              );
+            }
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: LayoutBuilder(
+                  builder: (context, c) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: c.maxHeight),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                          Column(children: [
+                            _back(context),
+                            const SizedBox(height: 18),
+                            SizedBox(height: (c.maxHeight * .47).clamp(230.0, 430.0), width: double.infinity, child: _portraits()),
+                          ]),
+                          _texts(),
+                          _start(context),
+                        ]),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          }),
         ),
       );
 }

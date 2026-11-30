@@ -152,4 +152,17 @@ void main() {
     expect(adresse(r), '/s/149');
     await fermer(t);
   });
+  testWidgets('discussion : liste et messages côte à côte ; formulaire long sur deux colonnes', (t) async {
+    final r = await ouvrir(t, '53');
+    expect(find.text('Messages'), findsWidgets);
+    expect(find.text('Conversation'), findsOneWidget);
+    expect(find.textContaining('Choisissez une conversation'), findsOneWidget);
+    r.go('/s/218');
+    await settleReal(t, rounds: 4);
+    expect(find.byKey(const ValueKey('ecran-en-colonnes')), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'Lampe');
+    await t.pump();
+    expect(find.text('Lampe'), findsOneWidget);
+    await fermer(t);
+  });
 }

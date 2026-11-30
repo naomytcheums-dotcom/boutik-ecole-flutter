@@ -195,7 +195,10 @@ Widget conversationsPanel() => gP(24, 180, 342, 560, const ConversationsList(), 
 
 /// Liste des conversations réelles (téléphone et ordinateur).
 class ConversationsList extends StatelessWidget {
-  const ConversationsList({super.key});
+  const ConversationsList({super.key, this.stay = false});
+
+  /// Vrai dans la vue à deux volets : choisir une conversation change le volet de droite, sans ouvrir un nouvel écran.
+  final bool stay;
 
   @override
   Widget build(BuildContext context) => Consumer(builder: (context, ref, _) {
@@ -229,7 +232,7 @@ class ConversationsList extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               onTap: () {
                 ref.read(selectedConversationProvider.notifier).set(c.id);
-                gOpen(context, '53');
+                if (!stay) gOpen(context, '53');
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),

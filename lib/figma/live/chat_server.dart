@@ -48,7 +48,10 @@ const _mimes = {
 String? mimeOf(String name) => _mimes[name.split('.').last.toLowerCase()];
 
 class ServerChatPanel extends ConsumerStatefulWidget {
-  const ServerChatPanel({super.key});
+  const ServerChatPanel({super.key, this.wide = false});
+
+  /// Tablette et ordinateur : le panneau remplit la place reçue au lieu des positions de la maquette du téléphone.
+  final bool wide;
   @override
   ConsumerState<ServerChatPanel> createState() => _ServerChatPanelState();
 }
@@ -412,11 +415,7 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
     }
     final all = [...msgs, ...pending];
     final hasText = c.text.trim().isNotEmpty;
-    return Stack(children: [
-      Positioned(
-        left: 330,
-        top: 60,
-        child: PopupMenuButton<String>(
+    final menu = PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert, size: 22),
           iconSize: 24,
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -426,24 +425,11 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
             PopupMenuItem(value: 'block', child: Text(_blocked ? 'Débloquer cette personne' : 'Bloquer cette personne')),
             const PopupMenuItem(value: 'report', child: Text('Signaler la conversation')),
           ],
-        ),
-      ),
-      if (_blocked)
-        Positioned(left: 24, top: 150, width: 342, child: Text('Vous avez bloqué cette personne : elle ne peut plus vous écrire et vous ne pouvez plus lui écrire.', style: _st(11.5, c: const Color(0xFFD64545), w: FontWeight.w600))),
-      if (loadFailed && all.isNotEmpty)
-        Positioned(
-          left: 24,
-          top: 160,
-          width: 342,
-          height: 30,
-          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _load, child: Text('Connexion perdue : les derniers messages peuvent manquer. Touchez pour réessayer.', maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(11.5, c: const Color(0xFFB42318), w: FontWeight.w600))),
-        ),
-      Positioned(
-        left: 0,
-        top: 190,
-        width: 390,
-        height: 540,
-        child: loading && all.isEmpty
+        );
+    final bloque = Text('Vous avez bloqué cette personne : elle ne peut plus vous écrire et vous ne pouvez plus lui écrire.', style: _st(11.5, c: const Color(0xFFD64545), w: FontWeight.w600));
+    final perdue = GestureDetector(behavior: HitTestBehavior.opaque, onTap: _load, child: Text('Connexion perdue : les derniers messages peuvent manquer. Touchez pour réessayer.', maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(11.5, c: const Color(0xFFB42318), w: FontWeight.w600)));
+    final enregistre = Text('● Enregistrement… touchez le micro pour envoyer', style: _st(12, c: const Color(0xFFD64545), w: FontWeight.w600));
+    final messages = loading && all.isEmpty
             ? Center(child: Text('Chargement…', style: _st(13, w: FontWeight.w500, c: const Color(0xFF57545F))))
             : all.isEmpty && loadFailed
                 ? RetryNote(message: 'Les messages ne peuvent pas être chargés pour le moment. Vérifiez votre connexion.', onRetry: _load)
@@ -454,21 +440,8 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
                       return Padding(padding: const EdgeInsets.only(bottom: 12), child: Center(child: TextButton(onPressed: _loadOlder, child: Text('Charger les messages précédents', style: _st(12, w: FontWeight.w600, c: const Color(0xFF5A3FE0))))));
                     }
                     return _bubble(all[_hasMore ? i - 1 : i]);
-                  }),
-      ),
-      if (recording)
-        Positioned(
-          left: 24,
-          top: 716,
-          width: 342,
-          child: Text('● Enregistrement… touchez le micro pour envoyer', style: _st(12, c: const Color(0xFFD64545), w: FontWeight.w600)),
-        ),
-      Positioned(
-        left: 24,
-        top: 748,
-        width: 342,
-        height: 56,
-        child: Row(children: [
+                  });
+    final saisie = Row(children: [
           Semantics(
             button: true,
             label: 'Joindre un fichier',
@@ -515,8 +488,24 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
               ),
             ),
           ),
-        ]),
-      ),
+        ]);
+    if (widget.wide) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Align(alignment: Alignment.centerRight, child: menu),
+        if (_blocked) Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: bloque),
+        if (loadFailed && all.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: perdue),
+        Expanded(child: messages),
+        if (recording) Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: enregistre),
+        Container(margin: const EdgeInsets.fromLTRB(16, 8, 16, 12), padding: const EdgeInsets.symmetric(horizontal: 8), constraints: const BoxConstraints(minHeight: 56), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0xFFE3DFEC))), child: saisie),
+      ]);
+    }
+    return Stack(children: [
+      Positioned(left: 330, top: 60, child: menu),
+      if (_blocked) Positioned(left: 24, top: 150, width: 342, child: bloque),
+      if (loadFailed && all.isNotEmpty) Positioned(left: 24, top: 160, width: 342, height: 30, child: perdue),
+      Positioned(left: 0, top: 190, width: 390, height: 540, child: messages),
+      if (recording) Positioned(left: 24, top: 716, width: 342, child: enregistre),
+      Positioned(left: 24, top: 748, width: 342, height: 56, child: saisie),
     ]);
   }
 }

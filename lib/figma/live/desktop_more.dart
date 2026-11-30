@@ -1,7 +1,9 @@
+import 'messages.dart' show ConversationsList, selectedConversationProvider, selectedConversationItemProvider;
+import 'chat_server.dart' show ServerChatPanel;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../nav.dart' show gOpen;
+import '../nav.dart' show gOpen, gBack;
 import 'desktop_pages.dart';
 import 'evenements.dart';
 import 'inert_actions.dart' show shareMyProfile;
@@ -26,6 +28,61 @@ Widget _chips(BuildContext context, List<String> labels, int selected, ValueChan
 double _height(BuildContext context) {
   final h = MediaQuery.of(context).size.height - 270;
   return h < 420 ? 420 : h;
+}
+
+/// Discussion (53, 54) : les conversations à gauche, les messages à droite.
+class WideChat extends ConsumerWidget {
+  const WideChat({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = ref.watch(selectedConversationProvider);
+    final item = ref.watch(selectedConversationItemProvider);
+    final two = MediaQuery.of(context).size.width >= 760;
+    Widget panel({required Widget child}) => Container(decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFECE8F2))), clipBehavior: Clip.antiAlias, child: Material(type: MaterialType.transparency, child: child));
+    return Material(
+      color: const Color(0xFFF6F3F6),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1300),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (two) ...[
+                  SizedBox(width: 340, child: panel(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: Text('Messages', style: wideStyle(context, 18, w: FontWeight.w800))),
+                    const Expanded(child: Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: ConversationsList(stay: true))),
+                  ]))),
+                  const SizedBox(width: 18),
+                ],
+                Expanded(
+                  child: panel(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 12, 16, 4),
+                        child: Row(children: [
+                          IconButton(tooltip: 'Retour', onPressed: () => gBack(context), icon: const Icon(Icons.arrow_back)),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(item?.otherName ?? 'Conversation', maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 18, w: FontWeight.w800)),
+                              if (item != null && item.listingTitle.isNotEmpty) Text('À propos de « ${item.listingTitle} »', maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 12, color: const Color(0xFF57545F))),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                      const Divider(height: 1),
+                      Expanded(child: ServerChatPanel(key: ValueKey(id), wide: true)),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class WideNotifications extends ConsumerWidget {

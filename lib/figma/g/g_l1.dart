@@ -1,5 +1,7 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran L1 (nœud Figma 101:223). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
+import '../live/desktop_pages.dart' show wideLayout;
+import '../live/desktop_rest.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
@@ -33,6 +35,7 @@ class G_L1 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (wideLayout(context) && liveIdOf(context) == null) return const WideGoLive();
     return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFFFE9E4), Color(0xFFF1ECF6), Color(0xFFF3E3D6)], stops: [0, 0.4, 1]), children: [
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
       gP(140, 10, 110, 30, gBox(color: Color(0xFF000000), radii: [15, 15, 15, 15])),

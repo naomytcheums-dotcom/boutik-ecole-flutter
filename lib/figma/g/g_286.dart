@@ -1,5 +1,7 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran 286 (nœud Figma 209:1035). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
+import '../live/desktop_pages.dart' show wideLayout;
+import '../live/desktop_rest.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
@@ -31,6 +33,7 @@ class G_286 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (wideLayout(context)) return const WideSubmissions();
     return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
@@ -42,7 +45,8 @@ class G_286 extends ConsumerWidget {
       gP(43.458, 83.458, 11.542, 17.083, gImg('assets/figma/v/7a21623fe0dfea.svg')),
       gP(43.458, 89, 17.083, 6, gImg('assets/figma/v/e130a05f3cf779.svg')),
       gP(103, 76, 184, 21, gText('Soumissions et équipe', 17, Color(0xFF111015), weight: 500)),
-      gP(144, 102, 102, 15, gText('Département MMI', 12, Color(0xFF57545F))),
+      gP(144, 102, 102, 15, gText('Département MMI', 12, Color(0xFF57545F)), show: demoContent),
+      gP(120, 102, 150, 15, gText('Fiches du département', 12, Color(0xFF57545F), align: TextAlign.center), show: !demoContent),
       gP(24, 128, 178, 18, gText(gm('Soumissions en attente (3)', ''), 14, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 166, 140, 16, gText(gm('Lampe en bois recyclé', ''), 13, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 188, 95, 14, gText(gm('Mariam E. · Il y a 2 h', ''), 11, Color(0xFF57545F)), show: demoContent),

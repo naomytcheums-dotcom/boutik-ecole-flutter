@@ -168,7 +168,7 @@ void main() {
               for (final n in _noms) {
                 if (txt.contains(n)) hits.add('maquette « $n »');
               }
-              if (txt.contains('9:41')) hits.add('heure 9:41');
+              if (RegExp(r'(?<!\d)9:41').hasMatch(txt)) hits.add('heure 9:41'); // « 19:41 » est l'heure réelle, pas celle des maquettes
             }
             void photo(ImageProvider p) {
               if (p is AssetImage && gIsMockPhoto(p.assetName) && !_photosTolerees.any(p.assetName.contains) && !(id == '02' && const ['d902a4aa', '8d2db599', 'c15478a4', '2bbb6fba', 'ebf23a96'].any(p.assetName.contains))) hits.add('photo ${p.assetName.split('/').last}');

@@ -1,5 +1,7 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran 161 (nœud Figma 60:847). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
+import '../live/desktop_pages.dart' show wideLayout;
+import '../live/desktop_rest.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
@@ -32,6 +34,7 @@ class G_161 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (wideLayout(context)) return const WideContest();
     if (!demoContent) {
       ref.watch(myContestTeamsProvider);
       final wanted = l10Query(context, 'event');

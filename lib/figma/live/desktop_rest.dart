@@ -1,5 +1,15 @@
+import 'social_profile.dart' show SocialProfilePanel;
+import 'modules.dart' show LiveRoom;
+import 'lots.dart' show inviteMemberDialog;
+import 'lot20.dart' show listingsListing;
+import 'contests.dart' show myContestTeamsProvider;
+import 'hackathons.dart' show currentEventProvider, placesKnown, placesLeft, prizeShort, registrationsProvider, shareEventLink;
+import 'l10_hackathons.dart' show ContestInfoPanel;
+import 'l8_opportunites.dart' show RecommendedOpportunities;
+import 'ent_f3b.dart' show ProposalsPanel, RecruitPanel, openOfferForm;
+import 'vendeur_public.dart' show SellerProfileBlock;
 import 'decisions.dart' show CmsPageOverlay, cmsPagesProvider;
-import '../gen.dart' show GScreen;
+import '../gen.dart' show GScreen, gToast;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,9 +21,9 @@ import 'desktop_pages.dart';
 import 'home_live.dart' show TalentGrid;
 import 'impact.dart' show showroomCities, showroomCityProvider, showroomListingsProvider;
 import 'l10_ateliers.dart' show LivesAgendaPanel, livesScopeProvider;
-import 'lives.dart' show LivesHome;
+import 'lives.dart' show LiveCreateForm, LivesHome;
 import 'marche/marche_data.dart' show mFcfa, mImageUrl;
-import 'opportunites.dart' show CompanySummary;
+import 'opportunites.dart' show CompanySummary, StartupSupport;
 import 'orders_list.dart' show ClientSummary;
 import 'premium_pub.dart' show ShortcutsPanel;
 import 'produits_liste.dart' show ProductCards;
@@ -337,7 +347,7 @@ bool registerAsides() {
   for (final id in const ['230', '232', 'A1', 'A3']) {
     GScreen.asides[id] = (_) => const KelaAside();
   }
-  for (final id in const ['245', '252']) {
+  for (final id in const ['222', 'L1', '245', '252']) {
     GScreen.asides[id] = (_) => const ReelsAside();
   }
   GScreen.asides['41'] = (_) => const CartAside();
@@ -402,4 +412,210 @@ class ReelsAside extends ConsumerWidget {
         (Icons.replay_rounded, 'Replays', () => context.push('/replays')),
         (Icons.add_circle_outline, 'Publier', () => gOpen(context, '249')),
       ]);
+}
+
+// ------------------------------------------------------------------ derniers écrans : le même bloc de données que sur téléphone, à la largeur de l'écran
+
+/// Carte haute qui donne à un bloc du téléphone (défilant) la largeur et la hauteur de la page.
+Widget _block(BuildContext context, Widget Function(double width, double height) build, {double less = 200}) => wideCard(
+      child: SizedBox(height: _tall(context, less), child: LayoutBuilder(builder: (context, c) => build(c.maxWidth, c.maxHeight))),
+    );
+
+Widget _narrow(Widget child, [double max = 820]) => Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: max), child: child));
+
+Widget _hero(BuildContext context, String title, String subtitle) => Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(26),
+      margin: const EdgeInsets.only(bottom: 18),
+      decoration: BoxDecoration(color: const Color(0xFF1B3459), borderRadius: BorderRadius.circular(24)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: wideStyle(context, 22, w: FontWeight.w800, color: Colors.white)),
+        if (subtitle.isNotEmpty) Text(subtitle, style: wideStyle(context, 13.5, color: const Color(0xFFE3ECF7))),
+      ]),
+    );
+
+/// Écran 24 : vitrine d'un vendeur.
+class WideSellerShop extends StatelessWidget {
+  const WideSellerShop({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(title: 'Vitrine du vendeur', children: [
+        _split(
+          context,
+          _block(context, (w, h) => SellerProfileBlock(width: w)),
+          _links(context, 'Aller plus loin', [
+            (Icons.storefront_outlined, 'Explorer les produits', () => gOpen(context, '22')),
+            (Icons.chat_bubble_outline_rounded, 'Messages', () => gOpen(context, '52')),
+          ]),
+        ),
+      ]);
+}
+
+/// Écran 93 : propositions reçues par une organisation.
+class WideProposals extends StatelessWidget {
+  const WideProposals({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(title: 'Propositions reçues', children: [_narrow(_block(context, (w, h) => ProposalsPanel(width: w, height: h)), 1000)]);
+}
+
+/// Écran 97 : recrutement.
+class WideRecruit extends StatelessWidget {
+  const WideRecruit({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+        title: 'Recrutement',
+        actions: [wideButton(context, 'Publier une offre', () => openOfferForm(context), icon: Icons.add_rounded)],
+        children: [_narrow(_block(context, (w, h) => RecruitPanel(width: w, height: h)), 1000)],
+      );
+}
+
+/// Écran 106 : créations en matériaux récupérés.
+class WideRecycled extends StatelessWidget {
+  const WideRecycled({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(title: 'Économie circulaire', children: [
+        _hero(context, 'Seconde vie, premier choix', 'Des créations à partir de matériaux récupérés'),
+        _block(
+          context,
+          (w, h) => ProductCards(width: w, height: h, rows: 3, recycled: true, emptyText: 'Aucune création en matériaux récupérés pour le moment.\nLes annonces déclarées en matériaux récupérés apparaîtront ici.'),
+          less: 320,
+        ),
+        const SizedBox(height: 14),
+        Center(child: TextButton(onPressed: () => gOpen(context, '107'), child: const Text('Chaque achat évite des déchets : retrouvez l’impact dans « Mon impact ».', textAlign: TextAlign.center))),
+      ]);
+}
+
+/// Écran 152 : offres classées selon le profil.
+class WideRecommended extends StatelessWidget {
+  const WideRecommended({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(title: 'Offres pour vous', children: [_narrow(_block(context, (w, h) => RecommendedOpportunities(width: w, height: h)), 900)]);
+}
+
+/// Écran 161 : fiche d'un hackathon.
+class WideContest extends ConsumerWidget {
+  const WideContest({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ev = ref.watch(currentEventProvider);
+    final regs = ref.watch(registrationsProvider);
+    final known = ev.id.isNotEmpty;
+    Widget stat(String value, String label) => wideCard(
+          child: Column(children: [
+            Text(value, style: wideStyle(context, 22, w: FontWeight.w800)),
+            Text(label, style: wideStyle(context, 12, color: _grey)),
+          ]),
+        );
+    void register() {
+      final id = ref.read(currentEventProvider).id;
+      if (ref.read(registrationsProvider).containsKey(id) || ref.read(myContestTeamsProvider).containsKey(id)) {
+        gToast(context, 'Votre équipe est déjà inscrite.');
+        gOpen(context, '164');
+      } else {
+        gOpen(context, '162');
+      }
+    }
+
+    return WidePage(
+      title: 'Hackathon',
+      actions: [
+        wideButton(context, 'Partager', () => shareEventLink(ref, context), icon: Icons.share_outlined, dark: false),
+        wideButton(context, 'S’inscrire', register, icon: Icons.how_to_reg_outlined),
+      ],
+      children: [
+        if (known) _hero(context, ev.title, '${ev.dates} · ${ev.city}'),
+        _split(
+          context,
+          _block(context, (w, h) => ContestInfoPanel(width: w), less: 330),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            stat(known ? '${ev.hours} h' : '—', 'Durée'),
+            const SizedBox(height: 12),
+            stat(known ? prizeShort(ev.prize).replaceAll(' FCFA', '') : '—', 'FCFA de prix'),
+            const SizedBox(height: 12),
+            stat(placesKnown() && known ? '${placesLeft(ev, regs)}' : '—', 'Places'),
+          ]),
+          sideWidth: 280,
+        ),
+      ],
+    );
+  }
+}
+
+/// Écran 204 : accompagnement des projets.
+class WideStartup extends StatelessWidget {
+  const WideStartup({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(title: 'Coup de pouce startup', children: [_narrow(_block(context, (w, h) => StartupSupport(width: w, height: h)), 900)]);
+}
+
+/// Écran 286 : annonces en attente et équipe d'un département.
+class WideSubmissions extends ConsumerWidget {
+  const WideSubmissions({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => WidePage(
+        title: 'Soumissions et équipe',
+        actions: [
+          wideButton(context, 'Fiches du département', () => gOpen(context, '287'), icon: Icons.folder_outlined, dark: false),
+          wideButton(context, 'Inviter un membre', () => inviteMemberDialog(context, ref), icon: Icons.person_add_alt_1_outlined),
+        ],
+        children: [_narrow(_block(context, (w, h) => listingsListing(width: w, height: h, onlyPending: true)), 1000)],
+      );
+}
+
+/// Écran 222 sans direct choisi : les directs en cours.
+class WideLiveNow extends StatelessWidget {
+  const WideLiveNow({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(title: 'Ateliers en direct', children: [
+        _split(context, _block(context, (w, h) => LiveRoom(width: w, height: h)), const ReelsAside()),
+      ]);
+}
+
+/// Écran L1 sans direct ouvert : préparation d'un direct.
+class WideGoLive extends StatelessWidget {
+  const WideGoLive({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(title: 'Aller en direct', children: [
+        _split(context, _narrow(_block(context, (w, h) => const LiveCreateForm()), 680), const ReelsAside()),
+      ]);
+}
+
+/// Écran V1 : vitrine des directs.
+class WideVitrine extends StatelessWidget {
+  const WideVitrine({super.key});
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+        title: 'Vitrine',
+        actions: [wideButton(context, 'Voir tout', () => gOpen(context, '223'), dark: false)],
+        children: [_split(context, _block(context, (w, h) => LiveRoom(width: w, height: h)), const ReelsAside())],
+      );
+}
+
+/// Écrans P1 et P2 : profil social, centré à une largeur de lecture.
+class WideSocialProfile extends StatelessWidget {
+  const WideSocialProfile({super.key, required this.userId});
+  final String userId;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: const Color(0xFFF6F3F6),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 820), child: SocialProfilePanel(userId: userId)),
+            ),
+          ),
+        ),
+      );
 }

@@ -165,4 +165,51 @@ void main() {
     expect(find.text('Lampe'), findsOneWidget);
     await fermer(t);
   });
+  testWidgets('derniers écrans larges : titres affichés et boutons reliés', (t) async {
+    final r = await ouvrir(t, 'V1');
+    await t.tap(find.text('Voir tout').first);
+    await settleReal(t, rounds: 3);
+    expect(adresse(r), '/s/223');
+    r.go('/s/106');
+    await settleReal(t, rounds: 3);
+    await t.tap(find.textContaining('Mon impact'));
+    await settleReal(t, rounds: 3);
+    expect(adresse(r), '/s/107');
+    r.go('/s/161');
+    await settleReal(t, rounds: 3);
+    await t.tap(find.text('S’inscrire'));
+    await settleReal(t, rounds: 3);
+    expect(adresse(r), anyOf('/s/162', '/s/164'));
+    for (final (id, titre) in const [('152', 'Offres pour vous'), ('204', 'Coup de pouce startup'), ('24', 'Vitrine du vendeur'), ('222', 'Ateliers en direct'), ('L1', 'Aller en direct')]) {
+      r.go('/s/$id');
+      await settleReal(t, rounds: 3);
+      expect(find.text(titre), findsWidgets, reason: id);
+      expect(t.takeException(), isNull, reason: id);
+    }
+    await fermer(t);
+  });
+  testWidgets('écrans réservés en large : département et organisation, à trois largeurs', (t) async {
+    const dept = Account(name: 'Chef Essai', phone: '690000002', email: 'dept.test@example.test', password: '', role: 1, staff: 'Resp. département', serverId: FakeSupabase.userId);
+    const orga = Account(name: 'Organisation Essai', phone: '690000003', email: 'orga.test@example.test', password: '', role: 2, serverId: FakeSupabase.userId);
+    for (final (compteRole, id, titre) in const [(dept, '286', 'Soumissions et équipe'), (orga, '93', 'Propositions reçues'), (orga, '97', 'Recrutement')]) {
+      for (final taille in const [Size(768, 1024), Size(1280, 800), Size(2560, 1440)]) {
+        ecran(t);
+        t.view.physicalSize = taille;
+        await t.pumpWidget(ProviderScope(key: UniqueKey(), overrides: [initialAccountProvider.overrideWithValue(compteRole)], child: BoutikEcoleApp(initialLocation: '/s/$id')));
+        await settleReal(t, rounds: 4);
+        expect(find.text(titre), findsWidgets, reason: '$id $taille');
+        expect(t.takeException(), isNull, reason: '$id $taille');
+        if (id == '286') {
+          expect(find.textContaining('MMI'), findsNothing);
+          if (taille.width == 1280) {
+            final r = t.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter;
+            await t.tap(find.text('Fiches du département'));
+            await settleReal(t, rounds: 3);
+            expect(adresse(r), '/s/287');
+          }
+        }
+        await fermer(t);
+      }
+    }
+  });
 }

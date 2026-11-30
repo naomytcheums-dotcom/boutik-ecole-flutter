@@ -455,7 +455,7 @@ class GScreen extends StatelessWidget {
   bool _isAccountScreen(BuildContext context) => _accountScreens.contains(_screenId(context));
 
   /// Écrans qui gardent une seule colonne : démarrage, présentation et connexion.
-  static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '232', '245', '252', 'A1', 'A3', '41'};
+  static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '232', '245', '252', 'A1', 'A3', '41', '222', 'L1'};
 
   /// Mise en colonnes d'un écran de format mobile sur tablette et ordinateur. Chaque bloc (groupe d'éléments qui se touchent en
   /// hauteur) garde sa composition d'origine, ses boutons et ses données ; les blocs sont répartis, dans l'ordre de lecture, sur

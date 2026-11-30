@@ -6,7 +6,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'i18n.dart' show Text;
 import 'package:flutter/services.dart';
 import 'live/date_pick.dart';
-import 'live/responsive.dart' show SidebarScope;
+import 'live/responsive.dart' show SidebarScope, tabletFrom;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'gsound.dart';
@@ -36,6 +36,9 @@ bool gIsMockPhoto(String a) =>
 /// Ne pas éditer à la main les fichiers lib/figma/g/*.dart : ils sont régénérés.
 const _jakarta = 'PlusJakartaSans';
 const _inter = 'Inter';
+
+/// Bloc d'un écran : étendue en hauteur et éléments qu'il contient.
+typedef _Group = ({double from, double to, List<int> members});
 
 class GScreen extends StatelessWidget {
   const GScreen({super.key, required this.w, required this.h, required List<Widget> children, this.radius = 0, this.bg, this.color}) : _source = children;
@@ -260,6 +263,9 @@ class GScreen extends StatelessWidget {
           return SingleChildScrollView(child: SizedBox(width: c.maxWidth, height: h * s, child: FittedBox(fit: BoxFit.fill, child: canvas)));
         }
         if (!mockupFrame && w < 700) {
+          // tablette et ordinateur : les blocs de l'écran sont répartis en colonnes quand il y a de quoi les remplir
+          final colonnes = c.maxWidth >= tabletFrom ? _columns(context, c) : null;
+          if (colonnes != null) return colonnes;
           // Écran de format mobile sur tablette ou ordinateur : même composition plein écran que sur téléphone, mais dans une
           // colonne de 480 px au plus, centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
           final cw = math.min(c.maxWidth, maxColumn);
@@ -381,6 +387,207 @@ class GScreen extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Écrans qui gardent une seule colonne : démarrage, présentation et connexion.
+  static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '245', 'A1'};
+
+  /// Mise en colonnes d'un écran de format mobile sur tablette et ordinateur. Chaque bloc (groupe d'éléments qui se touchent en
+  /// hauteur) garde sa composition d'origine, ses boutons et ses données ; les blocs sont répartis, dans l'ordre de lecture, sur
+  /// deux ou trois colonnes. Renvoie null (une seule colonne, comme avant) pour un formulaire, un écran court, un écran d'un seul
+  /// tenant ou contenant un élément dont la position n'est pas connue.
+  Widget? _columns(BuildContext context, BoxConstraints c) {
+    var id = '';
+    try {
+      id = GoRouterState.of(context).uri.path;
+    } catch (_) {
+      return null;
+    }
+    if (!id.startsWith('/s/') || _oneColumn.contains(id.substring(3))) return null;
+    if (children.where((e) => e is GPos && e.kind == 'field').length >= 2) {
+      return null;
+    }
+
+    final blocks = <({Rect rect, List<Widget> kids, bool nav})>[];
+    Rect? pill;
+    for (final e in children) {
+      if (e is! GPos) continue;
+      final r = e.rect;
+      if (!e.tap && r.top > h * 0.8 && r.width >= 330 && r.width <= 360 && r.height >= 54 && r.height <= 74) pill = r;
+    }
+    final navKids = <Widget>[];
+    for (final e in children) {
+      Rect r;
+      if (e is GPos) {
+        r = e.rect;
+        final status = !e.tap && r.bottom <= statusBand + 2 && r.height <= 30.5 && r.width < 120;
+        final notch = r.top <= 12 && r.width >= 90 && r.width <= 130 && r.height <= 34;
+        final homeBar = r.height <= 6 && r.width >= 100 && r.width <= 150 && r.top >= h - 80;
+        final halo = r.width >= 250 && r.height >= 250 && (r.left < 0 || r.right > w);
+        final background = !e.tap && r.width >= w - 2 && r.height >= h * 0.6;
+        if (status || notch || homeBar || halo || background) continue;
+        if (pill != null && Rect.fromLTRB(pill.left - 4, pill.top - 24, pill.right + 4, pill.bottom + 8).contains(r.center)) {
+          navKids.add(e);
+          continue;
+        }
+      } else if (e is Positioned && e.child is GChoiceGroup) {
+        final chips = (e.child as GChoiceGroup).chips;
+        if (chips.isEmpty) continue;
+        r = chips.map((q) => Rect.fromLTWH(q.x, q.y, q.w, q.h)).reduce((a, b) => a.expandToInclude(b));
+      } else if (e is Positioned && e.width == 0 && e.height == 0) {
+        continue; // élément masqué (show: false)
+      } else {
+        return null;
+      }
+      blocks.add((rect: r, kids: [e], nav: false));
+    }
+    if (blocks.isEmpty) return null;
+
+    // fusion des éléments qui se chevauchent ou se touchent en hauteur
+    final order = List<int>.generate(blocks.length, (i) => i)..sort((a, b) => blocks[a].rect.top.compareTo(blocks[b].rect.top));
+    final groups = <_Group>[];
+    for (final i in order) {
+      final r = blocks[i].rect;
+      if (groups.isNotEmpty && r.top < groups.last.to + 7) {
+        final last = groups.removeLast();
+        groups.add((from: last.from, to: math.max(last.to, r.bottom), members: [...last.members, i]));
+      } else {
+        groups.add((from: r.top, to: r.bottom, members: [i]));
+      }
+    }
+    final head = [for (final gr in groups) if (gr.from < 125 && gr.to <= 190) gr];
+    final body = [for (final gr in groups) if (!head.contains(gr)) gr];
+    final bodyH = body.fold<double>(0, (s, gr) => s + (gr.to - gr.from) + 14);
+    final room = ((c.maxWidth - 48 + 24) / (330 + 24)).floor().clamp(1, 3);
+    // un panneau unique (liste, fiche, fil) : on l'élargit au lieu de le laisser à la largeur d'un téléphone
+    final panel = body.where((gr) {
+      if (gr.members.length != 1) return false;
+      final only = blocks[gr.members.first];
+      final k = only.kids.single;
+      return k is GPos && !k.tap && only.rect.width >= 300 && only.rect.height >= 400;
+    }).toList();
+    if (panel.length == 1) return _widePanel(context, c, head, body, panel.single, blocks);
+    // peu de blocs ou contenu court : une seule colonne ; un grand bloc isolé donnerait une colonne vide à côté
+    if (body.length < 2 || bodyH < (body.length >= 6 ? 430 : 520) || room < 2) return null;
+    if (body.any((gr) => gr.to - gr.from > bodyH * 0.62)) return null;
+    final count = math.min(room, math.max(2, (bodyH / 620).ceil()));
+
+    final columns = List.generate(count, (_) => <_Group>[]);
+    final target = bodyH / count;
+    var col = 0;
+    var filled = 0.0;
+    for (final gr in body) {
+      final gh = gr.to - gr.from + 14;
+      if (col < count - 1 && columns[col].isNotEmpty && filled + gh / 2 > target) {
+        col++;
+        filled = 0;
+      }
+      columns[col].add(gr);
+      filled += gh;
+    }
+    if (columns.where((x) => x.isNotEmpty).length < 2) return null;
+
+    final colW = math.min(430.0, (c.maxWidth - 48 - 24 * (count - 1)) / count);
+    final s = colW / w;
+    Widget block(_Group gr) => _block(gr, blocks, s);
+
+    final gridW = colW * count + 24 * (count - 1);
+    final nav = pill != null && !SidebarScope.of(context) && navKids.isNotEmpty;
+    final navFrom = nav ? pill.top - 8 : 0.0, navTo = nav ? math.min(h, pill.bottom + 8) : 0.0;
+    return Scaffold(
+      key: const ValueKey('ecran-en-colonnes'),
+      backgroundColor: color ?? const Color(0xFFF4EFE6),
+      body: DecoratedBox(
+        decoration: BoxDecoration(gradient: bg, color: color),
+        child: SafeArea(
+          child: Column(children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+                child: Center(
+                  child: SizedBox(
+                    width: gridW,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      for (final gr in head) block(gr),
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        for (var k = 0; k < count; k++) ...[
+                          if (k > 0) const SizedBox(width: 24),
+                          SizedBox(width: colW, child: Column(children: [for (final gr in columns[k]) block(gr)])),
+                        ],
+                      ]),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+            if (nav)
+              Center(
+                child: SizedBox(
+                  width: w,
+                  height: navTo - navFrom,
+                  child: Stack(clipBehavior: Clip.none, children: [Positioned(left: 0, top: -navFrom, width: w, height: h, child: Stack(clipBehavior: Clip.none, children: navKids))]),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _block(_Group gr, List<({Rect rect, List<Widget> kids, bool nav})> blocks, double s) {
+    final from = math.max(0.0, gr.from - 2), to = gr.to + 2;
+    final kids = [for (final i in (gr.members.toList()..sort())) ...blocks[i].kids];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: SizedBox(
+        width: w * s,
+        height: (to - from) * s,
+        child: FittedBox(
+          fit: BoxFit.fill,
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: w,
+            height: to - from,
+            child: Stack(clipBehavior: Clip.hardEdge, children: [Positioned(left: 0, top: -from, width: w, height: math.max(h, to), child: Stack(clipBehavior: Clip.none, children: kids))]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Écran dont le contenu est un panneau unique : l'en-tête et les boutons gardent leur taille, le panneau prend la largeur
+  /// (900 px au plus) et la hauteur disponibles.
+  Widget _widePanel(BuildContext context, BoxConstraints c, List<_Group> head, List<_Group> body, _Group panel, List<({Rect rect, List<Widget> kids, bool nav})> blocks) {
+    final width = math.min(900.0, c.maxWidth - 48);
+    final child = (blocks[panel.members.first].kids.single as GPos).child;
+    final before = [...head, ...body.where((g) => g != panel && g.from < panel.from)];
+    final after = body.where((g) => g != panel && g.from >= panel.from).toList();
+    final used = [...before, ...after].fold<double>(0, (t, g) => t + (g.to - g.from) + 18);
+    return Scaffold(
+      key: const ValueKey('ecran-large'),
+      backgroundColor: color ?? const Color(0xFFF4EFE6),
+      body: DecoratedBox(
+        decoration: BoxDecoration(gradient: bg, color: color),
+        child: SafeArea(
+          child: LayoutBuilder(builder: (context, box) {
+            final height = math.max(420.0, box.maxHeight - used - 24);
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+              child: Center(
+                child: SizedBox(
+                  width: width,
+                  child: Column(children: [
+                    for (final g in before) _block(g, blocks, 1),
+                    SizedBox(width: width, height: height, child: child),
+                    for (final g in after) _block(g, blocks, 1),
+                  ]),
+                ),
+              ),
+            );
+          }),
         ),
       ),
     );

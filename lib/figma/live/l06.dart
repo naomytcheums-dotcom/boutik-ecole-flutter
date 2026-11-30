@@ -101,7 +101,7 @@ class WideCart extends ConsumerWidget {
         if (lines.isNotEmpty) ...[const SizedBox(height: 10), const Center(child: MarcheLink('Par boutique · code promo', '/marche/panier'))],
       ]),
     );
-    final wide = MediaQuery.of(context).size.width >= 1100;
+    final wide = MediaQuery.of(context).size.width >= 900;
     return WidePage(
       title: 'Mon panier',
       children: [

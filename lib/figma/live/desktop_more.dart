@@ -15,7 +15,7 @@ import 'vendeur.dart' show MyProfileCard;
 /// parrainage (240). Les mêmes données et actions que sur téléphone.
 
 /// Deux colonnes à partir de 1100 px, sinon l'une sous l'autre.
-Widget _columns(BuildContext context, Widget left, Widget right, {double rightWidth = 360}) => MediaQuery.of(context).size.width >= 1100
+Widget _columns(BuildContext context, Widget left, Widget right, {double rightWidth = 360}) => MediaQuery.of(context).size.width >= 900
     ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: left), const SizedBox(width: 22), SizedBox(width: rightWidth, child: right)])
     : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [left, const SizedBox(height: 18), right]);
 
@@ -79,7 +79,7 @@ class WideEvents extends ConsumerWidget {
       children: [
         _chips(context, const ['Tous', 'Expositions', 'Ateliers', 'Conférences'], ref.watch(eventKindProvider), (i) => ref.read(eventKindProvider.notifier).set(i)),
         const SizedBox(height: 16),
-        if (MediaQuery.of(context).size.width >= 1100)
+        if (MediaQuery.of(context).size.width >= 900)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 420, child: calendar), const SizedBox(width: 22), Expanded(child: list)])
         else ...[calendar, const SizedBox(height: 16), list],
       ],

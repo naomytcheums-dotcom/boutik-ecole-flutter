@@ -17,6 +17,9 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- connexions ouvertes dès la première ligne : moteur d'affichage et serveur des données -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://zxqcnmgwhtbxkdpjqtlr.supabase.co" crossorigin>
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Boutik-École : la marketplace des créations, services et talents des étudiants de l’IUT de Douala.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -96,6 +99,15 @@
     <p>La marketplace des créations, services et talents des étudiants de l’IUT de Douala.
       Activez JavaScript pour utiliser l’application.</p>
   </noscript>
+  <!-- indicateur pendant le chargement du moteur et de l'application (retiré à la première image) -->
+  <div id="chargement" role="status" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4EFE6;color:#111015;font:600 15px system-ui,sans-serif">
+    <div style="width:34px;height:34px;border:4px solid #E3DFEC;border-top-color:#111015;border-radius:50%;animation:tourne .8s linear infinite"></div>
+    <div>Boutik-École · Chargement…</div>
+  </div>
+  <style>@keyframes tourne{to{transform:rotate(360deg)}}</style>
+  <script>
+    window.addEventListener('flutter-first-frame', function () { var e = document.getElementById('chargement'); if (e) e.remove(); });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

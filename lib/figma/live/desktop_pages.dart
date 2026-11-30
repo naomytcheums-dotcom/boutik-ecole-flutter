@@ -197,7 +197,7 @@ class WideHome extends ConsumerWidget {
       context.push('/marche');
     }
 
-    final wide = MediaQuery.of(context).size.width >= 1100;
+    final wide = MediaQuery.of(context).size.width >= 900;
     final hero = ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: SizedBox(
@@ -386,7 +386,7 @@ class WideProfile extends ConsumerWidget {
     }
     final student = a.role == 1 && a.staff.isEmpty;
     final listings = student ? [for (final l in ref.watch(listingsProvider)) if (l.published) l] : const <Listing>[];
-    final twoColumns = MediaQuery.of(context).size.width >= 1100;
+    final twoColumns = MediaQuery.of(context).size.width >= 900;
     final identity = _card(
       child: Column(children: [
         GestureDetector(
@@ -519,7 +519,7 @@ Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback
     title: p.role == 'student' ? 'Profil étudiant' : 'Profil',
     children: [
       if (Navigator.of(context).canPop()) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back), label: const Text('Retour'))),
-      if (MediaQuery.of(context).size.width >= 1100)
+      if (MediaQuery.of(context).size.width >= 900)
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 340, child: identity), const SizedBox(width: 22), Expanded(child: content)])
       else ...[identity, const SizedBox(height: 22), content],
     ],
@@ -558,7 +558,7 @@ class WideMessages extends ConsumerWidget {
       title: 'Messages',
       actions: [IconButton(tooltip: 'Actualiser', onPressed: () => ref.read(conversationsProvider.notifier).refresh(), icon: const Icon(Icons.refresh_rounded, color: _ink))],
       children: [
-        if (MediaQuery.of(context).size.width >= 1100)
+        if (MediaQuery.of(context).size.width >= 900)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 3, child: list), const SizedBox(width: 18), Expanded(flex: 2, child: side)])
         else
           list,

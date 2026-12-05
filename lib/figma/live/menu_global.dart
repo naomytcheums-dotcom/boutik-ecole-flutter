@@ -1,4 +1,4 @@
-import 'responsive.dart' show SidebarScope, tabletFrom;
+import 'responsive.dart' show SidebarScope, tabletFrom, topPath;
 import '../gen.dart' show GScreen;
 import 'dart:ui' show ImageFilter;
 
@@ -67,7 +67,7 @@ class SharedBottomMenu extends ConsumerStatefulWidget {
 
 class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
   bool _shown = true;
-  String _path = '';
+  String _path = '', _dessus = '';
 
   @override
   void initState() {
@@ -75,6 +75,7 @@ class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
     widget.router.routerDelegate.addListener(_onRoute);
     menuModalCount.addListener(_onModal);
     _path = _currentPath();
+    _dessus = topPath(widget.router);
   }
 
   @override
@@ -97,10 +98,11 @@ class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
   }
 
   void _onRoute() {
-    final p = _currentPath();
-    if (p == _path || !mounted) return;
+    final p = _currentPath(), d = topPath(widget.router);
+    if ((p == _path && d == _dessus) || !mounted) return;
     setState(() {
       _path = p;
+      _dessus = d;
       _shown = true;
     });
   }
@@ -120,7 +122,7 @@ class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
     final mq = MediaQuery.of(context);
     final loggedIn = ref.watch(authProvider.select((a) => a.current != null));
     // pages « larges » : sur tablette elles reçoivent ce menu ; sur ordinateur, la barre latérale suffit
-    final tablette = !GScreen.mockupFrame && mq.size.width >= tabletFrom && const {'/s/03', '/s/10', '/s/52', '/s/61', '/s/78', '/s/231', '/s/244', '/s/06', '/s/22b', '/s/270', '/s/261', '/s/246', '/s/223', '/s/251', '/s/174', '/s/179', '/s/53', '/s/54', '/s/45', '/s/50', '/s/74', '/s/100', '/s/240'}.contains(_path);
+    final tablette = !GScreen.mockupFrame && mq.size.width >= tabletFrom && const {'/s/03', '/s/10', '/s/52', '/s/61', '/s/78', '/s/231', '/s/244', '/s/06', '/s/22b', '/s/270', '/s/261', '/s/246', '/s/223', '/s/251', '/s/174', '/s/179', '/s/53', '/s/54', '/s/45', '/s/50', '/s/74', '/s/100', '/s/240'}.contains(_dessus);
     final active = loggedIn && ((SharedBottomMenu.eligible(_path) && mq.size.width < 700) || tablette) && !KioskTerminal.active && mq.viewInsets.bottom == 0;
     if (!active) return widget.child;
     final padded = MediaQuery(

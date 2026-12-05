@@ -80,6 +80,18 @@ bool sidebarFor(String path) {
   return !_sansBarre.contains(id) && (gWidths[id] ?? 390) < 700;
 }
 
+/// Adresse de l'écran réellement affiché : un écran ouvert par-dessus un autre (push) ne change pas l'adresse déclarée
+/// au navigateur, la barre latérale et le menu commun doivent pourtant le suivre.
+String topPath(GoRouter router) {
+  try {
+    final pile = router.routerDelegate.currentConfiguration;
+    if (pile.isNotEmpty && pile.last is ImperativeRouteMatch) return pile.last.matchedLocation;
+    return router.routeInformationProvider.value.uri.path;
+  } catch (_) {
+    return '';
+  }
+}
+
 /// Indique aux écrans que la barre latérale est visible : leur menu du bas est alors inutile.
 class SidebarScope extends InheritedWidget {
   const SidebarScope({super.key, required super.child});
@@ -100,13 +112,7 @@ class ResponsiveShell extends StatefulWidget {
 class _ResponsiveShellState extends State<ResponsiveShell> {
   late String path = _current();
 
-  String _current() {
-    try {
-      return widget.router.routeInformationProvider.value.uri.path;
-    } catch (_) {
-      return '';
-    }
-  }
+  String _current() => topPath(widget.router);
 
   void _onRoute() {
     final p = _current();

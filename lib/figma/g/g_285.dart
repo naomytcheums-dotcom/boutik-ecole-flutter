@@ -75,7 +75,7 @@ class G_285 extends ConsumerWidget {
       gP(24, 770, 342, 52, gBox(color: Color(0xFF111015), radii: [26, 26, 26, 26]), tap: () => demoContent ? myNeedsDialog(context, ref) : action.action()),
       gP(137.5, 788, 115, 19, gText(gm('Valider le jalon 3', ''), 15, Color(0xFFFFFFFF), weight: 600), show: demoContent),
       gP(36, 788, 318, 19, gText(action.label, 15, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center), show: !demoContent),
-      if (!demoContent) gP(24, 190, 342, 566, ProjectSpacePanel(width: 342, height: 566)),
+      if (!demoContent) gP(24, 190, 342, 566, LayoutBuilder(builder: (_, k) => ProjectSpacePanel(width: k.maxWidth, height: k.maxHeight))),
     ]);
   }
 }

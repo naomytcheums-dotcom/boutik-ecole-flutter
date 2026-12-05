@@ -97,7 +97,7 @@ class G_172 extends ConsumerWidget {
       if (demoContent) gTap(80, 424, 122, 33, () { gOpen(context, '175'); }), // parcours 172 -> 175
       if (demoContent) gTap(80, 556, 95, 33, () { gOpen(context, '38'); }), // lien métier 172 -> 38
       if (demoContent) gTap(14.5, 210, 361, 37, () { gOpen(context, '24'); }), // lien métier 172 -> 24
-      if (!demoContent) gP(24, 205, 342, 540, const SellerTrustBlock(width: 342)),
+      if (!demoContent) gP(24, 205, 342, 540, LayoutBuilder(builder: (_, k) => Align(alignment: Alignment.topCenter, child: SellerTrustBlock(width: k.maxWidth > 640 ? 640 : k.maxWidth)))),
     ]);
   }
 }

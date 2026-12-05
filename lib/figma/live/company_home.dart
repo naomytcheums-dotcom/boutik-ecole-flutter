@@ -83,6 +83,8 @@ String frDate(Object? iso) {
 /// Message de l'accueil de l'organisation quand le chargement échoue (jamais le texte de la marketplace).
 String companyLoadErrorText(Object e) {
   final code = e is MarcheException ? e.code : e;
+  // une erreur de programme (réponse inattendue) n'est jamais montrée telle quelle à l'utilisateur
+  if (code is Error) return 'L’espace de l’organisation n’a pas pu être affiché. Réessayez dans un instant.';
   if (code == 'offline' || code == 'missing') return 'L’espace de l’organisation n’est pas joignable pour le moment. Vérifiez votre connexion, puis réessayez.';
   return Backend.userMessage('$code');
 }

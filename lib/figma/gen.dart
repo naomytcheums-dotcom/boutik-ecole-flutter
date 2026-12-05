@@ -626,9 +626,10 @@ class GScreen extends StatelessWidget {
     // fusion des éléments qui se chevauchent ou se touchent en hauteur
     final order = List<int>.generate(blocks.length, (i) => i)..sort((a, b) => blocks[a].rect.top.compareTo(blocks[b].rect.top));
     final groups = <_Group>[];
+    bool grandPanneau(Widget k) => k is GPos && !k.tap && k.rect.width >= 300 && k.rect.height >= 400 && k.child is SizedBox && (k.child as SizedBox).child is LayoutBuilder;
     for (final i in order) {
       final r = blocks[i].rect;
-      if (groups.isNotEmpty && r.top < groups.last.to + joint) {
+      if (groups.isNotEmpty && r.top < groups.last.to + (grandPanneau(blocks[i].kids.single) ? -4 : joint)) {
         final last = groups.removeLast();
         groups.add((from: last.from, to: math.max(last.to, r.bottom), members: [...last.members, i]));
       } else {
@@ -649,7 +650,10 @@ class GScreen extends StatelessWidget {
     if (panel.length == 1) return _widePanel(context, c, head, body, panel.single, blocks);
     // peu de blocs ou contenu court : une seule colonne ; un grand bloc isolé donnerait une colonne vide à côté
     if (body.length < 2 || bodyH < (body.length >= 6 ? 430 : 520) || room < 2) return null;
-    if (body.any((gr) => gr.to - gr.from > bodyH * 0.62)) return null;
+    // un seul grand bloc en tête (couverture, portrait, nom) suivi d'assez de contenu : il prend une colonne, le reste l'autre
+    final geant = body.where((gr) => gr.to - gr.from > bodyH * 0.62).toList();
+    final enTete = geant.length == 1 && identical(geant.single, body.first) && bodyH - (geant.single.to - geant.single.from) >= 200;
+    if (geant.isNotEmpty && !enTete) return null;
     double haut(Iterable<_Group> g) => g.fold<double>(0, (t, gr) => t + (gr.to - gr.from) + 18);
     final nav = pill != null && !SidebarScope.of(context) && !SharedMenuScope.of(context) && navKids.isNotEmpty;
     final libre = c.maxHeight - 40 - (nav ? 90 : 0);
@@ -663,7 +667,7 @@ class GScreen extends StatelessWidget {
     var filled = 0.0;
     for (final gr in body) {
       final gh = gr.to - gr.from + 14;
-      if (col < count - 1 && columns[col].isNotEmpty && filled + gh / 2 > target) {
+      if (col < count - 1 && columns[col].isNotEmpty && (enTete || filled + gh / 2 > target) && !(enTete && col > 0)) {
         col++;
         filled = 0;
       }
@@ -771,7 +775,7 @@ class GScreen extends StatelessWidget {
                 child: SizedBox(
                   width: width,
                   child: Column(children: [
-                    for (final g in before) _block(g, blocks, 1),
+                    for (final g in before) _enTetePanneau(g, blocks),
                     SizedBox(width: width, height: height, child: child),
                     for (final g in after) _block(g, blocks, 1),
                   ]),
@@ -782,6 +786,15 @@ class GScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// En-tête d'une page à panneau large : un titre précédé d'un bouton retour, sans rien à droite, s'aligne sur le bord gauche
+  /// du panneau ; tout autre bloc reste centré.
+  Widget _enTetePanneau(_Group g, List<({Rect rect, List<Widget> kids, bool nav})> blocks) {
+    final rects = [for (final i in g.members) blocks[i].rect];
+    final gauche = rects.map((r) => r.left).reduce(math.min), droite = rects.map((r) => r.right).reduce(math.max);
+    if (g.from >= 125 || gauche > 30 || droite > 355) return _block(g, blocks, 1);
+    return Align(alignment: Alignment.centerLeft, child: Transform.translate(offset: Offset(-math.max(0.0, gauche), 0), child: _block(g, blocks, 1)));
   }
 
   /// Plein écran sur téléphone. La maquette est mise à l'échelle de la largeur réelle de l'écran (référence Figma : `w`),

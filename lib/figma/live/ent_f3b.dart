@@ -37,7 +37,7 @@ Widget _note(String t, double width, {Widget? action, double height = 190}) => C
       height: height,
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [Text(t, textAlign: TextAlign.center, style: _st(13, c: _grey, h: 1.5)), ?action]),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [Text(t, textAlign: TextAlign.center, style: _st(13, c: _grey, h: 1.5)), if (action != null) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: action)]),
     );
 
 /// Bouton plein ou à contour, d'au moins 48 dp de haut.
@@ -521,10 +521,9 @@ class _CompareProposalsState extends ConsumerState<CompareProposals> {
         Text(const ['Du moins cher au plus cher.', 'Du plus rapide au plus long.', 'Du plus grand nombre de projets publics au plus petit.'][sort], style: _st(11.5, c: _grey)),
         const SizedBox(height: 6),
         Expanded(
-          child: ListView.separated(
-            padding: EdgeInsets.zero,
-            itemCount: rows.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
+          child: _propositions(
+            width: widget.width,
+            count: rows.length,
             itemBuilder: (_, i) {
               final r = rows[i];
               final projects = ((r['author_projects'] as num?) ?? 0).toInt();
@@ -554,6 +553,20 @@ class _CompareProposalsState extends ConsumerState<CompareProposals> {
       ]),
     );
   }
+}
+
+/// Liste des propositions comparées : l'une sous l'autre sur téléphone, en deux ou trois colonnes quand la page est large.
+Widget _propositions({required double width, required int count, required IndexedWidgetBuilder itemBuilder}) {
+  final columns = width >= 840 ? 3 : (width >= 560 ? 2 : 1);
+  if (columns == 1) {
+    return ListView.separated(padding: EdgeInsets.zero, itemCount: count, separatorBuilder: (_, _) => const SizedBox(height: 10), itemBuilder: itemBuilder);
+  }
+  final cell = (width - 10 * (columns - 1)) / columns;
+  return Builder(
+    builder: (context) => SingleChildScrollView(
+      child: Wrap(spacing: 10, runSpacing: 10, children: [for (var i = 0; i < count; i++) SizedBox(width: cell, child: itemBuilder(context, i))]),
+    ),
+  );
 }
 
 /// « Choisir une proposition » (94) : choisit, parmi les propositions comparées, celle à ouvrir en fiche pour la décider.

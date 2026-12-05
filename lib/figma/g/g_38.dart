@@ -171,7 +171,7 @@ class G_38 extends ConsumerWidget {
       gP(322.9, 854, 19, 14, gText(demoContent ? '4.0' : '', 11, Color(0xFF8F5400), weight: 600, align: TextAlign.center), show: demoContent),
       gP(125, 924, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       if (demoContent) gTap(295.5, 718, 61, 32, () { gOpen(context, '31'); }), // audit 01/11 : « Voir tout » n'avait aucun effet
-      if (!demoContent) gP(24, 205, 342, 570, const SellerReputationBlock(width: 342)),
+      if (!demoContent) gP(24, 205, 342, 570, LayoutBuilder(builder: (_, k) => Align(alignment: Alignment.topCenter, child: SellerReputationBlock(width: k.maxWidth > 640 ? 640 : k.maxWidth)))),
     ]);
   }
 }

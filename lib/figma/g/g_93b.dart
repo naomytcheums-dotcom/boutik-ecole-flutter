@@ -89,7 +89,7 @@ class G_93b extends ConsumerWidget {
       gP(203, 760, 163, 54, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x24122640), offset: Offset(0, 4), blurRadius: 10, spreadRadius: 0)], radii: [27, 27, 27, 27]), tap: () => demoContent ? myNeedsDialog(context, ref) : decideOpenedProposal(context, ref, accept: true), show: canDecide),
       gP(251.5, 778, 66, 18, gText('Accepter', 14.5, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center), show: canDecide),
       gP(125, 830, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
-      if (!demoContent) gP(24, 112, 342, 624, ProposalDetail(width: 342, height: 624)),
+      if (!demoContent) gP(24, 112, 342, 624, LayoutBuilder(builder: (_, k) => ProposalDetail(width: k.maxWidth, height: k.maxHeight))),
     ]);
   }
 }

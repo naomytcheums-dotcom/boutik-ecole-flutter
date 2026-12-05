@@ -15,7 +15,6 @@ import 'auth.dart';
 import 'backend.dart';
 import 'download_stub.dart' if (dart.library.js_interop) 'download_web.dart';
 import 'entreprise.dart' show invalidateCompanyData;
-import 'docs_prestataire.dart' show downloadMissionInvoice;
 import 'l10_voeux.dart' show openWish, openWishEditor;
 import 'lot20.dart' show kioskLiveStatus, kioskStatus;
 import 'missions.dart' show missionProvider;
@@ -266,79 +265,20 @@ Future<void> orderPack(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// Mes besoins : propositions reçues (auteur, accepter, refuser), jalons livrés (valider, demander une correction) et retrait d'un besoin non attribué.
+/// Mes besoins : ouvre la PAGE « Mes besoins » (route /mes-besoins, flèche retour) au lieu d'une fenêtre. Propositions, jalons, retrait, clôture,
+/// republication, médias et compteur d'objectif y sont repris par need_pages.dart (MyNeedsPage) ; les actions de jalon restent celles de ce fichier.
 Future<void> myNeedsDialog(BuildContext context, WidgetRef ref) async {
   if (!await _ready(context, ref, 'consulter vos besoins')) return;
   if (!context.mounted) return;
-  final res = await Backend.rpc('my_needs', const {});
-  if (res.error != null) {
-    if (context.mounted) await gAlert(context, 'Lecture impossible', res.error!);
-    return;
-  }
-  final mine = [for (final x in (res.data as List? ?? const [])) Map<String, dynamic>.from(x as Map)].where((m) => m['status'] != 'cancelled').toList();
-  if (!context.mounted) return;
-  if (mine.isEmpty) return gAlert(context, 'Mes besoins', 'Vous n’avez encore publié aucun besoin.');
-  final rows = <Map<String, dynamic>>[];
-  for (final m in mine) {
-    rows.add({...m, '_t': 'n'});
-    for (final p in (m['proposals'] as List? ?? const [])) {
-      rows.add({...Map<String, dynamic>.from(p as Map), '_t': 'p', 'mission_id': m['id'], '_m': m});
-    }
-    for (final j in (m['milestones'] as List? ?? const [])) {
-      rows.add({...Map<String, dynamic>.from(j as Map), '_t': 'j', 'mission_id': m['id'], '_m': m});
-    }
-  }
-  await _listDialog(
-    context,
-    'Mes besoins',
-    rows,
-    (r) => switch (r['_t']) {
-      'n' => '${r['title']}',
-      'p' => 'Proposition de ${r['author_name']} · ${_money(r['amount'])} en ${r['delay_days']} j',
-      _ => 'Jalon ${r['position']} · ${r['title']} (${_money(r['amount'])})',
-    },
-    sub: (r) => switch (r['_t']) {
-      'n' => [_status('${r['status']}'), if (r['budget_max'] != null) 'budget ${_money(r['budget_min'])} – ${_money(r['budget_max'])}', if ('${r['deadline'] ?? ''}'.isNotEmpty) 'pour le ${r['deadline']}'].join(' · '),
-      'j' => [
-          '${(r['_m'] as Map)['title']} · ${_status('${r['status']}')}',
-          if ('${r['proof_note'] ?? ''}'.isNotEmpty) 'Preuve : ${r['proof_note']}',
-          if ((r['proof_files'] as List? ?? const []).isNotEmpty) '${(r['proof_files'] as List).length} pièce(s) jointe(s)',
-          if (r['status'] == 'validated') payStatusLabel('${r['pay_status']}', '${r['pay_method'] ?? ''}'),
-        ].join('\n'),
-      _ => '${(r['_m'] as Map)['title']} · ${_status('${r['status']}')}${'${r['message'] ?? ''}'.isEmpty || r['_t'] != 'p' ? '' : ' · ${r['message']}'}',
-    },
-    actions: (r) => switch (r['_t']) {
-      'n' => [
-          if (r['status'] == 'published' || r['status'] == 'draft') ('Annuler ce besoin', (x) => _cancelNeed(context, ref, x)),
-          if (r['status'] == 'delivered') ('Clôturer la mission', (x) => _closeMission(context, ref, x)),
-          if (const {'assigned', 'in_progress', 'delivered', 'closed'}.contains(r['status'])) ('Facture de mission', (x) async {
-            await downloadMissionInvoice(context, ref, '${x['id']}');
-            return false;
-          }),
-        ],
-      'p' => [
-          ('Voir le profil', (x) async {
-            GoRouter.of(context).push('/etudiant/${x['author_id']}');
-            return true;
-          }),
-          ('Poser une question', (x) => _askAuthor(context, x)),
-          if (r['status'] == 'submitted') ('Accepter', (x) => _decideProposal(context, ref, x, true)),
-          if (r['status'] == 'submitted') ('Refuser', (x) => _decideProposal(context, ref, x, false)),
-        ],
-      _ => [
-          for (final f in (r['proof_files'] as List? ?? const []))
-            ('Voir ${(f as Map)['name']}', (x) async {
-              final u = await Backend.projectFileUrl('${f['path']}');
-              if (u != null && context.mounted) await openUrl(context, u);
-              return false;
-            }),
-          if (r['status'] == 'submitted') ('Valider', (x) => _decideMilestone(context, x, true)),
-          if (r['status'] == 'submitted') ('Demander une correction', (x) => _decideMilestone(context, x, false)),
-          if (r['status'] == 'validated' && r['pay_status'] != 'confirmed') ('Déclarer le paiement', (x) => _declarePayment(context, x)),
-        ],
-    },
-  );
+  GoRouter.of(context).push('/mes-besoins');
 }
+
+/// Actions de « Mes besoins » partagées avec la page (proposition, jalon, règlement, clôture, question à l'auteur).
+Future<bool> decideNeedProposal(BuildContext context, WidgetRef ref, Map<String, dynamic> p, bool accept, {int target = 1}) => _decideProposal(context, ref, p, accept, target: target);
+Future<bool> decideNeedMilestone(BuildContext context, Map<String, dynamic> j, bool validate) => _decideMilestone(context, j, validate);
+Future<bool> declareNeedPayment(BuildContext context, Map<String, dynamic> j) => _declarePayment(context, j);
+Future<bool> closeNeedMission(BuildContext context, WidgetRef ref, Map<String, dynamic> m) => _closeMission(context, ref, m);
+Future<bool> askNeedAuthor(BuildContext context, Map<String, dynamic> p) => _askAuthor(context, p);
 
 /// Libellé du règlement d'un jalon validé entre le client et le prestataire (aucun séquestre).
 String payStatusLabel(String payStatus, String method) => switch (payStatus) {
@@ -381,22 +321,14 @@ Future<bool> _askAuthor(BuildContext context, Map<String, dynamic> p) async {
   return false;
 }
 
-Future<bool> _cancelNeed(BuildContext context, WidgetRef ref, Map<String, dynamic> m) async {
-  if (!await _confirm(context, 'Annuler ce besoin ?', 'Il n’est plus visible des talents et les propositions en attente sont déclinées : leurs auteurs sont prévenus.', 'Annuler le besoin') || !context.mounted) return false;
-  final r = await _run(context, 'mission_cancel', {'p_id': m['id']});
-  if (r.ok && context.mounted) {
-    ref.read(missionProvider.notifier).refresh();
-    invalidateCompanyData(context);
-    gToast(context, 'Besoin annulé.');
-  }
-  return r.ok;
-}
-
-Future<bool> _decideProposal(BuildContext context, WidgetRef ref, Map<String, dynamic> p, bool accept) async {
+Future<bool> _decideProposal(BuildContext context, WidgetRef ref, Map<String, dynamic> p, bool accept, {int target = 1}) async {
   final who = '${p['author_name'] ?? 'cet auteur'}';
   var reason = '';
   if (accept) {
-    if (!await _confirm(context, 'Accepter la proposition de $who ?', 'La mission lui est attribuée pour ${_money(p['amount'])}. Les autres propositions de ce besoin sont refusées et leurs auteurs prévenus ; trois jalons (30 / 40 / 30 %) sont créés. Cette décision est définitive.', 'Accepter') || !context.mounted) return false;
+    final text = target > 1
+        ? '$who est retenu(e) pour ce besoin collectif (objectif : $target personnes) ; le compteur « déjà atteints » avance. Aucun jalon ni accord n’est créé. Les autres propositions restent ouvertes jusqu’à l’objectif ; elles sont alors déclinées et leurs auteurs prévenus.'
+        : 'La mission lui est attribuée pour ${_money(p['amount'])}. Les autres propositions de ce besoin sont refusées et leurs auteurs prévenus ; trois jalons (30 / 40 / 30 %) sont créés. Cette décision est définitive.';
+    if (!await _confirm(context, 'Accepter la proposition de $who ?', text, 'Accepter') || !context.mounted) return false;
   } else {
     final v = await formDialog(context, 'Refuser la proposition de $who ?', [('Motif (facultatif, transmis au talent)', '')], intro: 'L’auteur est prévenu que sa proposition n’est pas retenue.', submit: 'Refuser');
     if (v == null || !context.mounted) return false;
@@ -406,7 +338,7 @@ Future<bool> _decideProposal(BuildContext context, WidgetRef ref, Map<String, dy
   if (r.ok && context.mounted) {
     ref.read(missionProvider.notifier).refresh();
     invalidateCompanyData(context);
-    gToast(context, accept ? 'Proposition acceptée : la mission est attribuée.' : 'Proposition refusée.');
+    gToast(context, accept ? (target > 1 ? 'Personne retenue : le compteur est à jour.' : 'Proposition acceptée : la mission est attribuée.') : 'Proposition refusée.');
   }
   return r.ok;
 }
@@ -440,10 +372,13 @@ Future<void> openNeedsDialog(BuildContext context, WidgetRef ref) async {
     open,
     (m) => '${m['title'] ?? m['number']}',
     sub: (m) => [
+      if ('${m['category'] ?? ''}'.isNotEmpty || '${m['filiere'] ?? ''}'.isNotEmpty) [if ('${m['category'] ?? ''}'.isNotEmpty) '${m['category']}', if ('${m['filiere'] ?? ''}'.isNotEmpty) '${m['filiere']}'].join(' · '),
       if ('${m['description'] ?? ''}'.isNotEmpty) '${m['description']}',
       [
         if (m['budget_max'] != null) 'Budget ${_money(m['budget_min'])} – ${_money(m['budget_max'])}',
         if ('${m['deadline'] ?? ''}'.isNotEmpty) 'avant le ${m['deadline']}',
+        if (((m['target_count'] as num?)?.toInt() ?? 1) > 1) '${m['reached'] ?? 0} déjà atteint(s) sur ${m['target_count']} personnes',
+        if ((m['media'] as List? ?? const []).isNotEmpty) '${(m['media'] as List).length} média(s) joint(s)',
         '${m['proposals'] ?? 0} proposition(s) reçue(s)',
         if (m['my_status'] != null) 'ma proposition : ${_status('${m['my_status']}')}',
       ].join(' · '),
@@ -1098,16 +1033,15 @@ Future<void> uploadProjectFileFor(BuildContext context, WidgetRef ref) async {
 // ---------------------------------------------------------------- dossier de mission (196)
 
 Future<Map<String, dynamic>?> _pickMission(BuildContext context, [String preferId = '']) async {
-  final rows = await _load(context, 'missions', 'id,number,title,status,client_id', order: 'updated_at');
-  final open = rows?.where((m) => const ['assigned', 'in_progress', 'delivered'].contains(m['status'])).toList() ?? const [];
-  if (rows == null || !context.mounted) return null;
-  final me = Backend.currentUserId;
-  final props = await _load(context, 'mission_proposals', 'mission_id,status,author_id');
-  final mineIds = {for (final p in props ?? const []) if (p['status'] == 'accepted' && p['author_id'] == me) p['mission_id']};
-  final all = await _load(context, 'missions', 'id,client_id', order: 'updated_at');
-  final asClient = {for (final m in all ?? const []) if (m['client_id'] == me) m['id']};
-  final mine = open.where((m) => mineIds.contains(m['id']) || asClient.contains(m['id'])).toList();
+  // Une seule lecture serveur (my_dossiers) : le client, son équipe et le prestataire retenu y retrouvent leurs dossiers.
+  final res = await Backend.rpc('my_dossiers', const {});
   if (!context.mounted) return null;
+  if (res.error != null) {
+    await gAlert(context, 'Dossier indisponible', res.error!);
+    return null;
+  }
+  final all = [for (final x in (res.data is List ? res.data as List : const [])) if (x is Map) Map<String, dynamic>.from(x)];
+  final mine = all.where((m) => const ['assigned', 'in_progress', 'delivered'].contains(m['status'])).toList();
   if (mine.isEmpty) {
     await gAlert(context, 'Aucun dossier', 'Le dossier s’ouvre lorsqu’une proposition est acceptée. Avant cela, posez vos questions aux auteurs des propositions depuis « Mes besoins ».');
     return null;
@@ -1127,81 +1061,19 @@ Future<Map<String, dynamic>?> _pickMission(BuildContext context, [String preferI
   return chosen;
 }
 
-/// 196 « Envoyer » : fil du dossier (messages et fichiers), réponse et pièce jointe, entre le client et le prestataire retenu.
+/// 196 « Envoyer » : ouvre le dossier de mission en PAGE (/dossiers/:id), ou la liste des dossiers (/dossiers) quand plusieurs missions sont ouvertes.
 Future<void> missionDossierDialog(BuildContext context, WidgetRef ref) async {
   if (!await _ready(context, ref, 'ouvrir le dossier de mission')) return;
   if (!context.mounted) return;
-  final m = await _pickMission(context, ref.read(missionProvider).uuid);
-  if (m == null || !context.mounted) return;
-  final msgs = await _load(context, 'mission_messages', 'body,sender_id,created_at', eq: {'mission_id': m['id']}, order: 'created_at') ?? const [];
-  final files = await _load(context, 'files', 'name,path,created_at', eq: {'ref': m['id']}) ?? const [];
+  final res = await Backend.rpc('my_dossiers', const {});
   if (!context.mounted) return;
-  final me = Backend.currentUserId;
-  var other = 'Le client';
-  if (m['client_id'] == me) {
-    final needs = await Backend.rpc('my_needs', const {});
-    for (final n in (needs.data as List? ?? const [])) {
-      if ((n as Map)['id'] != m['id']) continue;
-      for (final p in (n['proposals'] as List? ?? const [])) {
-        if ((p as Map)['status'] == 'accepted') other = '${p['author_name']}';
-      }
-    }
-  }
-  if (!context.mounted) return;
-  final ctrl = TextEditingController();
-  await gDialog<void>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: Colors.white,
-      title: Text('Dossier ${m['number']}', style: _st.copyWith(fontSize: 16, fontWeight: FontWeight.w700)),
-      content: SizedBox(
-        width: 340,
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (msgs.isEmpty) Text('Aucun message pour le moment.', style: _muted),
-            for (final x in msgs.reversed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text('${x['sender_id'] == me ? 'Moi' : other} · ${x['body']}', style: _st),
-              ),
-            for (final f in files)
-              TextButton(
-                onPressed: () async {
-                  final u = await Backend.projectFileUrl('${f['path']}');
-                  if (u != null && ctx.mounted) await openUrl(ctx, u);
-                },
-                child: Text('📎 ${f['name']}'),
-              ),
-            TextField(controller: ctrl, maxLength: 2000, decoration: const InputDecoration(labelText: 'Votre message', border: OutlineInputBorder(), isDense: true), style: _st),
-          ]),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () async {
-            final fid = await pickAndUpload(ctx, ref, 'mission', '${m['id']}');
-            if (fid != null && ctx.mounted) {
-              await _run(ctx, 'send_mission_message', {'p_mission': m['id'], 'p_body': 'Fichier ajouté au dossier', 'p_file': fid});
-              if (ctx.mounted) Navigator.pop(ctx);
-            }
-          },
-          child: const Text('Ajouter un fichier'),
-        ),
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer')),
-        FilledButton(
-          onPressed: () async {
-            if (ctrl.text.trim().isEmpty) return;
-            final r = await _run(ctx, 'send_mission_message', {'p_mission': m['id'], 'p_body': ctrl.text.trim(), 'p_file': null}, title: 'Message non envoyé');
-            if (r.ok && ctx.mounted) {
-              gToast(ctx, 'Message envoyé.');
-              Navigator.pop(ctx);
-            }
-          },
-          child: const Text('Envoyer'),
-        ),
-      ],
-    ),
-  );
+  if (res.error != null) return gAlert(context, 'Dossier indisponible', res.error!);
+  final list = [for (final x in (res.data is List ? res.data as List : const [])) if (x is Map) Map<String, dynamic>.from(x)];
+  if (list.isEmpty) return gAlert(context, 'Aucun dossier', 'Le dossier s’ouvre lorsqu’une proposition est acceptée. Avant cela, posez vos questions aux auteurs des propositions depuis « Mes besoins ».');
+  // La mission affichée par les écrans de suivi (192 à 197) est celle dont le dossier s'ouvre.
+  final prefer = ref.read(missionProvider).uuid;
+  final pick = list.length == 1 ? list.first : list.where((m) => prefer.isNotEmpty && '${m['id']}' == prefer).firstOrNull;
+  GoRouter.of(context).push(pick == null ? '/dossiers' : '/dossiers/${pick['id']}');
 }
 
 /// 196 « Ajouter un fichier » : dépôt direct dans le dossier choisi.

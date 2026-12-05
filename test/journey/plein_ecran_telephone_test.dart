@@ -69,11 +69,12 @@ void main() {
   }
 
   for (final size in const [Size(768, 1024), Size(1280, 800), Size(1920, 1080)]) {
-    testWidgets('accueil 03 sur ${size.width.toInt()}×${size.height.toInt()} (tablette, ordinateur) : colonne de 480 px, sans fausse barre d’état, menu fixe', (tester) async {
+    testWidgets('accueil 03 sur ${size.width.toInt()}×${size.height.toInt()} (tablette, ordinateur) : colonne adaptée à la largeur, sans fausse barre d’état, menu fixe', (tester) async {
       final r = await open(tester, '03', G_03, size);
       expect(find.text('9:41'), findsNothing);
       final scroll = find.byType(SingleChildScrollView);
-      expect(tester.getSize(scroll).width, GScreen.maxColumn);
+      final column = GScreen.columnWidth(size.width >= desktopFrom ? size.width - sidebarWidth(size.width) : size.width);
+      expect(tester.getSize(scroll).width, column);
       expect(tester.getSize(scroll).height, size.height);
       // à partir de 1024 px, la barre latérale prend la gauche ; la colonne est centrée dans la place restante
       final side = size.width >= desktopFrom ? sidebarWidth(size.width) : 0.0;
@@ -84,8 +85,8 @@ void main() {
       await tester.pumpAndSettle();
       // le menu du bas reste utilisable : le Réseau social ouvre 244
       if (side == 0) {
-        final s = GScreen.maxColumn / 390;
-        final left = (size.width - GScreen.maxColumn) / 2;
+        final s = column / 390;
+        final left = (size.width - column) / 2;
         await tester.tapAt(Offset(left + 266 * s, size.height - (915 - 883) * s));
       } else {
         await tester.tap(find.text('Réseau social'));

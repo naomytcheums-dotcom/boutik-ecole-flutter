@@ -19,6 +19,11 @@ class _PhoneVerifyCardState extends State<PhoneVerifyCard> {
   bool? _verified;
   bool _sent = false;
   bool _busy = false;
+  // Canaux d'envoi réellement en service sur le serveur (null tant que la réponse n'est pas arrivée).
+  Map<String, bool>? _channels;
+
+  String get _channel => _channels?['sms'] == false && _channels?['whatsapp'] == true ? 'whatsapp' : 'sms';
+  bool get _canSend => _channels == null || _channels!['sms'] == true || _channels!['whatsapp'] == true;
 
   @override
   void initState() {
@@ -36,11 +41,14 @@ class _PhoneVerifyCardState extends State<PhoneVerifyCard> {
     if (!Backend.ready) return;
     final v = await Backend.phoneVerified();
     if (mounted) setState(() => _verified = v);
+    if (v) return;
+    final ch = await Backend.recoveryChannels();
+    if (mounted) setState(() => _channels = ch);
   }
 
   Future<void> _request() async {
     setState(() => _busy = true);
-    final e = await Backend.phoneVerifyRequest();
+    final e = await Backend.phoneVerifyRequest(channel: _channel);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -49,7 +57,7 @@ class _PhoneVerifyCardState extends State<PhoneVerifyCard> {
     if (e != null) {
       gAlert(context, 'Code non envoyé', e);
     } else {
-      gToast(context, 'Code envoyé par SMS');
+      gToast(context, _channel == 'whatsapp' ? 'Code envoyé par WhatsApp' : 'Code envoyé par SMS');
     }
   }
 
@@ -77,8 +85,10 @@ class _PhoneVerifyCardState extends State<PhoneVerifyCard> {
         const SizedBox(height: 4),
         Text('Tant qu’il n’est pas vérifié, ce numéro ne sert ni à la connexion par téléphone, ni à la récupération du mot de passe, ni aux notifications SMS et WhatsApp.', style: tpSt(12.5, c: tpGrey)),
         const SizedBox(height: 10),
-        if (!_sent)
-          TpButton('Recevoir un code par SMS', _busy ? null : _request, busy: _busy, compact: true)
+        if (!_canSend)
+          Text('L’envoi des codes par SMS et par WhatsApp n’est pas encore en service sur ce serveur : ce numéro ne peut pas être vérifié pour le moment. Il reste enregistré sur votre profil.', style: tpSt(12.5, w: FontWeight.w600, c: tpRed))
+        else if (!_sent)
+          TpButton(_channel == 'whatsapp' ? 'Recevoir un code par WhatsApp' : 'Recevoir un code par SMS', _busy ? null : _request, busy: _busy, compact: true)
         else ...[
           TpField('Code à 6 chiffres', _code, keyboard: TextInputType.number, maxLength: 6, formatters: [FilteringTextInputFormatter.digitsOnly]),
           const SizedBox(height: 6),

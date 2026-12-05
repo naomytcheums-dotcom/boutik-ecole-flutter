@@ -6,6 +6,7 @@ import '../gdata.dart' show gNetImage;
 import '../gen.dart' show gToast;
 import '../i18n.dart' show Text;
 import 'backend.dart';
+import 'banners.dart';
 import 'company_public_page.dart' show companyPublicProvider;
 import 'f4_api.dart';
 import 'company_screens.dart' show companyContextProvider, companyProvider;
@@ -141,7 +142,7 @@ class _CoverState extends ConsumerState<CompanyCoverCard> {
       ClipRRect(
         borderRadius: BorderRadius.circular(6),
         child: SizedBox(
-          height: 110,
+          height: bannerHeight(context, mobile: 110),
           width: double.infinity,
           child: cover.isEmpty
               ? Container(color: const Color(0xFFEFEBFA), alignment: Alignment.center, child: Text('Aucune couverture', style: mst(12.5, c: kGrey)))

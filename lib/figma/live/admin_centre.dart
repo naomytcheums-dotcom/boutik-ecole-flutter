@@ -205,6 +205,7 @@ class AdminCentreScreen extends ConsumerWidget {
     final role = roleKey(account);
     return TpPage(
       title: 'Centre d’administration',
+      menu: false,
       subtitle: roleNames[role] ?? '',
       children: access.when(
         loading: () => [const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))],
@@ -267,6 +268,7 @@ class AdminTeamScreen extends ConsumerWidget {
     final dash = ref.watch(adminTeamDashboardProvider(team));
     return TpPage(
       title: kTeamNames[team]!,
+      menu: false,
       subtitle: 'Équipe interne',
       actions: [TpRound(icon: Icons.refresh_rounded, label: 'Actualiser', onTap: () => ref.invalidate(adminTeamDashboardProvider(team)))],
       children: access.when(

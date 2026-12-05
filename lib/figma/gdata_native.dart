@@ -1,5 +1,8 @@
 import 'dart:io';
 
+/// Application mobile : le type de réseau se déduit des interfaces actives.
+bool isNetworkTypeKnown() => true;
+
 /// Application mobile : Wi-Fi ou données mobiles d'après les interfaces réseau actives (wlan / en0 = Wi-Fi ; rmnet / ccmni / pdp_ip = mobile).
 Future<bool> isCellularNetwork() async {
   try {

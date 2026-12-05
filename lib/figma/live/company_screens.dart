@@ -14,6 +14,7 @@ import 'backend.dart';
 import 'package:go_router/go_router.dart';
 import 'form_options.dart';
 import 'coequipiers_screens.dart' show MateNavPill;
+import 'responsive.dart' show tabletFrom;
 import 'tp_ui.dart' show GlassBack;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
@@ -426,6 +427,7 @@ class _CompanyState extends ConsumerState<CompanyProfileScreen> {
             label: _orgType.sectorLabel,
             value: _sectorPick,
             items: {'': 'Choisir un secteur', for (final x in companySectors) x: x, companySectorOther: 'Autre (je l’écris)'},
+            icons: companySectorIcons,
             onChanged: (v) => setState(() {
               _sectorPick = v;
               if (v != companySectorOther) _sector.text = v;
@@ -492,7 +494,8 @@ class _CompanyState extends ConsumerState<CompanyProfileScreen> {
             Padding(padding: const EdgeInsets.fromLTRB(4, 8, 16, 4), child: Row(children: [GlassBack(onTap: () => context.canPop() ? context.pop() : context.go('/s/03')), Expanded(child: Text('Fiche de l’organisation', textAlign: TextAlign.center, style: mst(20, w: FontWeight.w800))), const SizedBox(width: 44)])),
             Expanded(child: body),
           ]),
-          if (widget.showNav) const Positioned(left: 0, right: 0, bottom: 14, child: Center(child: MateNavPill())),
+          // en dessous de 700 px, le menu partagé de l'application (SharedBottomMenu) est déjà affiché : pas de second menu
+          if (widget.showNav && MediaQuery.of(context).size.width >= 700 && MediaQuery.of(context).size.width < tabletFrom) const Positioned(left: 0, right: 0, bottom: 14, child: Center(child: MateNavPill())),
         ]),
       ),
     );

@@ -7,6 +7,7 @@ import '../gen.dart' show gAlert, gToast;
 import '../nav.dart' show gOpen;
 import 'auth.dart' show Account, authProvider, normPhone, parseBirth, validName, validPhone;
 import 'backend.dart';
+import 'account_phones.dart';
 import 'phone_verify.dart';
 import 'tp_ui.dart';
 
@@ -45,6 +46,8 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
     _loaded = a;
     _name.text = a.name;
     _birth.text = _frDate(a.birth);
+    // Le numéro d'inscription ou de connexion est proposé d'office quand la fiche n'en porte pas encore.
+    _phone.text = normPhone(a.phone).isEmpty ? currentRegistrationPhone(a) : '';
   }
 
   Future<void> _save(Account a) async {
@@ -105,8 +108,9 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
                     const PhoneVerifyCard(),
         ] else ...[
           TpField('Téléphone', _phone, keyboard: TextInputType.phone, formatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 +]')), LengthLimitingTextInputFormatter(16)]),
-          tpNote('9 chiffres commençant par 6. Une fois enregistré, le numéro ne se modifie plus ici.'),
+          tpNote(_phone.text.isNotEmpty ? 'Voici le numéro de votre inscription : touchez « Enregistrer » pour le confirmer sur votre profil (il ne se modifie plus ensuite ici), ou remplacez-le.' : '9 chiffres commençant par 6. Une fois enregistré, le numéro ne se modifie plus ici.'),
         ],
+        const OtherPhonesCard(),
         const SizedBox(height: 10),
         Text('Adresse e-mail', style: tpSt(12.5, w: FontWeight.w600)),
         const SizedBox(height: 6),

@@ -58,7 +58,7 @@ class G_11 extends ConsumerWidget {
       gP(74, 379, 35, 18, gText('+237', 14.5, Color(0xFF111015), weight: 600), show: !modeMail),
       gP(116, 376, 1.5, 24, gBox(color: Color(0xFFECE8F2)), show: !modeMail),
       gP(24, 428, 84, 16, gText('Mot de passe', 13, Color(0xFF111015), weight: 600)),
-      gP(24, 452, 342, 52, GField(hint: 'Mot de passe', size: 17, hintColor: Color(0xFF111015), weight: 500, padL: 52, obscure: true, onChanged: (v) { ref.read(formProvider.notifier).put('li_pw', v); }, onSubmitted: (v) { submitLogin(ref, context); })),
+      gP(24, 452, 342, 52, GField(hint: 'Mot de passe', size: 14.5, hintColor: Color(0xFF57545F), weight: 500, padL: 52, obscure: true, onChanged: (v) { ref.read(formProvider.notifier).put('li_pw', v); }, onSubmitted: (v) { submitLogin(ref, context); })),
       errorText('li_pw', 28, 506),
       rememberBox(24, 519),
       gP(39.875, 474.208, 20.25, 14.708, gImg('assets/figma/v/32a45c6e5f0fcb.svg')),

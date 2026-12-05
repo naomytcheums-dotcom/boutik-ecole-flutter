@@ -29,6 +29,42 @@ const iutFilieres = [
   'Génie Biomédical',
 ];
 
+/// Les trois mentions de l'affiche (sigle, intitulé) et les filières qu'elles regroupent.
+const iutMentions = <(String code, String name, List<String> filieres)>[
+  ('MTT', 'Mention des Technologies du Tertiaire', [
+    'Génie Logistique & Transport', 'Génie des Ressources Humaines', 'Organisation & Gestion Administrative',
+    'Gestion Appliquée aux Petites & Moyennes Organisations', 'Technique de Commercialisation', 'Comptabilité & Finance',
+  ]),
+  ('MTI', 'Mention des Technologies Industrielles', [
+    'Génie Industriel & Maintenance', 'Génie Mécanique & Productique', 'Génie Thermique & Énergie', 'Génie Métallurgique', 'Génie des Mines',
+    'Génie Civil', 'Biotechnologie & Technologie Alimentaire', 'Météorologie', 'Énergie Renouvelable',
+  ]),
+  ('MTIN', 'Mention des Technologies de l’Information et du Numérique', [
+    'Génie Électrique & Informatique Industrielle', 'Génie Informatique', 'Génie Réseaux & Télécoms', 'Génie Biomédical',
+  ]),
+];
+
+/// Sigle de chaque filière (affiche du concours 2026-2027).
+const iutFiliereCodes = <String, String>{
+  'Génie Logistique & Transport': 'GLT', 'Génie des Ressources Humaines': 'GRH', 'Organisation & Gestion Administrative': 'OGA',
+  'Gestion Appliquée aux Petites & Moyennes Organisations': 'GAPMO', 'Technique de Commercialisation': 'TCO', 'Comptabilité & Finance': 'CFI',
+  'Génie Industriel & Maintenance': 'GIM', 'Génie Mécanique & Productique': 'GMP', 'Génie Thermique & Énergie': 'GTE', 'Génie Métallurgique': 'GME',
+  'Génie des Mines': 'GMI', 'Génie Civil': 'GC', 'Biotechnologie & Technologie Alimentaire': 'BTA', 'Météorologie': 'MET', 'Énergie Renouvelable': 'ENR',
+  'Génie Électrique & Informatique Industrielle': 'GEII', 'Génie Informatique': 'GI', 'Génie Réseaux & Télécoms': 'GRT', 'Génie Biomédical': 'GBM',
+};
+
+/// Mention (sigle) d'une filière, ou chaîne vide.
+String iutMentionOf(String filiere) => iutMentions.where((m) => m.$3.contains(filiere)).map((m) => m.$1).firstOrNull ?? '';
+
+/// Filières présentées par mention (« MTT · Génie Logistique & Transport ») ; [iutFilieres] reste la liste de référence.
+List<String> iutFilieresLabelled() => [for (final f in iutFilieres) '${iutMentionOf(f)} · $f'];
+
+/// Nom de la filière d'une valeur choisie dans [iutFilieresLabelled] (ou saisie telle quelle).
+String iutFiliereFromLabel(String v) {
+  final i = v.indexOf(' · ');
+  return i > 0 && iutFilieres.contains(v.substring(i + 3)) ? v.substring(i + 3) : v;
+}
+
 /// Mot recherché dans la filière d’une offre → nom de la filière.
 const iutFiliereSearch = {
   'logistique': 'Génie Logistique & Transport',

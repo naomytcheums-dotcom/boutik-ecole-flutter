@@ -11,11 +11,13 @@ import 'backend.dart';
 import 'account_menu.dart' show accountMenu;
 import 'coequipiers_screens.dart' show MateNavPill;
 import 'company_screens.dart' show companyContextProvider, companyRoleLabels, companyStatusColor, companyStatusLabel;
+import 'company_indicators.dart';
 import 'org_types.dart' show orgTypeOf;
 import 'org_partnerships.dart' show orgPartnershipsPendingProvider;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
 import 'notifs.dart' show NotifBadge;
+import 'responsive.dart' show tabletFrom;
 import 'tara_payment.dart';
 
 /// Accueil et forfaits de l'organisation. Tout vient du serveur (migrations 20261114002600 et 20261120010000) ; les prix et quotas sont ceux que l'administrateur a définis.
@@ -100,6 +102,17 @@ class CompanyHomeScreen extends ConsumerWidget {
 
   /// Espace partagé : on consulte l'organisation dont on est membre (pas de publication au nom de l'organisation pour l'instant).
   final bool shared;
+
+  /// Ce que fait réellement l'organisation (stages, emplois, missions, collaborations) : valeurs lues sur le serveur ; rien n'est affiché si la lecture échoue.
+  List<Widget> _indicatorRows(BuildContext context, WidgetRef ref, bool large) {
+    final ind = ref.watch(companyIndicatorsProvider(ref.watch(companyContextProvider) ?? '')).asData?.value;
+    if (ind == null) return const [];
+    const icons = {'Stages pourvus': Icons.school_outlined, 'Emplois pourvus': Icons.badge_outlined, 'Missions confiées': Icons.assignment_turned_in_outlined, 'Missions terminées': Icons.task_alt_outlined, 'Collaborations': Icons.handshake_outlined};
+    return [
+      mSectionTitle('Ce que fait l’organisation'),
+      for (final rangee in _rangees([for (final s in companyIndicatorStats(ind)) _tile(context, icons[s.$1] ?? Icons.insights_outlined, '${s.$2}', s.$1, null)], large ? 5 : 2)) Row(children: rangee),
+    ];
+  }
 
   Widget _tile(BuildContext context, IconData icon, String value, String label, String? route) => Expanded(
         child: GestureDetector(
@@ -213,6 +226,7 @@ class CompanyHomeScreen extends ConsumerWidget {
                 _tile(context, Icons.emoji_events_outlined, '${n('contests_active')}', 'Concours actifs', org ? '/concours/mes' : null),
                 _tile(context, Icons.celebration_outlined, '${n('recruits')}', 'Recrutés', (org || viaTeam) ? '/opportunites/mes' : null),
               ], large ? 6 : 2)) Row(children: rangee),
+              ..._indicatorRows(context, ref, large),
               Padding(padding: const EdgeInsets.fromLTRB(5, 6, 5, 0), child: mButton('Équipe de l’organisation · ${n('members')} personne${n('members') > 1 ? 's' : ''}', () => context.push('/entreprise/equipe'), dark: false, icon: Icons.groups_2_outlined)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(5, 8, 5, 0),
@@ -250,8 +264,8 @@ class CompanyHomeScreen extends ConsumerWidget {
               ),
             ]);
           }),
-          // sur ordinateur, la barre latérale remplace ce menu
-          if (!large) const Positioned(left: 0, right: 0, bottom: 14, child: Center(child: MateNavPill())),
+          // le menu partagé (SharedBottomMenu) couvre les pages d'adresse propre et les tablettes ; la barre latérale couvre l'ordinateur
+          if (!shared && MediaQuery.of(context).size.width < tabletFrom) const Positioned(left: 0, right: 0, bottom: 14, child: Center(child: MateNavPill())),
         ]),
           ),
         ),

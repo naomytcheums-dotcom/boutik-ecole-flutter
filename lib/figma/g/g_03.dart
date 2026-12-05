@@ -31,6 +31,7 @@ import '../live/share.dart';
 import '../live/inert_actions.dart';
 import '../live/pay.dart';
 import '../live/home_hero.dart';
+import '../live/tour.dart';
 import '../../data/repositories/repositories.dart' show cartProvider;
 import '../live/staff_portal.dart' show openConsoleOnWide;
 
@@ -189,6 +190,14 @@ class G_03 extends ConsumerWidget {
       if (!demoContent) gP(14.444, 836, 368.333, 229, const HomeRecommendations(width: 368.333, height: 229)),
       if (!demoContent) gTap(303, 797, 56, 32, () { gOpen(context, ref.read(authProvider).current != null ? '22d' : '22'); }),
       if (!demoContent) gP(14.444, 836 + dr, 368.333, 270, const HomeTalents(width: 368.333, height: 270)),
+      // repères de la visite guidée (éléments réels de l'accueil et du menu du bas), invisibles et sans effet sur les touches
+      gP(18.056, 181.458, 362.917, 41.528, const TourAnchor(id: 'home.search', child: SizedBox.expand())),
+      gP(14.444, 232, 372.847, 74, const TourAnchor(id: 'home.categories', child: SizedBox.expand())),
+      gP(14.444, 322.292, 372.847, 185.069, const TourAnchor(id: 'home.hero', child: SizedBox.expand())),
+      gP(35.5, 861.5 + dy, 44, 44, const TourAnchor(id: 'nav.discover', child: SizedBox.expand())),
+      gP(101.5, 861.5 + dy, 44, 44, const TourAnchor(id: 'nav.messages', child: SizedBox.expand())),
+      gP(243.5, 861.5 + dy, 44, 44, const TourAnchor(id: 'nav.kela', child: SizedBox.expand())),
+      gP(309.5, 861.5 + dy, 44, 44, const TourAnchor(id: 'nav.profile', child: SizedBox.expand())),
     ]);
   }
 }

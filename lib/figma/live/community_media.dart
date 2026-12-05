@@ -7,6 +7,7 @@ import '../gen.dart' show gAlert, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'backend.dart';
+import 'banners.dart';
 import 'communities.dart';
 import 'share.dart' show openUrl;
 import 'social_posts.dart' show uploadPostMedia;
@@ -194,7 +195,7 @@ class CommunityBanner extends ConsumerWidget {
         ClipRRect(
           borderRadius: BorderRadius.circular(18),
           child: SizedBox(
-            height: 110,
+            height: bannerHeight(context, mobile: 110),
             width: double.infinity,
             child: cover == null
                 ? Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFEEE8F3), Color(0xFFF7E6D6)])), alignment: Alignment.center, child: Icon(Icons.groups_2_outlined, size: 44, color: _violet.withValues(alpha: 0.5)))

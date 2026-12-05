@@ -10,6 +10,7 @@ import '../gen.dart';
 import '../nav.dart';
 import 'auth.dart';
 import 'backend.dart';
+import 'inert_actions.dart' show profileLink;
 import 'missions.dart' show kioskSessionProvider;
 import 'seller.dart' show allProductsProvider;
 import 'share.dart' show siteUrl;
@@ -29,6 +30,17 @@ String? qrTokenOf(String raw) {
   final c = fromUrl ?? t;
   return RegExp(r'^[A-Za-z0-9_-]{32}$').hasMatch(c) ? c : null;
 }
+
+/// Identifiant du profil public contenu dans un lien `…/#/etudiant/<id>` (QR personnel) ; null pour tout autre texte.
+String? qrProfileIdOf(String raw) {
+  final m = RegExp(r'#/etudiant/([^/?#\s]+)').firstMatch(raw.trim());
+  if (m == null) return null;
+  final id = Uri.decodeComponent(m.group(1)!);
+  return RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id) ? id : null;
+}
+
+/// Adresse d'ouverture « …/#/etudiant/<id> » (lien de partage, QR personnel) : renvoie le chemin à ouvrir directement, null pour toute autre adresse.
+String? profileDeepLinkOf(String fragment) => RegExp(r'^/etudiant/[^/?#\s]+$').hasMatch(fragment) ? fragment : null;
 
 /// Dessin d'un QR pour [data] : correction d'erreur élevée et, au centre, le logo de Boutik-École (QR personnel, plus reconnaissable).
 class QrView extends StatelessWidget {
@@ -54,7 +66,7 @@ class QrView extends StatelessWidget {
             height: size * 0.22,
             padding: EdgeInsets.all(size * 0.02),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(size * 0.05)),
-            child: Image.asset('assets/figma/img/2b51b5d6469cca917952ac344a2ddf9cc1440830.png', fit: BoxFit.contain),
+            child: Image.asset('assets/images/ref_logo_be.png', fit: BoxFit.contain),
           ),
       ]),
     );
@@ -179,6 +191,8 @@ Future<void> scanAndHandleQr(BuildContext context, WidgetRef ref) async {
   if (!await requireLogin(context, ref, 'scanner un code QR') || !context.mounted) return;
   final raw = await scanQrCamera(context);
   if (raw == null || !context.mounted) return;
+  final profileId = qrProfileIdOf(raw);
+  if (profileId != null) return gOpenProfile(context, profileId);
   final token = qrTokenOf(raw);
   if (token == null) return gAlert(context, 'Code non reconnu', 'Ce code QR n’a pas été créé par Boutik-École.');
   return handleQrToken(context, ref, token);
@@ -260,33 +274,20 @@ class MyQrCard extends ConsumerStatefulWidget {
 }
 
 class _MyQrCardState extends ConsumerState<MyQrCard> {
-  String? _token, _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final uid = ref.read(authProvider).current?.serverId ?? '';
-    if (!Backend.ready || uid.isEmpty) return;
-    final r = await issueQr('profile', uid, label: ref.read(authProvider).current?.name ?? '');
-    if (mounted) setState(() { _token = r.token; _error = r.error; });
-  }
-
   @override
   Widget build(BuildContext context) {
     const ink = TextStyle(fontSize: 13, color: Color(0xFF57545F), height: 1.45);
-    if (!Backend.ready || (ref.watch(authProvider).current?.serverId ?? '').isEmpty) {
+    final uid = ref.watch(authProvider).current?.serverId ?? '';
+    if (!Backend.ready || uid.isEmpty) {
       return SizedBox(width: widget.width, child: const Text('Connectez-vous pour obtenir votre QR personnel.', textAlign: TextAlign.center, style: ink));
     }
     return SizedBox(
       width: widget.width,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (_token != null) QrView(data: qrPayload(_token!), size: 200) else Text(_error ?? 'Création du code…', textAlign: TextAlign.center, style: ink),
+        // Le code encode le lien public du profil : il s'ouvre directement sur le profil, sans compte (appareil photo ou scanner de l'application).
+        QrView(data: profileLink(uid), size: 200),
         const SizedBox(height: 10),
-        const Text('Ce code est unique et permanent : il ouvre votre profil.', textAlign: TextAlign.center, style: ink),
+        const Text('Ce code est unique et permanent : il ouvre directement votre profil public, sans compte. Si l’application n’est pas installée, le profil s’ouvre dans le navigateur.', textAlign: TextAlign.center, style: ink),
         const SizedBox(height: 12),
         FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: const Color(0xFF111015), shape: const StadiumBorder()),

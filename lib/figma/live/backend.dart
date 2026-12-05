@@ -1341,20 +1341,29 @@ class Backend {
   /// Adresse de la session ouverte (le client Supabase conserve la session dans le navigateur).
   static String? get sessionEmail => _c?.auth.currentUser?.email;
 
-  /// Recharge le profil du titulaire de la session ouverte, rien d'autre.
-  static Future<Account?> restore() async {
+  /// Recharge le profil du titulaire de la session ouverte, rien d'autre. [attempts] > 1 : en cas d'erreur réseau (pas de ligne trouvée),
+  /// nouvelles tentatives espacées ; si toutes échouent, [restoreFailed] reste vrai (le profil n'est alors pas « vide » : il n'a pas pu être lu).
+  static Future<Account?> restore({int attempts = 1}) async {
     final c = _c;
     final u = c?.auth.currentUser;
     if (c == null || u == null) return null;
-    try {
-      final row = await c.from('profiles').select().eq('id', u.id).maybeSingle();
-      if (row == null) return null;
-      final a = _fromRow(row, u.email ?? '');
-      return a.suspended ? null : a;
-    } catch (_) {
-      return null;
+    for (var i = 0; i < attempts; i++) {
+      try {
+        final row = await c.from('profiles').select().eq('id', u.id).maybeSingle();
+        restoreFailed = false;
+        if (row == null) return null;
+        final a = _fromRow(row, u.email ?? '');
+        return a.suspended ? null : a;
+      } catch (_) {
+        restoreFailed = true;
+        if (i < attempts - 1) await Future<void>.delayed(Duration(milliseconds: 900 * (i + 1)));
+      }
     }
+    return null;
   }
+
+  /// Vrai quand la session est ouverte mais que la lecture du profil a échoué (réseau, serveur) : l'application affiche alors une erreur honnête, jamais un profil vide.
+  static bool restoreFailed = false;
 
   /// Vrai quand la session a été perdue sans déconnexion demandée (écran 150-2) ; remis à faux à la connexion suivante.
   static bool sessionWasLost = false;
@@ -1441,19 +1450,30 @@ class Backend {
     }
   }
 
-  /// Ferme les sessions de ce compte sur TOUS les appareils. Retourne false si la révocation côté serveur a échoué (hors ligne…) :
-  /// la session locale de cet appareil est alors fermée quand même.
+  /// Ferme les sessions de ce compte sur TOUS les appareils. Retourne false si la révocation côté serveur a échoué (hors ligne, délai dépassé…) :
+  /// la session locale de cet appareil est alors fermée quand même (le client la retire avant d'appeler le serveur). Le motif réel est
+  /// gardé dans [signOutAllError] pour être affiché tel quel plutôt que remplacé par un message générique.
   static Future<bool> signOutAll() async {
     final c = _c;
+    signOutAllError = null;
     if (c == null) return false;
     signingOut = true;
     try {
-      await c.auth.signOut(scope: SignOutScope.global);
+      await c.auth.signOut(scope: SignOutScope.global).timeout(const Duration(seconds: 12));
       return true;
+    } on TimeoutException {
+      signOutAllError = 'le serveur n’a pas répondu à temps';
+      return false;
+    } on AuthException catch (e) {
+      signOutAllError = '${e.message}${e.statusCode == null ? '' : ' (${e.statusCode})'}';
+      return false;
     } catch (_) {
+      signOutAllError = 'connexion au serveur impossible';
       return false;
     }
   }
+
+  static String? signOutAllError;
 
   /// [before] s'exécute tant que la session est encore valide (désinscription de l'appareil des notifications) ; une panne ou une attente
   /// trop longue ne bloque jamais la déconnexion.

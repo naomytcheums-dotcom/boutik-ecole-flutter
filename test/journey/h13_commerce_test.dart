@@ -281,6 +281,8 @@ void main() {
       expect(a['p_listing'], _listing);
       expect(srv.callsOf('variant_save'), isEmpty);
 
+      // la liste est relue après l'enregistrement : le bouton réapparaît à la fin du rechargement
+      await attendre(t, find.text('Ajouter une variante'));
       await t.tap(find.text('Ajouter une variante'));
       await t.pump(const Duration(milliseconds: 300));
       await t.enterText(champ(0), 'Standard');

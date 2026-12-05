@@ -11,6 +11,7 @@ import 'backend.dart';
 import 'connectivity_stub.dart' if (dart.library.js_interop) 'connectivity_web.dart';
 import 'drafts.dart' show Drafts;
 import 'session_revoked.dart' show sessionRevokedByServer;
+import 'account_security.dart' show takePostLogoutNotice;
 import 'sync.dart';
 
 /// États système affichés lorsqu'ils se produisent réellement (et non par un lien) :
@@ -56,6 +57,8 @@ class _SystemStatesState extends State<SystemStates> {
     _stopNetwork = listenConnectivity(_network);
     widget.router.routerDelegate.addListener(_route);
     if (!_online) WidgetsBinding.instance.addPostFrameCallback((_) => _network(false));
+    final notice = takePostLogoutNotice();
+    if (notice != null) WidgetsBinding.instance.addPostFrameCallback((_) => _notice(notice));
     if (Backend.ready) {
       final a = Supabase.instance.client.auth;
       _hadSession = a.currentSession != null;

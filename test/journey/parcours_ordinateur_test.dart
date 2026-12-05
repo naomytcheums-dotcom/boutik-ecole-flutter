@@ -126,7 +126,7 @@ void main() {
     await fermer(t);
   });
 
-  testWidgets('profil d’une autre personne : « Écrire », « Portfolio » et le retour', (t) async {
+  testWidgets('profil d’une autre personne : « Écrire », « Site web » et le retour', (t) async {
     ecran(t);
     var ecrit = 0;
     const autre = SocialProfile(id: '22222222-2222-4222-8222-222222222222', name: 'Étudiante Essai', role: 'student', city: 'Douala', institution: 'IUT de Douala', department: 'Génie informatique', bio: '', skills: 'Flutter', avatarUrl: '', certified: false, postsCount: 0, followersCount: 0, followingCount: 0, rating: 0, ratingCount: 0);
@@ -135,7 +135,7 @@ void main() {
     await t.tap(find.text('Écrire'));
     await t.pump();
     expect(ecrit, 1);
-    await t.tap(find.text('Portfolio'));
+    await t.tap(find.text('Site web'));
     await settleReal(t, rounds: 4);
     expect(find.byType(PortfolioPage), findsOneWidget);
     Navigator.of(t.element(find.byType(PortfolioPage))).pop();

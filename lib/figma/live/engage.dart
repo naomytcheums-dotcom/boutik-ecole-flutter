@@ -1,4 +1,4 @@
-import 'legal.dart' show termsAcceptedProvider;
+import 'legal.dart' show termsAcceptedProvider, termsAcceptedForProvider;
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
 import '../nav.dart';
 import 'auth.dart';
+import 'account_phones.dart' show currentRegistrationPhone;
 import 'notif_client.dart';
 import 'backend.dart';
 import 'messages.dart' show conversationsProvider, selectedConversationProvider;
@@ -160,9 +161,9 @@ class Prefs extends Notifier<Map<String, bool>> {
 
     final next = {
       for (final k in defaults.keys)
-        // Le serveur envoie l'application (push) par défaut : sans ligne enregistrée, ce canal s'affiche donc activé.
+        // Le serveur envoie par défaut l'application (push) et WhatsApp (alertes importantes, numéro vérifié) : sans ligne enregistrée, ces canaux s'affichent donc activés.
         k: _channels.containsKey(k)
-            ? (srv.error == null ? (channels[_channels[k]] ?? (k == 'app')) : defaults[k]!)
+            ? (srv.error == null ? (channels[_channels[k]] ?? (k == 'app' || k == 'whatsapp')) : defaults[k]!)
             : (k == 'offres' || k == 'resultats' || k == 'dossier') && kind == 'alert_prefs' ? typeValue(k) : (d[k] is bool ? d[k] as bool : defaults[k]!),
     };
     if (next.entries.any((e) => state[e.key] != e.value)) state = next;
@@ -175,8 +176,8 @@ class Prefs extends Notifier<Map<String, bool>> {
   }
 }
 
-const alertPrefsDefaults = {'app': false, 'sms': false, 'whatsapp': false, 'email': false, 'dossier': true, 'offres': true, 'echeances': true, 'resultats': true};
-const channelPrefsDefaults = {'whatsapp': false, 'sms': false, 'app': false, 'email': false};
+const alertPrefsDefaults = {'app': true, 'sms': false, 'whatsapp': true, 'email': false, 'dossier': true, 'offres': true, 'echeances': true, 'resultats': true};
+const channelPrefsDefaults = {'whatsapp': true, 'sms': false, 'app': true, 'email': false};
 final alertPrefsProvider = NotifierProvider<Prefs, Map<String, bool>>(() => Prefs('alert_prefs', alertPrefsDefaults));
 final channelPrefsProvider = NotifierProvider<Prefs, Map<String, bool>>(() => Prefs('channel_prefs', channelPrefsDefaults));
 
@@ -220,13 +221,18 @@ Future<void> saveChannelPrefs(BuildContext context, WidgetRef ref, String typedN
   final prefs = ref.read(channelPrefsProvider);
   final stored = ref.read(notifSettingsProvider).value?.whatsappNumber ?? '';
   final number = typedNumber.trim();
+  final registration = currentRegistrationPhone(ref.read(authProvider).current);
+  // Le numéro d'inscription pré-rempli n'a pas besoin d'être enregistré à part : le serveur l'utilise déjà (une fois vérifié).
+  final isRegistration = registration.isNotEmpty && normPhone(number) == registration;
   if (prefs['whatsapp'] == true && n.touched.contains('whatsapp') && number.isEmpty && stored.isEmpty) {
     return gAlert(context, 'Numéro WhatsApp manquant', 'Saisissez votre numéro WhatsApp avant d’activer ce canal.');
   }
   if (number != stored) {
-    final r = await Backend.rpc('set_whatsapp_number', {'p_number': number});
-    if (!context.mounted) return;
-    if (r.error != null) return gAlert(context, 'Numéro WhatsApp non enregistré', Backend.userMessage(r.error!));
+    if (!(stored.isEmpty && isRegistration)) {
+      final r = await Backend.rpc('set_whatsapp_number', {'p_number': number});
+      if (!context.mounted) return;
+      if (r.error != null) return gAlert(context, 'Numéro WhatsApp non enregistré', Backend.userMessage(r.error!));
+    }
     // Sans numéro de téléphone au profil, celui-ci sert aussi aux SMS ; un numéro déjà enregistré ne se remplace pas (le serveur le refuse).
     if (number.isNotEmpty && (ref.read(authProvider).current?.phone ?? '').trim().isEmpty) {
       final p = await Backend.rpc('profile_set_phone', {'p_phone': number});
@@ -337,6 +343,8 @@ Future<void> acceptTerms(BuildContext context, WidgetRef ref, {bool confirmed = 
     }
   }
   ref.read(termsProvider.notifier).set(true);
+  final accountId = ref.read(authProvider).current?.serverId ?? '';
+  if (Backend.ready && accountId.isNotEmpty) ref.read(termsAcceptedForProvider.notifier).confirm(accountId);
   ref.invalidate(termsAcceptedProvider);
   if (!context.mounted) return;
   gToast(context, 'Conditions acceptées.');

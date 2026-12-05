@@ -35,6 +35,8 @@ import '../../figma/live/community_explore.dart';
 import '../../figma/live/concours_screens.dart';
 import '../../figma/live/company_home.dart';
 import '../../figma/live/company_screens.dart';
+import '../../figma/live/dossier_pages.dart';
+import '../../figma/live/need_pages.dart' show MyNeedsPage;
 import '../../figma/live/company_team.dart';
 import '../../figma/live/company_public_page.dart' show CompanyPublicPage;
 import '../../figma/live/verify_public.dart' show VerifyKind, VerifyPublicScreen;
@@ -155,6 +157,9 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/passeport', builder: (_, _) => const LoginGuard(child: Passport360Screen())),
     GoRoute(path: '/passeport/:id', builder: (_, s) => LoginGuard(child: Passport360Screen(userId: s.pathParameters['id'] ?? ''))),
     GoRoute(path: '/mes-entreprises', builder: (_, _) => const LoginGuard(child: MyCompaniesScreen())),
+    GoRoute(path: '/mes-besoins', builder: (_, _) => const LoginGuard(child: MyNeedsPage())),
+    GoRoute(path: '/dossiers', builder: (_, _) => const LoginGuard(child: MissionDossiersPage())),
+    GoRoute(path: '/dossiers/:id', builder: (_, s) => LoginGuard(child: MissionDossierPage(missionId: s.pathParameters['id'] ?? ''))),
     GoRoute(path: '/entreprise/espace/:owner', builder: (_, s) => CompanyGuard(owner: s.pathParameters['owner'] ?? '', child: CompanySpaceScreen(owner: s.pathParameters['owner'] ?? ''))),
     GoRoute(path: '/verifier', builder: (_, s) => VerifyPublicScreen(code: s.uri.queryParameters['qr'] ?? s.uri.queryParameters['code'] ?? '')),
     GoRoute(path: '/verifier/passeport/:token', builder: (_, s) => VerifyPublicScreen(kind: VerifyKind.passeport, code: s.pathParameters['token'] ?? '')),

@@ -27,7 +27,8 @@ import 'opportunites.dart' show CompanySummary, StartupSupport;
 import 'orders_list.dart' show ClientSummary;
 import 'premium_pub.dart' show ShortcutsPanel;
 import 'produits_liste.dart' show ProductCards;
-import 'searches.dart' show GuideBrowser, helpSearch;
+import 'guide_pages.dart' show GuideBrowser, HelpSearchResults, helpQueryProvider;
+import 'tour.dart' show startGuidedTour;
 import 'services.dart';
 import 'store.dart';
 import 'trust_guides.dart' show showTrustGuide;
@@ -318,9 +319,12 @@ class WideGuide extends ConsumerWidget {
         title: 'Guide d’utilisation',
         children: [
           TextField(
-            onSubmitted: (v) => helpSearch(context, v),
+            key: const ValueKey('aide-recherche'),
+            onChanged: ref.read(helpQueryProvider.notifier).set,
+            onSubmitted: ref.read(helpQueryProvider.notifier).set,
             decoration: InputDecoration(hintText: 'Rechercher dans le guide', prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(28))),
           ),
+          const HelpSearchResults(),
           const SizedBox(height: 16),
           _split(
             context,
@@ -331,7 +335,7 @@ class WideGuide extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text('Visite guidée de l’application.', style: wideStyle(context, 13, color: _grey)),
                 const SizedBox(height: 12),
-                wideButton(context, 'Lancer la visite', () => gVisiteStart(context)),
+                wideButton(context, 'Lancer la visite', () => startGuidedTour(context)),
               ]),
             ),
           ),

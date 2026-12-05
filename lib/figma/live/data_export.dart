@@ -69,11 +69,14 @@ Future<void> exportMyData(BuildContext context, WidgetRef ref) async {
   }
   final missing = [for (final m in (body['tables_non_lues'] as List? ?? const [])) '$m'];
   final truncated = [for (final m in (body['tronque'] as List? ?? const [])) '$m'];
+  // Numéros de téléphone du compte (principal et supplémentaires) : lus à part, l'export serveur ne les connaît pas.
+  final phones = await Backend.rpc('profile_phones_list', const {}, timeout: const Duration(seconds: 12));
   final out = <String, dynamic>{
     'exporte_le': DateTime.now().toUtc().toIso8601String(),
     'compte': uid,
-    'note': 'Données de votre compte : profil, annonces, commandes, messages envoyés, favoris, publications, avis, adresses, gains, parrainage, demandes, appareils, acceptation des conditions. Les fichiers déposés (photos, pièces justificatives) ne sont pas inclus ; les codes de retrait et jetons actifs sont volontairement retirés.',
+    'note': 'Données de votre compte : profil, annonces, commandes, messages envoyés, favoris, publications, avis, adresses, numéros de téléphone, gains, parrainage, demandes, appareils, acceptation des conditions. Les fichiers déposés (photos, pièces justificatives) ne sont pas inclus ; les codes de retrait et jetons actifs sont volontairement retirés.',
     ...body,
+    if (phones.error == null && phones.data is Map) 'numeros_telephone': phones.data,
   };
   final name = 'boutik-ecole-mes-donnees-${DateTime.now().toIso8601String().substring(0, 10)}.json';
   final text = const JsonEncoder.withIndent('  ').convert(out);

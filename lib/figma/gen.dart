@@ -5,7 +5,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart' hide Text;
 import 'i18n.dart' show Text;
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
+import 'live/account_menu.dart' show accountMenu, accountMenuEntries;
+import 'live/tp_ui.dart' show TpRound;
 import 'live/date_pick.dart';
+import 'live/menu_global.dart' show SharedMenuScope;
 import 'live/responsive.dart' show SidebarScope, tabletFrom;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -45,12 +49,14 @@ class _BrandPane extends StatelessWidget {
   Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
         Image.asset('assets/figma/img/b896412c022a294df9eb3c04f2396e17da24d53c.png', fit: BoxFit.cover, excludeFromSemantics: true),
         const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33120F1F), Color(0xCC120F1F)]))),
-        const Padding(
-          padding: EdgeInsets.all(40),
+        Padding(
+          padding: const EdgeInsets.all(40),
           child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Boutik-École', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white, textBaseline: TextBaseline.alphabetic)),
-            SizedBox(height: 8),
-            Text('La marketplace de l’expertise et des productions de l’IUT de Douala', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 16, height: 1.45, color: Color(0xE5FFFFFF), textBaseline: TextBaseline.alphabetic)),
+            Image.asset('assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', width: 84, height: 75, fit: BoxFit.contain, excludeFromSemantics: true),
+            const SizedBox(height: 16),
+            const Text('Boutik-École', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white, textBaseline: TextBaseline.alphabetic)),
+            const SizedBox(height: 8),
+            const Text('La marketplace de l’expertise et des productions de l’IUT de Douala', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 16, height: 1.45, color: Color(0xE5FFFFFF), textBaseline: TextBaseline.alphabetic)),
           ]),
         ),
       ]);
@@ -244,6 +250,10 @@ class GScreen extends StatelessWidget {
   /// Largeur maximale de la colonne des écrans de format mobile sur grand écran.
   static const maxColumn = 480.0;
 
+  /// Largeur de la colonne d'un écran de format mobile selon la place disponible : 480 px au plus sur téléphone et petite fenêtre,
+  /// puis plus large sur tablette et ordinateur (même composition, mise à l'échelle) pour que le contenu occupe la page.
+  static double columnWidth(double available) => available < tabletFrom ? math.min(available, maxColumn) : (available >= 1100 ? 640.0 : (available >= 900 ? 600.0 : 560.0));
+
   /// Hauteur de la fausse barre d'état iOS dessinée dans les maquettes (9:41, réseau, batterie).
   static const statusBand = 44.0;
 
@@ -254,7 +264,46 @@ class GScreen extends StatelessWidget {
       id = GoRouterState.of(context).uri.path;
     } catch (_) {}
     final off = id.startsWith('/s/') && kSansVerre.contains(id.substring(3));
-    return _GlassPolicy(off: off, child: _buildScreen(context));
+    return _GlassPolicy(off: off, child: _avecMenu(context, id)._buildScreen(context));
+  }
+
+  /// Écrans ouverts depuis le menu « trois points » (tous les rôles).
+  static final Set<String> _ecransDuMenu = {
+    for (final role in const ['client', 'student', 'company', 'dept', 'direction', 'finance', 'support', 'admin'])
+      for (final (_, screen) in accountMenuEntries(role))
+        if (screen != null) screen.replaceAll('_', '-'),
+  };
+
+  /// Ajoute l'icône « Tous les menus » en haut à droite d'un écran du menu qui n'offre aucun autre accès : il faut un rond
+  /// de retour en en-tête (même hauteur), pas de menu du bas, et la place libre ; sinon l'écran reste tel quel.
+  GScreen _avecMenu(BuildContext context, String path) {
+    if (mockupFrame || w >= 700 || !path.startsWith('/s/') || !_ecransDuMenu.contains(path.substring(3)) || SidebarScope.of(context)) return this;
+    Rect? retour;
+    for (final e in _source) {
+      if (e is! GPos) continue;
+      final r = e.rect;
+      // rond de retour : petit carré en haut à gauche, sous la barre d'état
+      if (retour == null && r.left < 40 && r.top >= statusBand && r.top < 130 && r.width >= 36 && r.width <= 50 && (r.width - r.height).abs() < 3) retour = r;
+      // menu du bas à cinq onglets (pas un simple grand bouton de même taille) : l'accès existe déjà
+      if (!e.tap && r.top > h * 0.8 && r.width >= 330 && r.width <= 360 && r.height >= 54 && r.height <= 74 && _source.where((q) => q is GPos && q.tap && r.contains(q.rect.center)).length >= 3) return this;
+    }
+    if (retour == null) return this;
+    final place = Rect.fromLTWH(w - 22 - 44, retour.center.dy - 24, 48, 48);
+    for (final e in _source) {
+      if (e is GPos && e.rect.height < h * 0.5 && e.rect.overlaps(place.deflate(3))) return this;
+    }
+    return GScreen(w: w, h: h, radius: radius, bg: bg, color: color, children: [
+      ..._source,
+      GPos(
+        x: place.left,
+        y: place.top,
+        gw: place.width,
+        gh: place.height,
+        kind: 'menu',
+        label: 'Tous les menus',
+        child: Consumer(builder: (ctx, ref, _) => TpRound(icon: Icons.menu_rounded, label: 'Tous les menus', onTap: () => accountMenu(ctx, ref))),
+      ),
+    ]);
   }
 
   Widget _buildScreen(BuildContext context) {
@@ -286,11 +335,13 @@ class GScreen extends StatelessWidget {
           final colonnes = c.maxWidth >= tabletFrom ? _columns(context, c) : null;
           if (colonnes != null) return colonnes;
           // Écran de format mobile sur tablette ou ordinateur : même composition plein écran que sur téléphone, mais dans une
-          // colonne de 480 px au plus, centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
-          final cw = math.min(c.maxWidth, maxColumn);
+          // colonne dont la largeur suit la place disponible ([columnWidth]), centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
+          final aside = c.maxWidth >= 840 ? GScreen.asides[_screenId(context)] : null;
+          final account = c.maxWidth >= 900 && _isAccountScreen(context);
+          // écrans de compte : la colonne occupe le volet de droite (à côté de l'image de la marque)
+          final cw = aside != null ? math.min(c.maxWidth, maxColumn) : (account ? math.max(maxColumn, math.min(600.0, c.maxWidth * 0.45 - 40)) : columnWidth(c.maxWidth));
           final column = _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight));
           if (c.maxWidth <= cw + 0.5) return column;
-          final aside = c.maxWidth >= 840 ? GScreen.asides[_screenId(context)] : null;
           if (aside != null) {
             return DecoratedBox(
               decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
@@ -308,7 +359,7 @@ class GScreen extends StatelessWidget {
               Center(child: SizedBox(width: cw, height: c.maxHeight, child: column)),
             ]);
           }
-          if (c.maxWidth >= 900 && _isAccountScreen(context)) {
+          if (account) {
             return DecoratedBox(
               decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
               child: Row(children: [
@@ -556,7 +607,7 @@ class GScreen extends StatelessWidget {
     Widget block(_Group gr) => _block(gr, blocks, s);
 
     final gridW = colW * count + 24 * (count - 1);
-    final nav = pill != null && !SidebarScope.of(context) && navKids.isNotEmpty;
+    final nav = pill != null && !SidebarScope.of(context) && !SharedMenuScope.of(context) && navKids.isNotEmpty;
     final navFrom = nav ? pill.top - 8 : 0.0, navTo = nav ? math.min(h, pill.bottom + 8) : 0.0;
     return Scaffold(
       key: const ValueKey('ecran-en-colonnes'),
@@ -791,7 +842,7 @@ class GScreen extends StatelessWidget {
     final content = [for (var i = 0; i < children.length; i++) if (!band.contains(i) && !hidden.contains(i)) children[i]];
     final fixed = [for (var i = 0; i < children.length; i++) if (band.contains(i) && !swapped.contains(i)) children[i], ...extra];
     // barre latérale visible : le menu à cinq onglets du bas ferait double emploi (les barres d'actions restent)
-    final sansMenu = swapped.isNotEmpty && SidebarScope.of(context);
+    final sansMenu = swapped.isNotEmpty && (SidebarScope.of(context) || SharedMenuScope.of(context));
     final bandH = band.isEmpty || sansMenu ? 0.0 : (bandBottom - bandTop + 8) * s;
     // Barre d'actions pleine largeur (Continuer, Passer…) : les boutons reposent directement sur le fond de l'écran. Le contenu qui
     // défile derrière est masqué par le même fond, aligné sur le dégradé de l'écran entier (aucun aplat visible).

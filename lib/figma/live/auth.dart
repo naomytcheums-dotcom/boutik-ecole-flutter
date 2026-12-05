@@ -20,6 +20,7 @@ import 'org_types.dart' show orgTypeByCode, orgTypes;
 import 'referral.dart' show applyPendingReferral;
 import 'drafts.dart';
 import 'session_revoked.dart' show sessionRevokedByServer;
+import 'account_security.dart' show closeAllSessions, showBusyDialog, postLogoutNotice;
 import 'account_reset.dart' show resetAccountScopedState;
 import 'native_push_stub.dart'
     if (dart.library.io) 'native_push.dart'
@@ -745,7 +746,7 @@ Future<Account?> loadRemembered() async {
       }
       // La session reste ouverte tant que la personne ne se déconnecte pas elle-même (plus de déconnexion à chaque rechargement).
       if (e == null || e.toLowerCase() != live.toLowerCase()) await saveRemembered(live);
-      return await Backend.restore();
+      return await Backend.restore(attempts: 3);
     }
     if (e == null) return null;
     for (final a in seedAccounts) {
@@ -2216,21 +2217,21 @@ Future<void> logoutEverywhere(WidgetRef ref, BuildContext context) async {
       ],
     ),
   );
-  if (ok != true) return;
-  var devicesCleared = true;
-  var revoked = true;
-  if (Backend.ready) {
-    // Les appareils sont retirés avant la révocation : ensuite la session n'autorise plus l'appel.
-    devicesCleared = (await Backend.rpc('unregister_all_devices', {})).error == null;
-    revoked = await Backend.signOutAll();
+  if (ok != true || !context.mounted) return;
+  final closeBusy = showBusyDialog(context, 'Fermeture des sessions…');
+  final closed = await closeAllSessions();
+  closeBusy();
+  if (closed.revoked && closed.devicesCleared) {
+    // Tout est fermé : retour direct à l'écran de connexion (aucune fenêtre à valider) ; la confirmation s'y affiche.
+    postLogoutNotice = Backend.ready ? 'Déconnecté de tous les appareils.' : 'Vous êtes déconnecté.';
+    ref.read(authProvider.notifier).logout();
+    return;
   }
-  final message = !revoked
-      ? 'Cet appareil est déconnecté, mais la déconnexion des autres appareils a échoué : réessayez en ligne.'
-      : (!devicesCleared
-          ? 'Déconnecté de tous les appareils, mais les notifications des autres appareils n’ont pas pu être désactivées.'
-          : (Backend.ready ? 'Déconnecté de tous les appareils.' : 'Vous êtes déconnecté.'));
-  // Le message est lu avant la remise à zéro de l'application (qui détruit l'écran courant).
-  if (context.mounted) await gAlert(context, revoked && devicesCleared ? 'Déconnexion terminée' : 'Déconnexion incomplète', message);
+  final why = Backend.signOutAllError;
+  final message = !closed.revoked
+      ? 'Cet appareil est déconnecté, mais la déconnexion des autres appareils a échoué${why == null ? '' : ' ($why)'} : réessayez en ligne.'
+      : 'Déconnecté de tous les appareils, mais les notifications des autres appareils n’ont pas pu être désactivées.';
+  if (context.mounted) await gAlert(context, 'Déconnexion incomplète', message);
   ref.read(authProvider.notifier).logout();
 }
 

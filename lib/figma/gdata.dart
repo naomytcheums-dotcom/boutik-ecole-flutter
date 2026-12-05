@@ -21,6 +21,9 @@ class GData {
     isCellularNetwork().then((v) => cellular = v);
   }
 
+  /// Le type de réseau (Wi-Fi ou données mobiles) peut-il être connu sur cet appareil ou ce navigateur ?
+  static bool get networkTypeKnown => isNetworkTypeKnown();
+
   static bool get reduceImages => saver && lowImages && cellular;
   static bool get blockVideo => saver || (wifiVideo && cellular);
 

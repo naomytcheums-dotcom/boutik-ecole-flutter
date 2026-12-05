@@ -33,9 +33,20 @@ final termsCgvProvider = NotifierProvider<FlagOff, bool>(FlagOff.new);
 
 const _tabs = ['Conditions', 'Ventes', 'Confidentialité', 'Consentements'];
 
+/// Compte (identifiant serveur) dont le serveur vient de confirmer l'acceptation des CGU et des CGV : tous les écrans le lisent aussitôt,
+/// sans attendre une nouvelle lecture de my_terms / my_sales_terms (source de vérité, relue à chaque ouverture de l'écran 274).
+class TermsAcceptedFor extends Notifier<String> {
+  @override
+  String build() => '';
+  void confirm(String accountId) => state = accountId;
+}
+
+final termsAcceptedForProvider = NotifierProvider<TermsAcceptedFor, String>(TermsAcceptedFor.new);
+
 /// Vrai quand le compte connecté a déjà accepté les CGU et les CGV en vigueur.
 final termsAcceptedProvider = FutureProvider.autoDispose<bool>((ref) async {
-  ref.watch(authProvider.select((a) => a.current?.serverId));
+  final id = ref.watch(authProvider.select((a) => a.current?.serverId)) ?? '';
+  if (id.isNotEmpty && ref.watch(termsAcceptedForProvider) == id) return true;
   if (!Backend.ready || Backend.currentUserId == null) return false;
   final cgu = await Backend.rpc('my_terms', const {});
   final cgv = await Backend.rpc('my_sales_terms', const {});
@@ -47,7 +58,12 @@ class TermsAcceptedPanel extends ConsumerWidget {
   const TermsAcceptedPanel({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(termsAcceptedProvider).value != true) return const SizedBox.shrink();
+    final state = ref.watch(termsAcceptedProvider);
+    // Pendant la lecture, ni cases ni bouton « Accepter » : l'état réel n'est pas encore connu (sinon le bouton clignote à tort).
+    if (state.isLoading && !state.hasValue) {
+      return const ColoredBox(color: Color(0xFFF5EEE9), child: Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.5, color: _ink))));
+    }
+    if (state.value != true) return const SizedBox.shrink();
     return ColoredBox(
       color: const Color(0xFFF5EEE9),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

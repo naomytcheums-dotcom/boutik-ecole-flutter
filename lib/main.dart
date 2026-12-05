@@ -12,7 +12,7 @@ import 'figma/live/backend.dart';
 import 'figma/live/drafts.dart';
 import 'figma/live/referral.dart' show capturePendingReferral;
 import 'figma/live/kiosk_mode.dart' show KioskTerminal;
-import 'figma/live/qr.dart' show capturePendingQr;
+import 'figma/live/qr.dart' show capturePendingQr, profileDeepLinkOf;
 import 'figma/live/native_push_stub.dart'
     if (dart.library.io) 'figma/live/native_push.dart'
     as native_push;
@@ -136,16 +136,20 @@ class _AppRootState extends State<AppRoot> {
     );
   }
 
-  /// Session ouverte : accueil du rôle. Premier démarrage : présentation S1 (qui passe seule à 01). Sinon : accueil visiteur.
+  /// Session ouverte : accueil du rôle. Sans session : présentation S1 à chaque ouverture (elle passe seule à 01).
   String get _startLocation {
     if (KioskTerminal.active) return '/s/206';
     // adresse « …/#/s/01 » ou « …/#/s/02 » : la présentation s'ouvre à la demande, même avec une session
     final demande = Uri.base.fragment;
     if (demande == '/s/01' || demande == '/s/02') return demande;
+    // lien public d'un profil (QR personnel, partage) : il s'ouvre directement, sans compte et sans écran de démarrage
+    final profil = profileDeepLinkOf(demande);
+    if (profil != null) return profil;
     if (_expired) return '/s/150-2';
     if (_loggedOut) return '/s/03';
     final a = widget.remembered;
     if (a != null) return '/s/${homeScreenFor(a)}';
-    return widget.firstRun ? '/s/S1' : '/s/03';
+    // visiteur sans session : l'écran de démarrage s'ouvre à chaque lancement (F-004), pas seulement au premier
+    return '/s/S1';
   }
 }

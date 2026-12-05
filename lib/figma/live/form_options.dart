@@ -32,6 +32,27 @@ const companySectors = [
   'Santé et pharmacie', 'Services aux entreprises', 'Tourisme, hôtellerie et restauration', 'Transport et logistique',
 ];
 
+/// Icône devant chaque secteur du choix (formulaire de l'organisation).
+const companySectorIcons = <String, IconData>{
+  '': Icons.category_outlined,
+  'Agriculture et agroalimentaire': Icons.agriculture_outlined,
+  'Banque, finance et assurance': Icons.account_balance_outlined,
+  'BTP et immobilier': Icons.apartment_outlined,
+  'Commerce et distribution': Icons.storefront_outlined,
+  'Communication et marketing': Icons.campaign_outlined,
+  'Éducation et formation': Icons.school_outlined,
+  'Énergie et mines': Icons.bolt_outlined,
+  'Industrie et manufacture': Icons.precision_manufacturing_outlined,
+  'Mode, art et culture': Icons.palette_outlined,
+  'Numérique et télécoms': Icons.devices_outlined,
+  'ONG et associations': Icons.volunteer_activism_outlined,
+  'Santé et pharmacie': Icons.medical_services_outlined,
+  'Services aux entreprises': Icons.business_center_outlined,
+  'Tourisme, hôtellerie et restauration': Icons.hotel_outlined,
+  'Transport et logistique': Icons.local_shipping_outlined,
+  companySectorOther: Icons.edit_outlined,
+};
+
 /// Filières proposées, selon le domaine de l'annonce.
 const studyFields = [...iutFilieres, 'Toutes les filières'];
 

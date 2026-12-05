@@ -41,11 +41,14 @@ class G_261 extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideMySpace();
     return GScreen(w: 390, h: 900, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFFFF3C9), Color(0xFFFFF8EA), Color(0xFFFFE9B0)], stops: [0, 0.5, 1]), children: [
-      gP(24, 70, 92, 16, gText(gSelf(ref, 'Bonjour Mariam'), 12.5, Color(0xFF57545F))),
-      gP(24, 90, 193, 28, gText('Mon espace', 22, Color(0xFF111015), weight: 600)),
+      gP(76, 70, 92, 16, gText(gSelf(ref, 'Bonjour Mariam'), 12.5, Color(0xFF57545F))),
+      gP(76, 90, 193, 28, gText('Mon espace', 22, Color(0xFF111015), weight: 600)),
+      gP(31, 79, 22, 22, const SizedBox.expand(), tap: () => gBack(context)),
+      gP(21.98, 69.98, 40, 40, const GGlassCircle()),
+      gP(32.583, 80.583, 12.417, 18.833, gImg('assets/figma/v/65dc27d13237d5.svg')),
+      gP(32.583, 87, 18.833, 6, gImg('assets/figma/v/cfefc4b0da4201.svg')),
       if (demoContent) gP(326, 64, 44, 44, gBox(image: 'assets/figma/img/182e32fd66d212ef3f18ac6a5a7fb09c404b45a7.png', fit: BoxFit.cover, radii: [22, 22, 22, 22])),
       if (!demoContent) profileAvatar(326, 64, 44),
-      gP(14, 18, 40, 40, GlassBack(onTap: () => gBack(context))),
       gP(24, 130, 342, 150, gBox(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFF1B1630), Color(0xFF4A38B8)], stops: [0, 1]), shadows: [BoxShadow(color: Color(0x40403366), offset: Offset(0, 12), blurRadius: 26, spreadRadius: 0)], radii: [32, 32, 32, 32]), show: demoContent),
       gP(44, 150, 246, 28, gText(gm('2 commandes en cours', ''), 22, Color(0xFFFFFFFF), weight: 700), show: demoContent),
       gP(44, 182, 243, 32, gText(gm('1 devis en attente de réponse · 1 mission à valider', ''), 11.5, Color(0xD9FFFFFF), lh: 16, wrap: true), show: demoContent),

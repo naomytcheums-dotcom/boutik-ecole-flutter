@@ -1,15 +1,24 @@
+import 'dart:async';
+
 import 'form_options.dart' show pickDate;
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../gen.dart' show gToast;
 import '../nav.dart' show gOpen;
 import 'auth.dart';
 import 'backend.dart';
 import 'company_screens.dart' show companyContextProvider, companyProvider;
+import 'docs_prestataire.dart' show downloadMissionInvoice;
 import 'entreprise.dart' show dateCourte, daysLabel, invalidateCompanyData, openedProposalProvider, parseDate, proposalStatus;
+import 'lists.dart';
+import 'lots.dart' show askNeedAuthor, closeNeedMission, declareNeedPayment, decideNeedMilestone, decideNeedProposal, formDialog, payStatusLabel;
+import 'missions.dart' show missionProvider;
+import 'need_media.dart';
+import 'share.dart' show openUrl;
 import 'store.dart' show fcfa;
 import 'talent_pages.dart' show SkillCatalog;
 import 'tp_ui.dart';
@@ -26,7 +35,21 @@ const needStatusLabels = {
   'closed': 'Clôturé',
   'completed': 'Terminé',
   'cancelled': 'Annulé',
+  'expired': 'Échéance dépassée',
 };
+
+/// État lisible d'un besoin, motif d'archivage compris (échéance, retrait, objectif atteint…).
+String needStateLabel(Map<String, dynamic> m) {
+  final s = '${m['status']}', why = '${m['archive_reason'] ?? ''}';
+  if (s == 'expired') return 'Échéance dépassée · archivé';
+  if (s == 'cancelled') return why == 'deleted' ? 'Supprimé · archivé' : 'Retiré · archivé';
+  if (s == 'completed') return why == 'goal_reached' ? 'Objectif atteint' : 'Clôturé par son auteur';
+  if (s == 'closed') return 'Mission clôturée';
+  return needStatusLabels[s] ?? s;
+}
+
+/// Besoin sorti du circuit actif : consultable dans l'onglet « Archivés », jamais supprimé.
+bool needIsArchived(Map<String, dynamic> m) => const {'expired', 'cancelled', 'completed', 'closed'}.contains('${m['status']}');
 
 /// Bouton rond d'au moins 48 dp de toucher (le rond de la maquette fait 44).
 Widget _bigRound(IconData icon, String label, VoidCallback onTap) => SizedBox(width: 48, height: 48, child: Center(child: TpRound(icon: icon, label: label, onTap: onTap)));
@@ -76,17 +99,22 @@ class NeedFormPage extends ConsumerStatefulWidget {
 }
 
 class _NeedFormPageState extends ConsumerState<NeedFormPage> {
-  final title = TextEditingController(), desc = TextEditingController(), bmin = TextEditingController(), bmax = TextEditingController();
-  String category = '', deadline = '';
+  final title = TextEditingController(), desc = TextEditingController(), bmin = TextEditingController(), bmax = TextEditingController(), target = TextEditingController();
+  String category = '', filiere = '', deadline = '';
   DateTime? deadlineDate;
   List<String> domains = const [];
   bool busy = false, dirty = false, done = false;
   _PublishInfo info = const _PublishInfo();
   String _initial = '';
+  // Besoin déjà enregistré pendant cette saisie : un second enregistrement le met à jour au lieu d'en créer un autre.
+  String? savedId;
+  final pending = <PendingNeedMedia>[];
+  List<Map<String, dynamic>> media = [];
 
+  String? get needId => savedId ?? (widget.existing?['id'] == null ? null : '${widget.existing!['id']}');
   bool get editable => widget.existing == null || const ['draft', 'published'].contains('${widget.existing!['status']}');
   bool get wasPublished => '${widget.existing?['status']}' == 'published';
-  String _snapshot() => [title.text, desc.text, bmin.text, bmax.text, category, deadline].join('\u0001');
+  String _snapshot() => [title.text, desc.text, bmin.text, bmax.text, category, filiere, target.text, deadline, pending.length, media.length].join('\u0001');
 
   void _touch() {
     final d = _snapshot() != _initial;
@@ -101,16 +129,21 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
       title.text = '${e['title']}';
       final d = '${e['description'] ?? ''}';
       final m = RegExp(r'\n?Catégorie : (.*)$').firstMatch(d);
-      if (m != null) category = m.group(1)!.trim();
+      category = '${e['category'] ?? ''}'.trim();
+      if (category.isEmpty && m != null) category = m.group(1)!.trim();
+      filiere = '${e['filiere'] ?? ''}'.trim();
+      final t = (e['target_count'] as num?)?.toInt() ?? 1;
+      if (t > 1) target.text = '$t';
       desc.text = d.replaceAll(RegExp(r'\n?Catégorie : .*$'), '').trim();
       if (e['budget_min'] != null) bmin.text = '${e['budget_min']}';
       if (e['budget_max'] != null) bmax.text = '${e['budget_max']}';
       deadline = '${e['deadline'] ?? ''}';
       deadlineDate = parseDate(deadline);
       if (deadlineDate != null) deadline = _fmt(deadlineDate!);
+      media = [for (final x in (e['media'] as List? ?? const [])) if (x is Map) Map<String, dynamic>.from(x)];
     }
     _initial = _snapshot();
-    for (final c in [title, desc, bmin, bmax]) {
+    for (final c in [title, desc, bmin, bmax, target]) {
       c.addListener(_touch);
     }
     SkillCatalog.load().then((c) {
@@ -124,7 +157,7 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
 
   @override
   void dispose() {
-    for (final c in [title, desc, bmin, bmax]) {
+    for (final c in [title, desc, bmin, bmax, target]) {
       c.dispose();
     }
     super.dispose();
@@ -179,29 +212,103 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
       final ok = await _confirm('Repasser ce besoin en brouillon ?', 'Il n’est plus visible des talents. Les propositions déjà reçues restent enregistrées, mais leurs auteurs sont prévenus que le besoin est retiré. Vous pourrez le republier plus tard.', 'Repasser en brouillon');
       if (!ok || !mounted) return;
     }
+    final tgt = target.text.trim().isEmpty ? 1 : int.tryParse(target.text.trim());
+    if (tgt == null || tgt < 1 || tgt > 10000) return gToast(context, 'Le nombre de personnes recherchées doit être compris entre 1 et 10 000.');
     if (!await requireLogin(context, ref, 'publier un besoin') || !mounted) return;
-    // La catégorie est ajoutée à la description seulement si le total reste dans la limite du serveur (4 000 caractères).
-    final withCategory = [desc.text.trim(), if (category.isNotEmpty) 'Catégorie : $category'].where((x) => x.isNotEmpty).join('\n');
-    final categoryDropped = withCategory.length > 4000;
     final ctx = ref.read(companyContextProvider);
     setState(() => busy = true);
     final r = await Backend.rpc('save_mission', {
-      'p_id': widget.existing?['id'], 'p_title': title.text.trim(),
-      'p_description': categoryDropped ? desc.text.trim() : withCategory,
+      'p_id': needId, 'p_title': title.text.trim(),
+      'p_description': desc.text.trim(),
       'p_budget_min': lo, 'p_budget_max': hi, 'p_deadline': deadline, 'p_publish': publish, 'p_kind': 'besoin',
       if (!publish && wasPublished) 'p_unpublish': true,
       'p_owner': ?ctx,
     });
     if (!mounted) return;
+    if (r.error != null) {
+      setState(() => busy = false);
+      return gToast(context, Backend.userMessage(r.error!));
+    }
+    final raw = '${r.data ?? ''}';
+    final id = RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(raw) ? raw : needId;
+    savedId = id;
+    final problems = <String>[];
+    final hadDetails = (widget.existing?['category'] ?? '') != category || (widget.existing?['filiere'] ?? '') != filiere || ((widget.existing?['target_count'] as num?)?.toInt() ?? 1) != tgt;
+    if (id != null && (category.isNotEmpty || filiere.isNotEmpty || tgt != 1 || hadDetails)) {
+      final d = await Backend.rpc('need_set_details', {'p_mission': id, 'p_category': category, 'p_filiere': filiere, 'p_target': tgt});
+      if (d.error != null) problems.add('catégorie, filière ou objectif non enregistrés (${Backend.userMessage(d.error!)})');
+    }
+    if (id != null) {
+      for (final m in List<PendingNeedMedia>.of(pending)) {
+        final err = await sendNeedMedia(id, m);
+        if (err == null) {
+          pending.remove(m);
+        } else {
+          problems.add('« ${m.name} » non envoyé (${Backend.userMessage(err)})');
+        }
+      }
+    }
+    if (!mounted) return;
     setState(() => busy = false);
-    if (r.error != null) return gToast(context, Backend.userMessage(r.error!));
     invalidateCompanyData(context);
-    gToast(context, [
-      publish ? 'Besoin publié : les talents peuvent vous faire des propositions.' : (wasPublished ? 'Besoin repassé en brouillon : il n’est plus visible des talents.' : 'Brouillon enregistré.'),
-      if (categoryDropped) 'La catégorie n’a pas été ajoutée : la description est trop longue.',
-    ].join(' '));
+    final base = publish ? 'Besoin publié : les talents peuvent vous faire des propositions.' : (wasPublished ? 'Besoin repassé en brouillon : il n’est plus visible des talents.' : 'Brouillon enregistré.');
+    if (problems.isNotEmpty) {
+      // Le besoin est enregistré : la personne reste sur la page pour corriger puis réessayer (sans doublon).
+      _initial = _snapshot();
+      gToast(context, '$base Mais ${problems.join(' ; ')}. Corrigez puis enregistrez de nouveau.');
+      return;
+    }
+    gToast(context, base);
     done = true;
     Navigator.of(context).pop(true);
+  }
+
+  Future<void> _addMedia(String kind) async {
+    final total = pending.length + media.length;
+    if (total >= needMediaTotalCap) return gToast(context, 'Douze médias au plus par besoin.');
+    final sameKind = pending.where((p) => p.kind == kind).length + media.where((x) => '${x['kind']}' == kind).length;
+    if (sameKind >= (needMediaCaps[kind] ?? 5)) return gToast(context, 'Limite atteinte pour ce type de média (${needMediaCaps[kind]} au plus).');
+    if (kind == 'link') {
+      final v = await formDialog(context, 'Ajouter un lien', [('Adresse (https://…)', '')], intro: 'Prototype, dépôt de code, maquette, dossier partagé…', submit: 'Ajouter');
+      if (v == null || !mounted) return;
+      final u = v.first.trim();
+      if (!tpValidUrl(u) || !u.toLowerCase().startsWith('https://')) return gToast(context, 'Lien invalide : indiquez une adresse complète commençant par https://');
+      setState(() => pending.add(PendingNeedMedia.link(u)));
+    } else {
+      final m = await pickNeedMedia(context, kind);
+      if (m == null || !mounted) return;
+      setState(() => pending.add(m));
+    }
+    _touch();
+  }
+
+  Future<void> _removeSaved(Map<String, dynamic> m) async {
+    if (!await _confirm('Retirer ce média ?', 'Il n’apparaîtra plus sur le besoin.', 'Retirer') || !mounted) return;
+    final r = await Backend.rpc('need_media_remove', {'p_id': m['id']});
+    if (!mounted) return;
+    if (r.error != null) return gToast(context, Backend.userMessage(r.error!));
+    setState(() => media.removeWhere((x) => x['id'] == m['id']));
+    invalidateCompanyData(context);
+    gToast(context, 'Média retiré.');
+  }
+
+  Widget _mediaSection() {
+    final tip = suggestedNeedMedia(category, filiere);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      tpSection('Images, vidéos et slides', hint: tip.hint),
+      for (final m in media)
+        NeedMediaTile(kind: '${m['kind']}', title: '${m['name']}'.isEmpty ? '${m['path']}' : '${m['name']}', subtitle: needMediaLabels['${m['kind']}'] ?? '', onOpen: () => openNeedMedia(context, m), onRemove: editable ? () => _removeSaved(m) : null),
+      for (final p in pending)
+        NeedMediaTile(kind: p.kind, title: p.name, subtitle: '${needMediaLabels[p.kind]} · sera envoyé à l’enregistrement', onRemove: () {
+          setState(() => pending.remove(p));
+          _touch();
+        }),
+      const SizedBox(height: 6),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final k in tip.kinds)
+          _MediaButton(label: k == 'link' ? 'Ajouter un lien' : 'Ajouter : ${needMediaLabels[k]!.toLowerCase()}', icon: needMediaIcons[k]!, onTap: () => _addMedia(k), suggested: k == tip.kinds.first),
+      ]),
+    ]);
   }
 
   Future<void> _confirmLeave() async {
@@ -240,11 +347,18 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
           else if (info.quota.isNotEmpty)
             tpNote(info.quota),
           TpField('Titre du besoin', title, required: true, maxLength: 120),
-          TpSelect('Catégorie', category, domains, (v) {
+          TpSelect('Filière concernée', filiere.isEmpty ? 'Aucune filière précise' : (iutFilieres.contains(filiere) ? '${iutMentionOf(filiere)} · $filiere' : filiere), ['Aucune filière précise', ...iutFilieresLabelled()], (v) {
+            setState(() => filiere = v == 'Aucune filière précise' ? '' : iutFiliereFromLabel(v));
+            _touch();
+          }, customLabel: 'Autre filière (saisir)'),
+          TpSelect('Catégorie', category, filiere.isNotEmpty && portfolioCategoriesByField.containsKey(filiere) ? [...portfolioCategoriesByField[filiere]!, ...domains.where((d) => !portfolioCategoriesByField[filiere]!.contains(d))] : domains, (v) {
             setState(() => category = v);
             _touch();
           }, customLabel: 'Autre catégorie (saisir)'),
+          if (filiere.isNotEmpty && iutMentionOf(filiere).isNotEmpty) tpNote('Mention ${iutMentionOf(filiere)} · les catégories proposées sont celles de la filière.'),
           TpField('Description (contexte, objectifs, contraintes)', desc, lines: 5, maxLength: 4000),
+          TpField('Nombre de personnes recherchées (vide : une seule)', target, keyboard: TextInputType.number, maxLength: 5, formatters: [FilteringTextInputFormatter.digitsOnly]),
+          tpNote('Au-delà d’une personne, le besoin est collectif : chaque personne retenue fait avancer le compteur « déjà atteints » (visible en temps réel dans Mes besoins) et le besoin se termine à l’objectif, sans jalon ni accord financier.'),
           tpSection('Budget estimé (FCFA)'),
           Row(children: [
             Expanded(child: TpField('Minimum', bmin, keyboard: TextInputType.number, maxLength: 10, formatters: [FilteringTextInputFormatter.digitsOnly])),
@@ -267,9 +381,67 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
               }),
             ],
           ]),
-          tpNote('Le cahier des charges peut être transmis dans la messagerie du besoin une fois publié.'),
+          _mediaSection(),
+          tpNote('Le cahier des charges peut aussi être transmis dans la messagerie du besoin une fois publié.'),
         ],
       ),
+    );
+  }
+}
+
+class _MediaButton extends StatelessWidget {
+  const _MediaButton({required this.label, required this.icon, required this.onTap, this.suggested = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool suggested;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(color: suggested ? const Color(0xFFEFEBFA) : const Color(0xCCFFFFFF), borderRadius: BorderRadius.circular(100), border: Border.all(color: suggested ? tpViolet : tpLine)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 18, color: tpViolet), const SizedBox(width: 8), Flexible(child: Text(label, style: tpSt(13, w: FontWeight.w600)))]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Compteur d'objectif : « x déjà atteints sur N » avec barre de progression (besoin collectif) ou état de l'unique place.
+class NeedGoalCounter extends StatelessWidget {
+  const NeedGoalCounter({super.key, required this.reached, required this.target, this.pending = 0, this.live = false});
+  final int reached, target, pending;
+  final bool live;
+  @override
+  Widget build(BuildContext context) {
+    final text = target > 1
+        ? '$reached déjà atteint${reached > 1 ? 's' : ''} sur $target personnes'
+        : (reached > 0 ? 'Personne retenue' : 'Objectif : 1 personne');
+    return Semantics(
+      label: '$text${pending > 0 ? ', $pending proposition${pending > 1 ? 's' : ''} en attente' : ''}',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.groups_2_outlined, size: 18, color: tpViolet),
+          const SizedBox(width: 6),
+          Expanded(child: Text(text, style: tpSt(13, w: FontWeight.w700))),
+          if (live) Text('en direct', style: tpSt(11, c: tpGreen, w: FontWeight.w600)),
+        ]),
+        if (target > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (reached / target).clamp(0, 1).toDouble(), minHeight: 8, backgroundColor: tpLine, color: tpViolet)),
+          ),
+        if (pending > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('$pending proposition${pending > 1 ? 's' : ''} en attente', style: tpSt(12, c: tpGrey))),
+      ]),
     );
   }
 }
@@ -282,34 +454,43 @@ class MyNeedsPage extends ConsumerStatefulWidget {
 
 class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
   List<Map<String, dynamic>>? items;
-  Map<String, List<Map<String, dynamic>>> proposals = const {};
+  bool canDecide = true, archivedTab = false, busy = false;
   String? error;
+  Timer? _poll;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // Le compteur « déjà atteints » se met à jour tout seul tant que la page est ouverte.
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && !busy) _load(silent: true);
+    });
   }
 
-  Future<void> _load() async {
-    final uid = Backend.userId;
-    if (uid == null) return setState(() => items = const []);
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load({bool silent = false}) async {
+    if (Backend.userId == null) return setState(() => items = const []);
     final ctx = ref.read(companyContextProvider);
-    final r = await Backend.rows('missions', 'id,number,kind,title,description,status,budget_min,budget_max,deadline,created_at', eq: {'client_id': ctx ?? uid, 'kind': 'besoin'}, order: 'created_at', limit: 100);
-    // Propositions reçues par besoin : lecture d'accompagnement, sans effet sur la liste si elle échoue.
-    final byNeed = <String, List<Map<String, dynamic>>>{};
-    final needs = await Backend.rpc('my_needs', const {});
-    if (needs.error == null && needs.data is List) {
-      for (final n in needs.data as List) {
-        if (n is! Map) continue;
-        byNeed['${n['id']}'] = [for (final p in (n['proposals'] as List? ?? const [])) if (p is Map) Map<String, dynamic>.from(p)];
-      }
-    }
+    final r = await Backend.rpc('needs_overview', {'p_owner': ?ctx});
     if (!mounted) return;
+    if (r.error != null) {
+      if (silent && items != null) return;
+      return setState(() {
+        error = r.error;
+        items ??= const [];
+      });
+    }
+    final d = r.data is Map ? Map<String, dynamic>.from(r.data as Map) : const <String, dynamic>{};
     setState(() {
-      items = r.rows;
-      proposals = byNeed;
-      error = r.error;
+      items = [for (final x in (d['needs'] as List? ?? const [])) if (x is Map) Map<String, dynamic>.from(x)];
+      canDecide = d['can_decide'] != false;
+      error = null;
     });
   }
 
@@ -318,26 +499,70 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
     if (ok == true) _load();
   }
 
-  Future<void> _cancel(Map<String, dynamic> m) async {
-    final yes = await showDialog<bool>(
+  Future<bool> _confirm(String titleText, String text, String yes, {bool danger = false}) async {
+    final v = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        title: Text('Annuler ce besoin ?', style: tpSt(16, w: FontWeight.w700)),
-        content: Text('Il n’est plus visible des talents et les propositions en attente sont déclinées : leurs auteurs sont prévenus.', style: tpSt(13, c: tpGrey, h: 1.5)),
+        title: Text(titleText, style: tpSt(16, w: FontWeight.w700)),
+        content: Text(text, style: tpSt(13, c: tpGrey, h: 1.5)),
         actions: [
           TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => Navigator.pop(ctx, false), child: const Text('Garder')),
-          FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(48, 48), backgroundColor: tpRed), onPressed: () => Navigator.pop(ctx, true), child: const Text('Annuler le besoin')),
+          FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(48, 48), backgroundColor: danger ? tpRed : null), onPressed: () => Navigator.pop(ctx, true), child: Text(yes)),
         ],
       ),
     );
-    if (yes != true || !mounted) return;
-    final r = await Backend.rpc('mission_cancel', {'p_id': m['id']});
+    return v == true;
+  }
+
+  Future<void> _call(String fn, Map<String, dynamic> params, String ok) async {
+    setState(() => busy = true);
+    final r = await Backend.rpc(fn, params);
     if (!mounted) return;
+    setState(() => busy = false);
     if (r.error != null) return gToast(context, Backend.userMessage(r.error!));
     invalidateCompanyData(context);
-    gToast(context, 'Besoin annulé.');
+    ref.read(missionProvider.notifier).refresh();
+    gToast(context, ok);
     _load();
+  }
+
+  /// Retrait (publié) ou suppression (brouillon) : le besoin est archivé, jamais effacé ; les propositions en attente sont déclinées.
+  Future<void> _withdraw(Map<String, dynamic> m) async {
+    final pendingN = (m['pending'] as num?)?.toInt() ?? 0;
+    final draft = '${m['status']}' == 'draft';
+    final ok = await _confirm(
+      draft ? 'Supprimer ce brouillon ?' : 'Retirer ce besoin ?',
+      draft
+          ? 'Le brouillon quitte votre liste active ; il reste archivé et consultable.'
+          : 'Il n’est plus visible des talents et passe dans les archives, où vous le retrouvez. ${pendingN > 0 ? '$pendingN proposition${pendingN > 1 ? 's' : ''} en attente ${pendingN > 1 ? 'seront déclinées' : 'sera déclinée'} et leurs auteurs prévenus.' : 'Aucune donnée n’est supprimée.'}',
+      draft ? 'Supprimer' : 'Retirer',
+      danger: true,
+    );
+    if (!ok || !mounted) return;
+    await _call('need_archive', {'p_id': m['id'], 'p_mode': 'withdraw', 'p_force': true}, draft ? 'Brouillon supprimé : il reste dans les archives.' : 'Besoin retiré : il reste dans les archives.');
+  }
+
+  Future<void> _closeNeed(Map<String, dynamic> m) async {
+    final ok = await _confirm('Clôturer ce besoin ?', 'Les personnes déjà retenues (${m['reached']}) sont conservées ; les propositions en attente sont déclinées et leurs auteurs prévenus.', 'Clôturer');
+    if (!ok || !mounted) return;
+    await _call('need_archive', {'p_id': m['id'], 'p_mode': 'close', 'p_force': true}, 'Besoin clôturé : il reste dans les archives.');
+  }
+
+  Future<void> _reopen(Map<String, dynamic> m) async {
+    if ('${m['status']}' == 'expired') {
+      final now = DateTime.now();
+      final d = await pickDate(context: context, initialDate: now.add(const Duration(days: 14)), firstDate: DateTime(now.year, now.month, now.day), lastDate: now.add(const Duration(days: 730)));
+      if (d == null || !mounted) return;
+      final iso = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      return _call('need_reopen', {'p_id': m['id'], 'p_deadline': iso}, 'Besoin republié jusqu’au ${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}.');
+    }
+    await _call('need_reopen', {'p_id': m['id']}, 'Besoin remis en brouillon : modifiez-le puis publiez-le.');
+  }
+
+  Future<void> _decide(Map<String, dynamic> m, Map<String, dynamic> p, bool accept) async {
+    final ok = await decideNeedProposal(context, ref, p, accept, target: (m['target_count'] as num?)?.toInt() ?? 1);
+    if (ok && mounted) _load();
   }
 
   String _budget(Map<String, dynamic> m) {
@@ -350,63 +575,196 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
   @override
   Widget build(BuildContext context) {
     final l = items;
+    final shown = l == null ? const <Map<String, dynamic>>[] : [for (final m in l) if (needIsArchived(m) == archivedTab) m];
+    final nActive = l?.where((m) => !needIsArchived(m)).length ?? 0, nArchived = l?.where(needIsArchived).length ?? 0;
     return TpPage(
       title: 'Mes besoins',
       bottom: TpButton('Publier un besoin', () => _open(), icon: Icons.add_rounded),
       children: [
         if (l == null) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
-        else if (error != null) TpEmpty(title: 'Lecture impossible', text: Backend.userMessage(error!), icon: Icons.cloud_off_rounded, action: 'Réessayer', onAction: _load)
-        else if (l.isEmpty)
-          TpEmpty(title: 'Aucun besoin publié', text: 'Décrivez ce que vous cherchez : les talents qualifiés vous font des propositions que vous comparez ici.', icon: Icons.assignment_outlined)
-        else
-          for (final m in l)
-            TpCard(
-              onTap: () => _open(m),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text('${m['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(15, w: FontWeight.w700))),
-                  Text(needStatusLabels['${m['status']}'] ?? '${m['status']}', style: tpSt(12, w: FontWeight.w700, c: '${m['status']}' == 'published' ? tpGreen : tpViolet)),
-                ]),
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Text([
-                    '${m['number'] ?? ''}',
-                    _budget(m),
-                    if ('${m['deadline'] ?? ''}'.isNotEmpty) 'Avant le ${dateCourte(m['deadline']) == '—' ? m['deadline'] : dateCourte(m['deadline'])}',
-                  ].where((e) => e.isNotEmpty).join(' · '), style: tpSt(12, c: tpGrey)),
-                ),
-                if ('${m['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${m['description']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(12.5, h: 1.4))),
-                ..._proposalRows(m),
-                if (const ['draft', 'published'].contains('${m['status']}'))
-                  Padding(padding: const EdgeInsets.only(top: 10), child: TpButton('Annuler ce besoin', () => _cancel(m), dark: false, danger: true)),
-              ]),
-            ),
+        else ...[
+          if (error != null) TpEmpty(title: 'Lecture impossible', text: Backend.userMessage(error!), icon: Icons.cloud_off_rounded, action: 'Réessayer', onAction: _load)
+          else ...[
+            TpChoice('', {'active': 'En cours ($nActive)', 'archived': 'Archivés ($nArchived)'}, archivedTab ? 'archived' : 'active', (v) => setState(() => archivedTab = v == 'archived')),
+            if (!canDecide) tpNote('Vous consultez les besoins de l’organisation : seuls le propriétaire et les administrateurs peuvent les modifier ou décider.'),
+            if (shown.isEmpty)
+              TpEmpty(
+                title: archivedTab ? 'Aucun besoin archivé' : 'Aucun besoin publié',
+                text: archivedTab
+                    ? 'Un besoin dont l’échéance est passée, retiré ou terminé est archivé ici : il n’est jamais supprimé.'
+                    : 'Décrivez ce que vous cherchez : les talents qualifiés vous font des propositions que vous comparez ici.',
+                icon: Icons.assignment_outlined,
+              )
+            else
+              for (final m in shown) _needCard(m),
+          ],
+        ],
       ],
     );
   }
 
-  List<Widget> _proposalRows(Map<String, dynamic> m) {
-    final list = proposals['${m['id']}'] ?? const <Map<String, dynamic>>[];
+  Widget _needCard(Map<String, dynamic> m) {
+    final status = '${m['status']}';
+    final archived = needIsArchived(m);
+    final target = (m['target_count'] as num?)?.toInt() ?? 1;
+    final reached = (m['reached'] as num?)?.toInt() ?? 0, pendingN = (m['pending'] as num?)?.toInt() ?? 0;
+    final media = [for (final x in (m['media'] as List? ?? const [])) if (x is Map) Map<String, dynamic>.from(x)];
+    final category = '${m['category'] ?? ''}', filiere = '${m['filiere'] ?? ''}';
+    final props = [for (final p in (m['proposals'] as List? ?? const [])) if (p is Map) Map<String, dynamic>.from(p)];
+    final jalons = [for (final j in (m['milestones'] as List? ?? const [])) if (j is Map) Map<String, dynamic>.from(j)];
+    final deadline = '${m['deadline'] ?? ''}';
+    final active = const {'draft', 'published'}.contains(status);
+    return TpCard(
+      onTap: active && canDecide ? () => _open(m) : null,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Text('${m['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(15, w: FontWeight.w700))),
+          const SizedBox(width: 8),
+          Flexible(child: Text(needStateLabel(m), textAlign: TextAlign.right, style: tpSt(12, w: FontWeight.w700, c: status == 'published' ? tpGreen : (archived ? tpGrey : tpViolet)))),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: Text([
+            '${m['number'] ?? ''}',
+            if (category.isNotEmpty) category,
+            if (filiere.isNotEmpty) filiere,
+            _budget(m),
+            if (deadline.isNotEmpty) '${status == 'expired' ? 'Échéance dépassée le' : 'Avant le'} ${dateCourte(deadline) == '—' ? deadline : dateCourte(deadline)}',
+          ].where((e) => e.isNotEmpty).join(' · '), style: tpSt(12, c: tpGrey)),
+        ),
+        if ('${m['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${m['description']}'.replaceAll(RegExp(r'\n?Catégorie : .*$'), ''), maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(12.5, h: 1.4))),
+        if (status != 'draft') Padding(padding: const EdgeInsets.only(top: 10), child: NeedGoalCounter(reached: reached, target: target, pending: pendingN, live: status == 'published')),
+        if (media.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Column(children: [for (final x in media) NeedMediaTile(kind: '${x['kind']}', title: '${x['name']}'.isEmpty ? '${x['path']}' : '${x['name']}', subtitle: needMediaLabels['${x['kind']}'] ?? '', onOpen: () => openNeedMedia(context, x))]),
+          ),
+        ..._proposalRows(m, props, target),
+        ..._milestoneRows(m, jalons),
+        Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: _needActions(m, status, reached))),
+      ]),
+    );
+  }
+
+  List<Widget> _needActions(Map<String, dynamic> m, String status, int reached) {
+    final cancelledBack = status == 'cancelled' && const {'withdrawn', 'deleted'}.contains('${m['archive_reason']}');
+    return [
+      if (canDecide && const {'draft', 'published'}.contains(status)) _Act('Modifier', () => _open(m)),
+      if (canDecide && status == 'published' && reached > 0) _Act('Clôturer le besoin', () => _closeNeed(m)),
+      if (canDecide && status == 'published' && reached == 0) _Act('Retirer le besoin', () => _withdraw(m), danger: true),
+      if (canDecide && status == 'draft') _Act('Supprimer le brouillon', () => _withdraw(m), danger: true),
+      if (canDecide && status == 'expired') _Act('Republier avec une nouvelle date', () => _reopen(m)),
+      if (canDecide && cancelledBack) _Act('Remettre en brouillon', () => _reopen(m)),
+      if (canDecide && status == 'delivered') _Act('Clôturer la mission', () async {
+            if (await closeNeedMission(context, ref, m) && mounted) _load();
+          }),
+      if (const {'assigned', 'in_progress', 'delivered', 'closed'}.contains(status)) _Act('Facture de mission', () => downloadMissionInvoice(context, ref, '${m['id']}')),
+    ];
+  }
+
+  List<Widget> _proposalRows(Map<String, dynamic> m, List<Map<String, dynamic>> list, int target) {
     if (list.isEmpty) return const [];
     final waiting = list.where((p) => '${p['status']}' == 'submitted').length;
     return [
       Padding(padding: const EdgeInsets.only(top: 10), child: Text('${list.length} proposition${list.length > 1 ? 's' : ''}${waiting > 0 ? ' · $waiting en attente' : ''}', style: tpSt(12.5, w: FontWeight.w700))),
       for (final p in list)
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            ref.read(openedProposalProvider.notifier).set('${p['id']}');
-            gOpen(context, '93b');
-          },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Row(children: [
-              Expanded(child: Text('${p['author_name']} · ${fcfa((p['amount'] as num?) ?? 0)} · ${daysLabel(p['delay_days'])}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(12.5, c: tpGrey))),
-              Text(proposalStatus(p['status']), style: tpSt(11.5, w: FontWeight.w700, c: tpViolet)),
-              const Icon(Icons.chevron_right, size: 18, color: tpGrey),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              ref.read(openedProposalProvider.notifier).set('${p['id']}');
+              gOpen(context, '93b');
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(children: [
+                Expanded(child: Text('${p['author_name']} · ${fcfa((p['amount'] as num?) ?? 0)} · ${daysLabel(p['delay_days'])}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(12.5, c: tpGrey))),
+                Text(proposalStatus(p['status']), style: tpSt(11.5, w: FontWeight.w700, c: tpViolet)),
+                const Icon(Icons.chevron_right, size: 18, color: tpGrey),
+              ]),
+            ),
+          ),
+          if ('${p['message'] ?? ''}'.isNotEmpty) Text('${p['message']}', maxLines: 3, overflow: TextOverflow.ellipsis, style: tpSt(12, h: 1.4)),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 6),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              _Act('Voir le profil', () => context.push('/etudiant/${p['author_id']}')),
+              _Act('Poser une question', () => askNeedAuthor(context, p)),
+              if (canDecide && '${p['status']}' == 'submitted' && const {'published', 'draft'}.contains('${m['status']}')) ...[
+                _Act('Accepter', () => _decide(m, p, true)),
+                _Act('Refuser', () => _decide(m, p, false), danger: true),
+              ],
             ]),
           ),
+        ]),
+    ];
+  }
+
+  List<Widget> _milestoneRows(Map<String, dynamic> m, List<Map<String, dynamic>> jalons) {
+    if (jalons.isEmpty) return const [];
+    return [
+      Padding(padding: const EdgeInsets.only(top: 10), child: Text('Jalons', style: tpSt(12.5, w: FontWeight.w700))),
+      for (final j in jalons)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Jalon ${j['position']} · ${j['title']} (${fcfa((j['amount'] as num?) ?? 0)})', style: tpSt(12.5, w: FontWeight.w600)),
+            Text([
+              _milestoneStatus('${j['status']}'),
+              if ('${j['proof_note'] ?? ''}'.isNotEmpty) 'Preuve : ${j['proof_note']}',
+              if ('${j['status']}' == 'validated') payStatusLabel('${j['pay_status']}', '${j['pay_method'] ?? ''}'),
+            ].join('\n'), style: tpSt(12, c: tpGrey, h: 1.4)),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final f in (j['proof_files'] as List? ?? const []))
+                _Act('Voir ${(f as Map)['name']}', () async {
+                  final u = await Backend.projectFileUrl('${f['path']}');
+                  if (u != null && mounted) await openUrl(context, u);
+                }),
+              if (canDecide && '${j['status']}' == 'submitted') ...[
+                _Act('Valider', () async {
+                  if (await decideNeedMilestone(context, {...j, 'mission_id': m['id']}, true) && mounted) _load();
+                }),
+                _Act('Demander une correction', () async {
+                  if (await decideNeedMilestone(context, {...j, 'mission_id': m['id']}, false) && mounted) _load();
+                }),
+              ],
+              if (canDecide && '${j['status']}' == 'validated' && '${j['pay_status']}' != 'confirmed')
+                _Act('Déclarer le paiement', () async {
+                  if (await declareNeedPayment(context, {...j, 'mission_id': m['id']}) && mounted) _load();
+                }),
+            ]),
+          ]),
         ),
     ];
   }
+
+  static String _milestoneStatus(String s) => const {'pending': 'À livrer', 'submitted': 'Livré, en attente de validation', 'validated': 'Validé', 'correction': 'Correction demandée'}[s] ?? s;
+}
+
+/// Petit bouton d'action d'une carte (toucher d'au moins 48 dp).
+class _Act extends StatelessWidget {
+  const _Act(this.label, this.onTap, {this.danger = false});
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(100), border: Border.all(color: danger ? tpRed : tpLine, width: 1.2)),
+              child: Text(label, style: tpSt(12.5, w: FontWeight.w600, c: danger ? tpRed : tpInk)),
+            ),
+          ),
+        ),
+      );
 }

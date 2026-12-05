@@ -36,6 +36,14 @@ class MenuModalObserver extends NavigatorObserver {
   }
 }
 
+/// Indique aux écrans que le menu commun est déjà posé par-dessus eux : ils ne dessinent pas le leur (sinon deux menus sur tablette).
+class SharedMenuScope extends InheritedWidget {
+  const SharedMenuScope({super.key, required super.child});
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<SharedMenuScope>() != null;
+  @override
+  bool updateShouldNotify(SharedMenuScope oldWidget) => false;
+}
+
 class SharedBottomMenu extends ConsumerStatefulWidget {
   const SharedBottomMenu({super.key, required this.router, required this.child});
   final GoRouter router;
@@ -117,7 +125,7 @@ class _SharedBottomMenuState extends ConsumerState<SharedBottomMenu> {
     if (!active) return widget.child;
     final padded = MediaQuery(
       data: mq.copyWith(padding: mq.padding + const EdgeInsets.only(bottom: SharedBottomMenu.reserve), viewPadding: mq.viewPadding + const EdgeInsets.only(bottom: SharedBottomMenu.reserve)),
-      child: widget.child,
+      child: tablette ? SharedMenuScope(child: widget.child) : widget.child,
     );
     return Stack(children: [
       Positioned.fill(child: NotificationListener<ScrollNotification>(onNotification: _onScroll, child: padded)),

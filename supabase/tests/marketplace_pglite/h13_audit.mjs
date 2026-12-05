@@ -13,7 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 // RPC volontairement ouvertes aux visiteurs (lecture publique, vérifications par code, annuaires). Chacune a été relue : SECURITY DEFINER avec filtrage par statut / visibilité, aucune donnée privée.
 const ANON_RPC = new Set(['active_auto_promo', 'ann_detail', 'ann_wins_list', 'anns_list', 'author_posts', 'author_shop_slug', 'campaigns_overview', 'certificate_canonical', 'certificate_content_hash', 'chat_file_allowed',
   'circle_feed', 'circle_feed_page', 'communities_list', 'community_events_list', 'community_feed', 'community_images', 'community_levels', 'community_qa', 'company_public', 'creator_pins_list', 'creator_profile_tabs',
-  'creator_tab_items', 'creators_suggested', 'followers_list', 'following_list', 'current_role_name', 'delivery_quote', 'enforce_mfa_on_sensitive', 'department_detail', 'departments_list', 'dept_invite_info', 'duels_list', 'events_between', 'events_upcoming', 'flash_sales_active',
+  'creator_tab_items', 'creators_suggested', 'followers_list', 'following_list', 'company_indicators', 'profile_covers_get', 'current_role_name', 'delivery_quote', 'enforce_mfa_on_sensitive', 'department_detail', 'departments_list', 'dept_invite_info', 'duels_list', 'events_between', 'events_upcoming', 'flash_sales_active',
   'follow_stats', 'institutions_search', 'is_community_member', 'is_contest_staff', 'is_mission_participant', 'is_participant', 'is_platform_staff', 'iut_projects', 'kiosk_heartbeat', 'kiosk_pair_issue',
   'kiosk_pair_revoke', 'kiosk_pair_status', 'listing_rating', 'listing_variants_public', 'listings_other_institutions', 'live_can_join', 'live_get', 'live_settings_get', 'lives_agenda', 'lives_atelier_extras',
   'lives_now', 'marketplace_search', 'marketplace_shops', 'mate_categories_list', 'mentor_detail', 'mentor_stories', 'mentors_list', 'momo_normalize', 'normalize_msisdn', 'notification_category',
@@ -32,6 +32,7 @@ const SERVICE_ONLY = ['assessment_dispatch_accepted', 'assessment_dispatch_claim
   'live_recording_egress_failed', 'live_recording_egress_started', 'live_recording_egress_stopping', 'live_recording_start_check', 'live_recording_stop_check', 'live_access_for', 'translate_store',
   'ai_action_record_result', 'grant_credits', 'live_recording_declare_track', 'live_recording_mark_ready', 'replay_clip_mark', 'replay_transcript_store', 'transcription_job_ack', 'send_live_reminders'];
 // Exceptions documentées : exécutable par les comptes connectés (indicateur sans secret) ; garde de requête PostgREST (db_pre_request : 2FA et comptes suspendus), appelée sur chaque requête.
+// H14b : profile_covers_get (couvertures d'un profil PUBLIC seulement, pour le lien/QR ouvert avant creation de compte) et company_indicators (totaux agreges d'une organisation APPROUVEE, aucune identite)
 const SERVICE_BUT_AUTH_OK = new Set(['live_recording_enabled', 'enforce_mfa_on_sensitive', '_session_is_live', '_session_status', '_session_guard']);
 // Helpers de session (H13.1) : appelables par tous les roles (politiques RLS de Storage, garde PostgREST) ; ils ne lisent que la session de l appelant.
 const SESSION_HELPERS = new Set(['_session_is_live', '_session_status', '_session_guard']);

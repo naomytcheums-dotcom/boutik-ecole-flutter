@@ -342,6 +342,7 @@ class _AdminTeamsScreenState extends ConsumerState<AdminTeamsScreen> {
     final members = ref.watch(adminTeamMembersProvider(_team));
     return TpPage(
       title: 'Équipes et permissions',
+      menu: false,
       subtitle: 'Administrateur global',
       actions: [TpRound(icon: Icons.history_rounded, label: 'Historique', onTap: _history)],
       children: [
@@ -607,6 +608,7 @@ class _SecurityFlagsScreenState extends ConsumerState<SecurityFlagsScreen> {
     final isAdmin = roleKey(ref.watch(authProvider.select((a) => a.current))) == 'admin';
     return TpPage(
       title: 'Comptes suspects',
+      menu: false,
       subtitle: 'Sécurité et modération',
       children: [
         tpNote(isAdmin

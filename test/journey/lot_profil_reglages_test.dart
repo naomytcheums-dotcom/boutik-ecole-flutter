@@ -63,6 +63,9 @@ void main() {
 
   testWidgets('184 connecté : plus de consommation inventée', (t) async {
     await monter(t, const G_184(), connecte: true);
+    // la mention est au bas de la page, sous les cinq réglages
+    t.view.physicalSize = const Size(393, 2400);
+    await t.pumpAndSettle();
     expect(find.text('182 Mo'), findsNothing);
     expect(find.textContaining('pas mesurée'), findsOneWidget);
   });

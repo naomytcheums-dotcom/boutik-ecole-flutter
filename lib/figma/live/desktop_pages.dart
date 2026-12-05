@@ -5,10 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../gdata.dart' show gNetImage;
 import '../gen.dart' show GScreen;
-import '../nav.dart' show gOpen;
+import '../nav.dart' show gBack, gOpen;
 import 'account_menu.dart' show accountMenu;
 import 'auth.dart';
 import 'backend.dart';
+import 'banners.dart';
 import 'circle_feed.dart';
 import 'collections_screens.dart' show pinCardsProvider;
 import 'home_hero.dart';
@@ -19,16 +20,18 @@ import 'marche/marche_widgets.dart' show MarcheGrid;
 import 'l9_common.dart' show requireProjectOwner;
 import 'messages.dart' show ConversationsList, conversationsProvider;
 import 'profile_links.dart' show ProfileLinkIcons;
+import 'profile_networks.dart' show addNetworkLink, onProfileWebsiteTap;
+import 'profile_session_state.dart' show ProfileUnavailableScreen, profileUnavailable;
 import 'project_cards.dart' show ProjectGrid;
 import 'project_pages.dart' show MyProjectsPage;
 import 'responsive.dart';
-import 'talent_pages.dart' show PortfolioPage;
 import 'talent_passport.dart' show TalentPassportPage;
 import 'seller.dart';
 import 'searches.dart' show conversationSearch;
 import 'seller_live.dart' show listingSubtitle, openListing;
 import 'stories.dart' show StoriesBar;
 import 'talents.dart' show projectTabProvider;
+import 'tour.dart' show TourAnchor;
 import 'vendeur.dart' show MyProfileCard;
 
 /// Pages principales à partir de la tablette (768 px) : toute la largeur, grilles et colonnes, au lieu de l'écran de téléphone centré.
@@ -64,6 +67,13 @@ class WidePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final side = MediaQuery.of(context).size.width >= 1200 ? 40.0 : 24.0;
+    var back = true;
+    try {
+      final path = GoRouterState.of(context).uri.path;
+      back = !sidebarEntries.any((e) => path == '/s/${e.$1}');
+    } catch (_) {
+      back = false;
+    }
     return Material(
       color: const Color(0xFFF6F3F6),
       child: SafeArea(
@@ -73,6 +83,22 @@ class WidePage extends ConsumerWidget {
             constraints: const BoxConstraints(maxWidth: 1500),
             child: ListView(padding: EdgeInsets.fromLTRB(side, 24, side, 120), children: [
               Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                if (back) ...[
+                  Tooltip(
+                    message: 'Retour',
+                    child: GestureDetector(
+                      key: const ValueKey('page-retour'),
+                      onTap: () => gBack(context),
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(color: const Color(0x8CFFFFFF), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5), boxShadow: const [BoxShadow(color: Color(0x24403366), offset: Offset(0, 4), blurRadius: 10)]),
+                        child: const Icon(Icons.arrow_back_rounded, size: 22, color: _ink),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                ],
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(title, style: _st(context, 26, w: FontWeight.w800)),
@@ -201,13 +227,13 @@ class WideHome extends ConsumerWidget {
     final hero = ClipRRect(
       borderRadius: BorderRadius.circular(28),
       child: SizedBox(
-        height: fluid(context, 270),
+        height: bannerHeight(context, mobile: fluid(context, 270)),
         child: heroSlot((s, i) => Stack(fit: StackFit.expand, children: [
               Image.asset(s.image, fit: BoxFit.cover),
               const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xCC0D0A14), Color(0x000D0A14)]))),
               Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
+                child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('À la une', style: _st(context, 12, w: FontWeight.w700, color: Colors.white)),
                   const SizedBox(height: 8),
                   SizedBox(width: 420, child: Text(s.title.replaceAll('\n', ' '), style: _st(context, 26, w: FontWeight.w800, color: Colors.white))),
@@ -215,7 +241,7 @@ class WideHome extends ConsumerWidget {
                   SizedBox(width: 380, child: Text(s.sub.replaceAll('\n', ' '), style: _st(context, 13.5, color: Colors.white))),
                   const SizedBox(height: 16),
                   _button(context, 'Découvrir', () => gOpen(context, HomeHero.destination), dark: false),
-                ]),
+                ])),
               ),
             ])),
       ),
@@ -241,9 +267,11 @@ class WideHome extends ConsumerWidget {
       title: name.isEmpty ? 'Bienvenue' : 'Bienvenue, $name',
       subtitle: 'Explorez le talent étudiant',
       children: [
-        _search(context, 'Rechercher un produit, service, talent…', onTap: () => gOpen(context, '19')),
+        TourAnchor(id: 'home.search', child: _search(context, 'Rechercher un produit, service, talent…', onTap: () => gOpen(context, '19'))),
         const SizedBox(height: 14),
-        Wrap(spacing: 10, runSpacing: 10, children: [
+        TourAnchor(
+          id: 'home.categories',
+          child: Wrap(spacing: 10, runSpacing: 10, children: [
           for (final (label, tap) in <(String, VoidCallback)>[
             ('Tous', () => market()),
             ('Produits', () => market(const MarcheFilters(offerType: 'product'))),
@@ -253,10 +281,11 @@ class WideHome extends ConsumerWidget {
           ])
             ActionChip(label: Text(label, style: _st(context, 13, w: FontWeight.w600)), onPressed: tap, backgroundColor: Colors.white),
         ]),
+        ),
         const SizedBox(height: 18),
         if (wide)
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 3, child: hero), const SizedBox(width: 18), SizedBox(width: 300, child: shortcuts)])
-        else ...[hero, const SizedBox(height: 14), shortcuts],
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 3, child: TourAnchor(id: 'home.hero', child: hero)), const SizedBox(width: 18), SizedBox(width: 300, child: shortcuts)])
+        else ...[TourAnchor(id: 'home.hero', child: hero), const SizedBox(height: 14), shortcuts],
         _section(context, 'Produits', action: 'Voir tout', onTap: () => market(const MarcheFilters(offerType: 'product'))),
         _offers(context, ref, services: false),
         _section(context, 'Services', action: 'Voir tout', onTap: () => market(const MarcheFilters(offerType: 'service'))),
@@ -382,6 +411,7 @@ class WideProfile extends ConsumerWidget {
     if (view != null) return _other(context, ref, view!, onPrimary);
     final a = ref.watch(authProvider.select((x) => x.current));
     if (a == null) {
+      if (profileUnavailable(a)) return const ProfileUnavailableScreen();
       return WidePage(title: 'Mon profil', children: [_note(context, 'Connectez-vous pour voir votre profil.'), const SizedBox(height: 12), Align(alignment: Alignment.centerLeft, child: _button(context, 'Se connecter', () => gOpen(context, '11')))]);
     }
     final student = a.role == 1 && a.staff.isEmpty;
@@ -410,6 +440,8 @@ class WideProfile extends ConsumerWidget {
         Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
           _button(context, 'Modifier mon profil', () => editProfileDialog(context, ref), icon: Icons.edit_outlined),
           _button(context, 'Partager', () => shareMyProfile(context, ref), icon: Icons.ios_share_rounded, dark: false),
+          _button(context, 'Site web', () => onProfileWebsiteTap(context, ref), icon: Icons.language_rounded, dark: false),
+          _button(context, 'Ajouter un réseau', () => addNetworkLink(context, ref), icon: Icons.add_link_rounded, dark: false),
         ]),
         const SizedBox(height: 12),
         const SizedBox(height: 40, child: ProfileLinkIcons()),
@@ -480,7 +512,7 @@ Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback
       Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
         _button(context, 'Écrire', () => onPrimary?.call(), icon: Icons.chat_bubble_outline),
         _button(context, 'Partager', () => shareProfile(context, id: p.id, name: p.name, department: p.department, institution: p.institution), icon: Icons.ios_share_rounded, dark: false),
-        _button(context, 'Portfolio', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PortfolioPage(userId: p.id, ownerName: p.name))), icon: Icons.work_outline, dark: false),
+        _button(context, 'Site web', () => onProfileWebsiteTap(context, ref, userId: p.id, ownerName: p.name), icon: Icons.language_rounded, dark: false),
         if (p.role == 'student') _button(context, 'Talent Passport', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TalentPassportPage(userId: p.id, ownerName: p.name))), icon: Icons.verified_outlined, dark: false),
       ]),
       const SizedBox(height: 12),

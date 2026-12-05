@@ -65,28 +65,33 @@ void main() {
     expect(find.text('S’inscrire'), findsOneWidget);
   });
 
-  testWidgets('préférences d’alertes 156 : les interrupteurs alimentent l’état enregistré', (tester) async {
+  testWidgets('préférences d’alertes 156 : l’application et WhatsApp sont actifs par défaut ; les interrupteurs alimentent l’état enregistré', (tester) async {
     final c = await pump(tester, const G_156());
     expect(c.read(alertPrefsProvider), alertPrefsDefaults);
-    await tester.tap(find.byType(GToggle).at(1)); // SMS (aucun canal n’est activé par défaut)
+    expect(alertPrefsDefaults['app'], isTrue);
+    expect(alertPrefsDefaults['whatsapp'], isTrue);
+    expect(alertPrefsDefaults['sms'], isFalse);
+    await tester.tap(find.byType(GToggle).at(1)); // SMS (consentement explicite : désactivé par défaut)
     await tester.pump();
     expect(c.read(alertPrefsProvider)['sms'], isTrue);
     expect(c.read(alertPrefsProvider.notifier).touched, {'sms'});
-    await tester.tap(find.byType(GToggle).at(2)); // WhatsApp
+    await tester.tap(find.byType(GToggle).at(2)); // WhatsApp (actif par défaut : se coupe)
     await tester.pump();
-    expect(c.read(alertPrefsProvider)['whatsapp'], isTrue);
+    expect(c.read(alertPrefsProvider)['whatsapp'], isFalse);
   });
 
-  testWidgets('canaux 236 : aucun canal n’est activé par défaut, chacun s’active ou se désactive, l’enregistrement hors connexion ne simule rien', (tester) async {
+  testWidgets('canaux 236 : application et WhatsApp actifs par défaut, SMS et e-mail désactivés ; chacun s’active ou se désactive, l’enregistrement hors connexion ne simule rien', (tester) async {
     final c = await pump(tester, const G_236());
-    expect(find.text('Activé'), findsNothing);
-    expect(find.text('Désactivé'), findsNWidgets(4));
-    await tester.tap(find.text('Désactivé').at(3), warnIfMissed: false);
+    expect(find.text('Activé'), findsNWidgets(2)); // mode démonstration (hors connexion) : WhatsApp et application affichés actifs par défaut
+    expect(find.text('Désactivé'), findsNWidgets(2));
+    expect(c.read(channelPrefsProvider)['whatsapp'], isTrue);
+    expect(c.read(channelPrefsProvider)['app'], isTrue);
+    await tester.tap(find.text('Désactivé').at(1), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(c.read(channelPrefsProvider)['email'], isTrue);
     expect(c.read(channelPrefsProvider.notifier).touched, {'email'});
-    expect(find.text('Activé'), findsOneWidget);
-    await tester.tap(find.text('Activé').first, warnIfMissed: false);
+    expect(find.text('Activé'), findsNWidgets(3));
+    await tester.tap(find.text('Activé').last, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(c.read(channelPrefsProvider)['email'], isFalse);
     await tester.tap(find.text('Enregistrer'), warnIfMissed: false);

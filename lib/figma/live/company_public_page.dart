@@ -7,6 +7,7 @@ import '../i18n.dart' show Text;
 import 'backend.dart';
 import 'f4_api.dart';
 import 'company_screens.dart' show companySizes, companyStatusColor, companyStatusLabel;
+import 'company_indicators.dart';
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
 import 'share.dart' show openUrl, shareText, siteUrl;
@@ -47,7 +48,7 @@ class CompanyPublicPage extends ConsumerWidget {
         }
         return _shell(
           context,
-          _Body(c: c, onRefresh: () async => ref.refresh(companyPublicProvider(ownerId).future)),
+          _Body(ownerId: ownerId, c: c, onRefresh: () async => ref.refresh(companyPublicProvider(ownerId).future)),
           title: '${c['company_name'] ?? 'Organisation'}',
           share: c['verified'] == true ? () => shareText(context, 'Découvrez ${c['company_name']} sur Boutik-École : ${companyPageLink(ownerId)}', subject: '${c['company_name']} sur Boutik-École') : null,
         );
@@ -99,7 +100,8 @@ class _Retry extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.c, required this.onRefresh});
+  const _Body({required this.ownerId, required this.c, required this.onRefresh});
+  final String ownerId;
   final Map<String, dynamic> c;
   final Future<void> Function() onRefresh;
 
@@ -124,7 +126,6 @@ class _Body extends StatelessWidget {
       ('Offres ouvertes', (c['offers_open'] as num?)?.toInt()),
       ('Besoins ouverts', (c['needs_open'] as num?)?.toInt()),
       ('Défis ouverts', (c['contests_open'] as num?)?.toInt()),
-      ('Recrutés', (c['recruits'] as num?)?.toInt()),
     ].where((s) => s.$2 != null).toList();
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -180,7 +181,7 @@ class _Body extends StatelessWidget {
         if (site.isNotEmpty) ...[const SizedBox(height: 12), mButton('Visiter le site', () => openUrl(context, site), dark: false, icon: Icons.language_rounded)],
         if (mine) ...[const SizedBox(height: 10), mButton('Modifier la fiche', () => context.push('/entreprise/profil'), dark: false, icon: Icons.edit_outlined)],
         const SizedBox(height: 16),
-        Wrap(spacing: 8, runSpacing: 8, children: [for (final s in stats) _Stat(label: s.$1, value: s.$2!)]),
+        _StatsWrap(ownerId: ownerId, base: stats, recruits: (c['recruits'] as num?)?.toInt()),
         if (offers.isNotEmpty) ...[
           mSectionTitle('Offres en cours'),
           for (final o in offers) _Tile(title: '${o['title']}', subtitle: [_kind('${o['kind']}'), if ('${o['location'] ?? ''}'.isNotEmpty) '${o['location']}', if (o['deadline'] != null) 'Avant le ${_date('${o['deadline']}')}'].join(' · '), onTap: () => context.push('/opportunites/${o['id']}')),
@@ -214,6 +215,25 @@ class _Body extends StatelessWidget {
       if ('${n['deadline'] ?? ''}'.isNotEmpty) 'Échéance : ${n['deadline']}',
     ];
     return parts.join(' · ');
+  }
+}
+
+/// Chiffres de la page : offres, besoins et défis ouverts, puis les indicateurs réels de l'organisation (stages, emplois, missions, collaborations).
+/// Tant qu'ils ne sont pas lus (ou si la lecture échoue), seul le total « Recrutés » déjà connu est affiché : jamais de valeur inventée.
+class _StatsWrap extends ConsumerWidget {
+  const _StatsWrap({required this.ownerId, required this.base, required this.recruits});
+  final String ownerId;
+  final List<(String, int?)> base;
+  final int? recruits;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ind = ref.watch(companyIndicatorsProvider(ownerId)).asData?.value;
+    final more = ind == null ? <(String, int)>[if (recruits != null) ('Recrutés', recruits!)] : companyIndicatorStats(ind);
+    return Wrap(spacing: 8, runSpacing: 8, children: [
+      for (final s in base) _Stat(label: s.$1, value: s.$2!),
+      for (final s in more) _Stat(label: s.$1, value: s.$2),
+    ]);
   }
 }
 

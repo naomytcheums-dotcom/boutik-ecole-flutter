@@ -422,10 +422,12 @@ class MChip extends StatelessWidget {
 
 /// Liste déroulante carrée : l'utilisateur choisit son filtre dans une liste plutôt que parmi une rangée de pastilles.
 class MDropdown extends StatelessWidget {
-  const MDropdown({super.key, required this.label, required this.value, required this.items, required this.onChanged});
+  const MDropdown({super.key, required this.label, required this.value, required this.items, required this.onChanged, this.icons = const {}});
   final String label;
   final String value;
   final Map<String, String> items;
+  /// Icône optionnelle devant chaque choix (clé = clé de [items]).
+  final Map<String, IconData> icons;
   final ValueChanged<String> onChanged;
 
   @override
@@ -443,7 +445,16 @@ class MDropdown extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               dropdownColor: Colors.white,
               style: mst(13, w: FontWeight.w600),
-              items: [for (final e in items.entries) DropdownMenuItem(value: e.key, child: Text(e.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(13, w: FontWeight.w600)))],
+              items: [
+                for (final e in items.entries)
+                  DropdownMenuItem(
+                    value: e.key,
+                    child: Row(children: [
+                      if (icons[e.key] != null) Padding(padding: const EdgeInsets.only(right: 10), child: Icon(icons[e.key], size: 18, color: kInk)),
+                      Expanded(child: Text(e.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(13, w: FontWeight.w600))),
+                    ]),
+                  ),
+              ],
               onChanged: (v) {
                 if (v != null) {
                   GSound.play('click');

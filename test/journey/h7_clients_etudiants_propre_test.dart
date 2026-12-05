@@ -57,7 +57,8 @@ const _ecransCalendrier = {'78', '100'};
 String _norm(String s) => s.replaceAll('\u00a0', ' ').replaceAll('\u202f', ' ').trim();
 
 /// Photos décoratives de l'application (fonds, illustrations d'accueil, visuel de guide) déjà tolérées par maquette_interdite_test.dart.
-const _photosTolerees = ['cbf050b9', '4ca68f79', '768cf16e', '46d80b34', '8f6ca1bb', 'b49b6a24'];
+// '93dff039' : visuel décoratif de la bannière « Besoin d'aide » (écran 49), demandé par le propriétaire (F-045) ; ce n'est ni un compte, ni un produit, ni une personne.
+const _photosTolerees = ['cbf050b9', '4ca68f79', '768cf16e', '46d80b34', '8f6ca1bb', 'b49b6a24', '93dff039'];
 
 bool _accessible(String role, String id) {
   if (isStaffScreenId(id)) return false;

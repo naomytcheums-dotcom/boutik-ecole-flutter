@@ -14,6 +14,7 @@ import 'figma/gsound.dart' show GAnim;
 import 'figma/i18n.dart' show I18n, I18nScope;
 import 'figma/live/auth.dart' show appSessionExpired, authProvider, promptTermsUpdate, requireLogin, termsNeedAcceptance;
 import 'figma/live/access.dart' show roleKey;
+import 'figma/live/account_phones.dart' show remindIncompleteProfile;
 import 'figma/live/kiosk_mode.dart' show KioskIdleGuard, KioskTerminal;
 import 'figma/live/menu_global.dart' show SharedBottomMenu;
 import 'figma/live/qr.dart' show handleQrToken, pendingQrToken;
@@ -66,10 +67,21 @@ class _BoutikEcoleAppState extends ConsumerState<BoutikEcoleApp> {
     final id = a?.serverId ?? '';
     if (!mounted || id.isEmpty || id == _termsCheckedFor || Backend.profileMissing) return;
     _termsCheckedFor = id;
-    if (!await termsNeedAcceptance() || !mounted) return;
+    if (!await termsNeedAcceptance() || !mounted) return _remindProfile(id);
     final ctx = _router.routerDelegate.navigatorKey.currentContext;
     if (ctx == null || !ctx.mounted || ref.read(authProvider).current?.serverId != id) return;
     await promptTermsUpdate(ctx);
+  }
+
+  String _profileRemindedFor = '';
+
+  /// Rappel de profil incomplet (une fenêtre au plus par jour et par compte), jamais en même temps que l'invitation à accepter les conditions.
+  Future<void> _remindProfile(String id) async {
+    if (!mounted || _profileRemindedFor == id) return;
+    _profileRemindedFor = id;
+    final ctx = _router.routerDelegate.navigatorKey.currentContext;
+    if (ctx == null || !ctx.mounted || ref.read(authProvider).current?.serverId != id) return;
+    await remindIncompleteProfile(ctx, ref);
   }
 
   bool _qrPrompted = false;

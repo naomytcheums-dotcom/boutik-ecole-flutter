@@ -1,16 +1,14 @@
-import '../gdata.dart' show gNetImage;
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../gen.dart' show gAlert;
 import '../nav.dart';
 import 'backend.dart';
 import 'auth.dart';
 import 'premium_pub.dart';
 import 'reels.dart';
 import 'social_posts.dart';
+export 'profile_covers.dart' show FeaturedVideo, profileCoversProvider;
 
 /// Fil du réseau social (écran 244), connecté au serveur : publications réelles, j'aime, enregistrement, commentaires, publication
 /// d'une photo ou d'une vidéo, et filtres. Aucune publication de maquette n'est affichée ; sans publication, un état vide explicite.
@@ -274,28 +272,7 @@ class _MoreButtonState extends ConsumerState<_MoreButton> {
       );
 }
 
-/// Les trois couvertures du profil (écran 10, derrière la photo) : photos ou vidéos de la personne, enregistrées tout de suite (table
-/// profile_covers). Un emplacement libre invite à ajouter une photo ou une vidéo ; rien n'est inventé.
-final profileCoversProvider = FutureProvider.autoDispose.family<Map<int, ({String path, String kind})>, String>((ref, userId) async {
-  ref.watch(authProvider.select((a) => a.current?.serverId));
-  final r = await Backend.rpc('profile_covers_get', {if (userId.isNotEmpty) 'p_user': userId});
-  if (r.error != null || r.data is! List) return const {};
-  return {for (final x in r.data as List) (x['slot'] as num).toInt(): (path: '${x['path']}', kind: '${x['kind']}')};
-});
-
-Future<void> _addCover(BuildContext context, WidgetRef ref, int slot) async {
-  if (!Backend.ready) return;
-  if (!await requireLogin(context, ref, 'ajouter une couverture') || !context.mounted) return;
-  final p = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov']);
-  if (p.isEmpty || !context.mounted) return;
-  final up = await uploadPostMedia(context, p.first);
-  if (up == null || !context.mounted) return;
-  final res = await Backend.rpc('profile_cover_set', {'p_slot': slot, 'p_path': up.path, 'p_kind': up.kind});
-  if (!context.mounted) return;
-  if (res.error != null) return gAlert(context, 'Ajout impossible', Backend.userMessage(res.error!));
-  await purgeReplacedPostMedia(res.data);
-  ref.invalidate(profileCoversProvider);
-}
+// Les trois couvertures du profil (écran 10) : composant commun à tous les profils, dans profile_covers.dart.
 
 /// Supprime du stockage public l'ancien fichier d'une couverture remplacée ou retirée (chemin renvoyé par le serveur, vide s'il est encore utilisé ailleurs).
 Future<void> purgeReplacedPostMedia(Object? path) async {
@@ -303,80 +280,3 @@ Future<void> purgeReplacedPostMedia(Object? path) async {
   if (p.length > 4 && !p.startsWith('{') && !p.startsWith('[')) await Backend.removeFile('post-media', p);
 }
 
-Future<void> _coverMenu(BuildContext context, WidgetRef ref, int slot) async {
-  final choice = await showModalBottomSheet<String>(
-    context: context,
-    backgroundColor: Colors.white,
-    builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: const Icon(Icons.swap_horiz), title: Text('Remplacer'), onTap: () => Navigator.pop(c, 'replace')),
-        ListTile(leading: const Icon(Icons.delete_outline), title: Text('Supprimer'), onTap: () => Navigator.pop(c, 'delete')),
-      ]),
-    ),
-  );
-  if (choice == null || !context.mounted) return;
-  if (choice == 'replace') return _addCover(context, ref, slot);
-  final res = await Backend.rpc('profile_cover_clear', {'p_slot': slot});
-  if (!context.mounted) return;
-  if (res.error != null) return gAlert(context, 'Suppression impossible', Backend.userMessage(res.error!));
-  await purgeReplacedPostMedia(res.data);
-  ref.invalidate(profileCoversProvider);
-}
-
-class FeaturedVideo extends ConsumerWidget {
-  const FeaturedVideo({super.key, required this.slot, this.userId});
-  final int slot;
-
-  /// Profil d'une autre personne (lecture seule) ; vide : le mien.
-  final String? userId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final me = ref.watch(authProvider.select((a) => a.current?.serverId ?? ''));
-    final who = (userId ?? '').isNotEmpty ? userId! : me;
-    final mineView = who == me;
-    final covers = who.isEmpty ? const <int, ({String path, String kind})>{} : (ref.watch(profileCoversProvider(mineView ? '' : who)).value ?? const <int, ({String path, String kind})>{});
-    final c = covers[slot];
-    const radius = BorderRadius.all(Radius.circular(26));
-    if (c == null) {
-      final box = Container(
-        decoration: BoxDecoration(color: const Color(0x66FFFFFF), borderRadius: radius, border: Border.all(color: const Color(0xCCFFFFFF), width: 1.2)),
-        alignment: Alignment.center,
-        child: mineView ? const Icon(Icons.add_circle_outline, size: 34, color: _grey, semanticLabel: 'Ajouter une photo ou une vidéo') : null,
-      );
-      return mineView ? GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _addCover(context, ref, slot), child: box) : box;
-    }
-    final video = c.kind == 'video';
-    if (video) {
-      // Vidéo : lecture réelle au toucher ; pour mon profil, le menu Remplacer / Supprimer est sur le bouton d'angle.
-      return ClipRRect(
-        borderRadius: radius,
-        child: Stack(fit: StackFit.expand, children: [
-          InlineVideo(url: Backend.postMediaUrl(c.path)),
-          if (mineView)
-            Positioned(
-              top: 4,
-              right: 4,
-              child: Semantics(
-                button: true,
-                label: 'Modifier la couverture',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _coverMenu(context, ref, slot),
-                  child: const SizedBox(width: 44, height: 44, child: Center(child: CircleAvatar(radius: 14, backgroundColor: Color(0x99000000), child: Icon(Icons.more_horiz, color: Colors.white, size: 18)))),
-                ),
-              ),
-            ),
-        ]),
-      );
-    }
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: mineView ? () => _coverMenu(context, ref, slot) : null,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: gNetImage(Backend.postMediaUrl(c.path), fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFEDE9F6))),
-      ),
-    );
-  }
-}

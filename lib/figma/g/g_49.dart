@@ -25,6 +25,7 @@ import '../live/chat.dart';
 import '../live/share.dart';
 import '../live/pay.dart';
 import '../live/support_screens.dart';
+import '../live/guide_pages.dart';
 import '../../data/repositories/repositories.dart' show cartProvider;
 
 class G_49 extends ConsumerWidget {
@@ -50,7 +51,7 @@ class G_49 extends ConsumerWidget {
       gP(32.583, 72.583, 12.417, 18.833, gImg('assets/figma/v/65dc27d13237d5.svg')),
       gP(32.583, 79, 18.833, 6, gImg('assets/figma/v/cfefc4b0da4201.svg')),
       gP(76, 70, 159, 26, gText('Aide et support', 21, Color(0xFF111015), weight: 700)),
-      gP(24, 120, 342, 48, GField(hint: 'Comment pouvons-nous vous aider ?', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, onSubmitted: (v) { helpSearch(context, v); })),
+      gP(24, 120, 342, 48, demoContent ? GField(hint: 'Comment pouvons-nous vous aider ?', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, onSubmitted: (v) { helpSearch(context, v); }) : const HelpSearchField(hint: 'Comment pouvons-nous vous aider ?')),
       gP(39.875, 133.875, 18.667, 18.667, gImg('assets/figma/v/50f467eb8a9b46.svg')),
       gP(50.721, 144.721, 9.404, 9.404, gImg('assets/figma/v/18d279137d73d9.svg')),
       gP(24, 182, 126, 19, gText('Sujets populaires', 15, Color(0xFF111015), weight: 700)),
@@ -82,7 +83,7 @@ class G_49 extends ConsumerWidget {
       gP(40, 549, 204, 17, gText('Quels sont les délais de retrait ?', 13.5, Color(0xFF111015), weight: 600)),
       gP(336.75, 550.5, 10.5, 15, gImg('assets/figma/v/b8b27a74d41268.svg')),
       gP(24, 598, 342, 132, gBox(gradient: LinearGradient(begin: Alignment(-1, 0), end: Alignment(1, 0), colors: [Color(0xFF0F2E4E), Color(0xFF1E4A80)], stops: [0, 1]), radii: [24, 24, 24, 24])),
-      gP(222.36, 598, 143.64, 132, gBox(image: 'assets/figma/img/93dff03913a5b9f3a8ba8bc190862ebc295fc28d.png', fit: BoxFit.cover, radii: [24, 24, 24, 24])),
+      gP(222.36, 598, 143.64, 132, gBox(image: 'assets/figma/img/93dff03913a5b9f3a8ba8bc190862ebc295fc28d.png', fit: BoxFit.cover, radii: [24, 24, 24, 24], decor: true)),
       gP(190, 598, 110, 132, gBox(gradient: LinearGradient(begin: Alignment(-1, 0), end: Alignment(1, 0), colors: [Color(0xFF163B66), Color(0xBF163B66), Color(0x4D163B66), Color(0x00163B66)], stops: [0, 0.35, 0.7, 1]))),
       gP(42, 614, 174, 20, gText('Besoin d’aide ?', 15, Color(0xFFFFFFFF), weight: 700, lh: 20, wrap: true)),
       gP(42, 660, 160.32, 30, gText('Votre demande est transmise à l’équipe.', 11, Color(0xFFE9E4F5), lh: 15, wrap: true)),
@@ -112,6 +113,8 @@ class G_49 extends ConsumerWidget {
       gTap(24, 434, 342, 44, () => showHelpArticle(context, 'suivre')),
       gTap(24, 486, 342, 44, () => showHelpArticle(context, 'vendeur')),
       gTap(24, 538, 342, 44, () => showHelpArticle(context, 'retrait')),
+      if (!demoContent) gP(21.98, 61.98, 40, 40, const BackArrowGlyph()),
+      if (!demoContent) gP(24, 176, 342, 400, const HelpSearchResults()),
       if (!demoContent) gP(0, 100, 390, 700, const CmsPageOverlay(title: 'Aide et support', height: 700)),
     ]);
   }

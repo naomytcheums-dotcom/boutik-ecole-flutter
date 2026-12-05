@@ -11,6 +11,8 @@ import '../../gen.dart' show gToast;
 import '../../gsound.dart' show GAnim;
 import '../auth.dart';
 import '../backend.dart';
+import '../banners.dart';
+import '../responsive.dart' show tabletFrom;
 import '../commerce_logic.dart' show cartQtyCap;
 import '../downloads.dart' show DigitalProductInfo;
 import '../lfav.dart' show FavoriteHeart;
@@ -248,6 +250,15 @@ class _ShopBodyState extends ConsumerState<_ShopBody> {
     ref.invalidate(marcheShopProvider(widget.slug));
   }
 
+  Widget _shopBanner(Map<String, dynamic> s, Color c1, Color c2) => ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(fit: StackFit.expand, children: [
+          '${s['banner_url'] ?? ''}'.isEmpty ? Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [c1, c2]))) : MImage(mImageUrl(s['banner_url'])),
+          Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x99000000)]))),
+          Positioned(left: 14, bottom: 12, right: 14, child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(20, w: FontWeight.w800, c: Colors.white))),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     final d = widget.data;
@@ -267,14 +278,9 @@ class _ShopBodyState extends ConsumerState<_ShopBody> {
       if (s['status'] != 'active') Container(margin: const EdgeInsets.fromLTRB(16, 0, 16, 10), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFFFF4D6), borderRadius: BorderRadius.circular(14)), child: Text('Boutique ${shopStatusLabels[s['status']]?.toLowerCase()} : seul vous (ou la modération) la voyez.', style: mst(12.5))),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: AspectRatio(
-          aspectRatio: 16 / 7,
-          child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Stack(fit: StackFit.expand, children: [
-            '${s['banner_url'] ?? ''}'.isEmpty ? Container(decoration: BoxDecoration(gradient: LinearGradient(colors: [c1, c2]))) : MImage(mImageUrl(s['banner_url'])),
-            Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x99000000)]))),
-            Positioned(left: 14, bottom: 12, right: 14, child: Text('${s['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(20, w: FontWeight.w800, c: Colors.white))),
-          ])),
-        ),
+        child: MediaQuery.of(context).size.width >= tabletFrom
+            ? SizedBox(height: bannerHeight(context, mobile: 0), child: _shopBanner(s, c1, c2))
+            : AspectRatio(aspectRatio: 16 / 7, child: _shopBanner(s, c1, c2)),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),

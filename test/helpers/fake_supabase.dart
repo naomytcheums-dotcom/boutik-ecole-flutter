@@ -45,6 +45,9 @@ class FakeSupabase {
   /// Edge Functions (`/functions/v1/<nom>`) : statut HTTP et corps JSON selon les paramètres ; absent : 404.
   final Map<String, ({int status, Object? body}) Function(Map<String, dynamic> args)> functions = {};
 
+  /// Authentification (`/auth/v1/<chemin>`, ex. `token`, `user`, `logout`) : statut HTTP et corps JSON ; absent : 404 (comme avant). La requête est journalisée comme `FakeCall('auth', chemin, corps, paramètres)`.
+  final Map<String, ({int status, Object? body}) Function(Map<String, dynamic> args)> auth = {};
+
   /// Stockage : `true` = HTTP 500 sur les dépôts de fichiers ; sinon dépôts acceptés (rien n'est conservé), journalisés comme `FakeCall('storage', chemin)`.
   bool failStorage = false;
 
@@ -128,6 +131,14 @@ class FakeSupabase {
           res.statusCode = r.status;
           res.write(jsonEncode(r.body));
         }
+      } else if (path.startsWith('/auth/v1/') && auth.containsKey(path.substring('/auth/v1/'.length))) {
+        final name = path.substring('/auth/v1/'.length);
+        final decoded = body.isEmpty ? null : jsonDecode(body);
+        final args = decoded is Map ? Map<String, dynamic>.from(decoded) : <String, dynamic>{};
+        calls.add(FakeCall('auth', name, args, req.uri.queryParameters));
+        final r = auth[name]!(args);
+        res.statusCode = r.status;
+        if (r.status != 204) res.write(jsonEncode(r.body));
       } else {
         res.statusCode = 404;
         res.write('{}');

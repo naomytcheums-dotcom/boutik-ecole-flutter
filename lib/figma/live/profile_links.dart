@@ -7,6 +7,7 @@ import 'auth.dart' show authProvider, requireLogin;
 import 'backend.dart';
 import 'integrations_widgets.dart';
 import 'lots.dart' show formDialog;
+import 'profile_networks.dart' show NetworkBadge, isWebsiteLink, networkForUrl, showAllProfileLinks;
 import 'share.dart' show openUrl;
 
 /// Lien enregistré sur le profil (colonne `profiles.links`, au plus 12, adresse https://).
@@ -41,7 +42,7 @@ String? profileLinkError(String label, String url) {
   return null;
 }
 
-Future<bool> _saveAll(BuildContext context, WidgetRef ref, List<ProfileLink> links, String okMessage) async {
+Future<bool> saveAllProfileLinks(BuildContext context, WidgetRef ref, List<ProfileLink> links, String okMessage) async {
   final r = await Backend.rpc('save_profile_links', {'p_links': [for (final l in links) l.toJson()]});
   if (!context.mounted) return false;
   if (r.error != null) {
@@ -65,7 +66,7 @@ Future<void> editProfileLink(BuildContext context, WidgetRef ref, List<ProfileLi
     return gAlert(context, 'Lien déjà enregistré', 'Cette adresse figure déjà dans vos liens.');
   }
   final next = [...all]..[index] = ProfileLink(label.isEmpty ? 'Lien' : label, url);
-  await _saveAll(context, ref, next, 'Lien modifié.');
+  await saveAllProfileLinks(context, ref, next, 'Lien modifié.');
 }
 
 Future<void> deleteProfileLink(BuildContext context, WidgetRef ref, List<ProfileLink> all, int index) async {
@@ -83,18 +84,7 @@ Future<void> deleteProfileLink(BuildContext context, WidgetRef ref, List<Profile
     ),
   );
   if (ok != true || !context.mounted) return;
-  await _saveAll(context, ref, [...all]..removeAt(index), 'Lien supprimé.');
-}
-
-({String short, Color color}) _brand(ProfileLink l) {
-  final h = l.host;
-  if (h.contains('instagram')) return (short: 'Ig', color: const Color(0xFFE1306C));
-  if (h.contains('linkedin')) return (short: 'in', color: const Color(0xFF0A66C2));
-  if (h.contains('tiktok')) return (short: 'Tk', color: const Color(0xFF111015));
-  if (h.contains('github')) return (short: 'Gh', color: const Color(0xFF24292E));
-  if (h.contains('facebook')) return (short: 'f', color: const Color(0xFF1877F2));
-  if (h.contains('youtube')) return (short: 'Yt', color: const Color(0xFFD92D20));
-  return (short: '', color: kAccent);
+  await saveAllProfileLinks(context, ref, [...all]..removeAt(index), 'Lien supprimé.');
 }
 
 /// Liens https:// d'une AUTRE personne (RPC profile_links_public : selon la visibilité de son profil).
@@ -107,11 +97,13 @@ final publicProfileLinksProvider = FutureProvider.autoDispose.family<List<Profil
   ];
 }, retry: (_, _) => null);
 
-/// Icônes du profil (écran 10) : uniquement les liens réellement enregistrés, ouverts tels quels. Au plus quatre ; la liste complète
-/// est dans « Mes liens et réseaux ». Avec [userId], liens publics d'une autre personne (lecture seule).
+/// Icônes du profil (écran 10), à côté du mot « Liens » : les réseaux et liens réellement enregistrés (le lien « Site web » a son propre bouton),
+/// ouverts au toucher, pour le propriétaire comme pour les visiteurs. Au-delà de [maxIcons], « +N » ouvre la liste complète.
+/// Avec [userId], liens publics d'une autre personne (lecture seule).
 class ProfileLinkIcons extends ConsumerWidget {
-  const ProfileLinkIcons({super.key, this.userId});
+  const ProfileLinkIcons({super.key, this.userId, this.maxIcons = 4});
   final String? userId;
+  final int maxIcons;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -119,11 +111,18 @@ class ProfileLinkIcons extends ConsumerWidget {
     final links = other ? ref.watch(publicProfileLinksProvider(userId!)) : ref.watch(savedProfileLinksProvider);
     return links.when(
       loading: () => const SizedBox.shrink(),
-      error: (_, _) => Align(alignment: Alignment.centerLeft, child: Text('Liens indisponibles', style: intText(11, color: kMuted))),
-      data: (list) {
+      error: (_, _) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => other ? ref.invalidate(publicProfileLinksProvider(userId!)) : ref.invalidate(savedProfileLinksProvider),
+        child: Align(alignment: Alignment.centerLeft, child: Text('Liens indisponibles · réessayer', style: intText(11, color: kMuted))),
+      ),
+      data: (all) {
+        final list = [for (final l in all) if (!isWebsiteLink(l)) l];
         if (list.isEmpty) return Align(alignment: Alignment.centerLeft, child: Text(other ? 'Aucun lien partagé' : 'Aucun lien · touchez +', style: intText(11, color: kMuted)));
+        final more = list.length > maxIcons;
+        final shown = more ? list.take(maxIcons - 1).toList() : list;
         return Row(children: [
-          for (final l in list.take(4))
+          for (final l in shown)
             Padding(
               padding: const EdgeInsets.only(right: 2),
               child: Semantics(
@@ -132,20 +131,18 @@ class ProfileLinkIcons extends ConsumerWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => openUrl(context, l.url),
-                  child: SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: Center(
-                      child: Container(
-                        width: 26,
-                        height: 26,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: _brand(l).color, borderRadius: BorderRadius.circular(8)),
-                        child: _brand(l).short.isEmpty ? const Icon(Icons.link_rounded, size: 16, color: Colors.white) : Text(_brand(l).short, style: intText(10.5, weight: FontWeight.w800, color: Colors.white)),
-                      ),
-                    ),
-                  ),
+                  child: SizedBox(width: 32, height: 32, child: Center(child: NetworkBadge(network: networkForUrl(l.url)))),
                 ),
+              ),
+            ),
+          if (more)
+            Semantics(
+              button: true,
+              label: 'Voir les ${list.length} liens',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => showAllProfileLinks(context, list),
+                child: SizedBox(width: 32, height: 32, child: Center(child: Container(width: 26, height: 26, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF4F3F6), borderRadius: BorderRadius.circular(8)), child: Text('+${list.length - shown.length}', style: intText(10.5, weight: FontWeight.w800))))),
               ),
             ),
         ]);
@@ -153,7 +150,6 @@ class ProfileLinkIcons extends ConsumerWidget {
     );
   }
 }
-
 /// Liens déjà enregistrés (271) : liste avec modification et suppression.
 class SavedLinksList extends ConsumerWidget {
   const SavedLinksList({super.key});

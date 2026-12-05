@@ -33,6 +33,8 @@ import '../live/access.dart';
 import '../live/profile_data.dart' show changeProfilePhoto;
 import 'package:go_router/go_router.dart' show GoRouter;
 import '../live/profile_links.dart' show ProfileLinkIcons;
+import '../live/profile_networks.dart' show ProfileWebsiteLabel, addNetworkLink, onProfileWebsiteTap;
+import '../live/profile_session_state.dart' show ProfileUnavailableScreen, profileUnavailable;
 import '../live/talent_passport.dart' show TalentPassportPage;
 import '../live/reels.dart' show followingIdsProvider;
 import '../live/company_profile_layers.dart';
@@ -52,6 +54,7 @@ class G_10 extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Une organisation a sa propre fiche (type, secteur, interlocuteur, pièces, vérification), pas le profil d'un étudiant.
     final me = ref.watch(authProvider.select((a) => a.current));
+    if (viewProfile == null && !demoContent && profileUnavailable(me)) return const ProfileUnavailableScreen();
     // Une organisation a le même écran 10 (design du Figma) avec son propre contenu : nom, type, secteur, présentation, chiffres, vérification.
     final isView = viewProfile != null;
     final isCo = !isView && !demoContent && me != null && me.role == 2 && me.staff.isEmpty;
@@ -142,7 +145,7 @@ class G_10 extends ConsumerWidget {
       gP(198.659, 559.333, 16.682, 19.333, gImg('assets/figma/v/9420af15075547.svg'), show: !hideLinks),
       gP(197.333, 568.667, 10.667, 7.707, gImg('assets/figma/v/4b0531a4484979.svg'), show: !hideLinks),
       gP(232, 556, 82, 26, gBox(color: Color(0xCCFFFFFF), border: Color(0xFFFFFFFF), bw: 1, radii: [100, 100, 100, 100])),
-      gP(245, 562, 56, 14, gText(isCo ? ((co?.website ?? '').isEmpty ? 'Mon site' : 'Site web ↗') : 'Portfolio ↗', 11, Color(0xFF120F14), weight: 600)),
+      if (!demoContent && !isCo) gP(236, 556, 74, 26, ProfileWebsiteLabel(userId: viewProfile?.id ?? '')) else gP(245, 562, 56, 14, gText(isCo ? ((co?.website ?? '').isEmpty ? 'Mon site' : 'Site web ↗') : 'Portfolio ↗', 11, Color(0xFF120F14), weight: 600)),
       gP(326, 556, 26, 26, gBox(color: Color(0xFF111015), oval: true), show: !isView),
       gP(326, 556, 26, 26, const Icon(Icons.add_rounded, size: 18, color: Color(0xFFFFFFFF)), show: !isView),
       if (!demoContent && !isCo) gP(89, 553, 140, 32, ProfileLinkIcons(userId: isView ? viewProfile!.id : null)),
@@ -151,14 +154,14 @@ class G_10 extends ConsumerWidget {
       gP(37.667, 607.334, 8.666, 7.333, gImg('assets/figma/r/213_261.png'), show: !hidePassport),
       if (co != null) gP(60, 600, 270, 15, Text(companyPassportLabel(co), style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111015)))) else if (!hidePassport) (isView ? gP(60, 600, 270, 15, gText(viewProfile!.certified ? 'Talent Passport · Certifié' : 'Talent Passport · Non certifié', 12, Color(0xFF111015), weight: 600)) : profilePassport(60, 600)),
       gP(344, 598, 6, 19, gText('›', 15, Color(0xFF5A3FE0), weight: 700), show: !hidePassport),
-      if (!isView) gTap(326, 556, 26, 26, () => isCo ? goTo('/entreprise/profil') : gOpen(context, '271')), if (!hideLinks) gTap(89, 553, 32, 32, () => openUrl(context, 'https://www.instagram.com/')), if (!hideLinks) gTap(123, 553, 32, 32, () => openUrl(context, 'https://www.linkedin.com/')), if (!hideLinks) gTap(160, 556, 26, 26, () => openUrl(context, 'https://www.tiktok.com/')), if (!hideLinks) gTap(194, 556, 26, 26, () => openUrl(context, 'https://github.com/')), gTap(232, 556, 82, 26, () => isCo ? ((co?.website ?? '').isEmpty ? goTo('/entreprise/profil') : openUrl(context, co!.website)) : openUrl(context, 'https://boutik-ecole.vercel.app/#/s/10')),
+      if (!isView) gTap(326, 556, 26, 26, () => isCo ? goTo('/entreprise/profil') : (demoContent ? gOpen(context, '271') : addNetworkLink(context, ref))), if (!hideLinks) gTap(89, 553, 32, 32, () => openUrl(context, 'https://www.instagram.com/')), if (!hideLinks) gTap(123, 553, 32, 32, () => openUrl(context, 'https://www.linkedin.com/')), if (!hideLinks) gTap(160, 556, 26, 26, () => openUrl(context, 'https://www.tiktok.com/')), if (!hideLinks) gTap(194, 556, 26, 26, () => openUrl(context, 'https://github.com/')), gTap(232, 556, 82, 26, () => isCo ? ((co?.website ?? '').isEmpty ? goTo('/entreprise/profil') : openUrl(context, co!.website)) : openUrl(context, 'https://boutik-ecole.vercel.app/#/s/10')),
       if (demoContent) gTap(24, 596, 342, 92, () => gOpen(context, '40')),
       gTap(35, 513, 100, 28, () { if (isView) return; isCo ? goTo('/opportunites/mes') : (isClient ? gOpen(context, '45') : gOpen(context, canOpen(ref.read(authProvider).current, '58') ? '58' : '22')); }),
       gTap(143, 513, 100, 28, () { if (isView) return; isCo ? goTo('/concours/mes') : (isClient ? gOpen(context, '25') : gOpen(context, '22b')); }),
       if (!isClient) gTap(252, 513, 104, 28, () { if (isView) return; isCo ? goTo('/s/99') : gOpen(context, '78'); }),
       if (!hidePassport && !isView) gTap(24, 592, 342, 30, () => isCo ? goTo('/entreprise/profil') : gOpen(context, '74')),
       if (!hidePassport && isView) gTap(24, 592, 342, 30, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TalentPassportPage(userId: viewProfile!.id, ownerName: viewProfile!.name)))),
-      if (!demoContent && !isCo) gTap(232, 552, 82, 34, () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => isView ? PortfolioPage(userId: viewProfile!.id, ownerName: viewProfile!.name) : const PortfolioPage()))),
+      if (!demoContent && !isCo) gTap(232, 552, 82, 34, () => onProfileWebsiteTap(context, ref, userId: viewProfile?.id ?? '', ownerName: viewProfile?.name ?? '')),
     ]);
   }
 }

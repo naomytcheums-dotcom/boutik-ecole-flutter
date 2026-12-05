@@ -10,6 +10,7 @@ import '../live/l06.dart';
 import '../live/l09.dart';
 import '../live/lfav.dart';
 import '../live/auth.dart';
+import '../live/account_security.dart' show changePasswordFlow;
 import '../live/seller.dart';
 import '../live/review.dart';
 import '../live/audit.dart';
@@ -63,9 +64,9 @@ class G_148_2 extends ConsumerWidget {
       gP(47.5, 301.5, 14.25, 14.25, gImg('assets/figma/v/8dc44dcd0da244.svg')),
       gP(54.55, 295.5, 13.2, 13.2, gImg('assets/figma/v/24df6db66bbc97.svg')),
       gP(57.625, 297, 10.875, 10.875, gImg('assets/figma/v/2608fe93d3793a.svg')),
-      gP(24, 282, 342, 48, const SizedBox.expand(), tap: () { sendPasswordResetLink(ref, context); }, show: !demoContent),
+      gP(24, 282, 342, 48, const SizedBox.expand(), tap: () { changePasswordFlow(ref, context); }, show: !demoContent),
       gP(90, 289.5, 160, 17, gText('Changer le mot de passe', 13.5, Color(0xFF111015), weight: 600)),
-      gP(90, 309, 103, 14, gText(demoContent ? 'Modifié il y a 3 mois' : 'Un lien est envoyé à votre e-mail', 11.5, Color(0xFF57545F))),
+      gP(90, 309, 240, 14, gText(demoContent ? 'Modifié il y a 3 mois' : 'Mot de passe actuel puis nouveau mot de passe', 11.5, Color(0xFF57545F))),
       gP(336.75, 298.5, 10.5, 15, gImg('assets/figma/v/b8b27a74d41268.svg')),
       gP(90, 332, 256, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(40, 340, 36, 36, gBox(color: Color(0xFFF1EEFB), radii: [12, 12, 12, 12]), show: demoContent),
@@ -89,14 +90,14 @@ class G_148_2 extends ConsumerWidget {
       gP(40, 340, 306, 17, gText('Téléphone', 13.5, Color(0xFF111015), weight: 600), show: !demoContent && signedIn),
       gP(40, 361, 306, 14, gText(maskedPhone(ref.watch(profileAccountProvider).phone), 11.5, Color(0xFF57545F)), show: !demoContent && signedIn),
       gP(40, 400, 306, 17, gText('Authentification à deux facteurs', 13.5, Color(0xFF111015), weight: 600), show: !demoContent && signedIn),
-      gP(40, 421, 306, 14, Consumer(builder: (context, ref, _) { final m = ref.watch(mfaActiveProvider); final on = m.value; return gText(m.hasError ? 'État indisponible · vérifiez votre connexion' : (on == null ? '' : (on ? 'Activée sur ce compte' : 'Désactivée · toucher pour activer')), 11.5, on == true ? Color(0xFF0F7A52) : Color(0xFF57545F)); }), show: !demoContent && signedIn),
+      gP(40, 421, 306, 14, Consumer(builder: (context, ref, _) { final m = ref.watch(mfaActiveProvider); final on = m.value; return gText(m.hasError ? 'État indisponible · vérifiez votre connexion' : (on == null ? '' : (on ? 'Facultative · activée sur ce compte' : 'Facultative · désactivée, toucher pour activer')), 11.5, on == true ? Color(0xFF0F7A52) : Color(0xFF57545F)); }), show: !demoContent && signedIn),
       if (!demoContent && signedIn) gTap(24, 392, 342, 52, () { gOpen(context, '272'); }),
       gP(40, 512, 250, 17, gText(currentDeviceLabel(), 13.5, Color(0xFF111015), weight: 600), show: !demoContent && signedIn),
       gP(40, 533, 250, 14, gText('Session active maintenant', 11.5, Color(0xFF57545F)), show: !demoContent && signedIn),
       gP(341, 525, 10, 10, gBox(color: Color(0xFF1F9D6B), oval: true), show: !demoContent && signedIn),
       gP(24, 466.5, 153, 19, gText('Appareils et sessions', 15, Color(0xFF111015), weight: 700), show: signedIn),
       gP(322, 468, 44, 16, gText(gm('2 actifs', ''), 12.5, Color(0xFF57545F), weight: 500, align: TextAlign.right), show: demoContent),
-      gP(40, 560, 310, 32, gText('Seul cet appareil est listé : le serveur ne fournit pas la liste des autres sessions. Pour toutes les fermer, utilisez le bouton ci-dessous.', 11, Color(0xFF57545F), wrap: true), show: !demoContent && signedIn),
+      gP(40, 556, 310, 76, gText('Seul cet appareil est listé : le serveur ne fournit pas la liste des autres sessions. Le bouton ci-dessous ferme toutes les sessions du compte, y compris celle-ci : vous devrez vous reconnecter partout.', 11.5, Color(0xFF57545F), lh: 17, wrap: true), show: !demoContent && signedIn),
       gP(40, 512, 36, 36, gBox(color: Color(0xFFF1EEFB), radii: [12, 12, 12, 12]), show: demoContent),
       gP(49.75, 519.5, 16.5, 21, gImg('assets/figma/v/f88bf1acb4da04.svg'), show: demoContent),
       gP(55, 531.5, 6.008, 6, gImg('assets/figma/v/f943396fb20219.svg'), show: demoContent),

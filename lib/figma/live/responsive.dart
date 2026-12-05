@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../gen.dart' show GScreen;
 import '../i18n.dart' show Text;
 import '../registry.dart' show gWidths;
+import 'tour.dart' show TourAnchor;
 
 /// Points de rupture communs à toute l'application (largeur de la fenêtre, en pixels logiques).
 const tabletFrom = 768.0, desktopFrom = 1024.0, largeFrom = 1440.0;
@@ -22,6 +23,9 @@ double sidebarWidth(double width) => width >= largeFrom ? 272 : 232;
 int gridColumns(double width) => width >= 1500 ? 6 : (width >= 1100 ? 5 : (width >= 860 ? 4 : (width >= 600 ? 3 : 2)));
 
 /// Entrées de la navigation d'ordinateur : écran, libellé, icône.
+const _logoBe = 'assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png';
+const _iconeKela = 'assets/figma/img/2b51b5d6469cca917952ac344a2ddf9cc1440830.png';
+
 const sidebarEntries = <(String, String, IconData)>[
   ('03', 'Accueil', Icons.home_rounded),
   ('19', 'Explorer', Icons.search_rounded),
@@ -122,9 +126,18 @@ class _Sidebar extends StatelessWidget {
           decoration: const BoxDecoration(border: Border(right: BorderSide(color: Color(0xFFE8E4EF)))),
           child: SafeArea(
             child: ListView(padding: const EdgeInsets.fromLTRB(12, 20, 12, 20), children: [
-              Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 18), child: Text('Boutik-École', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(20, FontWeight.w800, const Color(0xFF111015)))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+                child: Row(children: [
+                  Image.asset(_logoBe, width: 36, height: 32, fit: BoxFit.contain, excludeFromSemantics: true),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text('Boutik-École', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(20, FontWeight.w800, const Color(0xFF111015)))),
+                ]),
+              ),
               for (final (id, label, icon) in sidebarEntries)
-                Padding(
+                TourAnchor(
+                  id: 'side.$id',
+                  child: Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Material(
                     color: path == '/s/$id' ? const Color(0xFF111015) : Colors.transparent,
@@ -135,13 +148,14 @@ class _Sidebar extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                         child: Row(children: [
-                          Icon(icon, size: 21, color: path == '/s/$id' ? Colors.white : const Color(0xFF111015)),
+                          id == '231' ? Image.asset(_iconeKela, width: 24, height: 24, fit: BoxFit.contain, excludeFromSemantics: true) : Icon(icon, size: 21, color: path == '/s/$id' ? Colors.white : const Color(0xFF111015)),
                           const SizedBox(width: 12),
                           Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(14, FontWeight.w600, path == '/s/$id' ? Colors.white : const Color(0xFF111015)))),
                         ]),
                       ),
                     ),
                   ),
+                ),
                 ),
             ]),
           ),

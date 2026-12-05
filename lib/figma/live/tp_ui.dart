@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../gen.dart' show gToast;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Consumer;
+import '../nav.dart' show gBack;
+import 'account_menu.dart' show accountMenu;
 import '../gsound.dart' show GSound;
 import 'backend.dart';
 import 'date_pick.dart';
@@ -64,14 +67,29 @@ class TpEmbedded extends InheritedWidget {
   bool updateShouldNotify(TpEmbedded oldWidget) => false;
 }
 
+/// Retour des pages « réelles » : l'écran précédent, sinon (page ouverte directement, sans historique) l'accueil ; jamais sans effet.
+void tpBack(BuildContext context) {
+  if (Navigator.of(context).canPop()) {
+    // maybePop : les pages qui protègent une saisie en cours (PopScope) demandent confirmation avant de se fermer.
+    Navigator.of(context).maybePop();
+    return;
+  }
+  try {
+    gBack(context);
+  } catch (_) {}
+}
+
 /// Page plein écran : fond du site, flèche retour fonctionnelle, titre, contenu défilant et barre d'action fixe optionnelle.
 class TpPage extends StatelessWidget {
-  const TpPage({super.key, required this.title, required this.children, this.bottom, this.actions = const [], this.subtitle});
+  const TpPage({super.key, required this.title, required this.children, this.bottom, this.actions = const [], this.subtitle, this.menu = true});
   final String title;
   final String? subtitle;
   final List<Widget> children;
   final Widget? bottom;
   final List<Widget> actions;
+
+  /// Icône « Tous les menus » en fin d'en-tête ; désactivée pour les écrans d'administration, dont la composition de référence n'en a pas.
+  final bool menu;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +104,7 @@ class TpPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
                   child: Row(children: [
-                    if (!TpEmbedded.of(context)) ...[TpRound(icon: Icons.arrow_back, label: 'Retour', onTap: () => Navigator.of(context).maybePop()), const SizedBox(width: 12)],
+                    if (!TpEmbedded.of(context)) ...[TpRound(icon: Icons.arrow_back, label: 'Retour', onTap: () => tpBack(context)), const SizedBox(width: 12)],
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: tpSt(20, w: FontWeight.w700)),
@@ -94,6 +112,8 @@ class TpPage extends StatelessWidget {
                       ]),
                     ),
                     ...actions,
+                    if (menu && !TpEmbedded.of(context) && !actions.any((a) => a is TpRound && a.icon == Icons.menu_rounded))
+                      Consumer(builder: (ctx, ref, _) => TpRound(icon: Icons.menu_rounded, label: 'Tous les menus', onTap: () => accountMenu(ctx, ref))),
                   ]),
                 ),
                 Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 10, 20, 28), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: children)),
@@ -148,7 +168,7 @@ class GlassBack extends StatelessWidget {
   const GlassBack({super.key, this.onTap});
   final VoidCallback? onTap;
   @override
-  Widget build(BuildContext context) => TpRound(icon: Icons.arrow_back, label: 'Retour', onTap: onTap ?? () => Navigator.of(context).maybePop());
+  Widget build(BuildContext context) => TpRound(icon: Icons.arrow_back, label: 'Retour', onTap: onTap ?? () => tpBack(context));
 }
 
 class TpButton extends StatelessWidget {

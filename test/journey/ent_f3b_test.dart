@@ -438,7 +438,8 @@ void main() {
     final handle = t.ensureSemantics();
     Backend.ready = true;
     GAnim.enabled = false;
-    t.view.physicalSize = const Size(390, 844);
+    // vue haute : le formulaire s'est allongé (filière, objectif, médias), le bouton « Retirer la date » doit rester construit
+    t.view.physicalSize = const Size(390, 2600);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     await t.pumpWidget(ProviderScope(

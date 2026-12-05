@@ -27,6 +27,8 @@ import '../live/chat.dart';
 import '../live/share.dart';
 import '../live/inert_actions.dart';
 import '../live/pay.dart';
+import '../live/guide_pages.dart';
+import '../live/tour.dart';
 import '../../data/repositories/repositories.dart' show cartProvider;
 
 class G_179 extends ConsumerWidget {
@@ -53,7 +55,7 @@ class G_179 extends ConsumerWidget {
       gP(32.583, 72.583, 12.417, 18.833, gImg('assets/figma/v/65dc27d13237d5.svg')),
       gP(32.583, 79, 18.833, 6, gImg('assets/figma/v/cfefc4b0da4201.svg')),
       gP(76, 70, 187, 26, gText('Guide d’utilisation', 21, Color(0xFF111015), weight: 700)),
-      gP(24, 120, 342, 48, GField(hint: 'Rechercher dans le guide', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, onSubmitted: (v) { helpSearch(context, v); })),
+      gP(24, 120, 342, 48, demoContent ? GField(hint: 'Rechercher dans le guide', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, onSubmitted: (v) { helpSearch(context, v); }) : const HelpSearchField(hint: 'Rechercher dans le guide')),
       gP(39.875, 133.875, 18.667, 18.667, gImg('assets/figma/v/50f467eb8a9b46.svg')),
       gP(50.721, 144.721, 9.404, 9.404, gImg('assets/figma/v/18d279137d73d9.svg')),
       gP(0, 176, 390, 320, const GuideBrowser()),
@@ -82,7 +84,9 @@ class G_179 extends ConsumerWidget {
       gP(169, 762, 52, 52, gBox(gradient: RadialGradient(center: Alignment(0, 0), radius: 0.5, colors: [Color(0xFF2A2D36), Color(0xFF0E0F14)], stops: [0, 1]), border: Color(0xFFFF8A3D), bw: 2.5, shadows: [BoxShadow(color: Color(0x59FF8A3D), offset: Offset(-2, 2), blurRadius: 10, spreadRadius: 0), BoxShadow(color: Color(0x594F8CFF), offset: Offset(2, -1), blurRadius: 10, spreadRadius: 0)], oval: true), tap: () => gTab(context, '03')),
       gP(184, 777, 22, 22, const SizedBox.expand(), tap: () => gTab(context, '03')),
       gP(183.75, 775.852, 22.5, 23.398, gImg('assets/figma/v/af3cc156833fdf.svg')),
-      gTap(42, 600, 142, 28, () { gVisiteStart(context); }),
+      gTap(42, 600, 142, 28, () { startGuidedTour(context); }),
+      if (!demoContent) gP(21.98, 61.98, 40, 40, const BackArrowGlyph()),
+      if (!demoContent) gP(24, 176, 342, 320, const HelpSearchResults()),
       if (!demoContent) gP(0, 100, 390, 700, const CmsPageOverlay(title: 'Guide d’utilisation', height: 700)),
     ]);
   }

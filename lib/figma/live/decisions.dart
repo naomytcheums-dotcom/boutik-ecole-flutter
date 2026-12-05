@@ -271,6 +271,13 @@ final mfaActiveProvider = FutureProvider.autoDispose<bool>(
   retry: (_, _) => null,
 );
 
+/// Règle réelle de la plateforme : la protection est facultative pour tous les comptes (aucune obligation n'est appliquée par le serveur) ;
+/// une fois activée, le code est exigé à l'ouverture de session et pour les opérations sensibles. Le réglage « Double authentification
+/// obligatoire » de l'administration n'est pas encore relié au serveur : la décision de l'imposer à l'équipe reste au propriétaire.
+String mfaObligationText({required bool staff}) => staff
+    ? 'Équipe et administration : cette protection n’est pas encore imposée par la plateforme (elle reste facultative), mais elle est fortement recommandée. Une fois activée, le code est exigé pour les actions d’administration sensibles.'
+    : 'Facultative : vous choisissez de l’activer pour mieux protéger votre compte. Une fois activée, le code est demandé à l’ouverture de la session et pour les opérations sensibles (paiements, retraits, suppression du compte).';
+
 class MfaPanel extends ConsumerStatefulWidget {
   const MfaPanel({super.key, this.width = 342});
   final double width;
@@ -377,8 +384,11 @@ class _MfaPanelState extends ConsumerState<MfaPanel> {
         _uri = r.totp?.uri;
         _qr = r.totp?.qrCode;
       });
-    } catch (e) {
-      if (mounted) setState(() => _error = 'Activation impossible : $e');
+    } on AuthException catch (e) {
+      final off = (e.code ?? '').contains('not_enabled') || e.message.toLowerCase().contains('disabled') || e.message.toLowerCase().contains('not enabled');
+      if (mounted) setState(() => _error = off ? 'La vérification en 2 étapes n’est pas activée sur le serveur : elle doit d’abord être autorisée par l’administrateur technique.' : 'Activation impossible : ${e.message}');
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Activation impossible pour le moment. Vérifiez votre connexion puis réessayez.');
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -469,10 +479,12 @@ class _MfaPanelState extends ConsumerState<MfaPanel> {
     if (_active == null) return _note(w, 'Chargement…');
     return SizedBox(
       width: w,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_active! ? 'Vérification en 2 étapes active' : 'Vérification en 2 étapes désactivée', style: _st(17, w: FontWeight.w800, c: _active! ? const Color(0xFF0F7A52) : _ink)),
         const SizedBox(height: 6),
         Text('Un code à 6 chiffres, généré par une application d’authentification (Google Authenticator, Authy…), est demandé en plus du mot de passe.', style: _st(12.5, c: _grey).copyWith(height: 1.5)),
+        const SizedBox(height: 8),
+        Text(mfaObligationText(staff: ref.watch(authProvider.select((a) => (a.current?.staff ?? '').isNotEmpty))), style: _st(12.5, w: FontWeight.w600, c: _ink).copyWith(height: 1.5)),
         const SizedBox(height: 16),
         if (_factorId != null) ...[
           if (_qr != null && _qr!.isNotEmpty) Center(child: Padding(padding: const EdgeInsets.only(bottom: 12), child: SizedBox(width: 170, height: 170, child: SvgPicture.string(_qr!)))),
@@ -494,7 +506,7 @@ class _MfaPanelState extends ConsumerState<MfaPanel> {
         ] else
           _btn(_busy ? 'Préparation…' : 'Activer la vérification en 2 étapes', _busy ? () {} : _enroll, w: w),
         if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: _st(12.5, c: const Color(0xFFC0392B)))),
-      ]),
+      ])),
     );
   }
 }

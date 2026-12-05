@@ -6,6 +6,7 @@ import '../gen.dart';
 import '../nav.dart';
 import '../live/store.dart';
 import '../live/notif_client.dart';
+import '../live/channel_status.dart';
 import '../live/frequency.dart';
 import '../live/l06.dart';
 import '../live/l09.dart';
@@ -54,15 +55,18 @@ class G_156 extends ConsumerWidget {
       gP(76, 70, 222, 26, gText('Préférences d’alertes', 21, Color(0xFF111015), weight: 700)),
       gP(24, 120, 56, 19, gText('Canaux', 15, Color(0xFF111015), weight: 700)),
       gP(40, 170, 202, 17, gText('Notifications dans l’application', 13.5, Color(0xFF111015), weight: 600)),
-      gP(40, 192, 187, 14, gText(demoContent ? 'Toujours actives' : 'Sur cet appareil', 11.5, Color(0xFF57545F))),
+      gP(40, 192, 187, 14, gText('Toujours actives', 11.5, Color(0xFF57545F)), show: demoContent),
+      gP(40, 192, 255, 30, ChannelStatusLine('app', on: prefs['app']!), show: !demoContent),
       gP(308, 179, 42, 24, GToggle(on: prefs['app']!, onChanged: (v) => ref.read(alertPrefsProvider.notifier).set('app', v), onColor: Color(0xFF111015), offColor: Color(0xFFDAD8DF), knob: 18)),
       gP(40, 224, 314, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(40, 236, 30, 17, gText('SMS', 13.5, Color(0xFF111015), weight: 600)),
-      gP(40, 258, 175, 14, gText('Alertes importantes uniquement', 11.5, Color(0xFF57545F))),
+      gP(40, 258, 175, 14, gText('Alertes importantes uniquement', 11.5, Color(0xFF57545F)), show: demoContent),
+      gP(40, 258, 255, 30, ChannelStatusLine('sms', on: prefs['sms']!), show: !demoContent),
       gP(308, 245, 42, 24, GToggle(on: prefs['sms']!, onChanged: (v) => ref.read(alertPrefsProvider.notifier).set('sms', v), onColor: Color(0xFF111015), offColor: Color(0xFFDAD8DF), knob: 18)),
       gP(40, 290, 314, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(40, 302, 70, 17, gText('WhatsApp', 13.5, Color(0xFF111015), weight: 600)),
-      gP(40, 324, 220, 14, gText(demoContent ? 'Opportunités et dates limites' : 'Alertes d’offres, résultats et dossier', 11.5, Color(0xFF57545F))),
+      gP(40, 324, 220, 14, gText('Opportunités et dates limites', 11.5, Color(0xFF57545F)), show: demoContent),
+      gP(40, 324, 255, 30, ChannelStatusLine('whatsapp', on: prefs['whatsapp']!), show: !demoContent),
       gP(308, 311, 42, 24, GToggle(on: prefs['whatsapp']!, onChanged: (v) => ref.read(alertPrefsProvider.notifier).set('whatsapp', v), onColor: Color(0xFF111015), offColor: Color(0xFFE6E1EE), knob: 18)),
       gP(40, 356, 314, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(40, 368, 43, 17, gText('E-mail', 13.5, Color(0xFF111015), weight: 600)),

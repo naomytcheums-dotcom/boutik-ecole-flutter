@@ -276,7 +276,10 @@ class EventsCalendar extends ConsumerWidget {
         ref.read(eventDateProvider.notifier).clear();
         ref.read(eventMonthProvider.notifier).shift(v < 0 ? 1 : -1);
       },
-      child: SizedBox(
+      // grille d'un mois à cases fixes : le texte du système y est suivi jusqu'à 1,2 pour que les six semaines restent visibles
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: SizedBox(
         width: width,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
@@ -285,7 +288,7 @@ class EventsCalendar extends ConsumerWidget {
             Expanded(
               child: GestureDetector(
                 onTap: () { ref.read(eventDateProvider.notifier).clear(); ref.read(eventMonthProvider.notifier).set(DateTime(now.year, now.month)); },
-                child: Text('${_moisLong[month.month - 1]} ${month.year}', textAlign: TextAlign.center, style: _st(16, w: FontWeight.w800)),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text('${_moisLong[month.month - 1]} ${month.year}', textAlign: TextAlign.center, style: _st(16, w: FontWeight.w800))),
               ),
             ),
             arrow(Icons.chevron_right, () { ref.read(eventDateProvider.notifier).clear(); ref.read(eventMonthProvider.notifier).shift(1); }, 'Mois suivant'),
@@ -332,6 +335,7 @@ class EventsCalendar extends ConsumerWidget {
                 }),
             ]),
         ]),
+        ),
       ),
     );
   }

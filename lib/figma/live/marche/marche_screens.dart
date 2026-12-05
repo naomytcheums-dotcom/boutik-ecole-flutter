@@ -1,6 +1,7 @@
 import 'dart:async' show Timer;
 
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,12 +17,14 @@ import '../responsive.dart' show tabletFrom;
 import '../commerce_logic.dart' show cartQtyCap;
 import '../downloads.dart' show DigitalProductInfo;
 import '../lfav.dart' show FavoriteHeart;
-import '../offer_types.dart' show offerTypeLabels;
+import '../offer_types.dart' show offerTypeLabels, publishCategories;
 import '../produit_fiche.dart';
 import '../promo_state.dart';
 import '../services.dart' show kMaxQuoteBudget, parseFcfa;
 import '../seller_live.dart' show OwnerListingPanel;
 import '../share.dart' show shareText;
+import '../tp_ui.dart' show tpOpenUrl;
+import 'marche_vendeur.dart' show publicShopBase;
 import '../store.dart' show productByTitle;
 import '../vendeur_public.dart' show openSellerProfile;
 import 'decouverte.dart';
@@ -36,8 +39,9 @@ import 'variant_stock.dart';
 
 final marcheCategoriesProvider = FutureProvider.autoDispose<List<String>>((ref) async {
   if (!Backend.ready) return const [];
-  final r = await Backend.rows('marketplace_categories', 'label,position,active', eq: const {'active': true}, order: 'position', ascending: true, limit: 30);
-  return [for (final x in r.rows) '${x['label']}'];
+  final r = await Backend.rows('marketplace_categories', 'label,position,active', eq: const {'active': true}, order: 'position', ascending: true, limit: 500);
+  // catégories gérées par l'administration, complétées par celles proposées à la publication : une offre publiée reste filtrable
+  return {for (final x in r.rows) '${x['label']}', ...publishCategories}.toList();
 });
 
 // ------------------------------------------------------------------ accueil de la marketplace
@@ -141,18 +145,20 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
             MDropdown(label: 'Type d’offre', value: f.offerType, items: {'': 'Tous les types d’offres', ...offerTypeLabels}, onChanged: (v) => _set(f.copy(offerType: v, shops: false))),
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: MDropdown(label: 'Filière', value: f.department, items: marcheFilieres, onChanged: (v) => _set(f.copy(department: v, shops: false)))),
+              Expanded(child: MChoix(label: 'Filière', value: f.department, items: marcheFilieres, onChanged: (v) => _set(f.copy(department: v, shops: false)), onLibre: (v) => _set(f.copy(department: v, shops: false)))),
               const SizedBox(width: 10),
-              Expanded(child: MDropdown(label: 'Besoin', value: f.need, items: marcheBesoins, onChanged: (v) => _set(f.copy(need: v, q: '', shops: false)))),
+              Expanded(child: MChoix(label: 'Besoin', value: f.need, items: marcheBesoins, multiple: true, onChanged: (v) => _set(f.copy(need: v, q: '', shops: false)), onLibre: (v) => _set(f.copy(need: '', q: v, shops: false)))),
             ]),
             const SizedBox(height: 10),
             Row(children: [
               Expanded(child: MDropdown(label: 'Afficher', value: f.shops ? 'shops' : 'products', items: const {'products': 'Produits', 'shops': 'Boutiques'}, onChanged: (v) => _set(f.copy(shops: v == 'shops')))),
               const SizedBox(width: 10),
-              Expanded(child: MDropdown(label: 'Catégorie', value: f.category, items: {'': 'Toutes catégories', for (final c in cats) c: c}, onChanged: (v) => _set(f.copy(category: v)))),
+              Expanded(child: MChoix(label: 'Catégorie', value: f.category, items: {'': 'Toutes catégories', for (final c in cats) c: c}, onChanged: (v) => _set(f.copy(category: v)), onLibre: (v) => _set(f.copy(category: '', need: '', q: v)))),
             ]),
             const SizedBox(height: 10),
             MDropdown(label: 'Trier par', value: f.sort, items: marcheSorts, onChanged: (v) => _set(f.copy(sort: v))),
+            if (f.active || f.q.trim().isNotEmpty)
+              Padding(padding: const EdgeInsets.only(top: 8), child: mButton('Effacer la recherche et les filtres', () => _set(MarcheFilters(sort: f.sort, shops: f.shops)), dark: false, icon: Icons.filter_alt_off_outlined)),
           ]),
         ),
         if (browsing) ...[
@@ -297,6 +303,14 @@ class _ShopBodyState extends ConsumerState<_ShopBody> {
         ]),
       ),
       if ('${s['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: Text('${s['description']}', style: mst(13.5, c: const Color(0xFF4A4854)).copyWith(height: 1.5))),
+      if (s['status'] == 'active' && '${s['slug'] ?? ''}'.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: Wrap(spacing: 8, runSpacing: 6, children: [
+            ActionChip(avatar: const Icon(Icons.ios_share_rounded, size: 17), label: const Text('Partager la boutique'), onPressed: () => shareText(context, 'Découvrez la boutique « ${s['name']} » sur Boutik-École : $publicShopBase${s['slug']}', subject: '${s['name']}')),
+            ActionChip(avatar: const Icon(Icons.link_rounded, size: 17), label: const Text('Copier le lien'), onPressed: () => Clipboard.setData(ClipboardData(text: '$publicShopBase${s['slug']}')).then((_) { if (context.mounted) gToast(context, 'Lien copié'); })),
+          ]),
+        ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
         child: Row(children: [
@@ -353,9 +367,20 @@ class _ShopBodyState extends ConsumerState<_ShopBody> {
         if ('${s['delivery_info'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text('Livraison : ${s['delivery_info']}', style: mst(13, c: const Color(0xFF4A4854)).copyWith(height: 1.5))),
         if ('${s['terms'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text('Conditions : ${s['terms']}', style: mst(13, c: const Color(0xFF4A4854)).copyWith(height: 1.5))),
       ],
-      if (socials.values.any((v) => '$v'.trim().isNotEmpty)) ...[
+      if (socials.entries.any((e) => e.key != 'website' && '${e.value}'.trim().isNotEmpty)) ...[
         mSectionTitle('Réseaux'),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Wrap(spacing: 8, runSpacing: 6, children: [for (final e in socials.entries) if ('${e.value}'.trim().isNotEmpty) Chip(label: Text('${e.key} : ${e.value}', style: mst(12)))])),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(spacing: 8, runSpacing: 6, children: [
+            for (final e in socials.entries)
+              if (e.key != 'website' && '${e.value}'.trim().isNotEmpty)
+                ActionChip(
+                  avatar: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: Text(const {'instagram': 'Instagram', 'facebook': 'Facebook', 'whatsapp': 'WhatsApp', 'tiktok': 'TikTok', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}[e.key] ?? e.key, style: mst(12)),
+                  onPressed: () => tpOpenUrl(context, e.key == 'whatsapp' && !'${e.value}'.contains('http') ? 'https://wa.me/${'${e.value}'.replaceAll(RegExp(r'[^0-9]'), '')}' : '${e.value}'),
+                ),
+          ]),
+        ),
       ],
       mSectionTitle('Avis sur la boutique', trailing: canReview ? TextButton(onPressed: () => _review('${s['id']}'), child: Text('Donner mon avis', style: mst(13, w: FontWeight.w700, c: kViolet))) : null),
       if (!isOwner && !canReview && signedIn) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text('Seuls les clients ayant acheté dans cette boutique peuvent donner leur avis.', style: mst(12.5, c: kGrey))),

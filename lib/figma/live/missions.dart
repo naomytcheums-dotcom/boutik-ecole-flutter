@@ -715,7 +715,8 @@ Future<void> _serverBrief(BuildContext context, WidgetRef ref, String kind, Stri
   if (!await publishMissionBrief(context, ref, kind, desc, budgetMin: range?.min, budgetMax: range?.max, deadline: when) || !context.mounted) return;
   ref.read(formProvider.notifier).clear(const ['ms_desc', 'ms_budget', 'ms_date']);
   ref.read(missionProvider.notifier).refresh();
-  gToast(context, 'Besoin envoyé : le département est prévenu et qualifie les équipes ; vous recevrez les propositions.');
+  await gSaved(context, 'Besoin envoyé : le département est prévenu et qualifie les équipes ; vous recevrez les propositions.');
+  if (!context.mounted) return;
   await myNeedsDialog(context, ref);
 }
 
@@ -859,4 +860,64 @@ void askCorrection(WidgetRef ref, BuildContext context) {
   ref.read(auditProvider.notifier).log(ref.read(profileAccountProvider).name, 'Correction demandée', m.id, 'Validations', level: 'Sensible');
   gToast(context, 'Correction demandée : l’équipe est notifiée');
   gOpen(context, '194');
+}
+
+/// Frise « Besoin · Budget · Suivi · Envoi » de l'écran 191, tirée de la saisie réelle : à venir, en cours, remplie
+/// (coche) ou à corriger (point d'exclamation). Rien n'est marqué validé tant que le champ ne passe pas le contrôle d'envoi.
+class NeedSteps extends ConsumerWidget {
+  const NeedSteps({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final f = ref.watch(formProvider), erreurs = ref.watch(errorsProvider);
+    final desc = (f['ms_desc'] ?? '').trim(), budget = (f['ms_budget'] ?? '').trim(), date = (f['ms_date'] ?? '').trim();
+    final besoin = desc.length >= 20, montant = budget.isNotEmpty && parseBudgetRange(budget) != null, jour = date.isNotEmpty && parseBriefDate(date) != null;
+    final remplies = [besoin, montant, jour, false];
+    final fautes = [
+      !besoin && (erreurs['ms_desc'] ?? '').isNotEmpty,
+      !montant && (erreurs['ms_budget'] ?? '').isNotEmpty,
+      !jour && (erreurs['ms_date'] ?? '').isNotEmpty,
+      false,
+    ];
+    final courante = remplies.indexOf(false);
+    const noms = ['Besoin', 'Budget', 'Suivi', 'Envoi'];
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      for (var i = 0; i < 4; i++) ...[
+        if (i > 0) Expanded(child: Container(height: 2, margin: const EdgeInsets.only(top: 17), color: remplies[i - 1] ? const Color(0xFF0F7A52) : const Color(0xFFE6E1EE))),
+        _Etape(numero: i + 1, nom: noms[i], etat: fautes[i] ? 3 : (remplies[i] ? 2 : (i == courante ? 1 : 0))),
+      ],
+    ]);
+  }
+}
+
+class _Etape extends StatelessWidget {
+  const _Etape({required this.numero, required this.nom, required this.etat});
+  final int numero, etat; // 0 à venir, 1 en cours, 2 remplie, 3 à corriger
+  final String nom;
+
+  @override
+  Widget build(BuildContext context) {
+    final fond = const [Colors.white, Color(0xFF111015), Color(0xFF0F7A52), Color(0xFFB42318)][etat];
+    return Semantics(
+      label: '$nom : ${const ['à venir', 'en cours', 'rempli', 'à corriger'][etat]}',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 46,
+        child: Column(children: [
+          Container(
+            key: ValueKey('etape-$numero-$etat'),
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: fond, border: Border.all(color: etat == 0 ? const Color(0xFFE6E1EE) : fond, width: 2)),
+            child: etat >= 2
+                ? Icon(etat == 2 ? Icons.check_rounded : Icons.priority_high_rounded, size: 18, color: Colors.white)
+                : Icon(const [Icons.edit_outlined, Icons.account_balance_wallet_outlined, Icons.event_outlined, Icons.send_outlined][numero - 1], size: 16, color: etat == 1 ? Colors.white : const Color(0xFF57545F)),
+          ),
+          const SizedBox(height: 4),
+          Text(nom, maxLines: 1, softWrap: false, overflow: TextOverflow.visible, textScaler: TextScaler.noScaling, style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11, fontWeight: etat == 1 ? FontWeight.w700 : FontWeight.w500, color: etat == 1 ? const Color(0xFF111015) : const Color(0xFF57545F))),
+        ]),
+      ),
+    );
+  }
 }

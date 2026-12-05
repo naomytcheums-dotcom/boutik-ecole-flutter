@@ -649,11 +649,12 @@ class DefisBanner extends ConsumerWidget {
     final rows = ref.watch(defisListProvider);
     final failed = rows != null && ref.read(defisListProvider.notifier).error;
     final open = rows?.where((r) => '${r['phase']}' == 'open').length ?? 0, soon = rows?.where((r) => '${r['phase']}' == 'upcoming').length ?? 0;
-    return Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
+    // bandeau posé sur une image de taille fixe : en grand texte, le bloc est réduit pour rester entier
+    return FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomLeft, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Concours et hackathons', style: _st(18, w: FontWeight.w700, c: Colors.white)),
       const SizedBox(height: 4),
       Text(rows == null ? 'Chargement…' : failed ? 'Liste indisponible pour le moment' : '$open ouvert${open > 1 ? 's' : ''} · $soon à venir', style: _st(12, c: const Color(0xFFE3ECF7))),
-    ]);
+    ]));
   }
 }
 

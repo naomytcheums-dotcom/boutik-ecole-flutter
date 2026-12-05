@@ -156,7 +156,8 @@ class ReelActions extends ConsumerWidget {
           onTap: onTap,
           child: SizedBox(width: 60, child: Column(mainAxisSize: MainAxisSize.min, children: [icon, Text(label, style: _w(10.5, w: FontWeight.w600))])),
         );
-    return Column(mainAxisAlignment: MainAxisAlignment.start, children: [
+    // En très grand texte, la colonne est réduite pour tenir dans sa place : aucun bouton n'est coupé.
+    return FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.topCenter, child: Column(mainAxisSize: MainAxisSize.min, children: [
       Stack(alignment: Alignment.center, children: [
         LikeHeart(
           liked: r?.liked ?? false,
@@ -182,7 +183,7 @@ class ReelActions extends ConsumerWidget {
       col(const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 32, shadows: _shadow), 'Plus', r == null ? null : () => showPostMenu(context, ref, r)),
       const SizedBox(height: 6),
       col(const Icon(Icons.storefront_outlined, color: Colors.white, size: 30, shadows: _shadow), 'Boutique', r == null ? null : () => openPostShop(context, r.id)),
-    ]);
+    ]));
   }
 }
 
@@ -284,10 +285,14 @@ class ReelsStatusNote extends ConsumerWidget {
     final feed = ref.watch(reelsProvider);
     if (feed != null) return const SizedBox.shrink();
     final failed = ref.watch(reelsLoadErrorProvider);
-    return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Text(failed ? 'Les publications ne peuvent pas être chargées pour le moment.' : 'Chargement des publications…', textAlign: TextAlign.center, style: _w(14, w: FontWeight.w500)),
-      if (failed) ...[const SizedBox(height: 16), _hostButton('Réessayer', () => ref.read(reelsProvider.notifier).retry())],
-    ]);
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(failed ? 'Les publications ne peuvent pas être chargées pour le moment.' : 'Chargement des publications…', textAlign: TextAlign.center, style: _w(14, w: FontWeight.w500)),
+          if (failed) ...[const SizedBox(height: 16), _hostButton('Réessayer', () => ref.read(reelsProvider.notifier).retry())],
+        ]),
+      ),
+    );
   }
 }
 

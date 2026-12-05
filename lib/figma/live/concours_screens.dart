@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../gen.dart' show gAlert, gToast;
+import '../gen.dart' show gAlert, gSaved, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'backend.dart';
@@ -684,16 +684,15 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
       }
       if (!mounted) return;
       ref.invalidate(annPostedProvider);
-      gToast(context, prizeSaved ? 'Annonce envoyée : elle sera visible après le paiement de la récompense et la validation par l’équipe.' : 'Annonce envoyée sans récompense : ouvrez « Mes annonces » pour la définir, puis elle sera relue par l’équipe.');
-      context.pop();
+      await gSaved(context, prizeSaved ? 'Annonce envoyée : elle sera visible après le paiement de la récompense et la validation par l’équipe.' : 'Annonce envoyée sans récompense : ouvrez « Mes annonces » pour la définir, puis elle sera relue par l’équipe.');
+      if (mounted) context.pop();
       return;
     }
     setState(() => _busy = false);
-    gToast(context, r.error != null ? Backend.userMessage('${r.error}') : 'Annonce envoyée : elle sera visible après validation par l’équipe.');
-    if (r.error == null) {
-      ref.invalidate(annPostedProvider);
-      context.pop();
-    }
+    if (r.error != null) return gToast(context, Backend.userMessage('${r.error}'));
+    ref.invalidate(annPostedProvider);
+    await gSaved(context, 'Annonce envoyée : elle sera visible après validation par l’équipe.');
+    if (mounted) context.pop();
   }
 
   InputDecoration _deco(String l, {String? hint}) => InputDecoration(labelText: l, hintText: hint, border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), filled: true, fillColor: Colors.white);

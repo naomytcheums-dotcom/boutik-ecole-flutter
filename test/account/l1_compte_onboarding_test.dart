@@ -11,11 +11,11 @@ void main() {
   const admin = Account(name: 'Adm', phone: '', email: 'ad@b.cm', password: '', role: 1, staff: 'Admin global');
 
   group('routage par rôle après connexion', () {
-    test('tous les comptes arrivent sur l’accueil', () {
-      expect(homeScreenFor(student), '03');
+    test('chaque compte arrive dans son propre espace, jamais sur le réseau social', () {
+      expect(homeScreenFor(student), '10', reason: 'l’étudiant arrive sur son profil étudiant');
       expect(homeScreenFor(client), '03');
-      expect(homeScreenFor(company), '03');
-      expect(homeScreenFor(admin), '03');
+      expect(homeScreenFor(company), '03', reason: '« 03 » affiche l’accueil de l’organisation');
+      expect(homeScreenFor(admin), '300');
       expect(homeScreenFor(null), '03');
     });
   });

@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../gdata.dart' show gNetImage;
-import '../gen.dart' show gToast;
+import '../gen.dart' show gSaved, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'access.dart' show roleKey;
@@ -483,7 +483,7 @@ class _CompanyState extends ConsumerState<CompanyProfileScreen> {
         if (isOwner && (status == 'draft' || status == 'rejected'))
           mButton(status == 'rejected' ? 'Enregistrer et renvoyer pour vérification' : 'Enregistrer et envoyer pour vérification', locked ? null : _submit, busy: _busy, icon: Icons.send_outlined)
         else
-          mButton('Enregistrer la fiche', locked ? null : () => _save().then((ok) { if (ok && mounted) gToast(context, 'Fiche enregistrée.'); }), busy: _busy),
+          mButton('Enregistrer la fiche', locked ? null : () => _save().then((ok) { if (ok && mounted) gSaved(context, 'Fiche enregistrée.'); }), busy: _busy),
       ]);
     });
     return Scaffold(

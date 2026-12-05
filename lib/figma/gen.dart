@@ -11,6 +11,7 @@ import 'live/tp_ui.dart' show TpRound;
 import 'live/date_pick.dart';
 import 'live/menu_global.dart' show SharedMenuScope;
 import 'live/responsive.dart' show SidebarScope, tabletFrom;
+import 'live/decisions.dart' show CmsPageOverlay, cmsPagesProvider;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'gsound.dart';
@@ -28,6 +29,8 @@ export 'gsound.dart';
 const _decorImg = {
   '080dae98', '2b51b5d6', '2e8548b8', '73da21b1', '75d62324', 'aa1a076f', 'b896412c', 'c64e9a62', 'c7764301', 'dcc189ec',
   '6baf8125', 'a30d4e56', 'e48f8827', 'neutre',
+  // illustrations des six catégories de « Votre besoin » (écran 191) : elles décrivent un choix, ce ne sont pas des données
+  '4b7b6cea', '4ca68f79', '1574e42a', '768cf16e', 'e3a1b510', 'b69ab5f7',
 };
 /// Photo du compte connecté : elle remplace la photo de maquette de « Mariam » partout où l'écran dessine l'avatar du titulaire.
 String gSelfAvatarUrl = '';
@@ -40,27 +43,6 @@ bool gIsMockPhoto(String a) =>
 /// Ne pas éditer à la main les fichiers lib/figma/g/*.dart : ils sont régénérés.
 const _jakarta = 'PlusJakartaSans';
 const _inter = 'Inter';
-
-/// Volet de gauche des écrans de compte sur ordinateur : l'image et le texte de l'écran de démarrage.
-class _BrandPane extends StatelessWidget {
-  const _BrandPane();
-
-  @override
-  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
-        Image.asset('assets/figma/img/b896412c022a294df9eb3c04f2396e17da24d53c.png', fit: BoxFit.cover, excludeFromSemantics: true),
-        const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33120F1F), Color(0xCC120F1F)]))),
-        Padding(
-          padding: const EdgeInsets.all(40),
-          child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Image.asset('assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', width: 84, height: 75, fit: BoxFit.contain, excludeFromSemantics: true),
-            const SizedBox(height: 16),
-            const Text('Boutik-École', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white, textBaseline: TextBaseline.alphabetic)),
-            const SizedBox(height: 8),
-            const Text('La marketplace de l’expertise et des productions de l’IUT de Douala', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 16, height: 1.45, color: Color(0xE5FFFFFF), textBaseline: TextBaseline.alphabetic)),
-          ]),
-        ),
-      ]);
-}
 
 /// Bloc d'un écran : étendue en hauteur et éléments qu'il contient.
 typedef _Group = ({double from, double to, List<int> members});
@@ -337,9 +319,10 @@ class GScreen extends StatelessWidget {
           // Écran de format mobile sur tablette ou ordinateur : même composition plein écran que sur téléphone, mais dans une
           // colonne dont la largeur suit la place disponible ([columnWidth]), centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
           final aside = c.maxWidth >= 840 ? GScreen.asides[_screenId(context)] : null;
-          final account = c.maxWidth >= 900 && _isAccountScreen(context);
-          // écrans de compte : la colonne occupe le volet de droite (à côté de l'image de la marque)
-          final cw = aside != null ? math.min(c.maxWidth, maxColumn) : (account ? math.max(maxColumn, math.min(600.0, c.maxWidth * 0.45 - 40)) : columnWidth(c.maxWidth));
+          // connexion, inscription et vérification : un formulaire centré sur son propre fond, sans volet d'illustration à côté
+          var cw = aside != null ? math.min(c.maxWidth, maxColumn) : (_isAccountScreen(context) ? math.min(c.maxWidth, 560.0) : columnWidth(c.maxWidth));
+          // assistante vocale : l'écran tient en entier, sinon le micro passait sous le bas de la page sur ordinateur
+          if (c.maxWidth >= tabletFrom && _screenId(context) == '230') cw = math.min(cw, c.maxHeight * w / (h - statusBand));
           final column = _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight));
           if (c.maxWidth <= cw + 0.5) return column;
           if (aside != null) {
@@ -352,22 +335,8 @@ class GScreen extends StatelessWidget {
               ]),
             );
           }
-          if (c.maxWidth >= 900 && const {'01', 'S1'}.contains(_screenId(context))) {
-            return Stack(fit: StackFit.expand, children: [
-              Image.asset('assets/figma/img/b896412c022a294df9eb3c04f2396e17da24d53c.png', fit: BoxFit.cover, excludeFromSemantics: true),
-              const ColoredBox(color: Color(0x99120F1A)),
-              Center(child: SizedBox(width: cw, height: c.maxHeight, child: column)),
-            ]);
-          }
-          if (account) {
-            return DecoratedBox(
-              decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
-              child: Row(children: [
-                const Expanded(child: _BrandPane()),
-                SizedBox(width: math.max(cw, c.maxWidth * 0.45), child: Center(child: SizedBox(width: cw, height: c.maxHeight, child: column))),
-              ]),
-            );
-          }
+          // écran d'ouverture sur tablette et ordinateur : la photo couvre toute la page, d'un seul tenant, le logo et le chargement restent au centre
+          if (const {'01', 'S1'}.contains(_screenId(context))) return _ouverture(c);
           return DecoratedBox(
             decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
             child: Center(child: SizedBox(width: cw, height: c.maxHeight, child: column)),
@@ -449,6 +418,8 @@ class GScreen extends StatelessWidget {
         elevation: 0,
         title: const Text('Boutik-École', style: TextStyle(fontFamily: 'PlusJakartaSans', fontWeight: FontWeight.w700, fontSize: 17, color: Color(0xFF18181B))),
         iconTheme: const IconThemeData(color: Color(0xFF111015)),
+        // F-036 : les consoles affichées sur téléphone gardent le même menu « trois points » que les autres pages
+        actions: [Consumer(builder: (ctx, ref, _) => IconButton(icon: const Icon(Icons.more_vert_rounded), tooltip: 'Tous les menus', onPressed: () => accountMenu(ctx, ref)))],
       ),
       drawer: Drawer(
         backgroundColor: Colors.white,
@@ -506,7 +477,7 @@ class GScreen extends StatelessWidget {
   bool _isAccountScreen(BuildContext context) => _accountScreens.contains(_screenId(context));
 
   /// Écrans qui gardent une seule colonne : démarrage, présentation et connexion.
-  static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '232', '245', '252', 'A1', 'A3', '41', '222', 'L1'};
+  static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '245', '252', 'A1', 'A3', '41', '222', 'L1'};
 
   /// Mise en colonnes d'un écran de format mobile sur tablette et ordinateur. Chaque bloc (groupe d'éléments qui se touchent en
   /// hauteur) garde sa composition d'origine, ses boutons et ses données ; les blocs sont répartis, dans l'ordre de lecture, sur
@@ -520,6 +491,100 @@ class GScreen extends StatelessWidget {
       return null;
     }
     if (!id.startsWith('/s/') || _oneColumn.contains(id.substring(3))) return null;
+    // Composant réel plein écran (profil, directs, discussion…) : il occupe la page. Il ne doit jamais être écarté comme un fond,
+    // sinon seule la maquette vide placée dessous resterait visible.
+    final reels = [for (final e in children) if (e is GPos && !e.tap && !e.decor && e.optionnel == null && e.rect.width >= w - 2 && e.rect.height >= h * 0.6) e];
+    if (reels.isNotEmpty) return _liveWide(context, c, reels.last);
+    final pages = [for (final e in children) if (e is GPos && e.optionnel != null) e.optionnel!];
+    if (pages.isNotEmpty) {
+      return Consumer(builder: (ctx, ref, _) {
+        final publiees = ref.watch(cmsPagesProvider);
+        // page éditoriale publiée : composition d'origine, en une colonne, pour qu'elle recouvre bien l'écran
+        if (pages.any((p) => p.publiee(publiees))) return _uneColonne(ctx, c);
+        return _colonnes(ctx, c) ?? _uneColonne(ctx, c);
+      });
+    }
+    return _colonnes(context, c);
+  }
+
+  /// Écran d'ouverture en grand : le fond de la maquette (photo et voile) est étiré sur toute la page, une seule fois.
+  Widget _ouverture(BoxConstraints c) {
+    bool fond(Widget e) => e is GPos && e.decor && e.rect.width >= w - 2 && e.rect.height >= h * 0.9;
+    final devant = [for (final e in children) if (!fond(e) && !(e is GPos && !e.tap && e.rect.bottom <= statusBand + 2 && e.rect.width < 120) && !(e is GPos && e.tap && e.rect.height >= h * 0.9)) e];
+    final toucher = [for (final e in children) if (e is GPos && e.tap && e.rect.height >= h * 0.9) e.onTap].whereType<VoidCallback>().firstOrNull;
+    return ColoredBox(
+      color: color ?? const Color(0xFF120F1A),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: toucher,
+        child: Stack(fit: StackFit.expand, children: [
+          for (final e in children) if (fond(e)) FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: (e as GPos).child),
+          Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: w, height: h, child: Stack(clipBehavior: Clip.none, children: devant)))),
+        ]),
+      ),
+    );
+  }
+
+  /// Composition d'origine dans une colonne centrée, sur le fond de l'écran.
+  Widget _uneColonne(BuildContext context, BoxConstraints c) {
+    final cw = columnWidth(c.maxWidth);
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
+      child: Center(child: SizedBox(width: cw, height: c.maxHeight, child: _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight)))),
+    );
+  }
+
+  /// Largeur maximale d'un composant réel plein écran sur tablette et ordinateur.
+  static const maxLivePanel = 960.0;
+
+  /// Écran bâti autour d'un composant réel plein écran : en-tête au-dessus s'il y en a un, composant élargi, menu du bas conservé
+  /// quand la barre latérale n'est pas affichée. La maquette recouverte par le composant n'est pas dessinée.
+  Widget _liveWide(BuildContext context, BoxConstraints c, GPos panel) {
+    final r = panel.rect;
+    final width = math.min(maxLivePanel, c.maxWidth - 32);
+    Rect? pill;
+    for (final e in children) {
+      if (e is! GPos) continue;
+      final q = e.rect;
+      if (_estMenuDuBas(e)) pill = q;
+    }
+    bool haut(GPos e) => r.top > statusBand + 20 && e.rect.bottom <= r.top + 4 && e.rect.top >= statusBand - 6 && e.rect.height < 80;
+    final entete = [for (final e in children) if (e is GPos && haut(e)) e];
+    final menu = pill == null || SidebarScope.of(context) || SharedMenuScope.of(context)
+        ? const <Widget>[]
+        : [for (final e in children) if (e is GPos && Rect.fromLTRB(pill.left - 4, pill.top - 24, pill.right + 4, pill.bottom + 8).contains(e.rect.center) && !identical(e, panel)) e];
+    Widget bande(List<Widget> kids, double from, double to) => Center(
+          child: SizedBox(
+            width: w,
+            height: to - from,
+            child: Stack(clipBehavior: Clip.none, children: [Positioned(left: 0, top: -from, width: w, height: h, child: Stack(clipBehavior: Clip.none, children: kids))]),
+          ),
+        );
+    return Scaffold(
+      key: const ValueKey('ecran-panneau'),
+      backgroundColor: color ?? const Color(0xFFF4EFE6),
+      body: DecoratedBox(
+        decoration: BoxDecoration(gradient: bg, color: color),
+        child: SafeArea(
+          child: Column(children: [
+            if (entete.isNotEmpty) bande(entete, statusBand, r.top),
+            Expanded(child: Center(child: SizedBox(width: width, height: double.infinity, child: panel.child))),
+            if (menu.isNotEmpty) bande(menu, pill!.top - 8, math.min(h, pill.bottom + 8)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// La pastille du menu du bas : même gabarit qu'un grand bouton d'action, mais elle porte au moins trois cibles.
+  /// Sans ce contrôle, le bouton « Envoyer » ou « Enregistrer » d'un formulaire disparaissait avec le menu sur ordinateur.
+  bool _estMenuDuBas(GPos e) {
+    final r = e.rect;
+    if (e.tap || r.top <= h * 0.8 || r.width < 330 || r.width > 360 || r.height < 54 || r.height > 74) return false;
+    return children.where((q) => q is GPos && q.tap && r.inflate(2).contains(q.rect.center)).length >= 3;
+  }
+
+  Widget? _colonnes(BuildContext context, BoxConstraints c) {
     // formulaire : les blocs ne sont séparés que par un espace net, jamais entre un libellé et son champ
     final joint = children.where((e) => e is GPos && e.kind == 'field').length >= 2 ? 12.0 : 7.0;
 
@@ -528,7 +593,7 @@ class GScreen extends StatelessWidget {
     for (final e in children) {
       if (e is! GPos) continue;
       final r = e.rect;
-      if (!e.tap && r.top > h * 0.8 && r.width >= 330 && r.width <= 360 && r.height >= 54 && r.height <= 74) pill = r;
+      if (_estMenuDuBas(e)) pill = r;
     }
     final navKids = <Widget>[];
     for (final e in children) {
@@ -585,7 +650,12 @@ class GScreen extends StatelessWidget {
     // peu de blocs ou contenu court : une seule colonne ; un grand bloc isolé donnerait une colonne vide à côté
     if (body.length < 2 || bodyH < (body.length >= 6 ? 430 : 520) || room < 2) return null;
     if (body.any((gr) => gr.to - gr.from > bodyH * 0.62)) return null;
-    final count = math.min(room, math.max(2, (bodyH / 620).ceil()));
+    double haut(Iterable<_Group> g) => g.fold<double>(0, (t, gr) => t + (gr.to - gr.from) + 18);
+    final nav = pill != null && !SidebarScope.of(context) && !SharedMenuScope.of(context) && navKids.isNotEmpty;
+    final libre = c.maxHeight - 40 - (nav ? 90 : 0);
+    // tablette tenue debout : une seule colonne agrandie remplit la hauteur ; deux petites colonnes laissaient la page vide
+    final debout = c.maxHeight > c.maxWidth * 1.15 && math.min((c.maxWidth - 48) / w, libre / (haut(body) + haut(head))) >= 1.1;
+    final count = debout ? 1 : math.min(room, math.max(2, (bodyH / 620).ceil()));
 
     final columns = List.generate(count, (_) => <_Group>[]);
     final target = bodyH / count;
@@ -600,14 +670,17 @@ class GScreen extends StatelessWidget {
       columns[col].add(gr);
       filled += gh;
     }
-    if (columns.where((x) => x.isNotEmpty).length < 2) return null;
+    if (!debout && columns.where((x) => x.isNotEmpty).length < 2) return null;
 
-    final colW = math.min(430.0, (c.maxWidth - 48 - 24 * (count - 1)) / count);
-    final s = colW / w;
+    // taille : les blocs grandissent avec la page (jusqu'à 145 %) tant que l'ensemble tient en hauteur
+    final plusHaute = columns.map(haut).fold<double>(0, math.max) + haut(head);
+    final large = (c.maxWidth - 48 - 24 * (count - 1)) / count / w;
+    final s = math.min(large, (libre / plusHaute).clamp(1.1, 1.45));
+    final colW = w * s;
+    final tient = plusHaute * s <= libre;
     Widget block(_Group gr) => _block(gr, blocks, s);
 
     final gridW = colW * count + 24 * (count - 1);
-    final nav = pill != null && !SidebarScope.of(context) && !SharedMenuScope.of(context) && navKids.isNotEmpty;
     final navFrom = nav ? pill.top - 8 : 0.0, navTo = nav ? math.min(h, pill.bottom + 8) : 0.0;
     return Scaffold(
       key: const ValueKey('ecran-en-colonnes'),
@@ -617,23 +690,28 @@ class GScreen extends StatelessWidget {
         child: SafeArea(
           child: Column(children: [
             Expanded(
-              child: SingleChildScrollView(
+              child: LayoutBuilder(builder: (context, zone) => SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-                child: Center(
-                  child: SizedBox(
-                    width: gridW,
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      for (final gr in head) block(gr),
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        for (var k = 0; k < count; k++) ...[
-                          if (k > 0) const SizedBox(width: 24),
-                          SizedBox(width: colW, child: Column(children: [for (final gr in columns[k]) block(gr)])),
-                        ],
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: math.max(0, zone.maxHeight - 36)),
+                  child: Align(
+                    alignment: tient ? Alignment.center : Alignment.topCenter,
+                    heightFactor: 1,
+                    child: SizedBox(
+                      width: gridW,
+                      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        for (final gr in head) block(gr),
+                        Row(crossAxisAlignment: tient ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+                          for (var k = 0; k < count; k++) ...[
+                            if (k > 0) const SizedBox(width: 24),
+                            SizedBox(width: colW, child: Column(children: [for (final gr in columns[k]) block(gr)])),
+                          ],
+                        ]),
                       ]),
-                    ]),
+                    ),
                   ),
                 ),
-              ),
+              )),
             ),
             if (nav)
               Center(
@@ -663,7 +741,8 @@ class GScreen extends StatelessWidget {
           child: SizedBox(
             width: w,
             height: to - from,
-            child: Stack(clipBehavior: Clip.hardEdge, children: [Positioned(left: 0, top: -from, width: w, height: math.max(h, to), child: Stack(clipBehavior: Clip.none, children: kids))]),
+            // aucun rognage : le bloc ne contient que ses propres éléments ; un texte qui prend une ligne de plus reste lisible
+            child: Stack(clipBehavior: Clip.none, children: [Positioned(left: 0, top: -from, width: w, height: math.max(h, to), child: Stack(clipBehavior: Clip.none, children: kids))]),
           ),
         ),
       ),
@@ -979,7 +1058,7 @@ Widget gP(double x, double y, double w, double h, Widget child,
   if (op < 1) c = Opacity(opacity: op, child: c);
   if (tap != null) c = GPress(onTap: tap, sound: sound, child: c);
   if (GAnim.enabled && w * h < 140000) c = GEnter(delay: Duration(milliseconds: (y * 0.5).clamp(0, 520).round()), child: c);
-  return GPos(x: x, y: y, gw: w, gh: h, tap: tap != null, onTap: tap, label: child is GTextBox ? child.label : (child is GField && child.hint.isNotEmpty ? child.hint : null), kind: kind, child: c);
+  return GPos(x: x, y: y, gw: w, gh: h, tap: tap != null, onTap: tap, decor: _decors[child] == true, optionnel: child is CmsPageOverlay ? child : null, label: child is GTextBox ? child.label : (child is GField && child.hint.isNotEmpty ? child.hint : null), kind: kind, child: c);
 }
 
 Widget gTap(double x, double y, double w, double h, VoidCallback tap) =>
@@ -987,10 +1066,16 @@ Widget gTap(double x, double y, double w, double h, VoidCallback tap) =>
 
 /// Élément positionné de la maquette qui connaît son rectangle (pour l'adaptation plein écran des téléphones).
 class GPos extends Positioned {
-  const GPos({super.key, required double x, required double y, required this.gw, required this.gh, this.tap = false, this.onTap, this.label, this.kind, required super.child})
+  const GPos({super.key, required double x, required double y, required this.gw, required this.gh, this.tap = false, this.onTap, this.label, this.kind, this.decor = false, this.optionnel, required super.child})
       : super(left: x, top: y);
   final double gw, gh;
   final bool tap;
+
+  /// Décor de la maquette (rectangle, image) : il peut être écarté d'une mise en page ; un composant réel, jamais.
+  final bool decor;
+
+  /// Page éditoriale facultative : elle ne couvre l'écran que si l'administrateur l'a publiée.
+  final CmsPageOverlay? optionnel;
 
   /// Composant interactif sans zone tactile générique (interrupteur, champ, case, pastilles) : libellé TalkBack ajouté par l'écran.
   final String? kind;
@@ -1028,9 +1113,15 @@ Widget gBox({
   bool decor = false,
 }) {
   if (backBlur > 0 && image == null) {
-    return _GGlassBox(make: () => _gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur));
+    return _commeDecor(_GGlassBox(make: () => _gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur)));
   }
-  return _gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur, decor: decor);
+  return _commeDecor(_gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur, decor: decor));
+}
+
+final _decors = Expando<bool>();
+Widget _commeDecor(Widget w) {
+  _decors[w] = true;
+  return w;
 }
 
 /// Rond en verre dépoli derrière la flèche de retour (même dessin que la flèche des pages « Mes projets »). Il garde toujours son verre,
@@ -1193,7 +1284,7 @@ Widget gRich(List<(String, double, int, Color)> runs,
   return IgnorePointer(child: OverflowBox(alignment: Alignment.topLeft, minWidth: 0, maxWidth: double.infinity, child: t));
 }
 
-Widget gImg(String raw, {BoxFit fit = BoxFit.fill}) => _gImg(_selfPhoto(raw), fit);
+Widget gImg(String raw, {BoxFit fit = BoxFit.fill}) => _commeDecor(_gImg(_selfPhoto(raw), fit));
 
 /// Pictogramme vectoriel recoloré (ex. coches blanches sur un bandeau sombre).
 Widget gImgTint(String asset, Color color, {BoxFit fit = BoxFit.fill}) => IgnorePointer(child: SvgPicture.asset(asset, fit: fit, colorFilter: ColorFilter.mode(color, BlendMode.srcIn)));
@@ -1330,6 +1421,51 @@ Future<void> gAlert(BuildContext context, String title, String message, {String 
       title: Text(title, style: st.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: const Color(0xFF111015))),
       content: Text(message, style: st),
       actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(button, style: st.copyWith(fontWeight: FontWeight.w700, color: const Color(0xFF111015))))],
+    ),
+  );
+}
+
+/// Confirmation d'un « Enregistrer » ou d'un « Envoyer » réussi : elle reste ouverte jusqu'au bouton « Fermer »
+/// (ni disparition automatique, ni fermeture en touchant à côté).
+Future<void> gSaved(BuildContext context, String message, {String title = 'C’est fait'}) {
+  GSound.play('success');
+  GAccess.speak('${I18n.tr(title)}. ${I18n.tr(message)}');
+  const st = TextStyle(inherit: false, fontFamily: _jakarta, fontSize: 14, height: 1.45, color: Color(0xFF4A4854), textBaseline: TextBaseline.alphabetic);
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: const Color(0x40111015),
+    builder: (ctx) => Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: AlertDialog(
+          key: const ValueKey('fenetre-succes'),
+          scrollable: true,
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.4, end: 1),
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeOutBack,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: const CircleAvatar(radius: 30, backgroundColor: Color(0xFFE3F4EC), child: Icon(Icons.check_rounded, size: 34, color: Color(0xFF0F7A52))),
+            ),
+            const SizedBox(height: 14),
+            Text(title, textAlign: TextAlign.center, style: st.copyWith(fontSize: 17, fontWeight: FontWeight.w700, color: const Color(0xFF111015))),
+            const SizedBox(height: 8),
+            Text(message, textAlign: TextAlign.center, style: st),
+          ]),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF111015), foregroundColor: Colors.white, minimumSize: const Size(160, 48)),
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text('Fermer', style: st.copyWith(fontWeight: FontWeight.w700, color: Colors.white)),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../gen.dart' show GScreen;
 import '../i18n.dart' show Text;
@@ -18,6 +19,37 @@ double pageMaxWidth(double width) => width >= largeFrom ? 880 : (width >= deskto
 
 /// Largeur de la barre latérale (ordinateur et grand écran).
 double sidebarWidth(double width) => width >= largeFrom ? 272 : 232;
+
+/// Largeur de la barre repliée (icônes seules).
+const sidebarCollapsedWidth = 76.0;
+
+/// Barre latérale repliée ou dépliée : choix gardé sur l'appareil.
+final sidebarCollapsed = ValueNotifier<bool>(false);
+const _cleBarre = 'be.barre_repliee';
+
+Future<void> _lireBarre() async {
+  try {
+    sidebarCollapsed.value = (await SharedPreferences.getInstance()).getBool(_cleBarre) ?? false;
+  } catch (_) {/* stockage indisponible : barre dépliée */}
+}
+
+Future<void> toggleSidebar() async {
+  sidebarCollapsed.value = !sidebarCollapsed.value;
+  try {
+    await (await SharedPreferences.getInstance()).setBool(_cleBarre, sidebarCollapsed.value);
+  } catch (_) {/* le choix reste valable pour la session */}
+}
+
+/// Rubriques de la marketplace dans la barre latérale : route, libellé, icône.
+const marketEntries = <(String, String, IconData)>[
+  ('/marche', 'Toutes les offres', Icons.grid_view_rounded),
+  ('/marche/appels', 'Appels et besoins', Icons.campaign_outlined),
+  ('/marche/projets', 'Projets des instituts', Icons.school_outlined),
+  ('/marche/ventes-flash', 'Ventes flash', Icons.bolt_outlined),
+  ('/marche/panier', 'Mon panier', Icons.shopping_cart_outlined),
+  ('/marche/suivies', 'Boutiques suivies', Icons.favorite_border_rounded),
+  ('/marche/mes-boutiques', 'Mes boutiques', Icons.store_mall_directory_outlined),
+];
 
 /// Colonnes d'une grille de cartes selon la largeur disponible.
 int gridColumns(double width) => width >= 1500 ? 6 : (width >= 1100 ? 5 : (width >= 860 ? 4 : (width >= 600 ? 3 : 2)));
@@ -90,11 +122,18 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   void initState() {
     super.initState();
     widget.router.routerDelegate.addListener(_onRoute);
+    sidebarCollapsed.addListener(_onBarre);
+    _lireBarre();
+  }
+
+  void _onBarre() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     widget.router.routerDelegate.removeListener(_onRoute);
+    sidebarCollapsed.removeListener(_onBarre);
     super.dispose();
   }
 
@@ -102,63 +141,157 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
     final wide = !GScreen.mockupFrame && mq.size.width >= desktopFrom && sidebarFor(path);
-    final side = wide ? sidebarWidth(mq.size.width) : 0.0;
-    // la même structure dans les deux cas : changer de taille de fenêtre ne reconstruit pas la navigation
-    final content = MediaQuery(data: mq.copyWith(size: Size(mq.size.width - side, mq.size.height)), child: widget.child);
-    return Row(textDirection: TextDirection.ltr, children: [
-      if (wide) SizedBox(width: side, child: _Sidebar(router: widget.router, path: path)),
-      Expanded(child: wide ? SidebarScope(child: content) : content),
-    ]);
+    final repliee = sidebarCollapsed.value;
+    final cible = wide ? (repliee ? sidebarCollapsedWidth : sidebarWidth(mq.size.width)) : 0.0;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: cible),
+      duration: wide ? const Duration(milliseconds: 220) : Duration.zero,
+      curve: Curves.easeOutCubic,
+      builder: (context, anime, _) {
+        final side = wide ? anime.clamp(sidebarCollapsedWidth, sidebarWidth(mq.size.width)) : 0.0;
+        // la même structure dans les deux cas : changer de taille de fenêtre ne reconstruit pas la navigation
+        final content = MediaQuery(data: mq.copyWith(size: Size(mq.size.width - side, mq.size.height)), child: widget.child);
+        return Row(textDirection: TextDirection.ltr, children: [
+          if (wide)
+            SizedBox(
+              width: side,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topLeft,
+                  minWidth: cible,
+                  maxWidth: cible,
+                  child: _Sidebar(router: widget.router, path: path, repliee: repliee),
+                ),
+              ),
+            ),
+          Expanded(child: wide ? SidebarScope(child: content) : content),
+        ]);
+      },
+    );
   }
 }
 
-class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.router, required this.path});
+class _Sidebar extends StatefulWidget {
+  const _Sidebar({required this.router, required this.path, required this.repliee});
   final GoRouter router;
   final String path;
+  final bool repliee;
+
+  @override
+  State<_Sidebar> createState() => _SidebarState();
+}
+
+class _SidebarState extends State<_Sidebar> {
+  /// Rubriques de la marketplace : ouvertes d'office quand on s'y trouve, sinon selon le dernier clic.
+  bool? _marche;
+
+  static const _encre = Color(0xFF111015);
 
   static TextStyle _st(double size, FontWeight w, Color c) => TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c, textBaseline: TextBaseline.alphabetic);
 
-  @override
-  Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(border: Border(right: BorderSide(color: Color(0xFFE8E4EF)))),
-          child: SafeArea(
-            child: ListView(padding: const EdgeInsets.fromLTRB(12, 20, 12, 20), children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
-                child: Row(children: [
-                  Image.asset(_logoBe, width: 36, height: 32, fit: BoxFit.contain, excludeFromSemantics: true),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text('Boutik-École', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(20, FontWeight.w800, const Color(0xFF111015)))),
-                ]),
+  Widget _ligne({required String label, required Widget icone, required bool actif, required VoidCallback onTap, Widget? fin, double retrait = 0, bool sous = false}) => Padding(
+        padding: EdgeInsets.only(bottom: 4, left: retrait),
+        child: Semantics(
+          button: true,
+          label: widget.repliee ? label : null,
+          child: Material(
+            color: actif ? (sous ? const Color(0xFFEDE9F6) : _encre) : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: sous ? 10 : 13),
+                child: widget.repliee
+                    ? SizedBox(height: 24, child: Center(child: icone))
+                    : Row(children: [
+                        icone,
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(sous ? 13 : 14, FontWeight.w600, actif && !sous ? Colors.white : _encre))),
+                        ?fin,
+                      ]),
               ),
-              for (final (id, label, icon) in sidebarEntries)
-                TourAnchor(
-                  id: 'side.$id',
-                  child: Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Material(
-                    color: path == '/s/$id' ? const Color(0xFF111015) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(14),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () => router.go('/s/$id'),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                        child: Row(children: [
-                          id == '231' ? Image.asset(_iconeKela, width: 24, height: 24, fit: BoxFit.contain, excludeFromSemantics: true) : Icon(icon, size: 21, color: path == '/s/$id' ? Colors.white : const Color(0xFF111015)),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(14, FontWeight.w600, path == '/s/$id' ? Colors.white : const Color(0xFF111015)))),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
-                ),
-            ]),
+            ),
           ),
         ),
       );
+
+  @override
+  Widget build(BuildContext context) {
+    final path = widget.path;
+    final repliee = widget.repliee;
+    final surMarche = path == '/marche' || path.startsWith('/marche/');
+    final ouvert = !repliee && (_marche ?? surMarche);
+    final bascule = Semantics(
+      button: true,
+      label: repliee ? 'Déplier la barre latérale' : 'Replier la barre latérale',
+      child: InkWell(
+        key: const ValueKey('barre-bascule'),
+        borderRadius: BorderRadius.circular(12),
+        onTap: toggleSidebar,
+        child: SizedBox(width: 40, height: 40, child: Icon(repliee ? Icons.chevron_right_rounded : Icons.chevron_left_rounded, color: _encre)),
+      ),
+    );
+    final logo = Image.asset(_logoBe, width: 36, height: 32, fit: BoxFit.contain, excludeFromSemantics: true);
+    return Material(
+      color: Colors.white,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(border: Border(right: BorderSide(color: Color(0xFFE8E4EF)))),
+        child: SafeArea(
+          child: ListView(padding: const EdgeInsets.fromLTRB(12, 20, 12, 20), children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: repliee
+                  ? Column(children: [logo, const SizedBox(height: 8), bascule])
+                  : Row(children: [
+                      const SizedBox(width: 4),
+                      logo,
+                      const SizedBox(width: 6),
+                      Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Boutik-École', maxLines: 1, style: _st(18, FontWeight.w800, _encre)))),
+                      bascule,
+                    ]),
+            ),
+            for (final (id, label, icon) in sidebarEntries) ...[
+              TourAnchor(
+                id: 'side.$id',
+                child: _ligne(
+                  label: label,
+                  actif: path == '/s/$id',
+                  icone: id == '231' ? Image.asset(_iconeKela, width: 24, height: 24, fit: BoxFit.contain, excludeFromSemantics: true) : Icon(icon, size: 21, color: path == '/s/$id' ? Colors.white : _encre),
+                  onTap: () => widget.router.go('/s/$id'),
+                ),
+              ),
+              if (id == '19') ...[
+                _ligne(
+                  label: 'Marketplace',
+                  actif: surMarche,
+                  icone: Icon(Icons.shopping_bag_outlined, size: 21, color: surMarche ? Colors.white : _encre),
+                  fin: Icon(ouvert ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 20, color: surMarche ? Colors.white : _encre),
+                  onTap: () {
+                    if (repliee || !surMarche) {
+                      setState(() => _marche = true);
+                      widget.router.go('/marche');
+                    } else {
+                      setState(() => _marche = !ouvert);
+                    }
+                  },
+                ),
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topCenter,
+                  child: !ouvert
+                      ? const SizedBox(width: double.infinity)
+                      : Column(children: [
+                          for (final (route, nom, ic) in marketEntries)
+                            _ligne(label: nom, sous: true, retrait: 14, actif: path == route, icone: Icon(ic, size: 18, color: _encre), onTap: () => widget.router.go(route)),
+                        ]),
+                ),
+              ],
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
 }

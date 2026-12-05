@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/router/paths.dart' show screenPath;
 import '../../core/utils/money.dart' show fcfa;
-import '../gen.dart' show gAlert, gToast;
+import '../gen.dart' show gAlert, gSaved, gToast;
 import '../i18n.dart' show Text;
 import 'atelier.dart' show atelierMineProvider, atelierUpcomingProvider, atelierWhen;
 import 'atelier_action.dart' show kLiveActionLabels;
@@ -306,7 +306,8 @@ class _LivePrepareState extends ConsumerState<LivePrepareScreen> {
       if (!mounted) return;
       if (err != null) return _fail('Réglages non enregistrés', err);
       _refresh();
-      gToast(context, 'Modifications enregistrées.');
+      await gSaved(context, 'Modifications enregistrées.');
+      if (!mounted) return;
       return _leave();
     }
     final count = _schedule && _frequency == 'weekly' ? _sessions : 1;

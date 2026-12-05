@@ -183,22 +183,22 @@ const demoPreviewBannerKey = ValueKey('demo-preview-banner');
 /// Hors connexion au serveur, un écran du personnel est un APERÇU : données, compteurs et permissions affichés sont ceux de la maquette, jamais ceux du compte.
 /// Le bandeau le dit en toutes lettres au-dessus de l'écran (connecté, il n'apparaît jamais).
 ///
-/// Superposé (comme [TestAccountBanner]), jamais inséré dans une colonne : un écran du personnel se dessine à partir de coordonnées de maquette exactes (console
+/// Sur les pages à mise en page souple ([inline] : centre d'administration 300 à 306), le bandeau prend sa propre place au-dessus : superposé, il cachait le
+/// bouton retour et le titre. Ailleurs il est superposé (comme [TestAccountBanner]) : un écran du personnel se dessine à partir de coordonnées de maquette exactes (console
 /// web 1272 px) et réduire sa hauteur disponible le ferait réduire à l'échelle entière par `GScreen` (texte, zones tactiles et boutons décalés de leur place
 /// réelle — « Actualiser », « Exporter »… devenaient injoignables). Le bandeau reste fin et placé tout en haut, au-dessus du logo (jamais d'un bouton).
 class DemoPreview extends StatelessWidget {
-  const DemoPreview({super.key, required this.child});
+  const DemoPreview({super.key, required this.child, this.inline = false});
   final Widget child;
+  final bool inline;
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
-        child,
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          child: IgnorePointer(
-              child: Material(
+  Widget build(BuildContext context) => inline
+      ? Column(children: [_banner(), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child))])
+      : Stack(children: [child, Positioned(left: 0, right: 0, top: 0, child: _banner())]);
+
+  Widget _banner() => IgnorePointer(
+          child: Material(
             key: demoPreviewBannerKey,
             color: const Color(0xFFFFF3C4),
             child: SafeArea(
@@ -215,10 +215,10 @@ class DemoPreview extends StatelessWidget {
                 ),
               ),
             ),
-          )),
-        ),
-      ]);
+          ));
 }
+
+const _flowStaffScreens = {'300', '301', '302', '303', '304', '305', '306'};
 
 /// Enveloppe d'un écran : affiche l'écran si le rôle l'autorise, sinon « Accès réservé ». Les écrans vendeur (57 à 69) exigent en plus la capacité vendeur
 /// (sinon : écran des conditions) et ceux du parcours personnel ([loginRequiredScreens]) un compte connecté.
@@ -242,7 +242,7 @@ class AccessGuard extends ConsumerWidget {
     if (canOpen(account, id)) {
       final need = kScreenPermissions[id.replaceAll('_', '-')];
       final shown = need == null ? child : PermissionGate(name: id, perms: need, child: child);
-      return !Backend.ready && isStaffScreenId(id) ? DemoPreview(child: shown) : shown;
+      return !Backend.ready && isStaffScreenId(id) ? DemoPreview(inline: _flowStaffScreens.contains(id), child: shown) : shown;
     }
     if (id == '167' && account != null && Backend.ready) {
       return ref.watch(jurorContestsProvider).when(

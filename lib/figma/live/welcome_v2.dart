@@ -30,15 +30,18 @@ class WelcomeCapsules extends StatelessWidget {
         top: cy - 21,
         width: 104,
         height: 42,
-        child: Center(
-          child: Container(
-            height: 40,
-            padding: EdgeInsets.symmetric(horizontal: label == null ? 22 : 12),
-            decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFFFC9A0), width: 1.2), boxShadow: const [BoxShadow(color: Color(0x66FF9D57), blurRadius: 18)]),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 17, color: Colors.white),
-              if (label != null) ...[const SizedBox(width: 6), Text(label, style: _st(11.5, w: FontWeight.w700, c: Colors.white))],
-            ]),
+        // pastille de l'illustration (dessin à taille fixe, mis à l'échelle en bloc) : la taille de texte du système n'y est pas ajoutée
+        child: MediaQuery.withNoTextScaling(
+          child: Center(
+            child: Container(
+              height: 40,
+              padding: EdgeInsets.symmetric(horizontal: label == null ? 22 : 12),
+              decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFFFC9A0), width: 1.2), boxShadow: const [BoxShadow(color: Color(0x66FF9D57), blurRadius: 18)]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(icon, size: 17, color: Colors.white),
+                if (label != null) ...[const SizedBox(width: 6), Text(label, style: _st(11.5, w: FontWeight.w700, c: Colors.white))],
+              ]),
+            ),
           ),
         ),
       );
@@ -73,8 +76,10 @@ class WelcomeCapsules extends StatelessWidget {
         ),
       );
 
-  Widget _back(BuildContext context) => Row(children: [
-        Semantics(
+  /// Retour seul : premier écran de présentation, aucune barre de progression.
+  Widget _back(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Semantics(
           button: true,
           label: 'Retour',
           child: GestureDetector(
@@ -82,8 +87,7 @@ class WelcomeCapsules extends StatelessWidget {
             child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.chevron_left_rounded, color: _ink)),
           ),
         ),
-        for (var i = 0; i < 3; i++) Expanded(child: Container(height: 4, margin: const EdgeInsets.only(left: 8), decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(2)))),
-      ]);
+      );
 
   Widget _texts() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -98,15 +102,18 @@ class WelcomeCapsules extends StatelessWidget {
         ]),
       );
 
+  /// Textes agrandis sur grand écran, en plus du réglage de taille de la personne.
+  Widget _agrandir(BuildContext context, double facteur, Widget enfant) =>
+      MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * facteur)), child: enfant);
+
   Widget _start(BuildContext context) => Semantics(
         button: true,
         label: 'Commencer',
         child: GestureDetector(
           onTap: () => Backend.ready && Backend.currentUserId != null ? gTab(context, '03') : gVisiteStart(context),
           child: Container(
-            width: 240,
-            height: 56,
-            alignment: Alignment.center,
+            constraints: const BoxConstraints(minWidth: 240, minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 14),
             decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0xFFFFC9A0)), boxShadow: const [BoxShadow(color: Color(0x4DFF9D57), blurRadius: 16, offset: Offset(0, 4))]),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text('Commencer', style: _st(15, w: FontWeight.w700, c: Colors.white)),
@@ -123,35 +130,36 @@ class WelcomeCapsules extends StatelessWidget {
         body: SafeArea(
           child: LayoutBuilder(builder: (context, c) {
             // ordinateur : portraits à gauche, texte et bouton à droite
-            if (c.maxWidth >= 900) {
-              final height = (c.maxHeight - 80).clamp(360.0, 620.0);
-              return Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                    child: Row(children: [
-                      Expanded(child: SizedBox(height: height, child: _portraits())),
-                      const SizedBox(width: 32),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            SizedBox(width: 460, child: _back(context)),
-                            const SizedBox(height: 24),
-                            _texts(),
-                            const SizedBox(height: 12),
-                            _start(context),
-                          ]),
+            // tablette couchée et ordinateur : portraits à gauche sur toute la hauteur, texte et bouton à droite, à la taille de l'écran
+            if (c.maxWidth >= 900 || (c.maxWidth >= 700 && c.maxWidth > c.maxHeight)) {
+              final height = (c.maxHeight - 48).clamp(360.0, 860.0);
+              final agrandi = (c.maxWidth / 1000).clamp(1.0, 1.35);
+              return Stack(children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1360),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                      child: Row(children: [
+                        Expanded(child: SizedBox(height: height, child: _portraits())),
+                        const SizedBox(width: 32),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: _agrandir(context, agrandi, Column(mainAxisSize: MainAxisSize.min, children: [_texts(), SizedBox(height: 16 * agrandi), _start(context)])),
+                          ),
                         ),
-                      ),
-                    ]),
+                      ]),
+                    ),
                   ),
                 ),
-              );
+                Positioned(left: 20, top: 16, child: _back(context)),
+              ]);
             }
+            // tablette debout : même composition que sur téléphone, plus large et aux textes plus grands
+            final tablette = c.maxWidth >= 700;
             return Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
+                constraints: BoxConstraints(maxWidth: tablette ? 660 : 480),
                 child: LayoutBuilder(
                   builder: (context, c) => SingleChildScrollView(
                     child: ConstrainedBox(
@@ -162,9 +170,9 @@ class WelcomeCapsules extends StatelessWidget {
                           Column(children: [
                             _back(context),
                             const SizedBox(height: 18),
-                            SizedBox(height: (c.maxHeight * .47).clamp(230.0, 430.0), width: double.infinity, child: _portraits()),
+                            SizedBox(height: (c.maxHeight * (tablette ? .54 : .47)).clamp(230.0, tablette ? 640.0 : 430.0), width: double.infinity, child: _portraits()),
                           ]),
-                          _texts(),
+                          tablette ? _agrandir(context, 1.25, _texts()) : _texts(),
                           _start(context),
                         ]),
                       ),

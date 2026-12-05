@@ -41,6 +41,9 @@ import '../../figma/live/company_team.dart';
 import '../../figma/live/company_public_page.dart' show CompanyPublicPage;
 import '../../figma/live/verify_public.dart' show VerifyKind, VerifyPublicScreen;
 import '../../figma/live/company_purchases.dart' show CompanyPurchasesScreen;
+import '../../figma/live/diplomes.dart' show DiplomaPage, DiplomasPage;
+import '../../figma/live/diplomes_admin.dart' show AdminDiplomaPage, AdminDiplomasPage;
+import '../../figma/live/diplomes_public.dart' show DiplomaVerifyPage;
 import '../../figma/live/org_partnerships.dart' show OrgPartnershipsScreen;
 import '../../figma/live/student_profile.dart';
 import '../../figma/live/evaluations.dart';
@@ -156,6 +159,11 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/discovery/favoris', builder: (_, _) => const CompanyGuard(useContext: true, child: TalentFavoritesScreen())),
     GoRoute(path: '/passeport', builder: (_, _) => const LoginGuard(child: Passport360Screen())),
     GoRoute(path: '/passeport/:id', builder: (_, s) => LoginGuard(child: Passport360Screen(userId: s.pathParameters['id'] ?? ''))),
+    GoRoute(path: '/diplomes', builder: (_, _) => const LoginGuard(child: DiplomasPage())),
+    GoRoute(path: '/diplomes/:id', builder: (_, s) => LoginGuard(child: DiplomaPage(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id'] ?? 'nouveau'))),
+    GoRoute(path: '/admin/diplomes', builder: (_, _) => const RouteGuard(name: '/admin/diplomes', roles: {'admin'}, child: AdminDiplomasPage())),
+    GoRoute(path: '/admin/diplomes/:id', builder: (_, s) => RouteGuard(name: '/admin/diplomes', roles: const {'admin'}, child: AdminDiplomaPage(key: ValueKey(s.pathParameters['id']), id: s.pathParameters['id'] ?? ''))),
+    GoRoute(path: '/verifier/diplome/:ref', builder: (_, s) => DiplomaVerifyPage(key: ValueKey(s.pathParameters['ref']), reference: s.pathParameters['ref'] ?? '')),
     GoRoute(path: '/mes-entreprises', builder: (_, _) => const LoginGuard(child: MyCompaniesScreen())),
     GoRoute(path: '/mes-besoins', builder: (_, _) => const LoginGuard(child: MyNeedsPage())),
     GoRoute(path: '/dossiers', builder: (_, _) => const LoginGuard(child: MissionDossiersPage())),

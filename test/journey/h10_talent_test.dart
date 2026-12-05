@@ -241,6 +241,15 @@ void main() {
       expect(find.text('Rubrique non partagée par la personne.'), findsNWidgets(6));
       expect(srv.callsOf('talent_passport_360').single.args['p_user'], _st1);
       expect(find.text('Enregistrer'), findsNothing);
+      expect(find.text('Diplômes vérifiés'), findsNothing); // rubrique inconnue de ce serveur : pas inventée
+      await fin(t);
+    });
+
+    testWidgets('diplômes : la rubrique apparaît quand le serveur la renvoie', (t) async {
+      srv.rpc['talent_passport_360'] = (a) => passeport(own: false, sections: {'diplomes': {'shared': true, 'items': <Object?>[]}});
+      await host(t, const Passport360Screen(userId: _st1));
+      await attendre(t, find.text('Diplômes vérifiés'));
+      expect(find.text('Aucun diplôme validé.'), findsOneWidget);
       await fin(t);
     });
 

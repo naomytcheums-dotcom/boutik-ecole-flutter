@@ -82,6 +82,9 @@ class _AppRootState extends State<AppRoot> {
   bool _expired = false;
   late bool _gated = widget.secondFactorId != null && widget.remembered != null;
 
+  /// Compte ouvert par un changement direct de compte (sans passer par la déconnexion).
+  Account? _switched;
+
   @override
   void initState() {
     super.initState();
@@ -89,7 +92,17 @@ class _AppRootState extends State<AppRoot> {
       if (!mounted) return;
       setState(() {
         _generation++;
+        _switched = null;
         _loggedOut = true;
+        _expired = false;
+      });
+    };
+    appSwitch = (compte) {
+      if (!mounted) return;
+      setState(() {
+        _generation++;
+        _switched = compte;
+        _loggedOut = false;
         _expired = false;
       });
     };
@@ -98,6 +111,7 @@ class _AppRootState extends State<AppRoot> {
       resetAccountScopedState();
       setState(() {
         _generation++;
+        _switched = null;
         _loggedOut = true;
         _expired = true;
       });
@@ -107,6 +121,7 @@ class _AppRootState extends State<AppRoot> {
   @override
   void dispose() {
     appReset = null;
+    appSwitch = null;
     appSessionExpired = null;
     super.dispose();
   }
@@ -129,15 +144,17 @@ class _AppRootState extends State<AppRoot> {
     return ProviderScope(
       key: ValueKey(_generation),
       overrides: [
-        if (!_loggedOut && widget.remembered != null)
-          initialAccountProvider.overrideWithValue(widget.remembered!),
+        if (_compte != null) initialAccountProvider.overrideWithValue(_compte!),
       ],
       child: BoutikEcoleApp(initialLocation: _startLocation),
     );
   }
 
   /// Session ouverte : accueil du rôle. Sans session : présentation S1 à chaque ouverture (elle passe seule à 01).
+  Account? get _compte => _switched ?? (_loggedOut ? null : widget.remembered);
+
   String get _startLocation {
+    if (_switched != null) return '/s/${homeScreenFor(_switched)}';
     if (KioskTerminal.active) return '/s/206';
     // adresse « …/#/s/01 » ou « …/#/s/02 » : la présentation s'ouvre à la demande, même avec une session
     final demande = Uri.base.fragment;

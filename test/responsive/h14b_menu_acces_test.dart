@@ -68,4 +68,27 @@ void main() {
       await t.pump(const Duration(seconds: 30));
     });
   }
+
+  // Consoles (toiles larges) affichées sur téléphone : le bouton « trois points » de la barre ouvre le menu commun, déconnexion comprise.
+  for (final id in ['108', '127', '139', 'D1']) {
+    testWidgets('console $id sur téléphone : menu « trois points » commun dans la barre', (t) async {
+      GAnim.enabled = false;
+      GScreen.mockupFrame = false;
+      addTearDown(() => GScreen.mockupFrame = true);
+      t.view.physicalSize = const Size(390, 900);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(ProviderScope(overrides: [initialAccountProvider.overrideWithValue(comptes['admin'])], child: BoutikEcoleApp(initialLocation: screenPath(id))));
+      await t.pump(const Duration(seconds: 1));
+      final bouton = find.byIcon(Icons.more_vert_rounded);
+      expect(bouton, findsOneWidget);
+      await t.tap(bouton);
+      await t.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Mon compte · '), findsOneWidget);
+      await t.scrollUntilVisible(find.text('Se déconnecter'), 250, scrollable: find.byType(Scrollable).last);
+      expect(find.text('Se déconnecter'), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 30));
+    });
+  }
 }

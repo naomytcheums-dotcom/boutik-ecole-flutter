@@ -29,7 +29,9 @@ class RpcRows extends Notifier<List<Map<String, dynamic>>?> {
       Future.microtask(refresh);
       return null;
     }
-    if (ref.watch(authProvider.select((a) => a.current == null))) return null;
+    // reconstruit à chaque changement de compte : les lignes d'un autre compte ne restent jamais affichées
+    final compte = ref.watch(authProvider.select((a) => a.current == null ? null : '${a.current!.serverId}|${a.current!.email}'));
+    if (compte == null) return null;
     Future.microtask(refresh);
     return null;
   }

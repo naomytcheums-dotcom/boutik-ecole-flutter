@@ -93,7 +93,7 @@ class MarcheFilters {
       );
 
   /// Mots recherchés par problème : ceux du besoin choisi, sinon ceux d'une phrase de plusieurs mots.
-  List<String> get terms => need.isNotEmpty ? besoinTerms(need) : problemTerms(q);
+  List<String> get terms => need.isNotEmpty ? {for (final k in need.split(',')) ...besoinTerms(k)}.toList() : problemTerms(q);
 
   Map<String, dynamic> get productParams => {
         if (q.trim().isNotEmpty && terms.isEmpty) 'p_q': q.trim(),

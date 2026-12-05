@@ -276,10 +276,13 @@ class MobileList extends ConsumerWidget {
           height: 190,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(t, textAlign: TextAlign.center, style: _st(13, c: _grey).copyWith(height: 1.5)),
-            if (retry) TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => ref.invalidate(provider), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))),
-          ]),
+          // en grand texte, le message défile au lieu d'être coupé
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(t, textAlign: TextAlign.center, style: _st(13, c: _grey).copyWith(height: 1.5)),
+              if (retry) TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => ref.invalidate(provider), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))),
+            ]),
+          ),
         );
     final isPublic = ref.read(provider.notifier).publicRead;
     if (!isPublic && ref.watch(authProvider.select((a) => a.current == null))) return note('Connectez-vous pour voir cette liste.');

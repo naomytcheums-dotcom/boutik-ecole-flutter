@@ -375,5 +375,5 @@ Future<void> moderateContestDialog(BuildContext context, WidgetRef ref) async {
   }
   if (err != null || !context.mounted) return;
   await reloadContests(context, ref);
-  if (context.mounted) gToast(context, 'Modification enregistrée');
+  if (context.mounted) await gSaved(context, 'Modification enregistrée');
 }

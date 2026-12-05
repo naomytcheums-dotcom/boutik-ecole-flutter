@@ -214,7 +214,10 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
                             padding: const EdgeInsets.only(top: 10),
                             child: Container(
                               decoration: BoxDecoration(color: const Color(0xB2FFFFFF), borderRadius: BorderRadius.circular(22), border: Border.all(color: Colors.white, width: 1.5)),
-                              child: Theme(
+                              // Material propre à la carte : sans lui, le fond de la carte masque l'effet de toucher de la rubrique.
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: Theme(
                                 data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                                 child: ExpansionTile(
                                   key: PageStorageKey('rub-${r.code}-${_q.isEmpty}'),
@@ -241,6 +244,7 @@ class _EspaceScreenState extends ConsumerState<EspaceScreen> {
                                       ),
                                   ],
                                 ),
+                              ),
                               ),
                             ),
                           ),

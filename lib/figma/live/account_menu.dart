@@ -110,6 +110,9 @@ class _Group {
 Future<void> _devis(BuildContext c, WidgetRef r) => quotesDialog(c, r);
 Future<void> _releveVendeur(BuildContext c, WidgetRef r) => downloadSellerStatement(c, r);
 Future<void> _certificats(BuildContext c, WidgetRef r) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const CertificatesPage()));
+Future<void> _diplomes(BuildContext c, WidgetRef r) => c.push<void>('/diplomes');
+Future<void> _controleDiplomes(BuildContext c, WidgetRef r) => c.push<void>('/admin/diplomes');
+Future<void> _seDeconnecter(BuildContext c, WidgetRef r) => confirmLogout(r, c);
 Future<void> _parrain(BuildContext c, WidgetRef r) => claimReferralDialog(c, r);
 Future<void> _reclamations(BuildContext c, WidgetRef r) => claimsDialog(c, r);
 Future<void> _assign(BuildContext c, WidgetRef r) => assignNeedDialog(c, r);
@@ -131,14 +134,13 @@ final _groups = <_Group>[
     _Entry('Mes devis', action: _devis, connected: true),
     _Entry('Mes réclamations', action: _reclamations, connected: true),
     _Entry('Comparer des offres', screen: '26'),
-    _Entry('Mentors', action: _mentors),
     _Entry('Mes litiges', action: _litiges, connected: true),
-    _Entry('Mes organisations (équipes)', action: _mesEntreprises, connected: true),
-    _Entry('Comptes de test (administrateur)', action: _comptesTest, roles: {'admin'}),
-    _Entry('Concours, bourses et hackathons', action: _concours),
-    _Entry('Innovations (SOS, défis, victoires)', action: _innovations),
+    _Entry('Mes organisations (équipes)', action: _mesEntreprises, roles: {'client', 'student', 'dept', 'direction', 'finance', 'support'}, connected: true),
   ]),
   const _Group('Découvrir et participer', [
+    _Entry('Mentors', action: _mentors),
+    _Entry('Concours, bourses et hackathons', action: _concours),
+    _Entry('Innovations (SOS, défis, victoires)', action: _innovations),
     _Entry('Événements', screen: '100'),
     _Entry('Mes événements (inscriptions et reçus)', action: _mesEvenements, connected: true),
     _Entry('Hackathons et concours', screen: '160'),
@@ -184,11 +186,14 @@ final _groups = <_Group>[
     _Entry('Stocks', screen: '62', roles: {'student'}, seller: true),
     _Entry('Revenus', screen: '66', roles: {'student'}, seller: true),
     _Entry('Statistiques', screen: '67', roles: {'student'}, seller: true),
-    _Entry('Mes documents', screen: '73', roles: {'student', 'dept', 'admin'}),
     _Entry('Publier un service', screen: '59', roles: {'student'}, seller: true),
     _Entry('Conformité du compte', screen: '69', roles: {'student'}, seller: true),
     _Entry('Offres classées pour vous', screen: '152', roles: {'student'}),
     _Entry('Mon dossier', screen: '154', roles: {'student'}),
+    _Entry('Besoins à pourvoir', action: openNeedsDialog, roles: {'student'}),
+  ]),
+  const _Group('Projets et création', [
+    _Entry('Mes documents', screen: '73', roles: {'student', 'dept', 'admin'}),
     _Entry('Opportunités', screen: '75', roles: {'dept', 'admin'}),
     _Entry('Mon CV vivant', screen: '227', roles: {'student', 'dept', 'admin'}),
     _Entry('Tableau de bord du studio', screen: 'D1', roles: {'student', 'dept', 'admin'}),
@@ -197,11 +202,10 @@ final _groups = <_Group>[
     _Entry('Programmer un live', screen: '224', roles: {'student', 'dept', 'admin'}),
     _Entry('Lancer une campagne de financement', screen: '84', roles: {'student', 'dept', 'admin'}),
     _Entry('Publier un vœu', screen: '218', roles: {'client', 'student', 'dept', 'admin'}),
+    _Entry('Mes vœux', action: myWishesDialog, roles: {'client', 'student', 'dept', 'admin'}),
     _Entry('Registre des innovations', screen: '87', roles: {'student', 'dept', 'admin'}),
     _Entry('Kit à partager', screen: '242', roles: {'student', 'dept', 'admin'}),
-    _Entry('Besoins à pourvoir', action: openNeedsDialog, roles: {'student'}),
     _Entry('Mes missions et jalons', action: myMissionsDialog, roles: {'student', 'dept', 'admin'}),
-    _Entry('Mes vœux', action: myWishesDialog, roles: {'client', 'student', 'dept', 'admin'}),
     _Entry('Soumettre mon projet', screen: '205', roles: {'student', 'dept', 'admin'}),
     _Entry('Accompagnement de mes projets', action: _accompagnement, roles: {'student', 'dept', 'admin'}),
     _Entry('Journal du projet', screen: '82', roles: {'student', 'dept', 'admin'}),
@@ -213,7 +217,6 @@ final _groups = <_Group>[
     _Entry('Vivier de talents de l’organisation', action: _vivierOrganisation, roles: {'company', 'admin'}),
     _Entry('Demandes aux talents et réponses', action: _demandesTalents, roles: {'company', 'admin'}),
     _Entry('Suivi des missions de l’organisation', action: _suiviMissionsOrganisation, roles: {'company', 'admin'}),
-    _Entry('Mon passeport Talent 360°', action: _passeportTalent, roles: {'student'}, connected: true),
     _Entry('Partenariats avec l’établissement', action: _partenariatsOrganisation, roles: {'company', 'admin'}),
     _Entry('Forfaits de l’organisation', action: _forfaitsDeLEntreprise, roles: {'company', 'admin'}),
     _Entry('Mes organisations (invitations et espaces partagés)', action: _mesEntreprises, roles: {'company', 'admin'}),
@@ -239,6 +242,7 @@ final _groups = <_Group>[
     _Entry('Rattachement des comptes Département', action: _rattachementsDepartement, roles: {'admin'}),
     _Entry('Console du département', screen: '108', roles: {'dept', 'admin'}),
     _Entry('Modération du réseau social', action: _moderationReseau, roles: {'dept', 'admin', 'support', 'finance'}, perms: {'security.moderation', 'security.reports'}),
+    _Entry('Contrôle des diplômes', action: _controleDiplomes, roles: {'admin'}),
     _Entry('Registre des certificats', screen: '283', roles: {'dept', 'admin'}),
     _Entry('Catalogue du département', screen: '288', roles: {'dept', 'admin'}),
     _Entry('Espace jury', screen: '178', roles: {'dept', 'admin'}),
@@ -285,27 +289,35 @@ final _groups = <_Group>[
     _Entry('Promotions de la plateforme', action: _promotions, roles: {'admin'}),
     _Entry('Tarifs de livraison de la plateforme', action: _livraisonPlateforme, roles: {'admin'}),
     _Entry('Supervision des bornes', screen: '277', roles: {'support', 'finance', 'admin'}, perms: {'support.orders', 'tech.maintenance'}),
+    _Entry('Comptes de test (administrateur)', action: _comptesTest, roles: {'admin'}),
   ]),
-  const _Group('Mon compte', [
-    _Entry('Paramètres', screen: '148_1'),
-    _Entry('Centre de confiance', screen: '174'),
-    _Entry('Aide et support', screen: '49'),
-    _Entry('Guide d’utilisation', screen: '179'),
+  const _Group('Mon parcours', [
+    _Entry('Mon espace', screen: '261'),
     _Entry('Premiers pas', screen: '176', roles: {'client'}),
+    _Entry('Mon passeport Talent 360°', action: _passeportTalent, roles: {'student'}, connected: true),
+    _Entry('Mes diplômes', action: _diplomes, roles: {'client', 'student'}, connected: true),
+    _Entry('Mes certificats', action: _certificats),
+    _Entry('Mon QR personnel', action: myQrDialog, connected: true),
+    _Entry('Mes besoins publiés', action: myNeedsDialog, connected: true),
+    _Entry('Dossiers de mission', action: missionDossierDialog, connected: true),
+  ]),
+  // Rubrique commune à tous les acteurs : même contenu, même ordre ; seuls les droits du compte changent le reste du menu.
+  const _Group('Mon compte', [
+    _Entry('Informations personnelles', action: _mesInformations, connected: true),
+    _Entry('Paramètres', screen: '148_1'),
+    _Entry('Langue et affichage', screen: '149'),
+    _Entry('Mes données et confidentialité', screen: '273'),
+    _Entry('Centre de sécurité', screen: '148_2'),
+    _Entry('Vérification en 2 étapes', screen: '272'),
     _Entry('Canaux et notifications', screen: '236'),
     _Entry('Préférences d’alertes', screen: '156'),
-    _Entry('Mes besoins publiés', action: myNeedsDialog),
-    _Entry('Dossiers de mission', action: missionDossierDialog),
-    _Entry('Mes certificats', action: _certificats),
-    _Entry('Mon QR personnel', action: myQrDialog),
-    _Entry('Personnes bloquées', action: blockedPeopleDialog),
-    _Entry('Mon espace', screen: '261'),
-    _Entry('Informations personnelles', action: _mesInformations, connected: true),
-    _Entry('Mes données et confidentialité', screen: '273'),
-    _Entry('Vérification en 2 étapes', screen: '272'),
-    _Entry('Centre de sécurité', screen: '148_2'),
     _Entry('Économie de données', screen: '184'),
+    _Entry('Personnes bloquées', action: blockedPeopleDialog, connected: true),
+    _Entry('Aide et support', screen: '49'),
+    _Entry('Guide d’utilisation', screen: '179'),
+    _Entry('Centre de confiance', screen: '174'),
     _Entry('Conditions générales', screen: '274'),
+    _Entry('Se déconnecter', action: _seDeconnecter, connected: true),
   ]),
 ];
 
@@ -322,7 +334,7 @@ List<_Group> _visibleGroups(String role, SellerCapability? cap, {AdminAccess? ac
   final notCapable = cap != null && !cap.canSell;
   return [
     if (signedOut)
-      const _Group('Mon compte', [
+      const _Group('Connexion', [
         _Entry('Se connecter', action: _seConnecter),
         _Entry('Créer un compte', action: _creerCompte),
       ]),

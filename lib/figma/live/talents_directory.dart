@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../i18n.dart' show Text;
+import '../nav.dart' show gOpen;
+import 'desktop_pages.dart' show WidePage, wideButton, wideCard, wideSearch, wideStyle;
 import 'auth.dart';
 import 'backend.dart';
 import 'home_live.dart' show LiveTalent, TalentAvatar;
@@ -136,4 +138,88 @@ class TalentsCount extends ConsumerWidget {
     final more = list.length >= ref.watch(talentLimitProvider) && list.length < 50;
     return Text(list.isEmpty ? '' : '${plural(list.length)}${more ? ' ou plus' : ''}', style: l8St(15, w: FontWeight.w700));
   }
+}
+
+/// « Talents étudiants » à partir de la tablette : toute la largeur, cartes en grille, actions à taille normale.
+class WideTalents extends ConsumerWidget {
+  const WideTalents({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tab = ref.watch(talentTabProvider);
+    final visiteur = Backend.ready && ref.watch(authProvider.select((a) => a.current == null));
+    Widget message(IconData icone, String texte, {List<Widget> actions = const []}) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: wideCard(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 36),
+              child: Column(children: [
+                CircleAvatar(radius: 34, backgroundColor: const Color(0xFFEDE9F6), child: Icon(icone, size: 32, color: l8Violet)),
+                const SizedBox(height: 16),
+                Text(texte, textAlign: TextAlign.center, style: wideStyle(context, 15, color: l8Grey)),
+                if (actions.isNotEmpty) ...[const SizedBox(height: 18), Wrap(spacing: 12, runSpacing: 10, alignment: WrapAlignment.center, children: actions)],
+              ]),
+            ),
+          ),
+        );
+    return WidePage(
+      title: 'Talents étudiants',
+      subtitle: 'Les compétences des étudiants, pour une mission ou un projet',
+      retourToujours: true,
+      children: [
+        if (visiteur)
+          message(Icons.groups_rounded, 'Connectez-vous pour découvrir les talents : leurs compétences, leur filière et leurs réalisations.', actions: [
+            wideButton(context, 'Se connecter', () => requireLogin(context, ref, 'découvrir les talents'), icon: Icons.login_rounded),
+            wideButton(context, 'Créer un compte', () => gOpen(context, '02'), icon: Icons.person_add_alt_1_rounded, dark: false),
+          ])
+        else ...[
+          wideSearch(context, 'Rechercher un talent…', onChanged: (v) { ref.read(talentQueryProvider.notifier).set(v); ref.read(talentLimitProvider.notifier).reset(); }),
+          const SizedBox(height: 14),
+          Wrap(spacing: 10, runSpacing: 8, children: [
+            for (final (i, label) in talentCats.indexed)
+              ChoiceChip(label: Text(label, style: wideStyle(context, 13, w: FontWeight.w600)), selected: tab == i, onSelected: (_) { ref.read(talentTabProvider.notifier).set(i); ref.read(talentLimitProvider.notifier).reset(); }),
+          ]),
+          const SizedBox(height: 16),
+          const TalentsCount(),
+          const SizedBox(height: 10),
+          if (!Backend.ready)
+            _grille([for (final d in ref.watch(visibleTalentsProvider)) _carte(_TalentTile(name: d.name, sub: d.sub, avatar: const CircleAvatar(child: Icon(Icons.person_rounded)), onTap: () => talentDialog(context, ref, d), onPropose: () => talentDialog(context, ref, d)))])
+          else
+            ref.watch(talentSearchProvider).when(
+                  loading: () => message(Icons.hourglass_empty_rounded, 'Recherche des talents…'),
+                  error: (_, _) => message(Icons.cloud_off_rounded, 'Les talents ne peuvent pas être chargés pour le moment.', actions: [wideButton(context, 'Réessayer', () => ref.invalidate(talentSearchProvider), icon: Icons.refresh_rounded)]),
+                  data: (list) {
+                    final limit = ref.watch(talentLimitProvider);
+                    if (list.isEmpty) {
+                      final filtre = ref.read(talentQueryProvider).trim().isNotEmpty || tab != 0;
+                      return message(Icons.person_search_rounded, filtre ? 'Aucun talent ne correspond à votre recherche.' : 'Aucun talent à présenter pour le moment.\nLes étudiants qui complètent leur profil apparaissent ici.');
+                    }
+                    return Column(children: [
+                      _grille([
+                        for (final x in list)
+                          _carte(_TalentTile(
+                            name: x.name,
+                            sub: [if (x.department.isNotEmpty) x.department, x.skills].where((e) => e.isNotEmpty).join(' · '),
+                            avatar: TalentAvatar(talent: x),
+                            certified: x.certified,
+                            onTap: () => GoRouter.of(context).push('/etudiant/${x.id}'),
+                            onPropose: () => talentDialog(context, ref, Talent(x.name, x.department, x.skills, '', showStatus: false, avatarUrl: x.avatarUrl, userId: x.id, certified: x.certified)),
+                          )),
+                      ]),
+                      if (list.length >= limit && limit < 50) Padding(padding: const EdgeInsets.only(top: 16), child: wideButton(context, 'Voir plus de talents', () => ref.read(talentLimitProvider.notifier).more(), icon: Icons.expand_more_rounded, dark: false)),
+                    ]);
+                  },
+                ),
+        ],
+      ],
+    );
+  }
+
+  Widget _carte(Widget enfant) => wideCard(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: enfant);
+
+  Widget _grille(List<Widget> cartes) => LayoutBuilder(builder: (context, c) {
+        final n = (c.maxWidth / 340).floor().clamp(1, 4);
+        final w = (c.maxWidth - 14 * (n - 1)) / n;
+        return Wrap(spacing: 14, runSpacing: 14, children: [for (final x in cartes) SizedBox(width: w, child: x)]);
+      });
 }

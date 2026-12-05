@@ -859,8 +859,9 @@ const _moreEntries = <(IconData, String, String)>[
   (Icons.how_to_reg_outlined, 'Recrutement', '97'),
   (Icons.business_rounded, 'Fiche de l’organisation', '/entreprise/profil'),
   (Icons.groups_outlined, 'Équipe de l’organisation', '/entreprise/equipe'),
-  (Icons.settings_outlined, 'Paramètres', '/parametres/informations'),
-  (Icons.help_outline_rounded, 'Aide et retours', '/aide/contact'),
+  (Icons.person_outline_rounded, 'Informations personnelles', '/parametres/informations'),
+  (Icons.settings_outlined, 'Paramètres', '148_1'),
+  (Icons.help_outline_rounded, 'Aide et support', '49'),
   (Icons.apps_rounded, 'Toutes mes rubriques', '/espace'),
 ];
 

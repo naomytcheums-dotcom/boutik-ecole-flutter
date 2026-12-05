@@ -213,7 +213,8 @@ void main() {
       final first = remindIncompleteProfile(ctx, captured);
       await settleReal(t);
       expect(find.text('Complétez votre profil'), findsOneWidget);
-      expect(find.text('• ville'), findsOneWidget);
+      expect(find.text('ville'), findsOneWidget);
+      expect(find.text('📍'), findsOneWidget, reason: 'un repère visuel devant l’élément manquant');
       await t.tap(find.text('Plus tard'));
       await settleReal(t);
       expect(await first, isTrue);

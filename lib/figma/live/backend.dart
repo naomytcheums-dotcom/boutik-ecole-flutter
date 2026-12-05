@@ -1163,6 +1163,32 @@ class Backend {
     }
   }
 
+  /// Contenu d'un fichier privé (le serveur ne le sert qu'aux comptes autorisés) ; null si la lecture est refusée ou impossible.
+  static Future<Uint8List?> downloadFile(String bucket, String path) async {
+    try {
+      return await _c?.storage.from(bucket).download(path);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Edge Function appelée avec la session courante : (data, error) ; le message d'erreur du serveur est repris quand il existe.
+  static Future<({Map<String, dynamic>? data, String? error})> invokeFunction(String name, Map<String, dynamic> body) async {
+    final c = _c;
+    if (c == null) return (data: null, error: 'Connexion requise.');
+    try {
+      final r = await c.functions.invoke(name, body: body);
+      final d = r.data;
+      return (data: d is Map ? Map<String, dynamic>.from(d) : <String, dynamic>{}, error: null);
+    } on FunctionException catch (e) {
+      final d = e.details;
+      if (d is Map && d['message'] is String) return (data: null, error: d['message'] as String);
+      return (data: null, error: e.status == 404 ? 'Ce service n’est pas encore installé sur le serveur.' : 'Le service n’a pas répondu (${e.status}).');
+    } catch (_) {
+      return (data: null, error: 'Connexion impossible. Réessayez.');
+    }
+  }
+
   /// Identifiant de la personne connectée (dossier de ses fichiers), ou null.
   static String? get userId => _c?.auth.currentUser?.id;
 

@@ -60,9 +60,11 @@ TextStyle _st(BuildContext c, double size, {FontWeight w = FontWeight.w500, Colo
 
 /// Fond, titre, actions puis contenu défilant, limité à 1500 px.
 class WidePage extends ConsumerWidget {
-  const WidePage({super.key, required this.title, this.subtitle = '', this.actions = const [], required this.children});
+  const WidePage({super.key, required this.title, this.subtitle = '', this.actions = const [], required this.children, this.retourToujours = false});
   final String title, subtitle;
   final List<Widget> actions, children;
+  /// Flèche retour même quand la page figure dans la barre latérale.
+  final bool retourToujours;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,9 +72,9 @@ class WidePage extends ConsumerWidget {
     var back = true;
     try {
       final path = GoRouterState.of(context).uri.path;
-      back = !sidebarEntries.any((e) => path == '/s/${e.$1}');
+      back = retourToujours || !sidebarEntries.any((e) => path == '/s/${e.$1}');
     } catch (_) {
-      back = false;
+      back = retourToujours;
     }
     return Material(
       color: const Color(0xFFF6F3F6),
@@ -176,25 +178,6 @@ class TileGrid extends StatelessWidget {
         return Wrap(spacing: 14, runSpacing: 14, children: [for (final child in children) SizedBox(width: w, child: child)]);
       });
 }
-
-Widget _tile(BuildContext c, IconData icon, String title, String text, VoidCallback onTap) => Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(width: 46, height: 46, decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(16)), child: Icon(icon, color: const Color(0xFF5A3FE0))),
-            const SizedBox(height: 14),
-            Text(title, style: _st(c, 15.5, w: FontWeight.w800)),
-            const SizedBox(height: 4),
-            Text(text, style: _st(c, 12.5, color: _grey)),
-          ]),
-        ),
-      ),
-    );
 
 /// Annonces d'autres vendeurs, en grille.
 Widget _offers(BuildContext context, WidgetRef ref, {required bool services}) {
@@ -378,6 +361,7 @@ class WideProjects extends ConsumerWidget {
     final tab = ref.watch(projectTabProvider);
     return WidePage(
       title: 'Projets innovants',
+      retourToujours: true,
       subtitle: 'Les projets validés des étudiants',
       actions: [
         _button(context, 'Soumettre un projet ou une innovation', () async {
@@ -633,24 +617,3 @@ class WideSocial extends ConsumerWidget {
   }
 }
 
-class WideKela extends ConsumerWidget {
-  const WideKela({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(authProvider.select((a) => a.current?.name ?? '')).trim().split(' ').first;
-    return WidePage(
-      title: name.isEmpty ? 'Bonjour' : 'Bonjour $name',
-      subtitle: 'Que fait-on aujourd’hui ?',
-      children: [
-        TileGrid(minTile: 260, children: [
-          _tile(context, Icons.mic_none_rounded, 'Brief express', 'Décris ton besoin à voix haute', () => gOpen(context, '230')),
-          _tile(context, Icons.chat_bubble_outline, 'Parle à Kéla', 'Écrire ou dicter à Kéla', () => gOpen(context, '232')),
-          _tile(context, Icons.add_task_rounded, 'Déposer un besoin', 'Logo, affiche, vidéo : Kéla t’oriente vers les bons talents.', () => gOpen(context, '191')),
-          _tile(context, Icons.timeline_rounded, 'Suivre ma mission', 'Étapes, preuves et paiement par jalons.', () => gOpen(context, '201')),
-          _tile(context, Icons.person_search_outlined, 'Voir les profils', 'Les talents étudiants qui peuvent réaliser ton besoin.', () => gOpen(context, '70')),
-        ]),
-      ],
-    );
-  }
-}

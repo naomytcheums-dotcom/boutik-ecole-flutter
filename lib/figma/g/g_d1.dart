@@ -337,6 +337,8 @@ gP(-13, 165.451, 296, 34.583, gImg('assets/figma/v/5ffec176ca9577.svg'))
       gP(1022, 1020, 313, 45, gText(gm('Tes revenus ont progressé de 6 % ce mois-ci, portés par tes meilleurs produits. Veux-tu un plan pour doubler les commandes de la lampe ?', ''), 10.5, Color(0xFF4A4944), inter: true, lh: 15, wrap: true)),
       ],
       if (!demoContent) gP(334, 482, 1032, 610, const StudioOverview()),
+      gTap(154, 866, 232, 34, () { gOpen(context, '148_1'); }), // paramètres du compte
+      gTap(154, 906, 232, 34, () { gOpen(context, '49'); }), // aide commune à tous les acteurs
       gTap(974, 426, 110, 34, () { ref.invalidate(sellerOverviewProvider); uiRefresh(context, ref); }), // « Actualiser » relit aussi les statistiques du vendeur
       if (demoContent) gTap(1094, 426, 142, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
       if (demoContent) gTap(1264, 496, 80, 26, () { uiFilters(context); }), // audit 01/11 : « Filtrer » n'avait aucun effet

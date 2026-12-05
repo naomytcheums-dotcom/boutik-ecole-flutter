@@ -3,6 +3,7 @@ import 'package:boutik_ecole/figma/live/auth.dart';
 import 'package:boutik_ecole/figma/live/backend.dart';
 import 'package:boutik_ecole/figma/live/reels.dart';
 import 'package:boutik_ecole/figma/live/social_h13.dart';
+import 'package:boutik_ecole/figma/live/social_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,33 @@ void main() {
     await t.pump(const Duration(seconds: 60));
   }
 
+  Future<void> monProfil(WidgetTester t) async {
+    t.view.physicalSize = const Size(420, 1600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(const ProviderScope(child: MaterialApp(home: Scaffold(body: SocialProfilePanel(userId: '')))));
+    ProviderScope.containerOf(t.element(find.byType(MaterialApp))).read(authProvider.notifier).login(demoAccount.copyWith(role: 1, serverId: 'u2'));
+    await t.pump(const Duration(milliseconds: 200));
+  }
+
+  testWidgets('mon profil du réseau social : publier et modifier à portée de main', (t) async {
+    srv.rpc['author_posts'] = (_) => <Object>[];
+    await monProfil(t);
+    await attendre(t, find.byKey(const Key('social-publier')));
+    expect(find.byKey(const Key('social-publier')), findsOneWidget);
+    expect(find.byKey(const Key('social-modifier')), findsOneWidget);
+    expect(find.byKey(const Key('social-follow')), findsNothing, reason: 'on ne s’abonne pas à soi-même');
+    await fin(t);
+  });
+
+  testWidgets('mon profil du réseau social en panne : message avec Réessayer, pas de chargement sans fin', (t) async {
+    srv.failRpc.add('public_profile');
+    await monProfil(t);
+    await attendre(t, find.text('Réessayer'));
+    expect(find.text('Profil indisponible'), findsOneWidget);
+    await fin(t);
+  });
+
   testWidgets('serveur muet : message honnête, aucun compteur', (t) async {
     srv.unknownIsError = true;
     await host(t, user: 'u3');
@@ -168,6 +196,8 @@ void main() {
     };
     await host(t, user: 'moi', signedIn: true);
     await attendre(t, find.text('Première'));
+    // Les visites arrivent par un appel distinct de la liste : on attend leur réponse avant de juger.
+    await attendre(t, find.textContaining('Visites du profil · 30 jours : 7'));
     expect(find.textContaining('Visites du profil · 30 jours : 7'), findsOneWidget);
     expect(find.textContaining('jamais son identité'), findsOneWidget);
     await t.tap(find.byKey(const Key('creator-pin-p1')));
@@ -187,6 +217,7 @@ void main() {
     srv.failRpc.add('creator_visit_stats');
     await host(t, user: 'moi', signedIn: true);
     await attendre(t, find.textContaining('visites du profil ne peuvent pas'));
+    await attendre(t, find.textContaining('visites du profil ne peuvent pas'));
     expect(find.textContaining('visites du profil ne peuvent pas être chargées'), findsOneWidget);
     expect(find.textContaining('jours : 0'), findsNothing);
     expect(srv.callsOf('profile_visit_record'), isEmpty);
@@ -199,6 +230,9 @@ void main() {
     final c = await host(t, user: 'u3');
     c.read(authProvider.notifier).login(demoAccount.copyWith(role: 1, serverId: 'u2'));
     await attendre(t, find.text('Première'));
+    for (var i = 0; i < 60 && srv.callsOf('profile_visit_record').isEmpty; i++) {
+      await settleReal(t, rounds: 2, ms: 100);
+    }
     await settleReal(t, rounds: 4, ms: 60);
     expect(srv.callsOf('profile_visit_record').single.args, {'p_user': 'u3'});
     await fin(t);
@@ -233,6 +267,9 @@ void main() {
       await t.enterText(find.byKey(const Key('edit-link')), '');
       await t.enterText(find.byKey(const Key('edit-text')), 'Texte corrigé');
       await t.tap(find.byKey(const Key('edit-save')));
+      for (var i = 0; i < 60 && srv.callsOf('edit_my_post').isEmpty; i++) {
+        await settleReal(t, rounds: 2, ms: 100);
+      }
       await settleReal(t, rounds: 8, ms: 60);
       final a = srv.callsOf('edit_my_post').single.args;
       expect(a['p_post'], 'p1');

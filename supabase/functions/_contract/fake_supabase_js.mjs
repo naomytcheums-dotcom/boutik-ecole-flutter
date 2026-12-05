@@ -30,7 +30,7 @@ export function createClient(url, key, opts = {}) {
       W().rpcCalls.push({ fn, args });
       return W().rpcResult(fn, args);
     },
-    storage: { from: () => { throw new Error('storage non simulé'); } },
+    storage: { from: (bucket) => { if (!W().storageRemove) throw new Error('storage non simulé'); return { remove: async (paths) => { W().storageCalls.push({ bucket, paths }); return W().storageRemove(bucket, paths); } }; } },
   };
 }
 export const SupabaseClient = class {};

@@ -10,7 +10,7 @@ import 'test_accounts.dart' show clearAdminReturnToken;
 /// Remet à zéro les états qui vivent HORS de l'arbre de providers (statiques et globaux) et qui, sans cela, survivraient à la déconnexion :
 /// code promo et packs du panier du compte précédent, annonces vendeur en mémoire, seuil de stock du vendeur précédent, état du profil.
 /// Les providers eux-mêmes sont jetés avec le `ProviderScope` (AppRoot.appReset) ; les brouillons et la session sont effacés par `AuthNotifier.logout`.
-void resetAccountScopedState() {
+void resetAccountScopedState({bool keepAdminReturn = false}) {
   Backend.promoCode = '';
   Backend.packLines.clear();
   Backend.profileMissing = false;
@@ -21,5 +21,5 @@ void resetAccountScopedState() {
   contestTeamsReadable = true;
   gSelfAvatarUrl = '';
   gSelfInstitution = '';
-  clearAdminReturnToken();
+  if (!keepAdminReturn) clearAdminReturnToken();
 }

@@ -523,7 +523,7 @@ class _AdvancedSearchState extends ConsumerState<AdvancedSearchScreen> {
         const SizedBox(height: 12),
         MDropdown(label: 'Type d’offre', value: f.offerType, items: {'': 'Tous les types d’offres', ...offerTypeLabels}, onChanged: (v) => _set(f.copy(offerType: v, category: ''))),
         const SizedBox(height: 12),
-        MDropdown(label: 'Filière', value: f.department, items: marcheFilieres, onChanged: (v) => _set(f.copy(department: v))),
+        MChoix(label: 'Filière', value: f.department, items: marcheFilieres, onChanged: (v) => _set(f.copy(department: v)), onLibre: (v) => _set(f.copy(department: v))),
         const SizedBox(height: 12),
         MDropdown(label: 'Catégorie', value: f.category, items: {'': 'Toutes catégories', for (final c in cats) c: c}, onChanged: (v) => _set(f.copy(category: v))),
         const SizedBox(height: 12),
@@ -604,7 +604,7 @@ class _FiltersState extends ConsumerState<FiltersScreen> {
             ]),
             Padding(padding: const EdgeInsets.only(top: 4), child: Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => context.push('/s/87'), child: Text('Voir les innovations', style: mst(13, w: FontWeight.w600, c: kViolet))))),
             title('Filière'),
-            MDropdown(label: 'Filière', value: _d.department, items: marcheFilieres, onChanged: (v) => setState(() => _d = _d.copy(department: v))),
+            MChoix(label: 'Filière', value: _d.department, items: marcheFilieres, onChanged: (v) => setState(() => _d = _d.copy(department: v)), onLibre: (v) => setState(() => _d = _d.copy(department: v))),
             title('Prix'),
             Text('${price(lo)} – ${price(hi)}', style: mst(13, c: kGrey)),
             RangeSlider(

@@ -562,8 +562,9 @@ class _LanguagePanelState extends State<LanguagePanel> {
           },
           child: Container(
             width: width,
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.only(bottom: 8),
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: on ? _ink : const Color(0xFFECE8F2), width: on ? 2 : 1)),
             child: Row(children: [
               Expanded(child: Text(name, style: _st(15, w: FontWeight.w700))),
@@ -579,8 +580,8 @@ class _LanguagePanelState extends State<LanguagePanel> {
       child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         row('fr', 'Français', 'Actif'),
         row('en', 'English', _enReady ? 'Active' : 'Bientôt disponible'),
-        const SizedBox(height: 4),
-        Text('Le changement s’applique tout de suite à toute l’application. Les textes traduits sont enregistrés dans l’application : aucune connexion n’est nécessaire.', style: _st(12, c: _grey).copyWith(height: 1.5)),
+        const SizedBox(height: 2),
+        Text('Le changement s’applique tout de suite à toute l’application. Les textes traduits sont enregistrés dans l’application : aucune connexion n’est nécessaire.', style: _st(11.5, c: _grey).copyWith(height: 1.35)),
       ])),
     );
   }
@@ -678,11 +679,17 @@ class CmsPageOverlay extends ConsumerWidget {
   final String? legacyTitle;
   final double width, height;
 
+  List<dynamic> _trouvees(Iterable<dynamic>? all) {
+    final titles = {title.toLowerCase(), if (legacyTitle != null) legacyTitle!.toLowerCase()};
+    return all?.where((r) => '${r['kind']}' == 'page' && r['active'] == true && titles.contains('${r['title']}'.trim().toLowerCase())).toList() ?? const [];
+  }
+
+  /// L'administrateur a-t-il publié cette page ?
+  bool publiee(Iterable<dynamic>? all) => _trouvees(all).isNotEmpty;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final all = ref.watch(cmsPagesProvider);
-    final titles = {title.toLowerCase(), if (legacyTitle != null) legacyTitle!.toLowerCase()};
-    final hit = all?.where((r) => '${r['kind']}' == 'page' && r['active'] == true && titles.contains('${r['title']}'.trim().toLowerCase())).toList() ?? const [];
+    final hit = _trouvees(ref.watch(cmsPagesProvider));
     if (hit.isEmpty) return const SizedBox.shrink();
     final r = hit.first;
     return Container(

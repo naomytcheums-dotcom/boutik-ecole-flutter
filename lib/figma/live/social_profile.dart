@@ -31,7 +31,7 @@ final publicProfileProvider = FutureProvider.autoDispose
       if (r.error != null) throw Exception(Backend.userMessage(r.error!));
       if (r.data is! Map) throw Exception('Ce profil est introuvable.');
       return _profile(Map<String, dynamic>.from(r.data as Map));
-    });
+    }, retry: (_, _) => null); // un échec s'affiche tout de suite avec « Réessayer », au lieu d'un chargement sans fin
 
 /// Publications média publiées d'une personne, dans la même forme que le fil.
 final authorPostsProvider = FutureProvider.autoDispose
@@ -46,7 +46,7 @@ final authorPostsProvider = FutureProvider.autoDispose
         for (final x in r.data as List)
           Reel.fromRow(x as Map, Backend.postMediaUrl),
       ];
-    });
+    }, retry: (_, _) => null);
 
 class SocialProfile {
   const SocialProfile({
@@ -258,14 +258,22 @@ class SocialProfilePanel extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (own)
+                if (own) ...[
                   _pill(
                     const Key('social-own-badge'),
                     'Votre profil',
                     const Color(0xFFEEE9FF),
                     const Color(0xFF5A3FE0),
-                  )
-                else
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: _action(key: const Key('social-publier'), label: 'Publier', filled: true, onTap: () => gOpen(context, '250'))),
+                      const SizedBox(width: 10),
+                      Expanded(child: _action(key: const Key('social-modifier'), label: 'Modifier mon profil', filled: false, onTap: () => editProfileDialog(context, ref))),
+                    ],
+                  ),
+                ] else
                   Row(
                     children: [
                       Expanded(

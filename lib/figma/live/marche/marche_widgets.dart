@@ -467,6 +467,137 @@ class MDropdown extends StatelessWidget {
       );
 }
 
+/// Filtre à liste lisible : une fenêtre avec recherche, un ou plusieurs choix, et la saisie libre d'un critère absent de la liste.
+/// [value] est la clé choisie ; en choix multiple, les clés sont séparées par des virgules. La clé vide désigne « tous ».
+class MChoix extends StatelessWidget {
+  const MChoix({super.key, required this.label, required this.value, required this.items, required this.onChanged, this.onLibre, this.multiple = false});
+  final String label, value;
+  final Map<String, String> items;
+  final ValueChanged<String> onChanged;
+
+  /// Critère saisi à la main ; nul : la saisie ne sert qu'à filtrer la liste.
+  final ValueChanged<String>? onLibre;
+  final bool multiple;
+
+  String get affiche {
+    final cles = value.split(',').where((k) => k.isNotEmpty).toList();
+    if (cles.isEmpty) return items[''] ?? label;
+    return [for (final k in cles) items[k] ?? k].join(', ');
+  }
+
+  Future<void> _ouvrir(BuildContext context) async {
+    GSound.play('click');
+    final r = await showDialog<({String valeur, bool libre})>(context: context, builder: (_) => _ChoixDialog(choix: this));
+    if (r == null) return;
+    r.libre ? onLibre?.call(r.valeur) : onChanged(r.valeur);
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: '$label : $affiche',
+        excludeSemantics: true,
+        onTap: () => _ouvrir(context),
+        child: Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4), side: const BorderSide(color: kLine)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(4),
+            onTap: () => _ouvrir(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: Row(children: [
+                  Expanded(child: Text(affiche, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(13, w: FontWeight.w600))),
+                  const Icon(Icons.keyboard_arrow_down_rounded, color: kInk),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class _ChoixDialog extends StatefulWidget {
+  const _ChoixDialog({required this.choix});
+  final MChoix choix;
+  @override
+  State<_ChoixDialog> createState() => _ChoixDialogState();
+}
+
+class _ChoixDialogState extends State<_ChoixDialog> {
+  final _saisie = TextEditingController();
+  late final Set<String> _coches = widget.choix.value.split(',').where((k) => k.isNotEmpty).toSet();
+
+  @override
+  void dispose() {
+    _saisie.dispose();
+    super.dispose();
+  }
+
+  void _fermer(String valeur, {bool libre = false}) => Navigator.of(context).pop((valeur: valeur, libre: libre));
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.choix;
+    final t = _saisie.text.trim();
+    final bas = t.toLowerCase();
+    final visibles = [for (final e in c.items.entries) if (t.isEmpty || e.value.toLowerCase().contains(bas)) e];
+    return Dialog(
+      backgroundColor: Colors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 560, maxHeight: MediaQuery.sizeOf(context).height * .82),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 6, 4),
+            child: Row(children: [
+              Expanded(child: Text(c.label, style: mst(17, w: FontWeight.w800))),
+              IconButton(tooltip: 'Fermer', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop()),
+            ]),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+            child: TextField(
+              controller: _saisie,
+              onChanged: (_) => setState(() {}),
+              textInputAction: TextInputAction.search,
+              onSubmitted: (v) {
+                if (v.trim().isNotEmpty && c.onLibre != null) _fermer(v.trim(), libre: true);
+              },
+              decoration: InputDecoration(hintText: c.onLibre == null ? 'Filtrer la liste' : 'Filtrer la liste ou écrire votre critère', prefixIcon: const Icon(Icons.search), border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), contentPadding: const EdgeInsets.symmetric(vertical: 12)),
+            ),
+          ),
+          Flexible(
+            child: ListView(shrinkWrap: true, children: [
+              if (t.isNotEmpty && c.onLibre != null) ListTile(leading: const Icon(Icons.edit_outlined, color: kInk), title: Text('Rechercher « $t »', style: mst(14, w: FontWeight.w700)), onTap: () => _fermer(t, libre: true)),
+              for (final e in visibles)
+                if (c.multiple && e.key.isNotEmpty)
+                  CheckboxListTile(value: _coches.contains(e.key), activeColor: kInk, controlAffinity: ListTileControlAffinity.leading, title: Text(e.value, style: mst(14)), onChanged: (v) => setState(() => v == true ? _coches.add(e.key) : _coches.remove(e.key)))
+                else
+                  ListTile(title: Text(e.value, style: mst(14, w: e.key == c.value ? FontWeight.w800 : FontWeight.w500)), trailing: e.key == c.value ? const Icon(Icons.check_rounded, color: kInk) : null, onTap: () => _fermer(e.key)),
+              if (visibles.isEmpty) Padding(padding: const EdgeInsets.all(18), child: Text(c.onLibre == null ? 'Aucun choix ne correspond.' : 'Aucun choix de la liste ne correspond : lancez la recherche avec votre texte.', style: mst(13, c: kGrey))),
+            ]),
+          ),
+          if (c.multiple)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+              child: Row(children: [
+                Expanded(child: mButton('Tout effacer', () => _fermer(''), dark: false)),
+                const SizedBox(width: 10),
+                Expanded(child: mButton(_coches.isEmpty ? 'Appliquer' : 'Appliquer (${_coches.length})', () => _fermer(_coches.join(',')))),
+              ]),
+            )
+          else
+            const SizedBox(height: 10),
+        ]),
+      ),
+    );
+  }
+}
+
 /// Vendeur vérifié d'une offre : photo, nom, filière et année à l'IUT, enseignant encadrant et badge « Projet validé par l'IUT ».
 /// Rien n'est inventé : une information absente n'est pas affichée.
 class SellerCard extends StatelessWidget {

@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException, Supabase;
 
-import '../../gen.dart' show gAlert, gToast;
+import '../../gen.dart' show gAlert, gSaved, gToast;
 import '../auth.dart';
 import '../backend.dart';
 import '../digital_seller.dart' show DigitalResourceScreen;
@@ -109,7 +109,7 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
   late final delivery = TextEditingController(text: '${widget.shop['delivery_info'] ?? ''}');
   late final terms = TextEditingController(text: '${widget.shop['terms'] ?? ''}');
   late final Map<String, TextEditingController> socials = {
-    for (final k in const ['instagram', 'facebook', 'whatsapp', 'tiktok', 'website']) k: TextEditingController(text: '${(widget.shop['socials'] as Map?)?[k] ?? ''}')
+    for (final k in const ['instagram', 'facebook', 'whatsapp', 'tiktok', 'linkedin', 'youtube']) k: TextEditingController(text: '${(widget.shop['socials'] as Map?)?[k] ?? ''}')
   };
   late String logo = '${widget.shop['logo_url'] ?? ''}';
   late String banner = '${widget.shop['banner_url'] ?? ''}';
@@ -158,7 +158,11 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
         'logo_url': logo,
         'banner_url': banner,
         'categories': cats.toList(),
-        'socials': {for (final e in socials.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()},
+        'socials': {
+          // un ancien « site web » déjà enregistré est conservé tel quel (non affiché), jamais effacé en silence
+          if ('${(widget.shop['socials'] as Map?)?['website'] ?? ''}'.isNotEmpty) 'website': '${(widget.shop['socials'] as Map)['website']}',
+          for (final e in socials.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim(),
+        },
         'color_primary': c1,
         'color_secondary': c2,
       };
@@ -176,10 +180,11 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
       gToast(context, Backend.userMessage('${r.error}'));
       return false;
     }
-    if (!quiet) gToast(context, 'Boutique enregistrée.');
     final saved = r.data;
     if (saved is Map && saved['slug'] is String && slug.text != saved['slug']) slug.text = saved['slug'] as String;
     refreshAfterShopChange(ref);
+    if (!quiet) await gSaved(context, 'Boutique enregistrée.');
+    if (!mounted) return true;
     if (widget.create && saved is Map && saved['id'] != null && mounted) context.pushReplacement('/marche/ma-boutique?id=${saved['id']}');
     return true;
   }
@@ -189,8 +194,9 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
     if (!closed && !await _save(quiet: true)) return;
     final r = await marcheCall('shop_submit', _target);
     if (!mounted) return;
-    gToast(context, r.error != null ? Backend.userMessage('${r.error}') : (closed ? 'Boutique rouverte : elle est envoyée à la modération pour validation.' : 'Boutique envoyée à la modération pour validation.'));
     refreshAfterShopChange(ref);
+    if (r.error != null) return gToast(context, Backend.userMessage('${r.error}'));
+    await gSaved(context, closed ? 'Boutique rouverte : elle est envoyée à la modération pour validation.' : 'Boutique envoyée à la modération pour validation.');
   }
 
   Future<void> _close() async {
@@ -256,7 +262,7 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
       const SizedBox(height: 10),
       _field(delivery, 'Livraison (délais, zones, frais)', lines: 3, max: 500),
       _field(terms, 'Conditions (retours, paiement)', lines: 3, max: 1500),
-      for (final e in socials.entries) _field(e.value, e.key[0].toUpperCase() + e.key.substring(1), hint: e.key == 'whatsapp' ? 'https://wa.me/237… ou numéro' : 'https://…'),
+      for (final e in socials.entries) _field(e.value, const {'tiktok': 'TikTok', 'linkedin': 'LinkedIn', 'youtube': 'YouTube', 'whatsapp': 'WhatsApp'}[e.key] ?? e.key[0].toUpperCase() + e.key.substring(1), hint: e.key == 'whatsapp' ? 'https://wa.me/237… ou numéro' : 'https://…'),
       if (status == 'active') Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('Boutique active : un changement de nom, de description, de logo, de bannière ou de réseaux reste publié et est signalé à la modération, qui peut le vérifier.', style: mst(12, c: kGrey).copyWith(height: 1.4))),
       const SizedBox(height: 8),
       mButton(exists ? 'Enregistrer' : 'Créer ma boutique (brouillon)', locked || closed ? null : _save, busy: _busy),
@@ -287,7 +293,7 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
 
 final marcheCategoriesProviderForForm = FutureProvider.autoDispose<List<String>>((ref) async {
   if (!Backend.ready) return const [];
-  final r = await Backend.rows('marketplace_categories', 'label,position,active', eq: const {'active': true}, order: 'position', ascending: true, limit: 30);
+  final r = await Backend.rows('marketplace_categories', 'label,position,active', eq: const {'active': true}, order: 'position', ascending: true, limit: 500);
   return [for (final x in r.rows) '${x['label']}'];
 });
 

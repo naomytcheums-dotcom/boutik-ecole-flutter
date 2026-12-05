@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
 import '../nav.dart';
+import '../live/tp_ui.dart' show TpRound;
 import '../live/store.dart';
 import '../live/l06.dart';
 import '../live/l09.dart';
@@ -42,7 +43,9 @@ class G_201 extends ConsumerWidget {
       gP(312.4, 27.8, 9.2, 9.2, gImg('assets/figma/v/415c542d2adf04.svg')),
       gP(331.5, 19.5, 28, 17, gImg('assets/figma/v/6a818f3296df50.svg')),
       gP(333.5, 21.5, 22, 13, gImg('assets/figma/v/270d9e714b8cbf.svg')),
-      gP(24, 70, 135, 26, gText('Mes missions', 21, Color(0xFF111015), weight: 700)),
+      gP(24, 70, 135, 26, gText('Mes missions', 21, Color(0xFF111015), weight: 700), show: demoContent),
+      gP(14, 59, 48, 48, TpRound(icon: Icons.arrow_back, label: 'Retour', onTap: () => gBack(context)), show: !demoContent),
+      gP(72, 70, 200, 26, gText('Mes missions', 21, Color(0xFF111015), weight: 700), show: !demoContent),
       if (demoContent) ...[
       gP(74.5, 134, 13, 25, gText(demoContent ? '3' : (ref.watch(missionProvider).real ? '1' : '0'), 20, Color(0xFF111015), weight: 800, align: TextAlign.center)),
       gP(57.5, 164, 47, 14, gText('En cours', 11.5, Color(0xFF57545F), align: TextAlign.center)),

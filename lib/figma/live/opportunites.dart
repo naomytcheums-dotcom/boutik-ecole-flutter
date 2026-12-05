@@ -145,7 +145,8 @@ class StartupSupport extends ConsumerWidget {
     final rows = ref.watch(projectsCatalogProvider);
     final failed = rows != null && ref.read(projectsCatalogProvider.notifier).error;
     final n = rows == null || failed ? null : rows.where((r) => '${r['status']}' == 'approved').length;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    // zone de hauteur fixe : en grand texte, le contenu défile au lieu d’être coupé
+    return SizedBox(height: height, child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(n == null ? (failed ? 'Projets validés : indisponible' : 'Projets validés : …') : 'Projets validés : $n', style: _st(16, w: FontWeight.w700)),
       const SizedBox(height: 6),
       _intro(width, 'Demandez un accompagnement (mentor, financement, matériel, compétences) pour l’un de vos projets : le département répond et vous suivez l’état de chaque demande. Aucun financement n’est promis.'),
@@ -157,6 +158,6 @@ class StartupSupport extends ConsumerWidget {
       )),
       const SizedBox(height: 14),
       MobileList(provider: projectsCatalogProvider, title: (r) => '${r['title']}', subtitle: (r) => [if ('${r['department'] ?? ''}'.isNotEmpty) '${r['department']}', '${r['summary'] ?? ''}'].where((e) => e.isNotEmpty).join(' · '), trailing: (r) => projectStatus(r['status']), emptyText: 'Aucun projet pour le moment.', width: width, height: (height - 180).clamp(120.0, double.infinity)),
-    ]);
+    ])));
   }
 }

@@ -668,8 +668,8 @@ Future<void> saveService(BuildContext context, WidgetRef ref, {required bool sub
   if (!context.mounted) return;
   if (r.error != null) return gAlert(context, submit ? 'Service non soumis' : 'Brouillon non enregistré', r.error!);
   ref.read(formProvider.notifier).clear(const ['s_title', 's_cat', 's_price', 's_delay', 's_mode', 's_desc']);
-  gToast(context, submit ? 'Service soumis : il sera visible après validation du département.' : 'Brouillon enregistré.');
-  if (submit) gBack(context);
+  await gSaved(context, submit ? 'Service soumis : il sera visible après validation du département.' : 'Brouillon enregistré.');
+  if (submit && context.mounted) gBack(context);
 }
 
 /// 224 « Programmer un live » : voir saveLive dans l10_ateliers.dart (create_live avec une vraie date).

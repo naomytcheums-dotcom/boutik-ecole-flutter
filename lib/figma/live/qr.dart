@@ -40,7 +40,7 @@ String? qrProfileIdOf(String raw) {
 }
 
 /// Adresse d'ouverture « …/#/etudiant/<id> » (lien de partage, QR personnel) : renvoie le chemin à ouvrir directement, null pour toute autre adresse.
-String? profileDeepLinkOf(String fragment) => RegExp(r'^/etudiant/[^/?#\s]+$').hasMatch(fragment) ? fragment : null;
+String? profileDeepLinkOf(String fragment) => RegExp(r'^/(etudiant|verifier/diplome)/[^/?#\s]+$').hasMatch(fragment) ? fragment : null;
 
 /// Dessin d'un QR pour [data] : correction d'erreur élevée et, au centre, le logo de Boutik-École (QR personnel, plus reconnaissable).
 class QrView extends StatelessWidget {

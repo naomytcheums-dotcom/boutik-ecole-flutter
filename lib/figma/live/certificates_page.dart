@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../gen.dart' show gAlert, gToast;
 import 'auth.dart' show authProvider;
@@ -58,6 +59,7 @@ class _CertificatesPageState extends ConsumerState<CertificatesPage> {
         ),
         const SizedBox(height: 4),
         TpButton('Vérifier un certificat', () => verifyCertificateDialog(context, ref), dark: false, icon: Icons.verified_outlined),
+        if (signed) ...[const SizedBox(height: 8), TpButton('Mes diplômes (passeport numérique)', () => context.push('/diplomes'), dark: false, icon: Icons.school_outlined)],
         tpSection('Mes certificats', hint: 'Les certificats qui vous ont été délivrés.'),
         if (!signed)
           const TpEmpty(title: 'Connexion requise', text: 'Connectez-vous pour voir vos certificats.', icon: Icons.lock_outline)

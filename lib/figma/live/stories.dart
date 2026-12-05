@@ -209,7 +209,8 @@ class StoriesBar extends ConsumerWidget {
     Widget item(Widget avatar, String label, VoidCallback onTap) => GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: SizedBox(width: 68, child: Column(children: [avatar, const SizedBox(height: 4), Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: sty(10, c: kInk))])),
+          // le nom suit la taille de texte du système jusqu'à ce que la bande de 92 px le permette
+          child: SizedBox(width: 68, child: Column(children: [avatar, const SizedBox(height: 4), MediaQuery.withClampedTextScaling(maxScaleFactor: 1.6, child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: sty(10, c: kInk)))])),
         );
     return SizedBox(
       height: 92,

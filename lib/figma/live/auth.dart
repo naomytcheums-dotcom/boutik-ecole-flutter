@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../gen.dart';
-import 'access.dart' show canOpen;
+import 'access.dart' show canOpen, roleKey;
 import 'package:go_router/go_router.dart' show GoRouter;
 import 'geo_stub.dart' if (dart.library.js_interop) 'geo_web.dart' as geo;
 import 'audit.dart';
@@ -209,6 +209,9 @@ final initialAccountProvider = Provider<Account?>((_) => null);
 /// Réinitialise tout l'état de l'application (branché par main.dart) : appelé à la déconnexion.
 void Function()? appReset;
 
+/// Changement direct de compte (compte de test, retour à l'administrateur) : l'application repart de zéro avec le nouveau compte.
+void Function(Account a)? appSwitch;
+
 /// Session perdue sans déconnexion demandée : l'état est remis à zéro puis l'écran 150-2 « Session expirée » s'affiche.
 void Function()? appSessionExpired;
 
@@ -245,6 +248,14 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   void login(Account a) {
+    final avant = state.current?.serverId ?? '';
+    if (avant.isNotEmpty && a.serverId.isNotEmpty && avant != a.serverId && appSwitch != null) {
+      // Passage direct d'un compte à un autre : aucun état, cache ni écran du compte précédent ne doit survivre.
+      Drafts.clearAll();
+      resetAccountScopedState(keepAdminReturn: true);
+      appSwitch!(a);
+      return;
+    }
     Backend.sessionWasLost = false;
     sessionRevokedByServer = false;
     gSelfAvatarUrl = a.avatarUrl;
@@ -459,8 +470,16 @@ void finishAuthFlow(WidgetRef ref, BuildContext context, {String? fallback}) {
   }
 }
 
-/// Écran d'arrivée : l'accueil pour tous les comptes (le profil reste à un toucher, dans le menu).
-String homeScreenFor(Account? a) => '03';
+/// Écran d'arrivée : chaque acteur arrive dans son propre espace. Étudiant : son profil étudiant ; département : sa console ;
+/// direction : l'administration institutionnelle ; administration, finance et support : le centre d'administration ;
+/// organisation : l'accueil (qui est son tableau de bord) ; client et visiteur : l'accueil.
+String homeScreenFor(Account? a) => switch (roleKey(a)) {
+  'student' => '10',
+  'dept' => '108',
+  'direction' => '117',
+  'admin' || 'finance' || 'support' => '300',
+  _ => '03',
+};
 
 /// Destination « hors visite » d'un écran d'accueil : [preferred] si le rôle connecté peut l'ouvrir, sinon l'accueil de son rôle.
 String gDest(WidgetRef ref, String preferred) {
@@ -1325,7 +1344,8 @@ Future<void> submitProfile(WidgetRef ref, BuildContext context) async {
   }
   ref.read(authProvider.notifier).update(maj);
   if (!context.mounted) return;
-  gToast(context, 'Profil enregistré');
+  await gSaved(context, 'Profil enregistré');
+  if (!context.mounted) return;
   // La vérification étudiant (matricule, pièces) ne concerne que les étudiants-vendeurs ; un client arrive directement sur son accueil.
   if (maj.role == 1 && maj.staff.isEmpty) {
     gOpen(context, '18c');
@@ -1519,8 +1539,9 @@ Future<void> _serverReset(
   gOpen(context, '11');
 }
 
-/// Message d'erreur rouge sous un champ.
-DateTime _lastErrorPopup = DateTime.fromMillisecondsSinceEpoch(0);
+/// Dernier état d'erreurs déjà annoncé : un seul envoi du formulaire ouvre une seule fenêtre.
+/// (Un délai d'horloge à la place avalait la fenêtre d'un second formulaire validé dans la demi-seconde : bouton sans effet.)
+Object? _errorsShown;
 
 /// Erreur d'un champ : affichée dans une fenêtre (pop-up) lisible par tous, jamais en petits caractères rouges sous le champ.
 /// Une seule fenêtre à la fois, même si plusieurs champs sont en erreur ; le message reste disponible pour les lecteurs d'écran.
@@ -1534,9 +1555,8 @@ Widget errorText(String key, double x, double y) => gP(
       ref.listen(errorsProvider, (prev, next) {
         final e = next[key];
         if (e == null || e.isEmpty || !context.mounted) return;
-        final now = DateTime.now();
-        if (now.difference(_lastErrorPopup).inMilliseconds < 500) return;
-        _lastErrorPopup = now;
+        if (identical(next, _errorsShown)) return;
+        _errorsShown = next;
         gAlert(context, 'À corriger', e);
       });
       return const SizedBox.shrink();
@@ -2168,7 +2188,7 @@ Future<void> editProfileDialog(BuildContext context, WidgetRef ref) async {
       return;
     }
   }
-  if (context.mounted) gToast(context, 'Profil enregistré');
+  if (context.mounted) await gSaved(context, 'Profil enregistré');
 }
 
 /// « Se déconnecter » (Paramètres) : demande confirmation, puis ferme la session de cet appareil uniquement.

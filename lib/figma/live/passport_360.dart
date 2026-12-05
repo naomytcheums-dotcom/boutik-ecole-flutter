@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../gen.dart' show gAlert, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
+import 'diplomes_api.dart' show diplomaDisclaimer;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
 
@@ -16,6 +18,7 @@ const passportSections = {
   'competences': 'Compétences',
   'realisations': 'Réalisations',
   'certificats': 'Certificats vérifiables',
+  'diplomes': 'Diplômes vérifiés',
   'missions': 'Missions menées à terme',
   'disponibilites': 'Disponibilités',
 };
@@ -102,8 +105,23 @@ class _Passport360State extends ConsumerState<Passport360Screen> {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 28), children: [
       Text('${p['name'] ?? ''}', style: mst(20, w: FontWeight.w800)),
       Text(own ? 'Vous décidez, rubrique par rubrique, qui peut voir quoi. Par défaut, tout est privé.' : 'Seules les rubriques partagées par la personne sont affichées.', style: mst(12.5, c: kGrey).copyWith(height: 1.4)),
-      for (final e in passportSections.entries) _section(e.key, e.value, sections[e.key] is Map ? Map<String, dynamic>.from(sections[e.key] as Map) : const {}, own, '${shares[e.key] ?? 'prive'}'),
+      // « Diplômes vérifiés » n'apparaît que si le serveur connaît la rubrique : sinon elle serait dite « non partagée » à tort.
+      for (final e in passportSections.entries)
+        if (e.key != 'diplomes' || sections.containsKey(e.key)) _section(e.key, e.value, sections[e.key] is Map ? Map<String, dynamic>.from(sections[e.key] as Map) : const {}, own, '${shares[e.key] ?? 'prive'}'),
     ]);
+  }
+
+  List<Widget> _diplomas(Map<String, dynamic> s, bool own) {
+    final items = [for (final x in s['items'] as List? ?? const []) Map<String, dynamic>.from(x as Map)];
+    return [
+      if (items.isEmpty) Text('Aucun diplôme validé.', style: mst(13, c: kGrey)),
+      for (final x in items) ...[
+        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('${x['title']}${'${x['awarding_body'] ?? ''}'.isEmpty ? '' : ' · ${x['awarding_body']}'}', style: mst(13).copyWith(height: 1.4))),
+        if ('${x['public_ref'] ?? ''}'.isNotEmpty && x['public_ref'] != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: mButton('Vérifier ce diplôme', () => context.push('/verifier/diplome/${x['public_ref']}'), dark: false, icon: Icons.verified_outlined)),
+      ],
+      if (items.isNotEmpty) Text(diplomaDisclaimer, style: mst(11.5, c: kGrey).copyWith(height: 1.4)),
+      if (own) ...[const SizedBox(height: 6), mButton('Gérer mes diplômes', () => context.push('/diplomes'), dark: false, icon: Icons.school_outlined)],
+    ];
   }
 
   Widget _section(String key, String title, Map<String, dynamic> s, bool own, String audience) {
@@ -117,6 +135,7 @@ class _Passport360State extends ConsumerState<Passport360Screen> {
         'competences' => _items(s, 'Aucune compétence déclarée.', (x) => '${x['skill']} · ${_levelLabels['${x['level']}'] ?? 'niveau non indiqué'}${x['years'] != null ? ' · ${x['years']} an(s)' : ''}${x['proof_verified'] == true ? ' · justificatif vérifié' : (x['has_proof'] == true ? ' · justificatif déposé' : '')}'),
         'realisations' => _items(s, 'Aucune réalisation publiée.', (x) => '${x['title']}${'${x['category'] ?? ''}'.isEmpty ? '' : ' · ${x['category']}'}'),
         'certificats' => _items(s, 'Aucun certificat vérifiable.', (x) => '${x['title']} · code ${x['code']}'),
+        'diplomes' => _diplomas(s, own),
         'missions' => _items(s, 'Aucune mission menée à terme.', (x) => '${x['title']} · ${'${x['ended_on'] ?? ''}'}'),
         _ => _availability(s),
       };

@@ -17,7 +17,7 @@ import '../helpers/render.dart' show loadAppFonts;
 
 /// Validation responsive : chaque écran, ouvert en mode connecté avec un compte étudiant (faux serveur, listes vides), de 320 à
 /// 2560 px de large, sans débordement ni erreur d'affichage. Les écarts sont écrits dans build/responsive.txt.
-const tailles = [Size(320, 700), Size(375, 812), Size(430, 932), Size(768, 1024), Size(1024, 768), Size(1280, 800), Size(1332, 800), Size(1440, 900), Size(1920, 1080), Size(2560, 1440)];
+const tailles = [Size(320, 700), Size(360, 740), Size(375, 812), Size(390, 844), Size(430, 932), Size(600, 960), Size(736, 1024), Size(768, 1024), Size(1024, 768), Size(1280, 800), Size(1332, 800), Size(1440, 900), Size(1920, 1080), Size(2560, 1440)];
 
 void main() {
   late FakeSupabase srv;
@@ -75,6 +75,7 @@ void main() {
           }
           final graves = erreurs.where((e) => e.contains('overflowed') || e.contains('RenderBox was not laid out') || e.contains('unbounded')).toSet();
           if (graves.isNotEmpty) defauts.add('$id : ${graves.join(' | ')}');
+          expect(graves, isEmpty);
         });
       }
     });

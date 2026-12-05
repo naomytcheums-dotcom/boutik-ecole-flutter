@@ -76,6 +76,7 @@ void main() {
         handle.dispose();
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 3));
+        expect(render, 'OK', reason: 'débordement ou erreur de rendu (voir le journal du test)');
       });
     }
   }

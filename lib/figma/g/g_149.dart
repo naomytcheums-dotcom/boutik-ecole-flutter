@@ -80,7 +80,7 @@ class G_149 extends ConsumerWidget {
       gP(125, 830, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       if (demoContent) gTap(16, 296, 110, 35, () { gOpen(context, '186'); }), // parcours 149 -> 186
       if (demoContent) gTap(32, 184, 116, 32, () { gOpen(context, '185'); }), // lien métier 149 -> 185
-      if (!demoContent) gP(24, 125, 342, 220, const LanguagePanel(width: 342)),
+      if (!demoContent) gP(24, 116, 342, 180, const LanguagePanel(width: 342)),
     ]);
   }
 }

@@ -273,7 +273,16 @@ Future<void> accountDeletionsDialog(BuildContext context, WidgetRef ref, {requir
           }
           final m = r.data is Map ? Map<String, dynamic>.from(r.data as Map) : const <String, dynamic>{};
           final blocked = (m['blocked'] as List?)?.length ?? 0;
-          gToast(context, '${m['processed'] ?? 0} compte(s) anonymisé(s)${blocked > 0 ? ' · $blocked en attente (commandes en cours ou argent en jeu)' : ''}');
+          final summary = '${m['processed'] ?? 0} compte(s) anonymisé(s)${blocked > 0 ? ' · $blocked en attente (commandes en cours ou argent en jeu)' : ''}';
+          // Les fichiers personnels s'effacent par la fonction « storage-purge » ; un échec est annoncé, ils restent dans la file.
+          final purge = await Backend.invokeFunction('storage-purge', const {});
+          if (!context.mounted) return;
+          final failed = (purge.data?['failed'] as num?)?.toInt() ?? 0;
+          if (purge.error != null || failed > 0) {
+            await gAlert(context, 'Fichiers à effacer', '$summary. Les fichiers personnels ne sont pas encore tous effacés (${purge.error ?? '$failed en échec'}). Ils restent en file : relancez « Exécuter les suppressions échues » plus tard.');
+            return;
+          }
+          gToast(context, summary);
         }),
     ],
   );

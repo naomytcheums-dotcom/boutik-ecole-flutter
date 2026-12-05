@@ -656,7 +656,8 @@ Future<void> _submitListing(WidgetRef ref, BuildContext context, {required bool 
     await gAlert(context, 'Enregistrée en brouillon', '${problems.join(' · ')}. Ouvrez l’annonce dans « Non publiés » puis « Modifier » pour compléter.');
     if (!context.mounted) return;
   } else {
-    gToast(context, publish ? 'Annonce envoyée en validation' : 'Brouillon enregistré dans « Non publiés »');
+    await gSaved(context, publish ? 'Annonce envoyée en validation' : 'Brouillon enregistré dans « Non publiés »');
+    if (!context.mounted) return;
   }
   gOpen(context, '61');
 }

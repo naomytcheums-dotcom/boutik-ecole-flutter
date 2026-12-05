@@ -300,10 +300,23 @@ void main() {
       await t.tap(find.text('Enregistrer'));
       await settleReal(t);
       expect((srv.callsOf('shop_save').single.args['p'] as Map)['id'], 's2');
+      // la confirmation reste ouverte : le temps passe, un toucher à côté ne la ferme pas ; seul « Fermer » le fait
+      await t.pump(const Duration(seconds: 10));
+      await t.tapAt(const Offset(4, 4));
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.byKey(const ValueKey('fenetre-succes')), findsOneWidget);
+      await t.tap(find.text('Fermer'));
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.byKey(const ValueKey('fenetre-succes')), findsNothing);
       await t.ensureVisible(find.text('Soumettre à la validation'));
       await t.tap(find.text('Soumettre à la validation'));
       await settleReal(t);
       expect(srv.callsOf('shop_submit').single.args, {'p_shop': 's2'});
+      await t.pump(const Duration(milliseconds: 600));
+      await t.tap(find.text('Fermer'));
+      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 600));
       await fin(t);
     });
 

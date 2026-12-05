@@ -137,9 +137,12 @@ Future<void> openTestAccount(BuildContext context, WidgetRef ref, Map<String, dy
   }
   _adminRefreshToken = mine ?? _adminRefreshToken;
   final fresh = await Backend.restore();
-  if (fresh != null) ref.read(authProvider.notifier).login(fresh);
+  if (!context.mounted) return;
+  if (fresh == null) return gToast(context, 'Le compte de test est ouvert, mais son profil ne peut pas être lu.');
   ref.invalidate(isTestAccountProvider);
-  if (context.mounted) gToast(context, 'Vous êtes connecté en tant que « ${testAccountLabel(acct)} ».');
+  gToast(context, 'Vous êtes connecté en tant que « ${testAccountLabel(acct)} ».');
+  // en dernier : le changement de compte reconstruit toute l'application et mène à l'espace de ce compte
+  ref.read(authProvider.notifier).login(fresh);
 }
 
 /// Revient au compte administrateur (session gardée en mémoire) ; à défaut, ferme la session de test et demande de se reconnecter.
@@ -152,9 +155,9 @@ Future<void> backToAdmin(BuildContext context, WidgetRef ref) async {
       await client.auth.setSession(token);
       final fresh = await Backend.restore();
       if (fresh != null) {
-        ref.read(authProvider.notifier).login(fresh);
         ref.invalidate(isTestAccountProvider);
         if (context.mounted) gToast(context, 'Vous êtes revenu à votre compte administrateur.');
+        ref.read(authProvider.notifier).login(fresh);
         return;
       }
     }

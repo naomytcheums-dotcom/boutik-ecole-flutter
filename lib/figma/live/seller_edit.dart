@@ -103,7 +103,7 @@ Future<void> submitCurrentListing(WidgetRef ref, BuildContext context) async {
   final err = await ref.read(listingsProvider.notifier).submit(l.title);
   if (!context.mounted) return;
   if (err != null) return gAlert(context, 'Annonce non soumise', err);
-  gToast(context, 'Annonce envoyée en validation au département');
+  await gSaved(context, 'Annonce envoyée en validation au département');
 }
 
 /// Dialogue « Modifier » : champs de l'annonce, photos (ajout / suppression), suppression de l'annonce.

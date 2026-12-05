@@ -208,6 +208,15 @@ String whatsappNumberToShow(WidgetRef ref, String stored) {
   return reg.isEmpty ? '' : formatPhone(reg);
 }
 
+/// Petit repère visuel devant chaque élément manquant du profil.
+String _symbole(String element) {
+  final e = element.toLowerCase();
+  for (final (mot, s) in const [('photo', '📷'), ('ville', '📍'), ('bio', '✍️'), ('téléphone', '📞'), ('compétence', '⭐'), ('filière', '🎓'), ('niveau', '🎓'), ('mail', '✉️'), ('lien', '🔗')]) {
+    if (e.contains(mot)) return s;
+  }
+  return '✅';
+}
+
 String _day(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// Rappel de profil incomplet, au plus une fois par jour et par compte sur cet appareil : le serveur dépose en plus une notification « Complétez votre profil »
@@ -233,16 +242,37 @@ Future<bool> remindIncompleteProfile(BuildContext context, WidgetRef ref, {DateT
   final go = await gDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      title: Text('Complétez votre profil', style: tpSt(17, w: FontWeight.w700)),
-      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Un profil complet inspire plus confiance. Il manque :', style: tpSt(13, c: tpGrey, h: 1.45)),
-        const SizedBox(height: 8),
-        for (final m in missing) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• $m', style: tpSt(13.5, w: FontWeight.w600))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutBack,
+          builder: (_, v, child) => Transform.scale(scale: 0.5 + 0.5 * v, child: child),
+          child: const CircleAvatar(radius: 32, backgroundColor: Color(0xFFEDE9F6), child: Text('✨', style: TextStyle(fontSize: 30))),
+        ),
+        const SizedBox(height: 12),
+        Text('Complétez votre profil', textAlign: TextAlign.center, style: tpSt(18, w: FontWeight.w800)),
         const SizedBox(height: 6),
-        Text('Ce rappel ne s’affiche qu’une fois par jour.', style: tpSt(12, c: tpGrey)),
+        Text('Un profil complet inspire plus confiance. Il manque :', textAlign: TextAlign.center, style: tpSt(13, c: tpGrey, h: 1.45)),
+        const SizedBox(height: 12),
+        for (final m in missing)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: const Color(0xFFF6F3FA), borderRadius: BorderRadius.circular(14)),
+            child: Row(children: [
+              Text(_symbole(m), style: const TextStyle(fontSize: 18)),
+              const SizedBox(width: 10),
+              Expanded(child: Text(m, style: tpSt(13.5, w: FontWeight.w600))),
+            ]),
+          ),
+        const SizedBox(height: 2),
+        Text('Ce rappel ne s’affiche qu’une fois par jour.', textAlign: TextAlign.center, style: tpSt(12, c: tpGrey)),
       ]),
+      actionsAlignment: MainAxisAlignment.center,
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Plus tard', style: tpSt(14, c: tpGrey))),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Compléter')),

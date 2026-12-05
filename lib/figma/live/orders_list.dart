@@ -184,7 +184,8 @@ class ClientSummary extends ConsumerWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: Container(
-              height: 86,
+              // la tuile grandit avec la taille de texte choisie par l'utilisateur (sinon le libellé est coupé)
+              height: MediaQuery.textScalerOf(context).scale(86),
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),

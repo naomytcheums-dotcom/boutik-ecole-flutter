@@ -1,6 +1,5 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran 231 (nœud Figma 106:134). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
-import '../live/desktop_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
@@ -33,7 +32,6 @@ class G_231 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (wideLayout(context)) return const WideKela();
     return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFE9E6DC), Color(0xFFEFE9E2), Color(0xFFE6DDEA)], stops: [0, 0.5, 1]), children: [
       gP(-100, 560, 320, 320, gBox(color: Color(0x99E0CDF5), layerBlur: 90, oval: true), fx: 'halo'),
       gP(230, 0, 240, 240, gBox(color: Color(0x80F7D9B0), layerBlur: 90, oval: true), fx: 'halo'),
@@ -69,14 +67,14 @@ class G_231 extends ConsumerWidget {
       Positioned.fill(child: GChoiceGroup(chips: [GChip(24, 394, 94, 36, 'Missions', 12.5, 500), GChip(126, 394, 78, 36, 'Design', 12.5, 400), GChip(212, 394, 70, 36, 'Vidéo', 12.5, 400), GChip(290, 394, 94, 36, 'Commerce', 12.5, 400), GChip(392, 394, 62, 36, 'Tech', 12.5, 400)], selected: 0, selFill: Color(0xFF111015), unselFill: Color(0xFFFFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 18, onChanged: (i) { gOpen(context, const ['201', '70', '70', '22', '70'][i]); })),
       gP(38, 458, 50, 50, gBox(image: 'assets/figma/img/73da21b1c6a4823a1f04e17582334a3c3bc639ed.png', fit: BoxFit.contain)),
       gP(38, 520, 143, 20, gText('Déposer un besoin', 15, Color(0xFF111015), weight: 600, lh: 20, wrap: true)),
-      gP(38, 566, 143, 45, gText('Logo, affiche, vidéo : Kéla t’oriente vers les bons talents.', 10.5, Color(0xFF57545F), lh: 15, wrap: true)),
+      gP(38, 549, 143, 45, gText('Logo, affiche, vidéo : Kéla t’oriente vers les bons talents.', 10.5, Color(0xFF57545F), lh: 15, wrap: true)),
       gP(38, 598, 98, 28, gBox(color: Color(0xFFF2F0EE), radii: [14, 14, 14, 14])),
       gP(54, 603, 52, 14, gText('Découvrir', 11, Color(0xFF111015), weight: 500, align: TextAlign.center)),
       gP(117.5, 609, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg')),
       gP(121.5, 606, 9, 12, gImg('assets/figma/v/8fa5d9e08de732.svg')),
       gP(216, 456, 56, 56, kelaOrb(image: 'assets/figma/img/2b51b5d6469cca917952ac344a2ddf9cc1440830.png', fit: BoxFit.contain)),
       gP(218, 520, 133, 20, gText('Suivre ma mission', 15, Color(0xFF111015), weight: 600, lh: 20, wrap: true)),
-      gP(218, 566, 133, 30, gText('Étapes, preuves et paiement par jalons.', 10.5, Color(0xFF57545F), lh: 15, wrap: true)),
+      gP(218, 549, 133, 30, gText('Étapes, preuves et paiement par jalons.', 10.5, Color(0xFF57545F), lh: 15, wrap: true)),
       gP(218, 598, 98, 28, gBox(color: Color(0xFFF2F0EE), radii: [14, 14, 14, 14])),
       gP(234, 603, 52, 14, gText('Découvrir', 11, Color(0xFF111015), weight: 500, align: TextAlign.center)),
       gP(297.5, 609, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg')),

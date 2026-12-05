@@ -96,3 +96,9 @@
 - Version web (release) des travaux locaux : compilation réussie, non déployée.
 - APK Android : non reconstruit (environnement de construction indisponible sur le poste) ; l’APK existant date du 28/11.
 - Cahier des 2 117 exigences : aucune vérification supplémentaire pendant la mission finale.
+
+## Publication du 05/12/2026 (soir) : pages PC et tablette restantes
+- Commit `c9327484` (cursor-travail et main), site web republié ; fichier servi identique à la compilation locale. Aucune migration ni fonction.
+- Corrigé : devis, historique, collaborations, proposition, comparaison, espace projet, réputation, confiance du vendeur (largeur PC et tablette) ; profil organisation en deux colonnes sur PC ; double menu de la console organisation ; message technique brut sur l'accueil organisation.
+- Tests : suite complète 13 253 réussis et 50 échecs (menu du bas sur téléphone, causés par une modification de ce lot), corrigés ; fichier concerné 149/149 ; mise en page et navigation 4 831/4 831 ; références visuelles 322/322.
+- Limites : tests et captures sur un serveur local simulé, aucune vérification avec des comptes réels ; entre 768 et 1023 px pas de barre latérale ; démarrage, connexion et assistante vocale en une colonne ; Android non compilé ; purge des fichiers non déclenchée ; ancrage blockchain non vérifié par un envoi réel.

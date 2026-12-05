@@ -1,6 +1,6 @@
 # Registre des retours H14b (47 points)
 
-État au 05/12/2026. Rien n’est publié : ni commit, ni déploiement, ni migration en production.
+État au 05/12/2026. Publié le 05/12/2026 (voir « Publication » en fin de document). Les mentions « non appliquée / non appliquées en production » du tableau datent d’avant la publication.
 
 | Id | Écran | Problème | État | Preuve / reste |
 |---|---|---|---|---|
@@ -60,7 +60,7 @@
 - Défaut corrigé (présent avant la reprise) : deux menus du bas superposés sur tablette 768 px (test/responsive/h14b_menu_tablette_test.dart).
 - Goldens : 307 réussis, 15 différents (11, 16, 63, 66, 67, 95, 98, 99, 156, 179, 236, 261, 272, 273, 274), tous liés aux changements demandés. Non régénérés : à valider par le propriétaire.
 - Contrôle visuel en rendu de test (données de démonstration) : écrans 11, 10, 03, 179, 156, 261, 273, 99 aux largeurs 360, 390, 600, 736, 768, 1024, 1280, 1440. Pas de vérification sur appareil réel ni avec les données de production.
-- Non publié : aucun commit, déploiement ni migration en production.
+- (État au 04/12 : non publié.)
 
 ## Vérifications du 05/12/2026
 
@@ -69,6 +69,14 @@
 - Flèche retour encore absente sur certaines pages ouvertes depuis le menu : 151, 155, 238, 57, 108, 117, 118, 119, 125, 127, 145, 180, 187, 239, 242, 262, 269, 288 (menu du bas ou autre accès présent).
 - Pages 272, 273, 274 : zone du titre et du sous-titre raccourcie pour loger l’icône (titre 19 px sur 272, 20 px sur 274).
 - Suite complète (hors goldens) : 11 968 réussis, 0 échec.
-- Goldens : 307 réussis, 15 différents (mêmes écrans que le 04/12), à valider par le propriétaire.
+- Goldens : 307 réussis, 15 différents (mêmes écrans que le 04/12), à valider par le propriétaire (validés le 05/12, images régénérées : 322 réussis).
 - Analyse : aucune erreur (avertissements et remarques seulement).
-- Non publié : aucun commit, déploiement ni migration en production.
+
+## Publication du 05/12/2026
+
+- Commit `401570e5` poussé sans force sur `cursor-travail`.
+- Sauvegarde chiffrée avant migration : `sauvegarde_20261205_avant_h14b.enc` (359 tables, 1 036 lignes, 26 comptes Auth, 31 fichiers Storage ; déchiffrement comparé fichier par fichier, 34/34).
+- Répétition sur copie restaurée de la production : 6/6 migrations, aucune ligne supprimée.
+- 6 migrations `20261204*` appliquées (341 au total) ; toutes les tables publiques gardent la RLS ; tâche `needs-expire-due` planifiée. Aucune fonction Edge modifiée.
+- Site `https://boutik-ecole.vercel.app` : `main.dart.js` servi identique au build local (SHA-256 `2DC4C2E2…`).
+- Non vérifié en production : parcours connectés avec de vrais comptes, vrai téléphone, envoi réel SMS/WhatsApp. La vérification par code des numéros supplémentaires n’est pas en service. APK Android non reconstruit.

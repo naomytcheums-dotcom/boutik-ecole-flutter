@@ -34,7 +34,7 @@ class G_262 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!demoContent && OrgShellScope.of(context)) return const OrgPage(title: 'Accueil B2B', subtitle: 'Vos actions rapides et vos dernières propositions.', child: B2bSummaryContent(home: true));
+    if (!demoContent && OrgShellScope.of(context)) return const OrgPage(title: 'Accueil B2B', subtitle: 'Vos actions rapides et vos dernières propositions.', child: B2bDashboardFigma());
     if (b2bIsPhone(context)) {
       return B2bPhoneShell(current: '262', title: 'Accueil B2B', subtitle: b2bCompanyName(ref), child: const B2bSummaryContent(home: true));
     }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -1028,3 +1030,368 @@ Widget b2bExportPill(double x, void Function(BuildContext, WidgetRef) action) =>
 
 /// Contenu réel de la toile large : posé dans la zone libérée, avec défilement propre.
 Widget b2bWide(double x, double y, double w, double h, Widget content) => gP(x, y, w, h, ClipRect(child: DefaultTextStyle(style: tpSt(14), child: content)));
+
+// ------------------------------------------------------------------ tableau de bord de la maquette 187 (tablette et ordinateur)
+
+const _dbFond = Color(0xFFF7F6F4), _dbEncre = Color(0xFF18181B), _dbGris = Color(0xFF57545F), _dbBord = Color(0xFFECE9E4);
+
+TextStyle _dbSt(double size, {FontWeight w = FontWeight.w400, Color c = _dbEncre}) => TextStyle(inherit: false, fontFamily: 'Inter', fontSize: size, fontWeight: w, color: c, height: 1.25, textBaseline: TextBaseline.alphabetic);
+
+Widget _dbCarte({required Widget child, EdgeInsets padding = const EdgeInsets.all(20), Gradient? gradient}) => Container(
+      padding: padding,
+      decoration: BoxDecoration(color: gradient == null ? Colors.white : null, gradient: gradient, borderRadius: BorderRadius.circular(22), border: Border.all(color: _dbBord)),
+      child: child,
+    );
+
+/// Composition de la maquette 187 alimentée par les données réelles du compte : aucune valeur d'exemple. Sans donnée,
+/// chaque bloc dit clairement qu'il n'y a encore rien à montrer.
+class B2bDashboardFigma extends ConsumerWidget {
+  const B2bDashboardFigma({super.key});
+
+  static const _mois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gate = _gate(ref);
+    if (gate != null) return gate;
+    final m = _feed(ref, companyMissionsProvider), p = _feed(ref, companyProposalsProvider);
+    if (m.rows == null || p.rows == null) return _loading();
+    if (m.failed && p.failed) return _failed(ref);
+    final q = _feed(ref, b2bQuotesProvider);
+    final quotes = q.rows == null || q.failed ? null : b2bMyQuotes(q.rows!);
+    final mRows = m.failed ? const <Map<String, dynamic>>[] : m.rows!, pRows = p.failed ? const <Map<String, dynamic>>[] : p.rows!;
+    final st = B2bStats.from(missions: mRows, proposals: pRows, quotes: quotes);
+    String qn(int? v) => v == null ? '—' : '$v';
+    final publies = [for (final r in mRows) if (!const {'cancelled', 'draft'}.contains('${r['status']}')) r];
+    final needs = [for (final r in mRows) if ('${r['status']}' != 'cancelled') r];
+    final pourvus = st.needsFilled;
+    final taux = publies.isEmpty ? null : (100 * pourvus / publies.length).round();
+    final aujourdhui = DateTime.now();
+    final jour0 = DateTime(aujourdhui.year, aujourdhui.month, aujourdhui.day);
+    const jours = 120;
+    final parJour = List<int>.filled(jours, 0);
+    var cetteSemaine = 0;
+    for (final r in pRows) {
+      final d = DateTime.tryParse('${r['created_at'] ?? ''}')?.toLocal();
+      if (d == null) continue;
+      final ecart = jour0.difference(DateTime(d.year, d.month, d.day)).inDays;
+      if (ecart >= 0 && ecart < jours) parJour[jours - 1 - ecart]++;
+      if (ecart >= 0 && ecart < 7) cetteSemaine++;
+    }
+    final upcoming = [
+      for (final r in needs)
+        if (const {'published', 'assigned', 'in_progress'}.contains('${r['status']}') && DateTime.tryParse('${r['deadline'] ?? ''}') != null && '${r['deadline']}'.substring(0, 10).compareTo(jour0.toIso8601String().substring(0, 10)) >= 0) r
+    ]..sort((a, b) => '${a['deadline']}'.compareTo('${b['deadline']}'));
+    final recents = [...publies]..sort((a, b) => '${b['created_at']}'.compareTo('${a['created_at']}'));
+
+    Widget hero(double hauteur) => ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: SizedBox(
+            height: hauteur,
+            child: CustomPaint(
+              painter: const _VaguesPainter(),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: Text('Analytique · vos données', style: _dbSt(10.5, w: FontWeight.w500))),
+                  const Spacer(),
+                  Text('Trouve les\nbons talents.', style: _dbSt(hauteur > 220 ? 36 : 28, c: const Color(0xFF2B2110))),
+                  const SizedBox(height: 14),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    _dbBouton('Rechercher des talents', true, () => gTab(context, '188')),
+                    _dbBouton('Publier un besoin', false, () => gOpen(context, '90')),
+                  ]),
+                ]),
+              ),
+            ),
+          ),
+        );
+
+    Widget propositions(double hauteur) => _dbCarte(
+          child: SizedBox(
+            height: hauteur - 40,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text('Propositions reçues', style: _dbSt(13.5, w: FontWeight.w600))),
+                _dbBouton('Voir tout', null, () => gTab(context, '189')),
+              ]),
+              const SizedBox(height: 8),
+              Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 4, children: [
+                Text(p.failed ? '—' : '${st.proposalsTotal} proposition${st.proposalsTotal > 1 ? 's' : ''}', style: _dbSt(26, w: FontWeight.w700)),
+                if (!p.failed && cetteSemaine > 0) Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFCFF29A), borderRadius: BorderRadius.circular(11)), child: Text('+ $cetteSemaine', style: _dbSt(10.5, w: FontWeight.w700, c: const Color(0xFF35570D)))),
+                Text(p.failed ? 'lecture impossible' : '${cetteSemaine > 0 ? 'cette semaine · ' : ''}pour ${publies.length} besoin${publies.length > 1 ? 's' : ''} publié${publies.length > 1 ? 's' : ''}', style: _dbSt(10.5, c: _dbGris)),
+              ]),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Stack(children: [
+                  Positioned.fill(child: CustomPaint(painter: _PropositionsPainter(parJour, jour0, _mois))),
+                  if (!p.failed && st.proposalsTotal == 0) Center(child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(14)), child: Text('Aucune proposition reçue pour le moment', style: _dbSt(11.5, c: _dbGris)))),
+                ]),
+              ),
+            ]),
+          ),
+        );
+
+    Widget tableau() => _dbCarte(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(child: Text('Besoins publiés', style: _dbSt(14, w: FontWeight.w600))),
+              if (needs.isNotEmpty) _dbBouton('Voir tout', null, () => gOpen(context, '99')),
+            ]),
+            const SizedBox(height: 10),
+            if (m.failed)
+              _Note('Les besoins n’ont pas pu être chargés.', action: 'Réessayer', onAction: () => b2bReload(ref))
+            else if (needs.isEmpty)
+              _Note('Vous n’avez publié aucun besoin pour le moment. Publiez-en un : les étudiants et équipes vous répondent par des propositions.', action: 'Publier un besoin', onAction: () => gOpen(context, '90'))
+            else ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                decoration: BoxDecoration(color: _dbFond, borderRadius: BorderRadius.circular(12)),
+                child: Row(children: [
+                  Expanded(flex: 5, child: Text('Besoin', style: _dbSt(10.5, c: _dbGris))),
+                  Expanded(flex: 3, child: Text('Propositions', style: _dbSt(10.5, c: _dbGris))),
+                  Expanded(flex: 2, child: Text('Statut', style: _dbSt(10.5, c: _dbGris))),
+                ]),
+              ),
+              for (final r in recents.take(6)) _ligneBesoin(context, r),
+            ],
+          ]),
+        );
+
+    Widget pourvusCarte() => _dbCarte(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Besoins pourvus', style: _dbSt(13.5, w: FontWeight.w600)),
+            const SizedBox(height: 10),
+            Text(taux == null ? '—' : '$taux %', style: _dbSt(40, w: FontWeight.w700, c: const Color(0xFF4B1FA8))),
+            Text(taux == null ? 'aucun besoin publié pour le moment' : '$pourvus sur ${publies.length} besoin${publies.length > 1 ? 's' : ''} publié${publies.length > 1 ? 's' : ''}', style: _dbSt(10.5, c: _dbGris)),
+            const SizedBox(height: 12),
+            ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(value: (taux ?? 0) / 100, minHeight: 6, backgroundColor: const Color(0xFFE9E3F5), color: const Color(0xFF7A4BD8))),
+            const SizedBox(height: 10),
+            Text('Attribués, en cours, livrés ou clôturés.', style: _dbSt(10.5, c: _dbGris)),
+          ]),
+        );
+
+    Widget kela() => _dbCarte(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE4EAFB), Color(0xFFE9DDF8)]),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Image.asset('assets/figma/img/2b51b5d6469cca917952ac344a2ddf9cc1440830.png', width: 34, height: 34, fit: BoxFit.contain),
+              const SizedBox(width: 10),
+              Text('Assistante Kéla', style: _dbSt(13.5, w: FontWeight.w600)),
+            ]),
+            const SizedBox(height: 10),
+            Text('Posez vos questions sur vos besoins, vos propositions et vos devis, ou demandez de l’aide pour rédiger un besoin.', style: _dbSt(12, c: _dbGris)),
+            const SizedBox(height: 12),
+            _dbBouton('Discuter avec Kéla', true, () => gOpen(context, '231')),
+          ]),
+        );
+
+    Widget dernieres() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _section('Dernières propositions', action: pRows.isEmpty ? null : 'Voir tout', onAction: () => gTab(context, '189')),
+          const SizedBox(height: 8),
+          if (p.failed) _Note('Les propositions n’ont pas pu être chargées.', action: 'Réessayer', onAction: () => b2bReload(ref)) else if (pRows.isEmpty) const _Note('Aucune proposition reçue pour le moment.') else for (final r in pRows.take(4)) _proposalRow(context, ref, r),
+        ]);
+
+    Widget echeances() => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _section('Prochaines échéances'),
+          const SizedBox(height: 8),
+          if (upcoming.isEmpty) const _Note('Aucune échéance à venir.') else for (final r in upcoming.take(4)) _row(title: '${r['title']}', lines: ['Pour le ${b2bDate(r['deadline'])}'], status: b2bMissionStatus(r['status']), statusKey: '${r['status']}'),
+        ]);
+
+    return LayoutBuilder(builder: (context, box) {
+      final large = box.maxWidth >= 900;
+      final suivi = _tiles([
+        ('Propositions à examiner', p.failed ? '—' : '${st.proposalsPending}', p.failed ? 'lecture impossible' : '${st.proposalsTotal} reçue${st.proposalsTotal > 1 ? 's' : ''} au total', () => gTab(context, '189')),
+        ('Devis reçus', qn(st.quotesReceived), 'à valider', () => gTab(context, '190')),
+        ('Devis en attente', qn(st.quotesWaiting), 'sans réponse', () => gTab(context, '190')),
+        ('Échéances sous 7 jours', m.failed ? '—' : '${st.deadlinesSoon}', 'besoins à suivre', () => gOpen(context, '99')),
+      ]);
+      return ListView(padding: const EdgeInsets.fromLTRB(0, 6, 0, 28), children: [
+        if (large) ...[
+          SizedBox(height: 250, child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(flex: 4, child: hero(250)), const SizedBox(width: 16), Expanded(flex: 7, child: propositions(250))])),
+          const SizedBox(height: 16),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(flex: 7, child: tableau()),
+            const SizedBox(width: 16),
+            Expanded(flex: 4, child: Column(children: [pourvusCarte(), const SizedBox(height: 16), kela()])),
+          ]),
+        ] else ...[
+          hero(190),
+          const SizedBox(height: 14),
+          propositions(280),
+          const SizedBox(height: 14),
+          tableau(),
+          const SizedBox(height: 14),
+          pourvusCarte(),
+          const SizedBox(height: 14),
+          kela(),
+        ],
+        _section('Suivi'),
+        const SizedBox(height: 10),
+        suivi,
+        const SizedBox(height: 6),
+        if (large) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: dernieres()), const SizedBox(width: 20), Expanded(child: echeances())]) else ...[dernieres(), echeances()],
+        const SizedBox(height: 16),
+        _actions([
+          (Icons.emoji_events_outlined, 'Lancer un défi', 'Concours ou hackathon', () => GoRouter.of(context).push('/concours/publier'), false),
+          (Icons.work_outline_rounded, 'Publier une offre', 'Stage ou recrutement', () => GoRouter.of(context).push('/opportunites/publier'), false),
+        ]),
+      ]);
+    });
+  }
+
+  Widget _ligneBesoin(BuildContext context, Map<String, dynamic> r) {
+    final statut = '${r['status']}';
+    final (fond, texte) = switch (statut) {
+      'published' => (const Color(0xFFDDF5B8), const Color(0xFF35570D)),
+      'assigned' || 'in_progress' => (const Color(0xFFEEE9FF), const Color(0xFF4B1FA8)),
+      _ => (const Color(0xFFEFEEEC), _dbGris),
+    };
+    final n = (r['proposals'] as num?)?.toInt() ?? 0;
+    final titre = '${r['title'] ?? ''}'.trim();
+    return B2bTap(
+      label: titre,
+      minHeight: 56,
+      onTap: () => gOpen(context, '99'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: Row(children: [
+          Expanded(
+            flex: 5,
+            child: Row(children: [
+              _VignetteBesoin(id: '${r['id'] ?? ''}', titre: titre),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(titre.isEmpty ? 'Besoin sans titre' : titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: _dbSt(12, w: FontWeight.w600)),
+                  if (b2bDate(r['created_at']).isNotEmpty) Text('Publié le ${b2bDate(r['created_at'])}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _dbSt(10, c: _dbGris)),
+                ]),
+              ),
+            ]),
+          ),
+          Expanded(flex: 3, child: Text('$n proposition${n > 1 ? 's' : ''}', style: _dbSt(11.5, c: _dbGris))),
+          Expanded(flex: 2, child: Align(alignment: Alignment.centerLeft, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: fond, borderRadius: BorderRadius.circular(12)), child: Text(b2bMissionStatus(statut), maxLines: 1, style: _dbSt(10.5, w: FontWeight.w500, c: texte))))),
+        ]),
+      ),
+    );
+  }
+}
+
+Widget _dbBouton(String label, bool? sombre, VoidCallback onTap) => B2bTap(
+      label: label,
+      minHeight: 40,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        decoration: BoxDecoration(color: sombre == true ? const Color(0xFF111015) : (sombre == false ? Colors.white : const Color(0xFFF4F3F1)), borderRadius: BorderRadius.circular(20)),
+        child: Text(label, style: _dbSt(11.5, w: FontWeight.w600, c: sombre == true ? Colors.white : _dbEncre)),
+      ),
+    );
+
+/// Vagues jaunes de la carte « Trouve les bons talents » (maquette 187).
+class _VaguesPainter extends CustomPainter {
+  const _VaguesPainter();
+  @override
+  void paint(Canvas canvas, Size s) {
+    canvas.drawRect(Offset.zero & s, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF8CE5C), Color(0xFFF2B53E)]).createShader(Offset.zero & s));
+    void vague(double y, double amp, Color c) {
+      final p = Path()..moveTo(0, s.height);
+      p.lineTo(0, s.height * y);
+      p.cubicTo(s.width * 0.3, s.height * (y - amp), s.width * 0.55, s.height * (y + amp), s.width, s.height * (y - amp / 2));
+      p.lineTo(s.width, s.height);
+      p.close();
+      canvas.drawPath(p, Paint()..color = c);
+    }
+    vague(0.42, 0.18, const Color(0x66FFFFFF));
+    vague(0.55, 0.14, const Color(0x40FFFFFF));
+  }
+
+  @override
+  bool shouldRepaint(_VaguesPainter old) => false;
+}
+
+/// Histogramme des propositions reçues par jour (120 derniers jours) et sa moyenne sur 7 jours.
+class _PropositionsPainter extends CustomPainter {
+  _PropositionsPainter(this.parJour, this.aujourdhui, this.mois);
+  final List<int> parJour;
+  final DateTime aujourdhui;
+  final List<String> mois;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final n = parJour.length;
+    if (n == 0 || s.width <= 0 || s.height <= 24) return;
+    final haut = s.height - 20;
+    final maxi = math.max(1, parJour.reduce(math.max));
+    final pas = s.width / n;
+    for (var i = 0; i < n; i++) {
+      final h = math.max(3.0, parJour[i] / maxi * haut * 0.9);
+      final recent = i >= n - 14;
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(i * pas + pas * 0.2, haut - h, pas * 0.6, h), const Radius.circular(2)), Paint()..color = parJour[i] == 0 ? const Color(0xFFEFE9FA) : (recent ? const Color(0xFFA66DE0) : const Color(0xFFD9C6F3)));
+    }
+    final ligne = Path();
+    for (var i = 0; i < n; i++) {
+      final a = math.max(0, i - 6);
+      var somme = 0;
+      for (var k = a; k <= i; k++) {
+        somme += parJour[k];
+      }
+      final y = haut - (somme / (i - a + 1)) / maxi * haut * 0.9 - 4;
+      final x = i * pas + pas / 2;
+      if (i == 0) {
+        ligne.moveTo(x, y);
+      } else {
+        ligne.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(ligne, Paint()..color = const Color(0xFF7A4BD8)..style = PaintingStyle.stroke..strokeWidth = 1.6);
+    // repères de mois : un libellé au premier jour de chaque mois
+    for (var i = 0; i < n; i++) {
+      final d = aujourdhui.subtract(Duration(days: n - 1 - i));
+      if (d.day != 1 && i != 0) continue;
+      if (i < 6 && d.day != 1) continue;
+      final t = TextPainter(text: TextSpan(text: mois[d.month - 1], style: const TextStyle(fontFamily: 'Inter', fontSize: 10, color: Color(0xFF57545F))), textDirection: TextDirection.ltr)..layout();
+      t.paint(canvas, Offset(math.min(i * pas, s.width - t.width), s.height - 14));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PropositionsPainter old) => old.parJour != parJour;
+}
+
+/// Vignette d'un besoin : sa première image réelle (médias du besoin, compartiment privé, adresse temporaire) ; à défaut, l'initiale du titre.
+/// Aucune photo d'exemple n'est jamais affichée.
+class _VignetteBesoin extends StatefulWidget {
+  const _VignetteBesoin({required this.id, required this.titre});
+  final String id, titre;
+
+  @override
+  State<_VignetteBesoin> createState() => _VignetteBesoinState();
+}
+
+class _VignetteBesoinState extends State<_VignetteBesoin> {
+  String? _url;
+
+  @override
+  void initState() {
+    super.initState();
+    _charger();
+  }
+
+  Future<void> _charger() async {
+    if (!Backend.ready || widget.id.isEmpty) return;
+    final r = await Backend.rows('need_media', 'path,kind', eq: {'mission_id': widget.id, 'kind': 'image'}, order: 'position', ascending: true, limit: 1);
+    if (r.rows.isEmpty) return;
+    final url = await Backend.signedFileUrl('need-media', '${r.rows.first['path']}');
+    if (mounted && url != null) setState(() => _url = url);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final initiale = Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(11)), child: Text(widget.titre.isEmpty ? '?' : widget.titre.characters.first.toUpperCase(), style: _dbSt(14, w: FontWeight.w700, c: const Color(0xFF4B1FA8))));
+    final url = _url;
+    if (url == null) return initiale;
+    return ClipRRect(borderRadius: BorderRadius.circular(11), child: Image.network(url, width: 34, height: 34, fit: BoxFit.cover, errorBuilder: (_, _, _) => initiale));
+  }
+}

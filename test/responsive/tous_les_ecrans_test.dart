@@ -37,7 +37,7 @@ void main() {
   tearDownAll(() => srv.close());
 
   test('points de rupture', () {
-    expect([deviceFor(320), deviceFor(767), deviceFor(768), deviceFor(1023), deviceFor(1024), deviceFor(1440), deviceFor(2560)],
+    expect([deviceFor(320), deviceFor(599), deviceFor(600), deviceFor(1023), deviceFor(1024), deviceFor(1440), deviceFor(2560)],
         [Device.mobile, Device.mobile, Device.tablet, Device.tablet, Device.desktop, Device.large, Device.large]);
     expect(sidebarFor('/s/03'), isTrue);
     expect(sidebarFor('/s/01'), isFalse);

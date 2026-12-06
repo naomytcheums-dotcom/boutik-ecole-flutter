@@ -14,7 +14,7 @@ import 'org_shell.dart';
 import 'tour.dart' show TourAnchor;
 
 /// Points de rupture communs à toute l'application (largeur de la fenêtre, en pixels logiques).
-const tabletFrom = 768.0, desktopFrom = 1024.0, largeFrom = 1440.0;
+const tabletFrom = 600.0, desktopFrom = 1024.0, largeFrom = 1440.0;
 
 enum Device { mobile, tablet, desktop, large }
 
@@ -196,7 +196,7 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
                       minWidth: cible,
                       maxWidth: cible,
                       child: org
-                          ? OrgMenu(router: widget.router, path: path, width: cible, repliable: mq.size.width >= desktopFrom)
+                          ? OrgMenu(router: widget.router, path: path, width: cible, repliable: mq.size.width >= menuDeployeFrom)
                           : _Sidebar(router: widget.router, path: path, repliee: repliee),
                     ),
                   ),

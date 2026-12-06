@@ -685,7 +685,7 @@ class GScreen extends StatelessWidget {
     }).toList();
     if (panel.length == 1) return _widePanel(context, c, head, body, panel.single, blocks);
     // peu de blocs ou contenu court : une seule colonne ; un grand bloc isolé donnerait une colonne vide à côté
-    if (body.length < 2 || bodyH < (body.length >= 6 ? 430 : 520) || room < 2) return null;
+    if (body.length < 2 || bodyH < (body.length >= 6 ? 430 : 520)) return null;
     // un seul grand bloc en tête (couverture, portrait, nom) suivi d'assez de contenu : il prend une colonne, le reste l'autre
     final geant = body.where((gr) => gr.to - gr.from > bodyH * 0.62).toList();
     final enTete = geant.length == 1 && identical(geant.single, body.first) && bodyH - (geant.single.to - geant.single.from) >= 200;
@@ -695,6 +695,7 @@ class GScreen extends StatelessWidget {
     final libre = c.maxHeight - 40 - (nav ? 90 : 0);
     // tablette tenue debout : une seule colonne agrandie remplit la hauteur ; deux petites colonnes laissaient la page vide
     final debout = c.maxHeight > c.maxWidth * 1.15 && math.min((c.maxWidth - 48) / w, libre / (haut(body) + haut(head))) >= 1.1;
+    if (room < 2 && !debout) return null;
     final count = debout ? 1 : math.min(room, math.max(2, (bodyH / 620).ceil()));
 
     final columns = List.generate(count, (_) => <_Group>[]);
@@ -715,12 +716,19 @@ class GScreen extends StatelessWidget {
     // taille : les blocs grandissent avec la page (jusqu'à 145 %) tant que l'ensemble tient en hauteur
     final plusHaute = columns.map(haut).fold<double>(0, math.max) + haut(head);
     final large = (c.maxWidth - 48 - 24 * (count - 1)) / count / w;
-    final s = math.min(large, (libre / plusHaute).clamp(1.1, 1.45));
-    final colW = w * s;
-    final tient = plusHaute * s <= libre;
-    Widget block(_Group gr) => _block(gr, blocks, s);
+    final bienvenue = const {'175', '176', '177', '178'}.contains(_screenId(context));
+    final s = math.min(large, (libre / plusHaute).clamp(1.1, bienvenue ? 1.9 : 1.45));
+    // écrans de bienvenue sur deux colonnes : la photo, à gauche, prend plus de place que la liste d'actions
+    final echelles = List<double>.filled(count, s);
+    if (bienvenue && count == 2) {
+      final dispo = c.maxWidth - 48 - 24;
+      echelles[0] = math.min(dispo * 0.6 / w, math.min(1.9, math.max(s, libre / (haut(columns[0]) + haut(head)))));
+      echelles[1] = math.min(dispo * 0.4 / w, math.min(1.45, s));
+    }
+    final tient = [for (var k = 0; k < count; k++) haut(columns[k]) * echelles[k] + haut(head) * s].every((t) => t <= libre);
+    Widget block(_Group gr, [int k = 0]) => _block(gr, blocks, echelles[k]);
 
-    final gridW = colW * count + 24 * (count - 1);
+    final gridW = [for (final e in echelles) w * e].fold<double>(0, (t, x) => t + x) + 24 * (count - 1);
     final navFrom = nav ? pill.top - 8 : 0.0, navTo = nav ? math.min(h, pill.bottom + 8) : 0.0;
     return Scaffold(
       key: const ValueKey('ecran-en-colonnes'),
@@ -740,11 +748,11 @@ class GScreen extends StatelessWidget {
                     child: SizedBox(
                       width: gridW,
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        for (final gr in head) block(gr),
+                        for (final gr in head) _block(gr, blocks, s),
                         Row(crossAxisAlignment: tient ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
                           for (var k = 0; k < count; k++) ...[
                             if (k > 0) const SizedBox(width: 24),
-                            SizedBox(width: colW, child: Column(children: [for (final gr in columns[k]) block(gr)])),
+                            SizedBox(width: w * echelles[k], child: Column(children: [for (final gr in columns[k]) block(gr, k)])),
                           ],
                         ]),
                       ]),

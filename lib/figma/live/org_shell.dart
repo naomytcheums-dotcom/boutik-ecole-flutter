@@ -12,7 +12,7 @@ import 'account_menu.dart' show accountMenu;
 import 'admin.dart' show backofficeSearch;
 import 'b2b_screens.dart' show b2bCompanyName, b2bExportNeeds, b2bExportProposals, b2bExportQuotes, b2bRefresh;
 import 'auth.dart' show authProvider, profileAccountProvider;
-import 'responsive.dart' show sidebarCollapsed, tabletFrom, desktopFrom;
+import 'responsive.dart' show sidebarCollapsed, tabletFrom;
 
 /// Tableau de bord de l'organisation (maquette Figma 187) : sa barre du haut et son menu latéral sont la structure
 /// principale de l'espace organisation sur tablette et ordinateur. Toutes les rubriques s'ouvrent dans la zone de travail.
@@ -88,7 +88,7 @@ const _menu = <(String, List<_Entree>)>[
 const _menusEquipe = <String, List<(String, List<(String, String, IconData)>)>>{
   'Resp. département': [
     ('Principal', [('Tableau de bord', '108', Icons.dashboard_outlined), ('Étudiants et vendeurs', '109', Icons.school_outlined), ('Validations', '110', Icons.fact_check_outlined)]),
-    ('Gestion', [('Projets', '111', Icons.lightbulb_outline_rounded), ('Statistiques', '112', Icons.bar_chart_rounded), ('Productions', '113', Icons.inventory_2_outlined)]),
+    ('Gestion', [('Projets', '111', Icons.lightbulb_outline_rounded), ('Statistiques', '112', Icons.bar_chart_rounded), ('Productions', '113', Icons.inventory_2_outlined), ('Médiathèque', '263', Icons.perm_media_outlined), ('Catalogue', '288', Icons.grid_view_rounded)]),
     ('Suivi', [('Mentors', '114', Icons.groups_outlined), ('Événements', '115', Icons.event_outlined)]),
     ('Compte', [('Rapports', '116', Icons.summarize_outlined), ('Aide et retours', '49', Icons.help_outline_rounded)]),
   ],
@@ -97,15 +97,25 @@ const _menusEquipe = <String, List<(String, List<(String, String, IconData)>)>>{
     ('Gestion', [('Étudiants', '120', Icons.school_outlined), ('Responsables', '121', Icons.badge_outlined), ('Validations institutionnelles', '122', Icons.fact_check_outlined)]),
     ('Suivi', [('Activité et ventes', '123', Icons.bar_chart_rounded), ('Événements', '124', Icons.event_outlined)]),
     ('Compte', [('Rapports', '125', Icons.summarize_outlined), ('Journal des décisions', '126', Icons.history_rounded)]),
+    ('Outils', [('Validations', '/direction/validations', Icons.verified_outlined), ('Partenariats', '/direction/partenariats', Icons.handshake_outlined)]),
   ],
+  // Administration : ses consoles d'origine (127 à 138) et les responsabilités financières (139 à 144) qui lui sont rattachées, plus les outils de la plateforme.
   'Admin global': [
     ('Principal', [('Tableau de bord', '127', Icons.dashboard_outlined), ('Établissements', '129', Icons.account_balance_outlined), ('Utilisateurs', '128', Icons.group_outlined)]),
-    ('Gestion', [('Modération', '130', Icons.shield_outlined), ('Circuits de validation', '122', Icons.fact_check_outlined), ('Finances', '139', Icons.payments_outlined)]),
-    ('Réseau', [('Kiosques', '145', Icons.storefront_outlined), ('Sécurité', '136', Icons.lock_outline_rounded)]),
-    ('Compte', [('Paramètres', '138', Icons.settings_outlined)]),
+    ('Gestion', [('Modération', '130', Icons.shield_outlined), ('Signalements', '131', Icons.flag_outlined), ('Commandes et incidents', '132', Icons.local_shipping_outlined), ('Litiges et remboursements', '133', Icons.gavel_outlined), ('Circuits de validation', '122', Icons.fact_check_outlined)]),
+    ('Finances', [('Tableau financier', '139', Icons.payments_outlined), ('Paiements déclarés', '140', Icons.receipt_long_outlined), ('Journal financier', '141', Icons.menu_book_outlined), ('Rapports financiers', '142', Icons.summarize_outlined), ('Versements', '143', Icons.account_balance_wallet_outlined), ('Moyens de paiement', '144', Icons.credit_card_outlined), ('Transactions', '134', Icons.swap_horiz_rounded), ('Commissions', '135', Icons.percent_rounded)]),
+    ('Réseau', [('Kiosques', '145', Icons.storefront_outlined), ('Incidents et support', '147_1', Icons.support_agent_outlined), ('Sécurité', '136', Icons.lock_outline_rounded), ('Journal d’audit', '137', Icons.history_rounded)]),
+    ('Plateforme', [('Pages éditoriales', '264', Icons.article_outlined), ('Notifications', '265', Icons.notifications_outlined), ('État technique', '266', Icons.monitor_heart_outlined), ('Portail national', '267', Icons.public_outlined), ('Analytics des bornes', '268', Icons.insights_outlined), ('Innovation Radar', '269', Icons.radar_outlined), ('Concours et offres', '169', Icons.emoji_events_outlined), ('Rôles et permissions', '181', Icons.admin_panel_settings_outlined), ('Certificats', '213', Icons.workspace_premium_outlined)]),
+    ('Outils', [('Classement', '/admin/classement', Icons.leaderboard_outlined), ('Contrôle des diplômes', '/admin/diplomes', Icons.workspace_premium_outlined), ('Entreprises', '/admin/entreprises', Icons.business_outlined), ('Évaluations', '/admin/evaluations', Icons.star_outline_rounded), ('Validation des évaluations', '/admin/evaluations/validation', Icons.fact_check_outlined), ('Forfaits', '/admin/forfaits', Icons.sell_outlined), ('Séquestre', '/admin/sequestre', Icons.lock_clock_outlined), ('Campagnes à valider', '/campagnes/validation', Icons.campaign_outlined), ('Modération du réseau', '/moderation/reseau', Icons.shield_outlined), ('API et intégrations', '/integrations/api', Icons.api_outlined)]),
+    ('Compte', [('Paramètres', '138', Icons.settings_outlined), ('Aide et retours', '49', Icons.help_outline_rounded)]),
+  ],
+  // Support : points de retrait, incidents, tickets et interventions (maquettes 145 et 147) ; aucune donnée financière.
+  'Support': [
+    ('Principal', [('Points de retrait', '145', Icons.storefront_outlined), ('Incidents kiosques', '147_2', Icons.report_gmailerrorred_outlined)]),
+    ('Suivi', [('Tickets support', '147_1', Icons.support_agent_outlined), ('Interventions', '147_3', Icons.build_outlined)]),
+    ('Compte', [('Paramètres', '148_1', Icons.settings_outlined), ('Aide et retours', '49', Icons.help_outline_rounded)]),
   ],
   'Finance': _menuFinance,
-  'Support': _menuFinance,
 };
 
 const _menuFinance = <(String, List<(String, String, IconData)>)>[
@@ -118,21 +128,27 @@ const _menuFinance = <(String, List<(String, String, IconData)>)>[
 /// L'équipe [staff] a-t-elle un menu de console ?
 bool menuEquipe(String staff) => _menusEquipe.containsKey(staff);
 
+/// Identifiant d'écran ou route écrite à la main (commence par « / »).
+String _chemin(String id) => id.startsWith('/') ? id : screenPath(id);
+
 List<(String, List<_Entree>)> _menuDe(String staff) {
   final equipe = _menusEquipe[staff];
   if (equipe == null) return _menu;
   return [
     for (final (titre, entrees) in equipe)
-      (titre, [for (final (label, id, icone) in entrees) _Entree(label, screenPath(id), [screenPath(id)], icone: icone)]),
+      (titre, [for (final (label, id, icone) in entrees) _Entree(label, _chemin(id), [_chemin(id)], icone: icone)]),
     // la plateforme reste accessible : accueil, puis les mêmes entrées que pour l'organisation
     (_menu.last.$1, [const _Entree('Accueil', '/s/03', ['/s/03'], icone: Icons.home_outlined), ..._menu.last.$2]),
   ];
 }
 
 /// Largeur du menu : 220 sur ordinateur (200 dans la maquette), 64 replié ou sur tablette.
-double orgMenuWidth(double window) => window < desktopFrom || sidebarCollapsed.value ? 64 : (window >= 1440 ? 240 : 212);
+double orgMenuWidth(double window) => window < menuDeployeFrom || sidebarCollapsed.value ? 64 : (window >= 1440 ? 240 : 212);
 
 const orgBarHeight = 64.0;
+
+/// À partir de cette largeur (tablette large comprise), le menu garde ses libellés ; en dessous, il se réduit aux pictogrammes.
+const menuDeployeFrom = 800.0;
 
 String _adresse(String cible) => cible.startsWith('/s/') ? screenPath(cible.substring(3)) : cible;
 

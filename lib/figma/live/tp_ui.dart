@@ -48,7 +48,7 @@ class TpFrame extends StatelessWidget {
         }
         if (c.maxWidth >= tabletFrom) {
           // tablette et ordinateur : pas d'agrandissement, le contenu prend une largeur confortable et centrée
-          return Align(alignment: Alignment.topCenter, child: SizedBox(width: math.min(c.maxWidth - 48, pageMaxWidth(c.maxWidth)), height: c.maxHeight, child: child));
+          return Align(alignment: Alignment.topCenter, child: SizedBox(width: math.min(c.maxWidth - 48, tpMaxWidth(c.maxWidth)), height: c.maxHeight, child: child));
         }
         final w = math.min(c.maxWidth, 480.0) / 390;
         final s = w; // pleine largeur du téléphone, comme les autres écrans (jamais plus étroit)
@@ -62,6 +62,17 @@ class TpFrame extends StatelessWidget {
         );
       });
 }
+
+/// Largeur de la colonne des pages « réelles » sur tablette et ordinateur.
+double tpMaxWidth(double width) => width >= largeFrom ? 1160 : (width >= desktopFrom ? 980 : 720);
+
+/// Cartes disposées sur plusieurs colonnes quand la place le permet (une seule sur téléphone), au lieu d'une colonne étroite.
+Widget tpGrid(List<Widget> items, {double minWidth = 340, double gap = 14}) => LayoutBuilder(builder: (context, c) {
+      final n = c.maxWidth.isFinite ? (c.maxWidth / minWidth).floor().clamp(1, 3) : 1;
+      if (n == 1) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: items);
+      final w = (c.maxWidth - gap * (n - 1)) / n;
+      return Wrap(spacing: gap, children: [for (final i in items) SizedBox(width: w, child: i)]);
+    });
 
 /// Indique qu'une page « réelle » est incrustée dans la toile d'un écran large (consoles 109 à 115) : la flèche retour n'y a pas lieu.
 class TpEmbedded extends InheritedWidget {

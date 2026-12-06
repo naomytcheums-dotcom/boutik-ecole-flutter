@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
-import 'tp_ui.dart' show tpBackground, GlassBack, TpFrame;
+import 'tp_ui.dart' show tpBackground, GlassBack, TpFrame, tpGrid;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -98,7 +98,8 @@ class PlansScreen extends ConsumerWidget {
       body = ListView(padding: const EdgeInsets.all(18), children: [
         Text('Le badge vérifié reste attribué par le département : il ne s’achète pas.', style: _st(12, c: _grey)),
         const SizedBox(height: 16),
-        for (final p in plansFor(plans, role))
+        tpGrid([
+          for (final p in plansFor(plans, role))
           Container(
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.all(16),
@@ -125,6 +126,7 @@ class PlansScreen extends ConsumerWidget {
               ]),
             ]),
           ),
+        ]),
         if (mine.isNotEmpty) ...[
           Text('Mes abonnements', style: _st(15, w: FontWeight.w800)),
           const SizedBox(height: 8),
@@ -212,7 +214,8 @@ class AdsScreen extends ConsumerWidget {
         Text('Toute publicité est marquée « Sponsorisé ». Le budget se règle par le fil de paiement avant la validation.', style: _st(12, c: _grey)),
         const SizedBox(height: 14),
         if (rows.isEmpty) _note('Aucune campagne pour le moment.'),
-        for (final r in rows)
+        tpGrid([
+          for (final r in rows)
           Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(14),
@@ -258,6 +261,7 @@ class AdsScreen extends ConsumerWidget {
               ]),
             ]),
           ),
+        ]),
         if (admin) ...[const SizedBox(height: 12), _btn('Campagnes à valider', () => GoRouter.of(context).push('/campagnes/validation'), dark: false)],
       ]);
     }

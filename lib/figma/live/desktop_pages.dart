@@ -76,8 +76,11 @@ class WidePage extends ConsumerWidget {
     } catch (_) {
       back = retourToujours;
     }
-    return Material(
-      color: const Color(0xFFF6F3F6),
+    // fond d'origine des écrans (dégradé crème, lilas, pêche), le même que sur téléphone
+    return Stack(fit: StackFit.expand, children: [
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]))),
+      Material(
+      type: MaterialType.transparency,
       child: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -121,7 +124,8 @@ class WidePage extends ConsumerWidget {
           ),
         ),
       ),
-    );
+      ),
+    ]);
   }
 }
 

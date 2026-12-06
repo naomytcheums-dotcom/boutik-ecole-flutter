@@ -57,8 +57,10 @@ void main() {
       expect(illustrations.length, greaterThanOrEqualTo(6), reason: 'aucune case grise à la place des illustrations');
       expect(find.byKey(const ValueKey('etape-1-1')), findsOneWidget, reason: 'première étape en cours');
       expect(find.byKey(const ValueKey('etape-2-0')), findsOneWidget, reason: 'les suivantes à venir');
-      await t.enterText(find.byType(TextField).at(0), 'Un logo et une charte pour notre association');
-      await t.enterText(find.byType(TextField).at(1), 'beaucoup');
+      // les champs du formulaire, sans la recherche de la barre du haut du tableau de bord (tablette et ordinateur)
+      final champs = find.descendant(of: find.byType(GScreen), matching: find.byType(TextField));
+      await t.enterText(champs.at(0), 'Un logo et une charte pour notre association');
+      await t.enterText(champs.at(1), 'beaucoup');
       await t.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const ValueKey('etape-1-2')), findsOneWidget, reason: 'description remplie : cochée');
       expect(find.byKey(const ValueKey('etape-2-2')), findsNothing, reason: 'un montant illisible n’est jamais coché');

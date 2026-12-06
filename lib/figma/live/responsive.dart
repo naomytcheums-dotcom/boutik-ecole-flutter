@@ -1,10 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../gen.dart' show GScreen;
 import '../i18n.dart' show Text;
 import '../registry.dart' show gWidths;
+import 'access.dart' show isCompanyAccount;
+import 'auth.dart' show authProvider;
+import 'org_shell.dart';
 import 'tour.dart' show TourAnchor;
 
 /// Points de rupture communs à toute l'application (largeur de la fenêtre, en pixels logiques).
@@ -100,16 +106,24 @@ class SidebarScope extends InheritedWidget {
   bool updateShouldNotify(SidebarScope oldWidget) => false;
 }
 
+/// Indique aux écrans qu'ils sont dans la zone de travail du tableau de bord de l'organisation.
+class OrgShellScope extends InheritedWidget {
+  const OrgShellScope({super.key, required super.child});
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<OrgShellScope>() != null;
+  @override
+  bool updateShouldNotify(OrgShellScope oldWidget) => false;
+}
+
 /// Coquille adaptative : barre latérale à partir de 1024 px, plein écran en dessous.
-class ResponsiveShell extends StatefulWidget {
+class ResponsiveShell extends ConsumerStatefulWidget {
   const ResponsiveShell({super.key, required this.router, required this.child});
   final GoRouter router;
   final Widget child;
   @override
-  State<ResponsiveShell> createState() => _ResponsiveShellState();
+  ConsumerState<ResponsiveShell> createState() => _ResponsiveShellState();
 }
 
-class _ResponsiveShellState extends State<ResponsiveShell> {
+class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
   late String path = _current();
 
   String _current() => topPath(widget.router);
@@ -146,31 +160,50 @@ class _ResponsiveShellState extends State<ResponsiveShell> {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    final wide = !GScreen.mockupFrame && mq.size.width >= desktopFrom && sidebarFor(path);
+    // organisation : à partir de la tablette, son tableau de bord (maquette 187) est la structure de toutes ses pages
+    final company = ref.watch(authProvider.select((a) => isCompanyAccount(a.current)));
+    final staff = ref.watch(authProvider.select((a) => a.current?.staff ?? ''));
+    // équipe de l'établissement : même principe avec le menu de sa propre console
+    final equipe = menuEquipe(staff);
+    final org = (company || equipe) && !GScreen.mockupFrame && mq.size.width >= tabletFrom && orgShellFor(path, equipe: equipe);
+    final wide = !org && !GScreen.mockupFrame && mq.size.width >= desktopFrom && sidebarFor(path);
     final repliee = sidebarCollapsed.value;
-    final cible = wide ? (repliee ? sidebarCollapsedWidth : sidebarWidth(mq.size.width)) : 0.0;
+    final cible = wide ? (repliee ? sidebarCollapsedWidth : sidebarWidth(mq.size.width)) : (org ? orgMenuWidth(mq.size.width) : 0.0);
+    final barre = org ? orgBarHeight + mq.padding.top : 0.0;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: cible),
-      duration: wide ? const Duration(milliseconds: 220) : Duration.zero,
+      duration: wide || org ? const Duration(milliseconds: 220) : Duration.zero,
       curve: Curves.easeOutCubic,
       builder: (context, anime, _) {
-        final side = wide ? anime.clamp(sidebarCollapsedWidth, sidebarWidth(mq.size.width)) : 0.0;
-        // la même structure dans les deux cas : changer de taille de fenêtre ne reconstruit pas la navigation
-        final content = MediaQuery(data: mq.copyWith(size: Size(mq.size.width - side, mq.size.height)), child: widget.child);
-        return Row(textDirection: TextDirection.ltr, children: [
-          if (wide)
-            SizedBox(
-              width: side,
-              child: ClipRect(
-                child: OverflowBox(
-                  alignment: Alignment.topLeft,
-                  minWidth: cible,
-                  maxWidth: cible,
-                  child: _Sidebar(router: widget.router, path: path, repliee: repliee),
+        final side = wide || org ? anime.clamp(0.0, 320.0) : 0.0;
+        // la même structure dans tous les cas : changer de taille de fenêtre ne reconstruit pas la navigation
+        // tableau de bord sur tablette : la zone de travail garde la composition tablette même un peu sous 768 px
+        final largeur = org ? math.max(tabletFrom, mq.size.width - side) : mq.size.width - side;
+        final content = MediaQuery(
+          data: mq.copyWith(size: Size(largeur, mq.size.height - barre), padding: org ? mq.padding.copyWith(top: 0) : mq.padding),
+          child: widget.child,
+        );
+        return Column(textDirection: TextDirection.ltr, children: [
+          if (org) SizedBox(height: barre, child: Padding(padding: EdgeInsets.only(top: mq.padding.top), child: OrgTopBar(router: widget.router, path: path, menuWidth: cible))),
+          Expanded(
+            child: Row(textDirection: TextDirection.ltr, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (wide || org)
+                SizedBox(
+                  width: side,
+                  child: ClipRect(
+                    child: OverflowBox(
+                      alignment: Alignment.topLeft,
+                      minWidth: cible,
+                      maxWidth: cible,
+                      child: org
+                          ? OrgMenu(router: widget.router, path: path, width: cible, repliable: mq.size.width >= desktopFrom)
+                          : _Sidebar(router: widget.router, path: path, repliee: repliee),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          Expanded(child: wide ? SidebarScope(child: content) : content),
+              Expanded(child: org ? OrgShellScope(child: SidebarScope(child: content)) : (wide ? SidebarScope(child: content) : content)),
+            ]),
+          ),
         ]);
       },
     );

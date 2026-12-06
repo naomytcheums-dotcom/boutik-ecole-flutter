@@ -1339,7 +1339,7 @@ class Backend {
     final low = raw.toLowerCase();
     const reseau = ['socketexception', 'clientexception', 'failed host lookup', 'xmlhttprequest', 'connection closed', 'connection refused', 'network', 'handshake', 'timeoutexception'];
     if (reseau.any(low.contains)) return serviceDownMessage();
-    const technique = ['permission denied', 'function', 'exception', 'stack', 'dart', 'postgrest', 'jwt', 'violates', 'row-level', 'rls', 'syntax', 'relation ', 'column ', 'null value', 'pgrst', 'not authenticated', 'unauthorized'];
+    const technique = ['is not a subtype', 'null check operator', 'permission denied', 'function', 'exception', 'stack', 'dart', 'postgrest', 'jwt', 'violates', 'row-level', 'rls', 'syntax', 'relation ', 'column ', 'null value', 'pgrst', 'not authenticated', 'unauthorized'];
     if (low.contains('not authenticated') || low.contains('jwt') || low.contains('unauthorized')) return 'Votre session a expiré. Reconnectez-vous puis réessayez.';
     // Ces deux messages SQL sont levés pour un compte suspendu (aucun rôle n'est vérifié à cet endroit).
     if (low.contains('publication réservée aux étudiants et au département') || low.contains('histoires réservées aux étudiants et au département')) {

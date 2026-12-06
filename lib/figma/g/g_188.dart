@@ -24,6 +24,8 @@ import '../live/share.dart';
 import '../live/inert_actions.dart';
 import '../live/pay.dart';
 import '../live/b2b_screens.dart';
+import '../live/org_shell.dart' show OrgPage;
+import '../live/responsive.dart' show OrgShellScope;
 import '../../data/repositories/repositories.dart' show cartProvider;
 
 class G_188 extends ConsumerWidget {
@@ -31,6 +33,7 @@ class G_188 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!demoContent && OrgShellScope.of(context)) return const OrgPage(title: 'Recherche de talents', subtitle: 'Étudiants et équipes de l’IUT, par compétence ou filière.', child: B2bTalentsContent());
     if (b2bIsPhone(context)) {
       return B2bPhoneShell(current: '188', title: 'Recherche de talents', subtitle: b2bCompanyName(ref), child: const B2bTalentsContent());
     }

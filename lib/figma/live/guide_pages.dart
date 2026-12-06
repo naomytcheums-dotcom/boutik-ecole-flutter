@@ -348,7 +348,8 @@ class _GuideBrowserState extends ConsumerState<GuideBrowser> {
           children: [
             for (var i = 0; i < rows.length; i++) ...[
               if (i > 0) const Divider(height: 1, color: Color(0xFFF2EFF6)),
-              ListTile(
+              // son propre support d'encre : le fond de la page ne doit pas masquer l'effet d'appui
+              Material(type: MaterialType.transparency, child: ListTile(
                 key: ValueKey('guide-sujet-${rows[i].id}'),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                 leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.menu_book_outlined, size: 20, color: Color(0xFF5A3FE0))),
@@ -356,7 +357,7 @@ class _GuideBrowserState extends ConsumerState<GuideBrowser> {
                 subtitle: const Text('Voir comment faire', style: TextStyle(fontSize: 11.5, color: Color(0xFF57545F))),
                 trailing: const Icon(Icons.chevron_right, color: Color(0xFF57545F)),
                 onTap: () => openGuideTopic(context, rows[i].id),
-              ),
+              )),
             ],
             if (general.isNotEmpty) GuideResources(subject: 'Général'),
           ],

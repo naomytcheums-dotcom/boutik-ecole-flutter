@@ -42,6 +42,10 @@ class TpFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
         if (!c.hasBoundedWidth || !c.hasBoundedHeight || c.maxWidth <= 0 || c.maxHeight <= 0) return child;
+        if (OrgShellScope.of(context)) {
+          // tableau de bord de l'organisation : la rubrique occupe la zone de travail, sur le fond du tableau de bord
+          return ColoredBox(color: const Color(0xFFF7F6F4), child: Align(alignment: Alignment.topLeft, child: SizedBox(width: math.min(c.maxWidth, 1200), height: c.maxHeight, child: child)));
+        }
         if (c.maxWidth >= tabletFrom) {
           // tablette et ordinateur : pas d'agrandissement, le contenu prend une largeur confortable et centrée
           return Align(alignment: Alignment.topCenter, child: SizedBox(width: math.min(c.maxWidth - 48, pageMaxWidth(c.maxWidth)), height: c.maxHeight, child: child));
@@ -112,7 +116,7 @@ class TpPage extends StatelessWidget {
                       ]),
                     ),
                     ...actions,
-                    if (menu && !TpEmbedded.of(context) && !actions.any((a) => a is TpRound && a.icon == Icons.menu_rounded))
+                    if (menu && !TpEmbedded.of(context) && !OrgShellScope.of(context) && !actions.any((a) => a is TpRound && a.icon == Icons.menu_rounded))
                       Consumer(builder: (ctx, ref, _) => TpRound(icon: Icons.menu_rounded, label: 'Tous les menus', onTap: () => accountMenu(ctx, ref))),
                   ]),
                 ),

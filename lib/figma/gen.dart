@@ -10,7 +10,7 @@ import 'live/account_menu.dart' show accountMenu, accountMenuEntries;
 import 'live/tp_ui.dart' show TpRound;
 import 'live/date_pick.dart';
 import 'live/menu_global.dart' show SharedMenuScope;
-import 'live/responsive.dart' show SidebarScope, tabletFrom;
+import 'live/responsive.dart' show OrgShellScope, SidebarScope, tabletFrom;
 import 'live/decisions.dart' show CmsPageOverlay, cmsPagesProvider;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -246,8 +246,16 @@ class GScreen extends StatelessWidget {
       id = GoRouterState.of(context).uri.path;
     } catch (_) {}
     final off = id.startsWith('/s/') && kSansVerre.contains(id.substring(3));
-    return _GlassPolicy(off: off, child: _avecMenu(context, id)._buildScreen(context));
+    var ecran = _avecMenu(context, id);
+    if (!mockupFrame && w < 700 && OrgShellScope.of(context)) ecran = ecran._surTableauDeBord();
+    return _GlassPolicy(off: off, child: ecran._buildScreen(context));
   }
+
+  /// Rubrique ouverte dans le tableau de bord de l'organisation : fond uni du tableau de bord, sans les halos de la version mobile.
+  GScreen _surTableauDeBord() => GScreen(w: w, h: h, radius: 0, color: const Color(0xFFF7F6F4), children: [
+        for (final e in _source)
+          if (!(e is GPos && !e.tap && e.rect.width >= 250 && e.rect.height >= 250 && (e.rect.left < 0 || e.rect.right > w))) e,
+      ]);
 
   /// Écrans ouverts depuis le menu « trois points » (tous les rôles).
   static final Set<String> _ecransDuMenu = {
@@ -314,7 +322,8 @@ class GScreen extends StatelessWidget {
         }
         if (!mockupFrame && w < 700) {
           // tablette et ordinateur : les blocs de l'écran sont répartis en colonnes quand il y a de quoi les remplir
-          final colonnes = c.maxWidth >= tabletFrom ? _columns(context, c) : null;
+          final grand = c.maxWidth >= (OrgShellScope.of(context) ? 600 : tabletFrom);
+          final colonnes = grand ? _columns(context, c) : null;
           if (colonnes != null) return colonnes;
           // Écran de format mobile sur tablette ou ordinateur : même composition plein écran que sur téléphone, mais dans une
           // colonne dont la largeur suit la place disponible ([columnWidth]), centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
@@ -342,6 +351,7 @@ class GScreen extends StatelessWidget {
             child: Center(child: SizedBox(width: cw, height: c.maxHeight, child: column)),
           );
         }
+        if (!mockupFrame && w >= 1000 && c.maxWidth >= 1000) return _console(context, c);
         if (h > 860 && w < 700) {
           // Maquette entière visible sans défilement tant qu'elle reste lisible :
           // ≥ 70 % de sa taille sur ordinateur, ≥ 85 % de la largeur disponible sur téléphone.
@@ -369,6 +379,32 @@ class GScreen extends StatelessWidget {
         return Center(child: FittedBox(fit: BoxFit.contain, child: canvas));
       }),
     );
+  }
+
+  /// Console web sur ordinateur : le tableau de bord occupe toute la fenêtre (ni cadre arrondi, ni marges). Il prend la largeur ;
+  /// s'il reste de la hauteur, le fond du menu latéral descend jusqu'en bas et sa carte de compte avec lui ; sinon la page défile.
+  Widget _console(BuildContext context, BoxConstraints c) {
+    final s = c.maxWidth / w;
+    final plus = math.max(0.0, c.maxHeight / s - h);
+    Widget suit(Widget e) {
+      if (plus <= 0 || e is! GPos) return e;
+      final r = e.rect;
+      final fondMenu = !e.tap && r.left <= 0.5 && r.width <= 260 && r.top <= 60 && r.bottom >= h - 1;
+      final piedMenu = r.right <= 242 && r.top >= h - 110 && r.bottom <= h;
+      if (!fondMenu && !piedMenu) return e;
+      return GPos(x: r.left, y: r.top + (piedMenu ? plus : 0), gw: r.width, gh: r.height + (fondMenu ? plus : 0), tap: e.tap, onTap: e.onTap, decor: e.decor, optionnel: e.optionnel, label: e.label, kind: e.kind, child: e.child);
+    }
+
+    final haut = h + plus;
+    final toile = SizedBox(
+      width: c.maxWidth,
+      height: haut * s,
+      child: FittedBox(
+        fit: BoxFit.fill,
+        child: SizedBox(width: w, height: haut, child: DecoratedBox(decoration: BoxDecoration(gradient: bg, color: color), child: Stack(clipBehavior: Clip.hardEdge, children: [for (final e in children) suit(e)]))),
+      ),
+    );
+    return haut * s <= c.maxHeight + 1 ? toile : SingleChildScrollView(child: toile);
   }
 
   /// Largeur du menu latéral des consoles web dans la maquette.
@@ -699,7 +735,7 @@ class GScreen extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: math.max(0, zone.maxHeight - 36)),
                   child: Align(
-                    alignment: tient ? Alignment.center : Alignment.topCenter,
+                    alignment: tient && !OrgShellScope.of(context) ? Alignment.center : Alignment.topCenter,
                     heightFactor: 1,
                     child: SizedBox(
                       width: gridW,
@@ -756,7 +792,8 @@ class GScreen extends StatelessWidget {
   /// Écran dont le contenu est un panneau unique : l'en-tête et les boutons gardent leur taille, le panneau prend la largeur
   /// (900 px au plus) et la hauteur disponibles.
   Widget _widePanel(BuildContext context, BoxConstraints c, List<_Group> head, List<_Group> body, _Group panel, List<({Rect rect, List<Widget> kids, bool nav})> blocks) {
-    final width = math.min(900.0, c.maxWidth - 48);
+    final tableau = OrgShellScope.of(context);
+    final width = math.min(tableau ? 1180.0 : 900.0, c.maxWidth - 44);
     final child = (blocks[panel.members.first].kids.single as GPos).child;
     final before = [...head, ...body.where((g) => g != panel && g.from < panel.from)];
     final after = body.where((g) => g != panel && g.from >= panel.from).toList();
@@ -770,12 +807,14 @@ class GScreen extends StatelessWidget {
           child: LayoutBuilder(builder: (context, box) {
             final height = math.max(420.0, box.maxHeight - used - 24);
             return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-              child: Center(
+              padding: const EdgeInsets.fromLTRB(22, 12, 22, 12),
+              child: Align(
+                // tableau de bord : la rubrique part du bord de la zone de travail, comme le tableau lui-même
+                alignment: tableau ? Alignment.topLeft : Alignment.topCenter,
                 child: SizedBox(
                   width: width,
                   child: Column(children: [
-                    for (final g in before) _enTetePanneau(g, blocks),
+                    for (final g in before) tableau ? Align(alignment: Alignment.centerLeft, child: _block(g, blocks, 1)) : _enTetePanneau(g, blocks),
                     SizedBox(width: width, height: height, child: child),
                     for (final g in after) _block(g, blocks, 1),
                   ]),

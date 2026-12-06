@@ -84,7 +84,7 @@ class WidePage extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1500),
             child: ListView(padding: EdgeInsets.fromLTRB(side, 24, side, 120), children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              LayoutBuilder(builder: (context, zone) => Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 if (back) ...[
                   Tooltip(
                     message: 'Retour',
@@ -108,12 +108,13 @@ class WidePage extends ConsumerWidget {
                   ]),
                 ),
                 const SizedBox(width: 12),
-                Wrap(spacing: 10, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                // les actions passent à la ligne plutôt que de déborder quand la zone de travail est étroite
+                ConstrainedBox(constraints: BoxConstraints(maxWidth: zone.maxWidth * 0.6), child: Wrap(spacing: 10, runSpacing: 8, alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   ...actions,
                   IconButton(tooltip: 'Notifications', onPressed: () => gOpen(context, '50'), icon: const Icon(Icons.notifications_none_rounded, color: _ink)),
                   IconButton(tooltip: 'Tous les menus', onPressed: () => accountMenu(context, ref), icon: const Icon(Icons.menu_rounded, color: _ink)),
-                ]),
-              ]),
+                ])),
+              ])),
               const SizedBox(height: 22),
               ...children,
             ]),

@@ -25,6 +25,8 @@ import '../live/share.dart';
 import '../live/inert_actions.dart';
 import '../live/pay.dart';
 import '../live/b2b_screens.dart';
+import '../live/org_shell.dart' show OrgPage;
+import '../live/responsive.dart' show OrgShellScope;
 import '../../data/repositories/repositories.dart' show cartProvider;
 
 class G_189 extends ConsumerWidget {
@@ -32,6 +34,7 @@ class G_189 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!demoContent && OrgShellScope.of(context)) return const OrgPage(title: 'Propositions reçues', subtitle: 'Les réponses des étudiants et équipes à vos besoins.', child: B2bProposalsContent());
     if (b2bIsPhone(context)) {
       return B2bPhoneShell(current: '189', title: 'Propositions reçues', subtitle: b2bCompanyName(ref), onExport: b2bExportProposals, child: const B2bProposalsContent());
     }

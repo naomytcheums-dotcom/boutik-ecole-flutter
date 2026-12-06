@@ -32,11 +32,12 @@ String? staffConsoleFor(String staff) => switch (staff) {
 
 String _consoleShownFor = '';
 
-/// Sur ordinateur, l'équipe et les organisations arrivent sur leur tableau de bord web, une fois par ouverture ;
+/// Sur ordinateur, l'équipe arrive sur leur tableau de bord web, une fois par ouverture ;
 /// l'accueil reste accessible ensuite. Sur téléphone, rien ne change.
 void openConsoleOnWide(BuildContext context, Account? me) {
   if (me == null || MediaQuery.sizeOf(context).width < 900) return;
-  final id = me.staff.isEmpty ? (me.role == 2 ? '187' : null) : (me.staff == 'Finance' || me.staff == 'Support' ? '300' : staffConsoleFor(me.staff));
+  // les organisations ont leur tableau de bord comme structure permanente (live/org_shell.dart)
+  final id = me.staff.isEmpty ? null : (me.staff == 'Finance' || me.staff == 'Support' ? '300' : staffConsoleFor(me.staff));
   if (id == null || _consoleShownFor == me.serverId) return;
   _consoleShownFor = me.serverId;
   WidgetsBinding.instance.addPostFrameCallback((_) {

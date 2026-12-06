@@ -34,6 +34,8 @@ import '../live/home_hero.dart';
 import '../live/tour.dart';
 import '../../data/repositories/repositories.dart' show cartProvider;
 import '../live/staff_portal.dart' show openConsoleOnWide;
+import '../live/responsive.dart' show OrgShellScope;
+import 'g_187.dart' show G_187;
 
 class G_03 extends ConsumerWidget {
   const G_03({super.key});
@@ -48,7 +50,8 @@ class G_03 extends ConsumerWidget {
       vue = GoRouterState.of(context).uri.queryParameters['vue'] ?? '';
     } catch (_) {}
     if (!demoContent && vue != 'standard') openConsoleOnWide(context, me);
-    if (!demoContent && me != null && me.role == 2 && me.staff.isEmpty && vue != 'standard') return const CompanyHomeScreen();
+    // tablette et ordinateur : l'accueil de l'organisation est son tableau de bord
+    if (!demoContent && me != null && me.role == 2 && me.staff.isEmpty && vue != 'standard') return OrgShellScope.of(context) ? const G_187() : const CompanyHomeScreen();
     if (wideLayout(context)) return const WideHome();
     // connecté : la page s'allonge pour recevoir la liste réelle des talents ; le menu reste au bas de la page
     final dr = demoContent ? 0.0 : 285.0; // bloc « Recommandé pour vous » inséré entre les produits et les talents

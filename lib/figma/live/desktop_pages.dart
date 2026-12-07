@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../gdata.dart' show gNetImage;
-import '../gen.dart' show GScreen;
-import '../nav.dart' show gBack, gOpen, gOpenProfile;
+import '../gen.dart' show GScreen, gToast;
+import '../nav.dart' show gBack, gOpen;
 import 'account_menu.dart' show accountMenu;
 import 'auth.dart';
 import 'backend.dart';
@@ -24,8 +24,9 @@ import 'profile_networks.dart' show addNetworkLink, onProfileWebsiteTap;
 import 'profile_session_state.dart' show ProfileUnavailableScreen, profileUnavailable;
 import 'project_cards.dart' show ProjectGrid;
 import 'project_pages.dart' show MyProjectsPage;
+import 'tp_ui.dart' show tpConfirm;
 import 'responsive.dart';
-import 'talent_pages.dart' show PortfolioPage;
+import 'profile_dossier.dart';
 import 'talent_passport.dart' show TalentPassportPage;
 import 'seller.dart';
 import 'searches.dart' show conversationSearch;
@@ -345,7 +346,11 @@ class WideCatalogue extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(l.published ? '${mFcfa(l.price)} · ${listingSubtitle(l)}' : listingSubtitle(l), maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(context, 12, color: _grey)),
                         const SizedBox(height: 8),
-                        Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: listingPillFill(l.label), borderRadius: BorderRadius.circular(11)), child: Text(l.label, style: _st(context, 11, w: FontWeight.w700, color: listingPillInk(l.label)))),
+                        Row(children: [
+                          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), decoration: BoxDecoration(color: listingPillFill(l.label), borderRadius: BorderRadius.circular(11)), child: Text(l.label, style: _st(context, 11, w: FontWeight.w700, color: listingPillInk(l.label)))),
+                          const Spacer(),
+                          IconButton(tooltip: 'Supprimer l’annonce', icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD64545)), onPressed: () => _supprimerAnnonce(context, ref, l)),
+                        ]),
                       ]),
                     ),
                   ]),
@@ -355,6 +360,13 @@ class WideCatalogue extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Suppression d'une de ses annonces depuis le catalogue, après confirmation.
+Future<void> _supprimerAnnonce(BuildContext context, WidgetRef ref, Listing l) async {
+  if (!await tpConfirm(context, 'Supprimer cette annonce ?', '« ${l.title} » ne sera plus visible des acheteurs. Les commandes déjà passées ne sont pas affectées.', yes: 'Supprimer')) return;
+  final err = await ref.read(listingsProvider.notifier).remove(l.title);
+  if (context.mounted) gToast(context, err ?? 'Annonce supprimée.');
 }
 
 // ------------------------------------------------------------------ projets (78)
@@ -406,8 +418,7 @@ class WideProfile extends ConsumerWidget {
     }
     final student = a.role == 1 && a.staff.isEmpty;
     final listings = student ? [for (final l in ref.watch(listingsProvider)) if (l.published) l] : const <Listing>[];
-    final identity = _card(
-      child: Column(children: [
+    final identity = Column(children: [
         GestureDetector(
           onTap: () => editProfileDialog(context, ref),
           child: CircleAvatar(
@@ -419,7 +430,9 @@ class WideProfile extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         Text(a.name, textAlign: TextAlign.center, style: _st(context, 20, w: FontWeight.w800)),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
+        Text(a.bio.trim().isEmpty ? 'Ajoutez une courte présentation avec « Modifier mon profil ».' : a.bio.trim(), textAlign: TextAlign.center, style: _st(context, 13.5, color: _grey)),
+        const SizedBox(height: 10),
         if (a.skills.trim().isNotEmpty)
           Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
             for (final s in a.skills.split(RegExp(r'[,;\n]')))
@@ -431,12 +444,11 @@ class WideProfile extends ConsumerWidget {
           _button(context, 'Partager', () => shareMyProfile(context, ref), icon: Icons.ios_share_rounded, dark: false),
           _button(context, 'Site web', () => onProfileWebsiteTap(context, ref), icon: Icons.language_rounded, dark: false),
           _button(context, 'Ajouter un réseau', () => addNetworkLink(context, ref), icon: Icons.add_link_rounded, dark: false),
-          if ((Backend.userId ?? '').isNotEmpty) _button(context, 'Voir comme un visiteur', () => gOpenProfile(context, Backend.userId!), icon: Icons.visibility_outlined, dark: false),
+          if ((Backend.userId ?? '').isNotEmpty) _button(context, 'Voir comme un visiteur', () => context.push('/etudiant/${Backend.userId}?apercu=1'), icon: Icons.visibility_outlined, dark: false),
         ]),
         const SizedBox(height: 12),
         const SizedBox(height: 40, child: ProfileLinkIcons()),
-      ]),
-    );
+      ]);
     final phares = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Mes photos et vidéos phares', style: _st(context, 16, w: FontWeight.w800)),
       const SizedBox(height: 10),
@@ -467,7 +479,8 @@ class WideProfile extends ConsumerWidget {
         ]),
       ],
       const SizedBox(height: 22),
-      Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFFEEE9F4), borderRadius: BorderRadius.circular(24)), child: LayoutBuilder(builder: (context, c) => MyProfileCard(width: c.maxWidth))),
+      LayoutBuilder(builder: (context, c) => MyProfileCard(width: c.maxWidth, entete: false)),
+      if (student) ...[const SizedBox(height: 22), const ProfileDossier()],
     ]);
     return WidePage(
       title: 'Mon profil',
@@ -475,7 +488,7 @@ class WideProfile extends ConsumerWidget {
         // une seule colonne centrée : les trois photos et vidéos phares, puis la photo de profil et ses infos, puis le reste du profil
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
+            constraints: const BoxConstraints(maxWidth: 720),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [phares, const SizedBox(height: 18), identity, const SizedBox(height: 22), content]),
           ),
         ),
@@ -488,10 +501,9 @@ class WideProfile extends ConsumerWidget {
 
 Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback? onPrimary) {
   final me = Backend.userId ?? '';
-  final products = [for (final x in ref.watch(allProductsProvider)) if (x.sellerId == p.id && p.id != me) x];
+  final products = [for (final x in ref.watch(allProductsProvider)) if (x.sellerId == p.id) x];
   Widget stat(String value, String label) => Expanded(child: Column(children: [Text(value, style: _st(context, 18, w: FontWeight.w800)), Text(label, style: _st(context, 11.5, color: _grey))]));
-  final identity = _card(
-    child: Column(children: [
+  final identity = Column(children: [
       CircleAvatar(
         radius: 56,
         backgroundColor: const Color(0xFFEDE9F6),
@@ -509,14 +521,11 @@ Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback
         _button(context, 'Écrire', () => onPrimary?.call(), icon: Icons.chat_bubble_outline),
         _button(context, 'Partager', () => shareProfile(context, id: p.id, name: p.name, department: p.department, institution: p.institution), icon: Icons.ios_share_rounded, dark: false),
         _button(context, 'Site web', () => onProfileWebsiteTap(context, ref, userId: p.id, ownerName: p.name), icon: Icons.language_rounded, dark: false),
-        if (p.role == 'student') _button(context, 'Portfolio', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PortfolioPage(userId: p.id, ownerName: p.name))), icon: Icons.collections_outlined, dark: false),
-        if (p.role == 'student') _button(context, 'CV', () => context.push('/s/229?user=${Uri.encodeComponent(p.id)}'), icon: Icons.description_outlined, dark: false),
         if (p.role == 'student') _button(context, 'Talent Passport', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TalentPassportPage(userId: p.id, ownerName: p.name))), icon: Icons.verified_outlined, dark: false),
       ]),
       const SizedBox(height: 12),
       SizedBox(height: 40, child: ProfileLinkIcons(userId: p.id)),
-    ]),
-  );
+    ]);
   final phares = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text('Photos et vidéos phares', style: _st(context, 16, w: FontWeight.w800)),
     const SizedBox(height: 10),
@@ -528,6 +537,7 @@ Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback
     ]),
   ]);
   final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    if (p.role == 'student') ...[ProfileDossier(userId: p.id, ownerName: p.name), const SizedBox(height: 18)],
     if (p.skills.trim().isNotEmpty) ...[
       _section(context, 'Compétences'),
       Wrap(spacing: 8, runSpacing: 8, children: [for (final s in p.skills.split(RegExp(r'[,;\n]'))) if (s.trim().isNotEmpty) Chip(label: Text(s.trim(), style: _st(context, 12, w: FontWeight.w600)))]),
@@ -552,7 +562,7 @@ Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback
     children: [
       Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 900),
+          constraints: const BoxConstraints(maxWidth: 720),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [phares, const SizedBox(height: 18), identity, const SizedBox(height: 22), content]),
         ),
       ),
@@ -568,16 +578,13 @@ class WideMessages extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final h = MediaQuery.of(context).size.height - 260;
-    final list = _card(
-      padding: const EdgeInsets.all(12),
-      child: Column(children: [
-        _search(context, 'Rechercher une conversation', onSubmitted: (v) => conversationSearch(context, v)),
-        const SizedBox(height: 8),
-        SizedBox(height: h < 360 ? 360 : h, child: const ConversationsList()),
-      ]),
-    );
-    final side = _card(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    // conversations et explications posées directement sur le fond de la page, sans blocs
+    final list = Column(children: [
+      _search(context, 'Rechercher une conversation', onSubmitted: (v) => conversationSearch(context, v)),
+      const SizedBox(height: 8),
+      SizedBox(height: h < 360 ? 360 : h, child: const ConversationsList()),
+    ]);
+    final side = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Besoin d’écrire à quelqu’un ?', style: _st(context, 15, w: FontWeight.w800)),
         const SizedBox(height: 6),
         Text('Ouvrez une conversation de la liste, ou partez d’une annonce, d’une commande ou d’un profil.', style: _st(context, 13, color: _grey)),
@@ -586,8 +593,7 @@ class WideMessages extends ConsumerWidget {
           _button(context, 'Explorer les talents', () => gOpen(context, '70'), icon: Icons.person_search_outlined, dark: false),
           _button(context, 'Mes commandes', () => gOpen(context, '45'), icon: Icons.receipt_long_outlined, dark: false),
         ]),
-      ]),
-    );
+      ]);
     return WidePage(
       title: 'Messages',
       actions: [IconButton(tooltip: 'Actualiser', onPressed: () => ref.read(conversationsProvider.notifier).refresh(), icon: const Icon(Icons.refresh_rounded, color: _ink))],

@@ -10,6 +10,7 @@ import 'evaluations.dart';
 import 'evaluations_etat.dart' show AssessmentProgressBlock;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
+import 'talent_pool.dart' show poolArgs;
 
 /// Campagnes d'évaluation d'une ORGANISATION (migration 20261125096100) : créer une campagne (famille de métiers, mode), inviter des candidats, suivre la liste, clôturer,
 /// lire les résultats que les candidats ont accepté de partager. Aucun paiement : une campagne naît « en attente de financement » et le reste tant que le financement n'est pas ouvert.
@@ -58,6 +59,7 @@ class AssessmentCampaignsOrgScreen extends ConsumerWidget {
             Text('Évaluer des candidats avec leur accord', style: mst(15, w: FontWeight.w800)),
             const SizedBox(height: 6),
             Text(
+              'À quoi sert une campagne ? À vérifier le niveau réel de candidats sur un métier avant de les recruter ou de leur confier une mission. '
               'Créez une campagne par famille de métiers et par mode d’évaluation, puis invitez des candidats. Le financement des campagnes n’est pas encore ouvert : '
               'aucun paiement n’est demandé et une campagne reste « en attente » tant qu’il ne l’est pas. Vous ne voyez que les résultats que les candidats ont accepté de partager.',
               style: mst(12.5, c: kGrey).copyWith(height: 1.4),
@@ -84,6 +86,47 @@ class _CampaignCard extends ConsumerStatefulWidget {
 
 class _CampaignCardState extends ConsumerState<_CampaignCard> {
   bool _busy = false;
+
+  /// Invitation d'un profil gardé dans le vivier : aucun e-mail à connaître.
+  Future<void> _inviteVivier() async {
+    final org = ref.read(companyContextProvider);
+    final id = widget.c['id'];
+    setState(() => _busy = true);
+    final probe = await marcheCall('assessment_campaign_invite_profile', {'p_campaign': id});
+    if (probe.error != null) {
+      if (mounted) {
+        setState(() => _busy = false);
+        gToast(context, 'L’invitation depuis le vivier sera disponible après la prochaine mise à jour du serveur. Utilisez l’e-mail en attendant.');
+      }
+      return;
+    }
+    final membres = <String, Map<String, dynamic>>{};
+    final listes = await marcheCall('pool_lists_get', poolArgs(org));
+    for (final l in (listes.data is List ? listes.data as List : const [])) {
+      final m = await marcheCall('pool_list_members_get', poolArgs(org, {'p_list': (l as Map)['id']}));
+      for (final x in (m.data is List ? m.data as List : const [])) {
+        membres['${(x as Map)['id']}'] = Map<String, dynamic>.from(x);
+      }
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (membres.isEmpty) return gToast(context, 'Votre vivier est vide : dans « Recherche de talents », enregistrez des profils avec l’étoile.');
+    final choisi = await showDialog<String>(
+      context: context,
+      builder: (c) => SimpleDialog(title: Text('Inviter depuis mon vivier'), children: [
+        for (final e in membres.entries)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(c, e.key),
+            child: ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.person_outline_rounded), title: Text('${e.value['name']}'), subtitle: Text('${e.value['department'] ?? ''}')),
+          ),
+      ]),
+    );
+    if (choisi == null || !mounted) return;
+    final r = await marcheCall('assessment_campaign_invite_profile', {'p_campaign': id, 'p_user': choisi});
+    if (!mounted) return;
+    gToast(context, r.error != null ? _errorText(r.error) : 'Invitation envoyée : la personne est notifiée.');
+    if (r.error == null) ref.invalidate(assessmentCampaignsProvider);
+  }
 
   Future<void> _invite() async {
     final txt = TextEditingController();
@@ -150,6 +193,7 @@ class _CampaignCardState extends ConsumerState<_CampaignCard> {
       if (canWrite) ...[
         const SizedBox(height: 8),
         mButton('Résultats partagés', _results, dark: false),
+        if (status != 'close') mButton('Inviter depuis mon vivier', _busy ? null : _inviteVivier, icon: Icons.star_outline_rounded),
         if (status != 'close') mButton('Inviter un candidat', _busy ? null : _invite, dark: false),
         if (status != 'close') mButton('Clôturer la campagne', _busy ? null : _close, dark: false),
       ],

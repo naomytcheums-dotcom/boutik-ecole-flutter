@@ -24,12 +24,38 @@ import '../live/chat.dart';
 import '../live/share.dart';
 import '../live/pay.dart';
 import '../../data/repositories/repositories.dart' show cartProvider;
+import '../live/responsive.dart' show tabletFrom;
 
 class G_150_2 extends ConsumerWidget {
   const G_150_2({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Tablette et ordinateur : page composée pour l'écran, avec un bouton de taille normale.
+    if (!demoContent && MediaQuery.sizeOf(context).width >= tabletFrom) {
+      final perdue = Backend.sessionWasLost;
+      return Material(
+        color: const Color(0xFFF4EFE6),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 380),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.lock_outline_rounded, size: 56, color: Color(0xFF111015)),
+              const SizedBox(height: 18),
+              gText(perdue ? 'Votre session a expiré' : 'Vous n’êtes pas connecté', 20, const Color(0xFF111015), weight: 800, align: TextAlign.center, wrap: true),
+              const SizedBox(height: 8),
+              gText(perdue ? 'Pour votre sécurité, veuillez vous reconnecter pour continuer.' : 'Connectez-vous pour accéder à votre compte.', 13.5, const Color(0xFF57545F), lh: 20, align: TextAlign.center, wrap: true),
+              const SizedBox(height: 22),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF111015), minimumSize: const Size(200, 48)),
+                onPressed: () => gTab(context, '11'),
+                child: const Text('Se reconnecter'),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
     return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF5F0E8), Color(0xFFEFE9F4), Color(0xFFF7E9DB)], stops: [0, 0.55, 1]), children: [
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
       gP(281, 27, 9, 11, gImg('assets/figma/v/b121442ee3614d.svg')),

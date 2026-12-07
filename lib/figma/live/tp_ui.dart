@@ -102,7 +102,9 @@ void tpBack(BuildContext context) {
 
 /// Page plein écran : fond du site, flèche retour fonctionnelle, titre, contenu défilant et barre d'action fixe optionnelle.
 class TpPage extends StatelessWidget {
-  const TpPage({super.key, required this.title, required this.children, this.bottom, this.actions = const [], this.subtitle, this.menu = true});
+  const TpPage({super.key, required this.title, required this.children, this.bottom, this.actions = const [], this.subtitle, this.menu = true, this.large = false});
+  /// Page en cartes : elle prend la largeur utile pour les ranger en colonnes.
+  final bool large;
   final String title;
   final String? subtitle;
   final List<Widget> children;
@@ -121,6 +123,7 @@ class TpPage extends StatelessWidget {
         decoration: tpBackground,
         child: SafeArea(
           child: TpFrame(
+            large: large,
             child: Column(children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
@@ -192,6 +195,12 @@ class GlassBack extends StatelessWidget {
   Widget build(BuildContext context) => TpRound(icon: Icons.arrow_back, label: 'Retour', onTap: onTap ?? () => tpBack(context));
 }
 
+/// Tablette et ordinateur : un bouton garde une taille de bouton (360 au plus) au lieu de barrer toute la page ; sur téléphone, inchangé.
+Widget boutonMesure(BuildContext context, {required Widget child, double min = 240, double max = 360}) {
+  if (MediaQuery.sizeOf(context).width < 600) return child;
+  return Align(widthFactor: 1, heightFactor: 1, child: ConstrainedBox(constraints: BoxConstraints(minWidth: min, maxWidth: max), child: IntrinsicWidth(child: child)));
+}
+
 class TpButton extends StatelessWidget {
   const TpButton(this.label, this.onTap, {super.key, this.dark = true, this.busy = false, this.icon, this.compact = false, this.danger = false});
   final String label;
@@ -201,7 +210,7 @@ class TpButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = danger ? tpRed : (dark ? Colors.white : tpInk);
-    return Semantics(
+    return boutonMesure(context, min: compact ? 0 : 240, child: Semantics(
       button: true,
       label: label,
       child: GestureDetector(
@@ -226,7 +235,7 @@ class TpButton extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

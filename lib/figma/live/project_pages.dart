@@ -474,6 +474,33 @@ class _MyProjectsPageState extends ConsumerState<MyProjectsPage> {
     if (mounted) _load();
   }
 
+  /// Carte d'un projet : image (ou fond avec pictogramme), état, titre, type et département, résumé.
+  Widget _carte(Map<String, dynamic> p) {
+    final image = [for (final m in (p['media'] as List? ?? const [])) if (m is Map && '${m['type']}' == 'image') '${m['path']}'].firstOrNull;
+    final fond = DecoratedBox(
+      decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFEDE9F6), Color(0xFFF7E6D6)])),
+      child: Center(child: Icon('${p['kind']}' == 'innovation' ? Icons.lightbulb_outline_rounded : Icons.folder_open_rounded, size: 34, color: tpViolet)),
+    );
+    final etat = switch ('${p['status']}') { 'approved' => tpGreen, 'rejected' => tpRed, 'submitted' => const Color(0xFF8F5400), _ => tpViolet };
+    return TpCard(
+      onTap: () => _open(p),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(height: image == null ? 84 : 150, width: double.infinity, child: image == null ? fond : gNetImage(Backend.publicUrl('project-media', image), fit: BoxFit.cover, errorBuilder: (_, _, _) => fond)),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(color: etat.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
+          child: Text(projectStatusLabels['${p['status']}'] ?? '', style: tpSt(11.5, w: FontWeight.w800, c: etat)),
+        ),
+        const SizedBox(height: 8),
+        Text('${p['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(16, w: FontWeight.w800)),
+        Padding(padding: const EdgeInsets.only(top: 3), child: Text([projectKinds['${p['kind']}'] ?? 'Projet', if ('${p['department'] ?? ''}'.isNotEmpty) p['department'], tpDate(p['updated_at'])].join(' · '), style: tpSt(12, c: tpGrey))),
+        if ('${p['summary'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${p['summary']}', maxLines: 3, overflow: TextOverflow.ellipsis, style: tpSt(12.5, h: 1.4))),
+        if ('${p['status']}' == 'rejected' && '${p['review_note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Motif : ${p['review_note']}', style: tpSt(12, c: tpRed))),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(authProvider.select((a) => a.current?.email), (_, now) {
@@ -490,6 +517,7 @@ class _MyProjectsPageState extends ConsumerState<MyProjectsPage> {
     }
     return TpPage(
       title: 'Mes projets',
+      large: true,
       bottom: Row(children: [
         Expanded(child: TpButton('Nouveau projet', () => _open(null, 'projet'), icon: Icons.add_rounded)),
         const SizedBox(width: 10),
@@ -501,19 +529,7 @@ class _MyProjectsPageState extends ConsumerState<MyProjectsPage> {
         else if (l.isEmpty)
           TpEmpty(title: 'Aucun projet', text: 'Décrivez votre projet ou votre innovation : vous pouvez enregistrer un brouillon et le publier quand il est prêt.', icon: Icons.lightbulb_outline_rounded)
         else
-          for (final p in l)
-            TpCard(
-              onTap: () => _open(p),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(child: Text('${p['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(15, w: FontWeight.w700))),
-                  Text(projectStatusLabels['${p['status']}'] ?? '', style: tpSt(12, w: FontWeight.w700, c: switch ('${p['status']}') { 'approved' => tpGreen, 'rejected' => tpRed, 'submitted' => const Color(0xFF8F5400), _ => tpViolet })),
-                ]),
-                Padding(padding: const EdgeInsets.only(top: 3), child: Text([projectKinds['${p['kind']}'] ?? 'Projet', if ('${p['department'] ?? ''}'.isNotEmpty) p['department'], tpDate(p['updated_at'])].join(' · '), style: tpSt(12, c: tpGrey))),
-                if ('${p['summary'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${p['summary']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(12.5, h: 1.4))),
-                if ('${p['status']}' == 'rejected' && '${p['review_note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Motif : ${p['review_note']}', style: tpSt(12, c: tpRed))),
-              ]),
-            ),
+          tpGrid([for (final p in l) _carte(p)], minWidth: 340),
         if (memberOf.isNotEmpty) ...[
           tpSection('Projets où je suis membre', hint: 'Vous pouvez y tenir le journal et déposer des fichiers ; seul le porteur modifie la fiche.'),
           for (final p in memberOf)

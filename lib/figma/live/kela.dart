@@ -394,7 +394,7 @@ class _KelaThreadPanelState extends ConsumerState<KelaThreadPanel> {
                 onSubmitted: (_) => _send(),
                 style: _st(13),
                 cursorColor: const Color(0xFF6A4DFF),
-                decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: available ? 'Écris ou parle à Kéla…' : 'Kéla n’est pas configurée', hintStyle: _st(13, c: const Color(0xFF57545F), w: FontWeight.w400)),
+                decoration: InputDecoration(isCollapsed: true, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: available ? 'Écris ou parle à Kéla…' : 'Kéla n’est pas configurée', hintStyle: _st(13, c: const Color(0xFF57545F), w: FontWeight.w400)),
               ),
             ),
             const SizedBox(width: 6),

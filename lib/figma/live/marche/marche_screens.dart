@@ -10,6 +10,7 @@ import '../../../data/demo/section_a_demo.dart' show CartLine, maxCartQty;
 import '../../../data/repositories/repositories.dart' show cartProvider;
 import '../../gen.dart' show gToast;
 import '../../gsound.dart' show GAnim;
+import '../access.dart' show roleKey;
 import '../auth.dart';
 import '../backend.dart';
 import '../banners.dart';
@@ -107,18 +108,33 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
     final f = ref.watch(marcheFiltersProvider);
     final cats = ref.watch(marcheCategoriesProvider).value ?? const <String>[];
     final browsing = f.q.trim().isEmpty && !f.active && !f.shops;
+    // Une organisation ne vient pas « acheter comme un étudiant » : elle publie ses besoins et cherche des compétences.
+    final organisation = roleKey(ref.watch(authProvider.select((a) => a.current))) == 'company';
     return MarchePage(
-      title: 'Marketplace',
+      title: organisation ? 'Marketplace · organisation' : 'Marketplace',
       actions: [
         Semantics(button: true, label: 'Ventes flash', excludeSemantics: true, child: IconButton(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), icon: const Icon(Icons.bolt_rounded), onPressed: () => context.push('/marche/ventes-flash'))),
         if (ref.watch(authProvider.select((a) => a.current?.staff.isNotEmpty ?? false))) Semantics(button: true, label: 'Modération de la marketplace', excludeSemantics: true, child: IconButton(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), icon: const Icon(Icons.verified_user_outlined), onPressed: () => context.push('/marche/moderation'))),
         Semantics(button: true, label: 'Mes boutiques suivies', excludeSemantics: true, child: IconButton(constraints: const BoxConstraints(minWidth: 48, minHeight: 48), icon: const Icon(Icons.storefront_outlined), onPressed: () => context.push('/marche/suivies'))),
       ],
       child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
+        if (organisation)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Trouvez une solution auprès des étudiants : publiez un besoin, ou contactez directement un talent.', style: mst(13, c: kGrey).copyWith(height: 1.5)),
+              const SizedBox(height: 10),
+              Wrap(spacing: 10, runSpacing: 10, children: [
+                mButton('Publier un besoin', () => context.push('/s/191'), icon: Icons.add),
+                mButton('Mes besoins', () => context.push('/mes-besoins'), dark: false, icon: Icons.assignment_outlined),
+                mButton('Trouver un talent', () => context.push('/s/70'), dark: false, icon: Icons.person_search_outlined),
+              ]),
+            ]),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Row(children: [
-            Expanded(child: mButton('Appel aux organisations', () => context.push('/marche/appels'), dark: false, icon: Icons.campaign_outlined)),
+            Expanded(child: mButton(organisation ? 'Besoins publiés' : 'Besoins des organisations', () => context.push('/marche/appels'), dark: false, icon: Icons.campaign_outlined)),
             const SizedBox(width: 10),
             Expanded(child: mButton('Projets de l’IUT', () => context.push('/marche/projets'), dark: false, icon: Icons.verified_outlined)),
           ]),
@@ -141,25 +157,24 @@ class _MarketplaceScreenState extends ConsumerState<MarketplaceScreen> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-          child: Column(children: [
-            MDropdown(label: 'Type d’offre', value: f.offerType, items: {'': 'Tous les types d’offres', ...offerTypeLabels}, onChanged: (v) => _set(f.copy(offerType: v, shops: false))),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: MChoix(label: 'Filière', value: f.department, items: marcheFilieres, onChanged: (v) => _set(f.copy(department: v, shops: false)), onLibre: (v) => _set(f.copy(department: v, shops: false)))),
-              const SizedBox(width: 10),
-              Expanded(child: MChoix(label: 'Besoin', value: f.need, items: marcheBesoins, multiple: true, onChanged: (v) => _set(f.copy(need: v, q: '', shops: false)), onLibre: (v) => _set(f.copy(need: '', q: v, shops: false)))),
-            ]),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: MDropdown(label: 'Afficher', value: f.shops ? 'shops' : 'products', items: const {'products': 'Produits', 'shops': 'Boutiques'}, onChanged: (v) => _set(f.copy(shops: v == 'shops')))),
-              const SizedBox(width: 10),
-              Expanded(child: MChoix(label: 'Catégorie', value: f.category, items: {'': 'Toutes catégories', for (final c in cats) c: c}, onChanged: (v) => _set(f.copy(category: v)), onLibre: (v) => _set(f.copy(category: '', need: '', q: v)))),
-            ]),
-            const SizedBox(height: 10),
-            MDropdown(label: 'Trier par', value: f.sort, items: marcheSorts, onChanged: (v) => _set(f.copy(sort: v))),
-            if (f.active || f.q.trim().isNotEmpty)
-              Padding(padding: const EdgeInsets.only(top: 8), child: mButton('Effacer la recherche et les filtres', () => _set(MarcheFilters(sort: f.sort, shops: f.shops)), dark: false, icon: Icons.filter_alt_off_outlined)),
-          ]),
+          child: LayoutBuilder(builder: (context, zone) {
+            final type = MDropdown(label: 'Type d’offre', value: f.offerType, items: {'': 'Tous les types d’offres', ...offerTypeLabels}, onChanged: (v) => _set(f.copy(offerType: v, shops: false)));
+            final filiere = MChoix(label: 'Filière', value: f.department, items: marcheFilieres, onChanged: (v) => _set(f.copy(department: v, shops: false)), onLibre: (v) => _set(f.copy(department: v, shops: false)));
+            final besoin = MChoix(label: 'Besoin', value: f.need, items: marcheBesoins, multiple: true, onChanged: (v) => _set(f.copy(need: v, q: '', shops: false)), onLibre: (v) => _set(f.copy(need: '', q: v, shops: false)));
+            final afficher = MDropdown(label: 'Afficher', value: f.shops ? 'shops' : 'products', items: const {'products': 'Produits', 'shops': 'Boutiques'}, onChanged: (v) => _set(f.copy(shops: v == 'shops')));
+            final categorie = MChoix(label: 'Catégorie', value: f.category, items: {'': 'Toutes catégories', for (final c in cats) c: c}, onChanged: (v) => _set(f.copy(category: v)), onLibre: (v) => _set(f.copy(category: '', need: '', q: v)));
+            final tri = MDropdown(label: 'Trier par', value: f.sort, items: marcheSorts, onChanged: (v) => _set(f.copy(sort: v)));
+            final effacer = f.active || f.q.trim().isNotEmpty ? Padding(padding: const EdgeInsets.only(top: 8), child: mButton('Effacer la recherche et les filtres', () => _set(MarcheFilters(sort: f.sort, shops: f.shops)), dark: false, icon: Icons.filter_alt_off_outlined)) : null;
+            // Ordinateur : des listes de largeur normale côte à côte, au lieu de barres sur toute la largeur.
+            if (zone.maxWidth >= 900) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: 10, runSpacing: 10, children: [for (final x in [type, filiere, besoin, afficher, categorie, tri]) SizedBox(width: 250, child: x)]),
+                ?effacer,
+              ]);
+            }
+            Widget paire(Widget a, Widget b) => Row(children: [Expanded(child: a), const SizedBox(width: 10), Expanded(child: b)]);
+            return Column(children: [type, const SizedBox(height: 10), paire(filiere, besoin), const SizedBox(height: 10), paire(afficher, categorie), const SizedBox(height: 10), tri, ?effacer]);
+          }),
         ),
         if (browsing) ...[
           mSectionTitle('Produits tendance'),
@@ -620,8 +635,11 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
     final product = liveProductFromDetail(d, widget.id);
     final hasSeller = d['seller'] is Map && '${d['seller_id'] ?? ''}'.isNotEmpty;
     return ListView(padding: const EdgeInsets.only(bottom: 100), children: [
-      Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: AutoCarousel(urls: images, aspect: 1)),
-      if (video.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 0), child: MarcheVideo(url: mImageUrlVideo(video))),
+      // photos puis vidéo dans le même défilement ; sur ordinateur la photo garde une taille de fiche produit
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: AutoCarousel(urls: images, aspect: 1, dernier: video.isEmpty ? null : MarcheVideo(url: mImageUrlVideo(video))))),
+      ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -984,7 +1002,12 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
             for (final e in marcheFilieres.entries) Padding(padding: const EdgeInsets.only(right: 8), child: MChip(e.key.isEmpty ? 'Toutes' : e.value, selected: _filiere == e.key, onTap: () => setState(() => _filiere = e.key))),
           ]),
         ),
-        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 8), child: MDropdown(label: 'Trier par', value: _tri, items: marcheSorts, onChanged: (v) => setState(() => _tri = v))),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 8), child: Align(alignment: Alignment.centerLeft, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 340), child: MDropdown(label: 'Trier par', value: _tri, items: marcheSorts, onChanged: (v) => setState(() => _tri = v))))),
+        if (const {'student', 'visitor'}.contains(roleKey(ref.watch(authProvider.select((a) => a.current)))))
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Align(alignment: Alignment.centerLeft, child: mButton('Proposer mon service', () => context.push('/s/58'), icon: Icons.add)),
+          ),
         mSectionTitle(_filiere.isEmpty ? 'Tous les services' : 'Services · ${marcheFilieres[_filiere] ?? _filiere}'),
         PagedCatalog(key: ValueKey('services-$_filiere-$_tri'), fn: 'marketplace_search', params: f.productParams, emptyText: 'Aucun service dans cette filière pour le moment.'),
       ]),

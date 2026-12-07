@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../gen.dart' show gToast;
 import '../nav.dart' show gOpen;
 import 'auth.dart';
+import '../gdata.dart' show gNetImage;
 import 'backend.dart';
 import 'company_screens.dart' show companyContextProvider, companyProvider;
 import 'docs_prestataire.dart' show downloadMissionInvoice;
@@ -92,7 +93,10 @@ Future<_PublishInfo> _loadPublishInfo(WidgetRef ref) async {
 }
 
 class NeedFormPage extends ConsumerStatefulWidget {
-  const NeedFormPage({super.key, this.existing});
+  const NeedFormPage({super.key, this.existing, this.depuisListe = false});
+
+  /// Ouvert depuis « Mes besoins » : on y revient. Sinon, après l'enregistrement on l'ouvre, pour montrer le besoin.
+  final bool depuisListe;
   final Map<String, dynamic>? existing;
   @override
   ConsumerState<NeedFormPage> createState() => _NeedFormPageState();
@@ -103,6 +107,13 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
   String category = '', filiere = '', deadline = '';
   DateTime? deadlineDate;
   List<String> domains = const [];
+
+  static const _autresCategories = [
+    'Développement web et mobile', 'Design graphique', 'Photo et vidéo', 'Communication et réseaux sociaux', 'Marketing et vente', 'Rédaction et traduction', 'Comptabilité et gestion', 'Saisie et administration',
+    'Réseaux et informatique', 'Électricité et électronique', 'Mécanique et maintenance', 'Génie civil et bâtiment', 'Froid et climatisation', 'Agroalimentaire', 'Santé et biomédical', 'Environnement et énergie',
+    'Logistique et transport', 'Événementiel', 'Formation et soutien scolaire', 'Artisanat et mode', 'Restauration', 'Stage ou alternance',
+  ];
+  List<String> get _categories => [...domains, ..._autresCategories.where((c) => !domains.contains(c))];
   bool busy = false, dirty = false, done = false;
   _PublishInfo info = const _PublishInfo();
   String _initial = '';
@@ -261,7 +272,15 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
     }
     gToast(context, base);
     done = true;
-    Navigator.of(context).pop(true);
+    if (widget.depuisListe) return Navigator.of(context).pop(true);
+    final router = GoRouter.maybeOf(context);
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      nav.pop(true);
+      router?.push('/mes-besoins');
+    } else {
+      router?.go('/mes-besoins');
+    }
   }
 
   Future<void> _addMedia(String kind) async {
@@ -352,7 +371,7 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
             setState(() => filiere = v == 'Aucune filière précise' ? '' : iutFiliereFromLabel(v));
             _touch();
           }, customLabel: 'Autre filière (saisir)'),
-          TpSelect('Catégorie', category, filiere.isNotEmpty && portfolioCategoriesByField.containsKey(filiere) ? [...portfolioCategoriesByField[filiere]!, ...domains.where((d) => !portfolioCategoriesByField[filiere]!.contains(d))] : domains, (v) {
+          TpSelect('Catégorie', category, filiere.isNotEmpty && portfolioCategoriesByField.containsKey(filiere) ? [...portfolioCategoriesByField[filiere]!, ..._categories.where((d) => !portfolioCategoriesByField[filiere]!.contains(d))] : _categories, (v) {
             setState(() => category = v);
             _touch();
           }, customLabel: 'Autre catégorie (saisir)'),
@@ -496,7 +515,7 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
   }
 
   Future<void> _open([Map<String, dynamic>? m]) async {
-    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => NeedFormPage(existing: m)));
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => NeedFormPage(existing: m, depuisListe: true)));
     if (ok == true) _load();
   }
 
@@ -580,6 +599,7 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
     final nActive = l?.where((m) => !needIsArchived(m)).length ?? 0, nArchived = l?.where(needIsArchived).length ?? 0;
     return TpPage(
       title: 'Mes besoins',
+      large: true,
       bottom: TpButton('Publier un besoin', () => _open(), icon: Icons.add_rounded),
       children: [
         if (l == null) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
@@ -597,7 +617,7 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
                 icon: Icons.assignment_outlined,
               )
             else
-              for (final m in shown) _needCard(m),
+              tpGrid([for (final m in shown) _needCard(m)], minWidth: 360),
           ],
         ],
       ],
@@ -618,20 +638,18 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
     return TpCard(
       onTap: active && canDecide ? () => _open(m) : null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: Text('${m['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(15, w: FontWeight.w700))),
-          const SizedBox(width: 8),
-          Flexible(child: Text(needStateLabel(m), textAlign: TextAlign.right, style: tpSt(12, w: FontWeight.w700, c: status == 'published' ? tpGreen : (archived ? tpGrey : tpViolet)))),
-        ]),
+        _couverture(media, category),
+        Padding(padding: const EdgeInsets.only(top: 10, bottom: 8), child: _badge(needStateLabel(m), status == 'published' ? tpGreen : (archived ? tpGrey : tpViolet))),
+        Text('${m['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(16, w: FontWeight.w800)),
+        if ('${m['number'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${m['number']}', style: tpSt(11.5, c: tpGrey))),
         Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Text([
-            '${m['number'] ?? ''}',
-            if (category.isNotEmpty) category,
-            if (filiere.isNotEmpty) filiere,
-            _budget(m),
-            if (deadline.isNotEmpty) '${status == 'expired' ? 'Échéance dépassée le' : 'Avant le'} ${dateCourte(deadline) == '—' ? deadline : dateCourte(deadline)}',
-          ].where((e) => e.isNotEmpty).join(' · '), style: tpSt(12, c: tpGrey)),
+          padding: const EdgeInsets.only(top: 8),
+          child: Wrap(spacing: 6, runSpacing: 6, children: [
+            if (category.isNotEmpty) _puce(Icons.category_outlined, category),
+            if (filiere.isNotEmpty) _puce(Icons.school_outlined, filiere),
+            if (_budget(m).isNotEmpty) _puce(Icons.payments_outlined, _budget(m)),
+            if (deadline.isNotEmpty) _puce(Icons.event_outlined, '${status == 'expired' ? 'Échéance dépassée le' : 'Avant le'} ${dateCourte(deadline) == '—' ? deadline : dateCourte(deadline)}'),
+          ]),
         ),
         if ('${m['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${m['description']}'.replaceAll(RegExp(r'\n?Catégorie : .*$'), ''), maxLines: 2, overflow: TextOverflow.ellipsis, style: tpSt(12.5, h: 1.4))),
         if (status != 'draft') Padding(padding: const EdgeInsets.only(top: 10), child: NeedGoalCounter(reached: reached, target: target, pending: pendingN, live: status == 'published')),
@@ -646,6 +664,44 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
       ]),
     );
   }
+
+  /// Liens temporaires des images (bucket privé), gardés pour ne pas les redemander à chaque rafraîchissement.
+  final _images = <String, Future<String?>>{};
+
+  /// Bandeau en tête de carte : la première image du besoin, sinon un fond avec le pictogramme.
+  Widget _couverture(List<Map<String, dynamic>> media, String category) {
+    final image = media.where((x) => '${x['kind']}' == 'image' && '${x['path'] ?? ''}'.isNotEmpty).firstOrNull;
+    const fond = DecoratedBox(
+      decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFEDE9F6), Color(0xFFF7E6D6)])),
+      child: Center(child: Icon(Icons.assignment_outlined, size: 34, color: tpViolet)),
+    );
+    if (image == null) return const SizedBox(height: 84, width: double.infinity, child: fond);
+    final path = '${image['path']}';
+    return SizedBox(
+      height: 150,
+      width: double.infinity,
+      child: FutureBuilder<String?>(
+        future: _images[path] ??= Backend.signedFileUrl('need-media', path),
+        builder: (_, s) => s.data == null ? fond : gNetImage(s.data!, fit: BoxFit.cover, errorBuilder: (_, _, _) => fond),
+      ),
+    );
+  }
+
+  Widget _badge(String label, Color c) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
+        child: Text(label, style: tpSt(11.5, w: FontWeight.w800, c: c)),
+      );
+
+  Widget _puce(IconData icon, String label) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(color: const Color(0xFFF3F1EC), borderRadius: BorderRadius.circular(8)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, color: tpGrey),
+          const SizedBox(width: 5),
+          Flexible(child: Text(label, style: tpSt(11.5, w: FontWeight.w600))),
+        ]),
+      );
 
   List<Widget> _needActions(Map<String, dynamic> m, String status, int reached) {
     final cancelledBack = status == 'cancelled' && const {'withdrawn', 'deleted'}.contains('${m['archive_reason']}');

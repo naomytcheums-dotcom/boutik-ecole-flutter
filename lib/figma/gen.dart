@@ -325,6 +325,8 @@ class GScreen extends StatelessWidget {
           final grand = c.maxWidth >= (OrgShellScope.of(context) ? 600 : tabletFrom);
           final colonnes = grand ? _columns(context, c) : null;
           if (colonnes != null) return colonnes;
+          // connexion et inscription sur tablette et ordinateur : une page d'accès (panneau photo et carte), pas un téléphone au milieu
+          if (grand && _isAccountScreen(context) && c.maxWidth >= tabletFrom) return _acces(context, c);
           // Écran de format mobile sur tablette ou ordinateur : même composition plein écran que sur téléphone, mais dans une
           // colonne dont la largeur suit la place disponible ([columnWidth]), centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
           final aside = c.maxWidth >= 840 ? GScreen.asides[_screenId(context)] : null;
@@ -332,7 +334,7 @@ class GScreen extends StatelessWidget {
           var cw = aside != null ? math.min(c.maxWidth, maxColumn) : (_isAccountScreen(context) ? math.min(c.maxWidth, 480.0) : columnWidth(c.maxWidth));
           // assistante vocale : l'écran tient en entier, sinon le micro passait sous le bas de la page sur ordinateur
           if (c.maxWidth >= tabletFrom && _screenId(context) == '230') cw = math.min(cw, c.maxHeight * w / (h - statusBand));
-          final column = _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight));
+          final column = _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight), sansHalos: c.maxWidth > cw + 0.5);
           if (c.maxWidth <= cw + 0.5) return column;
           if (aside != null) {
             return DecoratedBox(
@@ -511,6 +513,46 @@ class GScreen extends StatelessWidget {
   }
 
   bool _isAccountScreen(BuildContext context) => _accountScreens.contains(_screenId(context));
+
+  /// Largeur de la carte d'un formulaire de compte sur tablette et ordinateur : boutons et champs restent à taille humaine.
+  static const carteAcces = 400.0;
+
+  /// Page d'accès sur tablette et ordinateur : photo et promesse à gauche (écran large), formulaire dans une carte à droite.
+  Widget _acces(BuildContext context, BoxConstraints c) {
+    final cw = math.min(carteAcces, c.maxWidth - 32);
+    final marge = c.maxHeight >= 760 ? 24.0 : 10.0;
+    final carte = Container(
+      width: cw,
+      height: c.maxHeight - 2 * marge,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x1F1C1230), blurRadius: 34, offset: Offset(0, 14))]),
+      child: _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight - 2 * marge)),
+    );
+    const blanc = TextStyle(inherit: false, fontFamily: _jakarta, color: Colors.white, textBaseline: TextBaseline.alphabetic);
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
+      child: Row(children: [
+        if (c.maxWidth >= 900)
+          Expanded(
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/figma/img/b896412c022a294df9eb3c04f2396e17da24d53c.png', fit: BoxFit.cover, excludeFromSemantics: true),
+              const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x22120F1A), Color(0xE6120F1A)], stops: [0.4, 1]))),
+              Positioned(
+                left: 40,
+                right: 40,
+                bottom: 44,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Boutik-École', style: blanc.copyWith(fontSize: 34, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 8),
+                  Text('Les créations, services et talents des étudiants de l’IUT de Douala.', style: blanc.copyWith(fontSize: 16, fontWeight: FontWeight.w500, height: 1.5)),
+                ]),
+              ),
+            ]),
+          ),
+        Expanded(child: Center(child: carte)),
+      ]),
+    );
+  }
 
   /// Écrans qui gardent une seule colonne : démarrage, présentation et connexion.
   static const _oneColumn = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', '230', '245', '252', 'A1', 'A3', '41', '222', 'L1'};
@@ -848,7 +890,7 @@ class GScreen extends StatelessWidget {
   /// sans cadre ni marges ; la fausse barre d'état et la fausse barre d'accueil iOS sont retirées (le téléphone a les siennes) ;
   /// le menu du bas et les barres d'actions pleine largeur restent fixes en bas, et le contenu reçoit en bas un espace de
   /// leur hauteur pour que la dernière section soit entièrement visible au-dessus.
-  Widget _phone(BuildContext context, BoxConstraints c) {
+  Widget _phone(BuildContext context, BoxConstraints c, {bool sansHalos = false}) {
     final pad = MediaQuery.paddingOf(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     var s = c.maxWidth / w;
@@ -861,7 +903,9 @@ class GScreen extends StatelessWidget {
       if (r == null || taps[i]) continue;
       final status = r.bottom <= statusBand + 2 && r.height <= 30.5 && r.width < 120;
       final homeBar = r.height <= 6 && r.width >= 100 && r.width <= 150 && (r.center.dx - w / 2).abs() < 12 && r.top >= h - 80;
-      if (status || homeBar) hidden.add(i);
+      // colonne au milieu d'un grand écran : les halos de couleur, coupés net à ses bords, dessinaient un cadre de téléphone
+      final halo = sansHalos && r.width == 300 && r.height == 300;
+      if (status || homeBar || halo) hidden.add(i);
     }
 
     final band = <int>{};

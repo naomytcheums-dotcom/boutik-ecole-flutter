@@ -78,6 +78,9 @@ const talents = <Talent>[
 final talentTabProvider = NotifierProvider<IntV, int>(IntV.new);
 final talentQueryProvider = NotifierProvider<StrV, String>(StrV.new);
 
+/// Secteur choisi : radical d'une filière de l'IUT (clé de iutFiliereSearch) ; vide : toutes.
+final talentFiliereProvider = NotifierProvider<StrV, String>(StrV.new);
+
 /// Propositions de mission envoyées (nom du talent → texte).
 class TalentRequests extends Notifier<Map<String, String>> {
   @override
@@ -117,7 +120,10 @@ final talentLimitProvider = NotifierProvider<TalentLimit, int>(TalentLimit.new);
 /// Lecture des talents par le serveur : la recherche (nom, compétence, filière) et la catégorie sont appliquées par `talents_list`,
 /// pas sur une liste déjà chargée. La frappe est attendue 350 ms avant l'appel.
 final talentSearchProvider = FutureProvider.autoDispose<List<LiveTalent>>((ref) async {
-  ref.watch(authProvider.select((a) => a.current?.serverId));
+  final moi = ref.watch(authProvider.select((a) => a.current?.serverId)) ?? '';
+  final filiere = normText(ref.watch(talentFiliereProvider));
+  // on ne se propose pas à soi-même ; le secteur choisi s'applique à tout ce que le serveur renvoie
+  bool retenu(LiveTalent t) => t.id != moi && (filiere.isEmpty || normText(t.department).contains(filiere));
   final q = ref.watch(talentQueryProvider).trim();
   final cat = talentCats[ref.watch(talentTabProvider).clamp(0, talentCats.length - 1)];
   final limit = ref.watch(talentLimitProvider);
@@ -131,13 +137,13 @@ final talentSearchProvider = FutureProvider.autoDispose<List<LiveTalent>>((ref) 
 
   if (cat == 'Tous' || q.isNotEmpty) {
     final all = await fetch(q);
-    return [for (final t in all) if (talentInCategory(t, cat)) t];
+    return [for (final t in all) if (talentInCategory(t, cat) && retenu(t)) t];
   }
   final seen = <String>{};
   final out = <LiveTalent>[];
   for (final l in await Future.wait([for (final w in talentCatTerms[cat]!) fetch(w)])) {
     for (final t in l) {
-      if (seen.add(t.id) && talentInCategory(t, cat)) out.add(t);
+      if (seen.add(t.id) && talentInCategory(t, cat) && retenu(t)) out.add(t);
     }
   }
   return out;

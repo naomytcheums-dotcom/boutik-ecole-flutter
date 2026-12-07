@@ -1,10 +1,11 @@
 import 'backend.dart' show Backend;
 import 'package:flutter/material.dart' hide Text;
 
+import '../gsound.dart' show GAnim, GPress;
 import '../i18n.dart' show Text;
 import '../nav.dart';
 
-/// Écran 02 en mode réel : trois colonnes de portraits en capsules, pastilles, étincelles, titre centré et bouton « Commencer ».
+/// Écran 02 en mode réel : trois colonnes de portraits en capsules, pastilles, titre centré et bouton « Commencer ».
 /// Le texte est celui de l'écran précédent ; la mise en page s'adapte à la hauteur et à la largeur disponibles.
 class WelcomeCapsules extends StatelessWidget {
   const WelcomeCapsules({super.key});
@@ -46,8 +47,6 @@ class WelcomeCapsules extends StatelessWidget {
         ),
       );
 
-  Widget _spark(double x, double y, double size, Color color) => Positioned(left: x, top: y, width: size * .8, height: size, child: CustomPaint(painter: _Spark(color)));
-
   /// Composition des portraits, dessinée sur 350 × 380 puis mise à l'échelle.
   Widget _portraits() => FittedBox(
         child: SizedBox(
@@ -67,24 +66,7 @@ class WelcomeCapsules extends StatelessWidget {
               _badge(77, 218, Icons.storefront_rounded, 'Talents'),
               _badge(175, 149, Icons.design_services_rounded, 'Services'),
               _badge(273, 238, Icons.lightbulb_rounded),
-              _spark(2, 96, 24, const Color(0xFFFFBF91)),
-              _spark(222, 4, 16, const Color(0xFFC9C7CE)),
-              _spark(318, 268, 28, const Color(0xFF9DBDB6)),
-              _spark(122, 358, 15, const Color(0xFFFFBF91)),
             ]),
-          ),
-        ),
-      );
-
-  /// Retour seul : premier écran de présentation, aucune barre de progression.
-  Widget _back(BuildContext context) => Align(
-        alignment: Alignment.centerLeft,
-        child: Semantics(
-          button: true,
-          label: 'Retour',
-          child: GestureDetector(
-            onTap: () => gBack(context),
-            child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.chevron_left_rounded, color: _ink)),
           ),
         ),
       );
@@ -106,20 +88,23 @@ class WelcomeCapsules extends StatelessWidget {
   Widget _agrandir(BuildContext context, double facteur, Widget enfant) =>
       MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * facteur)), child: enfant);
 
-  Widget _start(BuildContext context) => Semantics(
-        button: true,
-        label: 'Commencer',
-        child: GestureDetector(
+  /// Bouton noir sans contour, texte au centre ; son et animation au toucher.
+  Widget _start(BuildContext context) => _Respire(
+        child: GPress(
+          sound: 'success',
           onTap: () => Backend.ready && Backend.currentUserId != null ? gTab(context, '03') : gVisiteStart(context),
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 240, minHeight: 56),
-            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 14),
-            decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(28), border: Border.all(color: const Color(0xFFFFC9A0)), boxShadow: const [BoxShadow(color: Color(0x4DFF9D57), blurRadius: 16, offset: Offset(0, 4))]),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text('Commencer', style: _st(15, w: FontWeight.w700, c: Colors.white)),
-              const SizedBox(width: 8),
-              const Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
-            ]),
+          child: Semantics(
+            label: 'Commencer',
+            excludeSemantics: true,
+            child: Container(
+              width: 260,
+              constraints: const BoxConstraints(minHeight: 56),
+              decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(28)),
+              child: Stack(alignment: Alignment.center, children: [
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 52, vertical: 14), child: Text('Commencer', textAlign: TextAlign.center, style: _st(15, w: FontWeight.w700, c: Colors.white))),
+                const Positioned(right: 22, child: Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white)),
+              ]),
+            ),
           ),
         ),
       );
@@ -134,8 +119,7 @@ class WelcomeCapsules extends StatelessWidget {
             if (c.maxWidth >= 900 || (c.maxWidth >= 700 && c.maxWidth > c.maxHeight)) {
               final height = (c.maxHeight - 48).clamp(360.0, 860.0);
               final agrandi = (c.maxWidth / 1000).clamp(1.0, 1.35);
-              return Stack(children: [
-                Center(
+              return Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1360),
                     child: Padding(
@@ -151,9 +135,7 @@ class WelcomeCapsules extends StatelessWidget {
                       ]),
                     ),
                   ),
-                ),
-                Positioned(left: 20, top: 16, child: _back(context)),
-              ]);
+                );
             }
             // tablette debout : même composition que sur téléphone, plus large et aux textes plus grands
             final tablette = c.maxWidth >= 700;
@@ -168,7 +150,6 @@ class WelcomeCapsules extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
                         child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                           Column(children: [
-                            _back(context),
                             const SizedBox(height: 18),
                             SizedBox(height: (c.maxHeight * (tablette ? .54 : .47)).clamp(230.0, tablette ? 640.0 : 430.0), width: double.infinity, child: _portraits()),
                           ]),
@@ -186,25 +167,36 @@ class WelcomeCapsules extends StatelessWidget {
       );
 }
 
-/// Étincelle à quatre branches.
-class _Spark extends CustomPainter {
-  const _Spark(this.color);
-  final Color color;
+/// Légère respiration du bouton, pour attirer le regard (immobile quand les animations sont coupées).
+class _Respire extends StatefulWidget {
+  const _Respire({required this.child});
+  final Widget child;
 
   @override
-  void paint(Canvas canvas, Size s) {
-    final w = s.width, h = s.height;
-    canvas.drawPath(
-      Path()
-        ..moveTo(w / 2, 0)
-        ..quadraticBezierTo(w * .6, h * .4, w, h / 2)
-        ..quadraticBezierTo(w * .6, h * .6, w / 2, h)
-        ..quadraticBezierTo(w * .4, h * .6, 0, h / 2)
-        ..quadraticBezierTo(w * .4, h * .4, w / 2, 0),
-      Paint()..color = color,
-    );
+  State<_Respire> createState() => _RespireState();
+}
+
+class _RespireState extends State<_Respire> with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c == null && GAnim.enabled && !MediaQuery.disableAnimationsOf(context)) {
+      _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+    }
   }
 
   @override
-  bool shouldRepaint(_Spark old) => old.color != color;
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null) return widget.child;
+    return ScaleTransition(scale: Tween<double>(begin: 1, end: 1.05).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)), child: widget.child);
+  }
 }

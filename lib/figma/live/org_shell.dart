@@ -24,7 +24,7 @@ const _gris = Color(0xFF55524C);
 const _section = Color(0xFF716D65);
 
 /// Écrans sans le cadre du tableau de bord : démarrage, connexion, pages publiques, portails.
-const _horsCadre = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', 'A1', 'A3', 'L1', '41'};
+const _horsCadre = {'S1', '01', '02', '175', '176', '177', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c', 'A1', 'A3', 'L1', '41'};
 const _consolesOrg = {'187', '188', '189', '190', '262'};
 
 /// Le cadre du tableau de bord s'applique-t-il à [path] ?

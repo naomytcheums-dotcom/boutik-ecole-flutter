@@ -35,7 +35,11 @@ class PagedCatalog extends ConsumerStatefulWidget {
     this.reloadKey,
     this.onLoaded,
     this.padding = const EdgeInsets.only(bottom: 90),
+    this.excludeId,
   });
+
+  /// Ligne à ne pas montrer (soi-même dans la recherche de talents) ; pour les listes en une seule page.
+  final String? excludeId;
 
   final String fn;
   final Map<String, dynamic> params;
@@ -113,7 +117,7 @@ class _PagedCatalogState extends ConsumerState<PagedCatalog> {
       final page = await _fetch(0);
       if (!mounted || token != _token) return;
       setState(() {
-        _items.addAll(page);
+        _items.addAll(widget.excludeId == null ? page : page.where((x) => '${x['id']}' != widget.excludeId));
         _more = widget.paged && page.length >= kCatalogPage;
         _loading = false;
       });

@@ -77,7 +77,7 @@ const sidebarEntries = <(String, String, IconData)>[
 ];
 
 /// Écrans plein écran sans navigation : accueil de démarrage et connexion.
-const _sansBarre = {'01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c'};
+const _sansBarre = {'S1', '01', '02', '175', '176', '177', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c'};
 
 /// La barre latérale s'affiche-t-elle pour [path] ? Les consoles web et les bornes ont déjà leur propre navigation.
 bool sidebarFor(String path) {

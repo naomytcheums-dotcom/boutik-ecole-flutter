@@ -4,6 +4,7 @@ import '../live/desktop_pages.dart';
 import '../live/stories.dart' show StoryHalo;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../live/profile_dossier.dart';
 import '../gen.dart';
 import '../nav.dart';
 import '../live/inert_actions.dart';
@@ -70,7 +71,10 @@ class G_10 extends ConsumerWidget {
     void shareThis() => isView
         ? shareProfile(context, id: viewProfile!.id, name: viewProfile!.name, department: viewProfile!.department, institution: viewProfile!.institution)
         : shareMyProfile(context, ref);
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    // le portfolio et le CV s'affichent sous les boutons (étudiant, le mien ou celui consulté) : la page défile, le menu reste en bas
+    final dossier = !demoContent && !isCo && !isClient && (isView ? viewProfile!.role == 'student' : me?.role == 1 && (me?.staff.isEmpty ?? false));
+    final dy = dossier ? ProfileDossier.compactHeight + 16 : 0.0;
+    return GScreen(w: 390, h: 844 + dy, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(18, 92, 114, 244, gBox(image: 'assets/figma/img/768cf16e6d8103ad4296d6cc0fdf1af309f03817.png', fit: BoxFit.cover, radii: [26, 26, 26, 26]), show: demoContent),
@@ -124,21 +128,22 @@ class G_10 extends ConsumerWidget {
       gP(232, 700, 134, 44, gBox(color: Color(0xB2FFFFFF), border: Color(0xFFFFFFFF), bw: 1, radii: [22, 22, 22, 22]), tap: shareThis, show: !demoContent),
       Positioned.fill(child: GChoiceGroup(onChanged: (i) { if (i == 0) { isView ? onPrimary?.call() : (isCo ? goTo('/entreprise/profil') : editProfileDialog(context, ref)); } if (i == 1) { shareThis(); } }, sticky: true, chips: [GChip(24, 700, 200, 44, isView ? 'Écrire' : (isCo ? 'Modifier la fiche' : 'Modifier mon profil'), 12.5, 600), GChip(232, 700, 134, 44, 'Partager', 12.5, 500)], selected: 0, selFill: Color(0xFF111015), unselFill: Color(0x00FFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 22)),
       gP(232, 700, 134, 44, gBox(color: Color(0xB2FFFFFF), border: Color(0xFFFFFFFF), bw: 1, radii: [22, 22, 22, 22]), tap: shareThis, show: demoContent),
-      gP(22, 756, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
-      gP(47.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),
-      gP(47.125, 777.125, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg')),
-      gP(59.113, 789.113, 9.762, 9.762, gImg('assets/figma/v/524f40fa464a05.svg')),
-      gP(113.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '52')),
-      gP(112.25, 777.118, 22.632, 22.632, gImg('assets/figma/v/5610544a74c77c.svg')),
-      gP(255.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '230')),
-      gP(260.375, 776.25, 11.25, 16.5, gImg('assets/figma/v/3adad339ddf7e4.svg')),
-      gP(256.875, 783.25, 18.25, 13, gImg('assets/figma/v/9c6e9349b8c3b4.svg')),
-      gP(263, 790.25, 6, 9.5, gImg('assets/figma/v/c403dd00a5d407.svg')),
-      gP(324.625, 777.125, 14.75, 14.75, gImg('assets/figma/v/c6a28fb600186c.svg')),
-      gP(322, 785.875, 20, 13, gImg('assets/figma/v/de7faa24b27dad.svg')),
-      gP(169, 762, 52, 52, gBox(gradient: RadialGradient(center: Alignment(0, 0), radius: 0.5, colors: [Color(0xFF2A2D36), Color(0xFF0E0F14)], stops: [0, 1]), border: Color(0xFFFF8A3D), bw: 2.5, shadows: [BoxShadow(color: Color(0x59FF8A3D), offset: Offset(-2, 2), blurRadius: 10, spreadRadius: 0), BoxShadow(color: Color(0x594F8CFF), offset: Offset(2, -1), blurRadius: 10, spreadRadius: 0)], oval: true), tap: () => gTab(context, '03')),
-      gP(184, 777, 22, 22, const SizedBox.expand(), tap: () => gTab(context, '03')),
-      gP(183.75, 775.852, 22.5, 23.398, gImg('assets/figma/v/ec9f8d654b9909.svg')),
+      if (dossier) gP(24, 762, 342, ProfileDossier.compactHeight, ProfileDossier(userId: viewProfile?.id ?? '', ownerName: viewProfile?.name ?? '', compact: true)),
+      gP(22, 756 + dy, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
+      gP(47.5, 777.5 + dy, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),
+      gP(47.125, 777.125 + dy, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg')),
+      gP(59.113, 789.113 + dy, 9.762, 9.762, gImg('assets/figma/v/524f40fa464a05.svg')),
+      gP(113.5, 777.5 + dy, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '52')),
+      gP(112.25, 777.118 + dy, 22.632, 22.632, gImg('assets/figma/v/5610544a74c77c.svg')),
+      gP(255.5, 777.5 + dy, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '230')),
+      gP(260.375, 776.25 + dy, 11.25, 16.5, gImg('assets/figma/v/3adad339ddf7e4.svg')),
+      gP(256.875, 783.25 + dy, 18.25, 13, gImg('assets/figma/v/9c6e9349b8c3b4.svg')),
+      gP(263, 790.25 + dy, 6, 9.5, gImg('assets/figma/v/c403dd00a5d407.svg')),
+      gP(324.625, 777.125 + dy, 14.75, 14.75, gImg('assets/figma/v/c6a28fb600186c.svg')),
+      gP(322, 785.875 + dy, 20, 13, gImg('assets/figma/v/de7faa24b27dad.svg')),
+      gP(169, 762 + dy, 52, 52, gBox(gradient: RadialGradient(center: Alignment(0, 0), radius: 0.5, colors: [Color(0xFF2A2D36), Color(0xFF0E0F14)], stops: [0, 1]), border: Color(0xFFFF8A3D), bw: 2.5, shadows: [BoxShadow(color: Color(0x59FF8A3D), offset: Offset(-2, 2), blurRadius: 10, spreadRadius: 0), BoxShadow(color: Color(0x594F8CFF), offset: Offset(2, -1), blurRadius: 10, spreadRadius: 0)], oval: true), tap: () => gTab(context, '03')),
+      gP(184, 777 + dy, 22, 22, const SizedBox.expand(), tap: () => gTab(context, '03')),
+      gP(183.75, 775.852 + dy, 22.5, 23.398, gImg('assets/figma/v/ec9f8d654b9909.svg')),
       gP(123, 553, 32, 32, gImg('assets/figma/v/2d3ef0cebe3113.svg'), show: !hideLinks),
       gP(128.958, 559.631, 20.04, 18.694, gImg('assets/figma/v/31ca13725eac3f.svg'), show: !hideLinks),
       gP(194, 556, 26, 26, gBox(color: Color(0xFF24292E), radii: [8, 8, 8, 8]), show: !hideLinks),

@@ -48,6 +48,28 @@
   <meta property="og:url" content="https://boutik-ecole.vercel.app/">
   <meta property="og:image" content="https://boutik-ecole.vercel.app/icons/Icon-512.png">
   <meta name="twitter:card" content="summary">
+  <!-- Téléphone : un champ de saisie de moins de 16 px fait zoomer le navigateur sur lui, et la page reste ensuite agrandie
+       (bord droit coupé). Le champ du navigateur est invisible (le texte est dessiné par l'application) : 16 px n'y changent rien à l'œil. -->
+  <style>
+    html, body { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    flt-text-editing-host input, flt-text-editing-host textarea, flt-semantics input, flt-semantics textarea { font-size: 16px !important; }
+  </style>
+  <script>
+    // Après la fermeture du clavier, la page revient à sa place et à l'échelle 1 (certains téléphones la laissent décalée).
+    (function () {
+      var VUE = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+      function remettre() {
+        var a = document.activeElement;
+        if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+        window.scrollTo(0, 0);
+        document.documentElement.scrollLeft = 0;
+        document.body.scrollLeft = 0;
+        var v = window.visualViewport, m = document.querySelector('meta[name="viewport"]');
+        if (m && v && v.scale > 1.01) { m.setAttribute('content', VUE + ', minimum-scale=1'); setTimeout(function () { m.setAttribute('content', VUE); }, 300); }
+      }
+      document.addEventListener('focusout', function () { setTimeout(remettre, 120); }, true);
+    })();
+  </script>
   <script>
     // Sons de l'application (Web Audio) : débloqués au premier toucher, lus sans attente (iPhone et Android l'exigent).
     (function () {

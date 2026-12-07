@@ -39,10 +39,16 @@ TextStyle sty(double size, {FontWeight w = FontWeight.w500, Color c = kInk, doub
 class VerifiedBadge extends StatelessWidget {
   const VerifiedBadge({super.key, this.size = 14});
   final double size;
+  /// Ce que le badge atteste, affiché au survol (ordinateur) ou à l'appui long (téléphone).
+  static const sens = 'Badge bleu : compte certifié, vérifié par l’établissement. Il n’atteste pas un niveau de compétence (voir le Talent Passport et les évaluations).';
   @override
-  Widget build(BuildContext context) => Semantics(
-        label: 'Compte certifié',
-        child: Container(width: size, height: size, decoration: const BoxDecoration(color: Color(0xFF2F7DF6), shape: BoxShape.circle), alignment: Alignment.center, child: Icon(Icons.check, color: Colors.white, size: size * 0.72)),
+  Widget build(BuildContext context) => Tooltip(
+        message: sens,
+        excludeFromSemantics: true,
+        child: Semantics(
+          label: 'Compte certifié',
+          child: Container(width: size, height: size, decoration: const BoxDecoration(color: Color(0xFF2F7DF6), shape: BoxShape.circle), alignment: Alignment.center, child: Icon(Icons.check, color: Colors.white, size: size * 0.72)),
+        ),
       );
 }
 

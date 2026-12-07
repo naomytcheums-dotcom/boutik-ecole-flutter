@@ -340,6 +340,7 @@ class _ExploreResultsState extends ConsumerState<ExploreResults> {
       return PagedCatalog(
         key: const ValueKey('talents'),
         fn: 'talents_list',
+        excludeId: Backend.userId,
         params: {'p_query': f.q.trim()},
         paged: false,
         scrollable: true,

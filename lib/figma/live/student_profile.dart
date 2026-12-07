@@ -27,8 +27,11 @@ final directChatsProvider = NotifierProvider<DirectChats, Map<String, String>>(D
 /// Profil d'une autre personne (par exemple un étudiant ouvert depuis « Rechercher des talents ») : c'est l'écran 10 du Figma, le même
 /// dessin que le profil de chacun, avec le contenu de cette personne. Aucune page supplémentaire.
 class StudentProfileScreen extends ConsumerWidget {
-  const StudentProfileScreen({super.key, required this.userId});
+  const StudentProfileScreen({super.key, required this.userId, this.apercu = false});
   final String userId;
+
+  /// « Voir comme un visiteur » : mon profil tel que les autres le voient.
+  final bool apercu;
 
   Future<void> _message(BuildContext context, WidgetRef ref, SocialProfile p) async {
     if (!await requireLogin(context, ref, 'écrire à une personne') || !context.mounted) return;
@@ -61,7 +64,7 @@ class StudentProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(authProvider.select((a) => a.current?.serverId ?? ''));
-    if (me.isNotEmpty && me == userId) return const G_10();
+    if (me.isNotEmpty && me == userId && !apercu) return const G_10();
     final async = ref.watch(publicProfileProvider(userId));
     return async.when(
       loading: () => const Scaffold(backgroundColor: Color(0xFFF7F4FA), body: Center(child: CircularProgressIndicator())),

@@ -240,7 +240,10 @@ class SelectedProductInfo extends ConsumerWidget {
 
 /// Écrans 227 et 229 : carte de présentation construite sur le profil réel (nom, établissement, compétences, présentation, dernier CV envoyé).
 class MyProfileCard extends ConsumerWidget {
-  const MyProfileCard({super.key, this.width = 342, this.scroll = false, this.passport = true});
+  const MyProfileCard({super.key, this.width = 342, this.scroll = false, this.passport = true, this.entete = true});
+
+  /// Faux quand la page montre déjà le nom, la présentation et les compétences juste au-dessus.
+  final bool entete;
   final double width;
 
   /// Vrai quand la carte occupe un cadre de hauteur fixe (écran 74) : elle défile au lieu de déborder.
@@ -248,6 +251,9 @@ class MyProfileCard extends ConsumerWidget {
 
   /// Faux dans le CV vivant (227, 229) : ni niveaux/badges ni raccourcis du passport, étrangers au CV partagé.
   final bool passport;
+
+  /// Sur grand écran, un bouton garde la largeur de son texte au lieu de barrer la page.
+  Widget _taille(Widget b) => width > 500 ? IntrinsicWidth(child: b) : b;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -259,8 +265,7 @@ class MyProfileCard extends ConsumerWidget {
     final card = SizedBox(
       width: width,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(a.name, style: _st(22, w: FontWeight.w800)),
-        const SizedBox(height: 4),
+        if (entete) ...[Text(a.name, style: _st(22, w: FontWeight.w800)), const SizedBox(height: 4)],
         Text([if (a.department.isNotEmpty) a.department, if (a.institution.isNotEmpty) a.institution].join(' · '), style: _st(12.5, c: _grey)),
         const SizedBox(height: 6),
         Text(a.certified ? '✓ Profil certifié par l’établissement' : switch (a.certification) {
@@ -271,13 +276,15 @@ class MyProfileCard extends ConsumerWidget {
           _ => 'Profil non certifié',
         }, style: _st(12.5, w: FontWeight.w600, c: a.certified ? const Color(0xFF0F7A52) : _grey)),
         if (passport && !a.certified && (a.certification == 'none' || a.certification == 'rejected') && a.role != 0)
-          Padding(padding: const EdgeInsets.only(top: 6), child: TpButton('Demander la certification', () => requestCertificationFlow(ref, context), dark: false, compact: true)),
+          Padding(padding: const EdgeInsets.only(top: 6), child: _taille(TpButton('Demander la certification', () => requestCertificationFlow(ref, context), dark: false, compact: true))),
+        if (entete) ...[
         const SizedBox(height: 16),
         Text(a.bio.isEmpty ? 'Aucune présentation renseignée. Ajoutez-la depuis votre profil.' : a.bio, style: _st(13.5, c: a.bio.isEmpty ? _grey : _ink).copyWith(height: 1.55)),
         const SizedBox(height: 18),
         Text('Compétences', style: _st(15, w: FontWeight.w700)),
         const SizedBox(height: 8),
         if (skills.isEmpty) Text('Aucune compétence renseignée.', style: _st(13, c: _grey)) else Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(14)), child: Text(s, style: _st(12, w: FontWeight.w600, c: const Color(0xFF5A3FE0))))]),
+        ],
         if (passport) ...[
           const SizedBox(height: 18),
           Text('Niveau et badges', style: _st(15, w: FontWeight.w700)),
@@ -291,10 +298,10 @@ class MyProfileCard extends ConsumerWidget {
         if (passport) ...[
           const SizedBox(height: 18),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            TpButton('Mes compétences', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SkillsPage())), dark: false, compact: true),
-            TpButton(cv == null ? 'Ajouter un CV' : 'Gérer mes documents', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DocumentsPage())), dark: false, compact: true),
-            TpButton('Mon portfolio', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PortfolioPage())), dark: false, compact: true),
-            TpButton('Mes certificats', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CertificatesPage())), dark: false, compact: true),
+            _taille(TpButton('Mes compétences', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SkillsPage())), dark: false, compact: true)),
+            _taille(TpButton(cv == null ? 'Ajouter un CV' : 'Gérer mes documents', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DocumentsPage())), dark: false, compact: true)),
+            _taille(TpButton('Mon portfolio', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PortfolioPage())), dark: false, compact: true)),
+            _taille(TpButton('Mes certificats', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CertificatesPage())), dark: false, compact: true)),
           ]),
         ],
       ]),

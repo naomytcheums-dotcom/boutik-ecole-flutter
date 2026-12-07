@@ -1,3 +1,5 @@
+import 'innovations_screens.dart' show UserLevelBadge;
+import 'talent_pages.dart' show PortfolioPage;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +12,9 @@ import 'backend.dart';
 import 'home_live.dart' show LiveTalent, TalentAvatar;
 import 'l8_common.dart';
 import 'talents.dart';
+import 'lists.dart' show iutFiliereSearch;
+import 'reels.dart' show followingIdsProvider;
+import 'social_listes.dart' show toggleFollowUser;
 
 /// Liste des talents (écran 70) : défilante, lue et filtrée par le serveur (recherche et catégorie), avec ouverture du profil
 /// (et du portfolio) de la personne et proposition de mission. Aucune disponibilité n'est affichée pour un vrai profil : le serveur n'en fournit pas.
@@ -46,22 +51,24 @@ class TalentsDirectory extends ConsumerWidget {
     }
     final async = ref.watch(talentSearchProvider);
     final limit = ref.watch(talentLimitProvider);
-    return async.when(
-      loading: () => l8Note(width, 'Recherche des talents…', height: height),
-      error: (_, _) => l8Note(width, 'Les talents ne peuvent pas être chargés pour le moment.', height: height, action: 'Réessayer', onAction: () => ref.invalidate(talentSearchProvider)),
+    // le secteur se choisit au-dessus de la liste, y compris quand elle est vide
+    const barre = 56.0;
+    final resultats = async.when(
+      loading: () => l8Note(width, 'Recherche des talents…', height: height - barre),
+      error: (_, _) => l8Note(width, 'Les talents ne peuvent pas être chargés pour le moment.', height: height - barre, action: 'Réessayer', onAction: () => ref.invalidate(talentSearchProvider)),
       data: (list) {
         if (list.isEmpty) {
           final filtered = ref.read(talentQueryProvider).trim().isNotEmpty || ref.read(talentTabProvider) != 0;
-          return l8Note(width, filtered ? 'Aucun talent ne correspond à votre recherche.' : 'Aucun talent à présenter pour le moment.\nLes étudiants qui complètent leur profil apparaissent ici.', height: height);
+          return l8Note(width, filtered ? 'Aucun talent ne correspond à votre recherche.' : 'Aucun talent à présenter pour le moment.\nLes étudiants qui complètent leur profil apparaissent ici.', height: height - barre);
         }
         final canMore = list.length >= limit && limit < 50;
         return SizedBox(
           width: width,
-          height: height,
+          height: height - barre,
           child: ListView.separated(
             padding: const EdgeInsets.only(bottom: 90),
             itemCount: list.length + 1,
-            separatorBuilder: (_, _) => const Divider(height: 1, thickness: 1, color: Color(0xFFF2EFF6)),
+            separatorBuilder: (_, _) => const SizedBox(height: 14),
             itemBuilder: (_, i) {
               if (i == list.length) {
                 if (canMore) return Padding(padding: const EdgeInsets.only(top: 14), child: Center(child: l8Pill('Voir plus de talents', onTap: () => ref.read(talentLimitProvider.notifier).more())));
@@ -69,18 +76,24 @@ class TalentsDirectory extends ConsumerWidget {
                 return const SizedBox.shrink();
               }
               final t = list[i];
-              return _TalentTile(
-                name: t.name,
-                sub: [if (t.department.isNotEmpty) t.department, t.skills].where((e) => e.isNotEmpty).join(' · '),
-                avatar: TalentAvatar(talent: t),
-                certified: t.certified,
-                onTap: () => GoRouter.of(context).push('/etudiant/${t.id}'),
-                onPropose: () => talentDialog(context, ref, _asTalent(t)),
+              return _TalentCard(
+                t: t,
+                aspect: 4 / 3,
+                onOpen: () => GoRouter.of(context).push('/etudiant/${t.id}'),
+                action: _action(context, ref, _asTalent(t)),
               );
             },
           ),
         );
       },
+    );
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Column(children: [
+        SizedBox(height: barre, child: Align(alignment: Alignment.topCenter, child: TalentFiliereFilter(width: width))),
+        Expanded(child: resultats),
+      ]),
     );
   }
 
@@ -88,7 +101,8 @@ class TalentsDirectory extends ConsumerWidget {
 }
 
 class _TalentTile extends StatelessWidget {
-  const _TalentTile({required this.name, required this.sub, required this.avatar, required this.onTap, required this.onPropose, this.certified = false, this.status, this.available = true});
+  const _TalentTile({required this.name, required this.sub, required this.avatar, required this.onTap, required this.onPropose, this.certified = false, this.status, this.available = true, this.action});
+  final (String, VoidCallback)? action;
   final String name, sub;
   final Widget avatar;
   final bool certified, available;
@@ -116,7 +130,7 @@ class _TalentTile extends StatelessWidget {
               ]),
             ),
             const SizedBox(width: 8),
-            l8Pill('Proposer', onTap: onPropose),
+            l8Pill(action?.$1 ?? 'Proposer', onTap: action?.$2 ?? onPropose),
           ]),
         ),
       );
@@ -179,6 +193,8 @@ class WideTalents extends ConsumerWidget {
             for (final (i, label) in talentCats.indexed)
               ChoiceChip(label: Text(label, style: wideStyle(context, 13, w: FontWeight.w600)), selected: tab == i, onSelected: (_) { ref.read(talentTabProvider.notifier).set(i); ref.read(talentLimitProvider.notifier).reset(); }),
           ]),
+          const SizedBox(height: 10),
+          const Align(alignment: Alignment.centerLeft, child: TalentFiliereFilter(width: 420)),
           const SizedBox(height: 16),
           const TalentsCount(),
           const SizedBox(height: 10),
@@ -200,7 +216,7 @@ class WideTalents extends ConsumerWidget {
                           _TalentCard(
                             t: x,
                             onOpen: () => GoRouter.of(context).push('/etudiant/${x.id}'),
-                            onPropose: () => talentDialog(context, ref, Talent(x.name, x.department, x.skills, '', showStatus: false, avatarUrl: x.avatarUrl, userId: x.id, certified: x.certified)),
+                            action: _action(context, ref, Talent(x.name, x.department, x.skills, '', showStatus: false, avatarUrl: x.avatarUrl, userId: x.id, certified: x.certified)),
                           ),
                       ], min: 230),
                       if (list.length >= limit && limit < 50) Padding(padding: const EdgeInsets.only(top: 16), child: wideButton(context, 'Voir plus de talents', () => ref.read(talentLimitProvider.notifier).more(), icon: Icons.expand_more_rounded, dark: false)),
@@ -217,15 +233,17 @@ class WideTalents extends ConsumerWidget {
   Widget _grille(List<Widget> cartes, {double min = 340}) => LayoutBuilder(builder: (context, c) {
         final n = (c.maxWidth / min).floor().clamp(1, 5);
         final w = (c.maxWidth - 14 * (n - 1)) / n;
-        return Wrap(spacing: 14, runSpacing: 14, children: [for (final x in cartes) SizedBox(width: w, child: x)]);
+        return SizedBox(width: c.maxWidth, child: Wrap(spacing: 14, runSpacing: 14, children: [for (final x in cartes) SizedBox(width: w, child: x)]));
       });
 }
 
 /// Carte d'un talent : grande photo carrée en haut, nom et filière, compétences, puis les deux actions.
 class _TalentCard extends StatelessWidget {
-  const _TalentCard({required this.t, required this.onOpen, required this.onPropose});
+  const _TalentCard({required this.t, required this.onOpen, required this.action, this.aspect = 1});
+  final double aspect;
   final LiveTalent t;
-  final VoidCallback onOpen, onPropose;
+  final VoidCallback onOpen;
+  final (String, VoidCallback) action;
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +255,7 @@ class _TalentCard extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onOpen,
           child: AspectRatio(
-            aspectRatio: 1,
+            aspectRatio: aspect,
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
               child: t.avatarUrl.isEmpty
@@ -255,15 +273,56 @@ class _TalentCard extends StatelessWidget {
             ]),
             if (t.department.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(t.department, maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 12.5, color: l8Grey))),
             if (skills.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 6, runSpacing: 6, children: [for (final s in skills) Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFF1EEF8), borderRadius: BorderRadius.circular(10)), child: Text(s, style: wideStyle(context, 11.5, w: FontWeight.w600)))])),
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
+            Row(children: [
+              UserLevelBadge(userId: t.id, compact: true),
+              const Spacer(),
+              IconButton(tooltip: 'Portfolio', icon: const Icon(Icons.collections_outlined, color: l8Violet), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PortfolioPage(userId: t.id, ownerName: t.name)))),
+              IconButton(tooltip: 'CV', icon: const Icon(Icons.description_outlined, color: l8Violet), onPressed: () => GoRouter.of(context).push('/s/229?user=${Uri.encodeComponent(t.id)}')),
+            ]),
+            const SizedBox(height: 6),
             Row(children: [
               Expanded(child: l8Pill('Voir le profil', onTap: onOpen)),
               const SizedBox(width: 8),
-              Expanded(child: l8Pill('Proposer', onTap: onPropose)),
+              Expanded(child: l8Pill(action.$1, onTap: action.$2)),
             ]),
           ]),
         ),
       ]),
     );
   }
+}
+
+/// Action proposée sur un talent selon qui regarde : une organisation ou un client propose une mission ; entre étudiants, on se suit
+/// (comme sur un réseau professionnel), on ne se confie pas de mission.
+(String, VoidCallback) _action(BuildContext context, WidgetRef ref, Talent talent) {
+  final etudiant = Backend.ready && ref.watch(authProvider.select((a) => a.current?.role == 1 && (a.current?.staff.isEmpty ?? false)));
+  final id = talent.userId;
+  if (!etudiant || id.isEmpty) return ('Proposer', () => talentDialog(context, ref, talent));
+  final suivi = ref.watch(followingIdsProvider)?.contains(id) ?? false;
+  return (suivi ? 'Suivi' : 'Suivre', () => toggleFollowUser(context, ref, id, suivi));
+}
+
+/// Choix du secteur (filière) avant de parcourir les talents.
+class TalentFiliereFilter extends ConsumerWidget {
+  const TalentFiliereFilter({super.key, this.width});
+  final double? width;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SizedBox(
+        width: width,
+        child: DropdownButtonFormField<String>(
+          initialValue: ref.watch(talentFiliereProvider),
+          isExpanded: true,
+          decoration: InputDecoration(labelText: 'Secteur (filière)', filled: true, fillColor: Colors.white, isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
+          items: [
+            DropdownMenuItem(value: '', child: Text('Tous les secteurs', style: l8St(13))),
+            for (final e in iutFiliereSearch.entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis, style: l8St(13))),
+          ],
+          onChanged: (v) {
+            ref.read(talentFiliereProvider.notifier).set(v ?? '');
+            ref.read(talentLimitProvider.notifier).reset();
+          },
+        ),
+      );
 }

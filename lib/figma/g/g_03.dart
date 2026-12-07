@@ -126,7 +126,7 @@ class G_03 extends ConsumerWidget {
         if (await requireLogin(context, ref, 'voir vos notifications') && context.mounted) gOpen(context, '50');
       }), // cloche
       if (demoContent) gTap(344, 60, 40, 40, () => gOpen(context, '10')), // avatar
-      gTap(18.056, 238.333, 57.778, 62.0, () => gOpen(context, '04')), gTap(94.792, 238.333, 57.778, 62.0, () { if (!demoContent) ref.read(marcheFiltersProvider.notifier).set(const MarcheFilters()); gOpen(context, '22'); }), gTap(171.528, 238.333, 57.778, 62.0, () => gOpen(context, '22b')), gTap(248.264, 238.333, 57.778, 62.0, () => gOpen(context, '70')), gTap(324.097, 238.333, 57.778, 62.0, () => gOpen(context, '78')),
+      gTap(18.056, 238.333, 57.778, 62.0, () => gOpen(context, '04')), gTap(94.792, 238.333, 57.778, 62.0, () { if (!demoContent) ref.read(marcheFiltersProvider.notifier).set(const MarcheFilters()); gOpen(context, '22'); }), gTap(171.528, 238.333, 57.778, 62.0, () => demoContent ? gOpen(context, '22b') : GoRouter.of(context).push('/marche/services')), gTap(248.264, 238.333, 57.778, 62.0, () => gOpen(context, '70')), gTap(324.097, 238.333, 57.778, 62.0, () => gOpen(context, '78')),
       gP(14.444, 322.292, 372.847, 185.069, heroSlot((s, _) => gBox(image: s.image, fit: BoxFit.cover, shadows: [BoxShadow(color: Color(0x24122640), offset: Offset(0, 6), blurRadius: 16, spreadRadius: 0)], radii: [18.056, 18.056, 18.056, 18.056]))),
       gP(37.917, 346.667, 54.167, 18.056, gBox(color: Color(0xFF111015), radii: [9.028, 9.028, 9.028, 9.028])),
       gP(47.5, 349.694, 35, 12, gText('À la une', 9.479, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center)),

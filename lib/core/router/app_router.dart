@@ -151,7 +151,7 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/admin/forfaits', builder: (_, _) => const RouteGuard(name: '/admin/forfaits', roles: {'admin'}, child: CompanyPlansAdminScreen())),
     GoRoute(path: '/admin/sequestre', builder: (_, _) => const RouteGuard(name: '/admin/sequestre', roles: {'admin', 'finance', 'support'}, perms: {'finance.read'}, child: MoneyAdminScreen())),
     GoRoute(path: '/admin/classement', builder: (_, _) => const RouteGuard(name: '/admin/classement', roles: {'admin', 'finance', 'support', 'direction', 'dept'}, perms: kRankingPerms, child: Top100AdminScreen())),
-    GoRoute(path: '/etudiant/:id', builder: (_, s) => StudentProfileScreen(userId: s.pathParameters['id'] ?? '')),
+    GoRoute(path: '/etudiant/:id', builder: (_, s) => StudentProfileScreen(userId: s.pathParameters['id'] ?? '', apercu: s.uri.queryParameters['apercu'] == '1')),
     GoRoute(path: '/entreprise/equipe', builder: (_, _) => const CompanyGuard(useContext: true, child: CompanyMembersScreen())),
     GoRoute(path: '/entreprise/vivier', builder: (_, _) => const CompanyGuard(useContext: true, child: TalentPoolOrgScreen())),
   GoRoute(path: '/entreprise/contacts', builder: (_, _) => const CompanyGuard(useContext: true, child: OrgContactRequestsScreen())),

@@ -12,6 +12,7 @@ import '../gen.dart';
 import '../nav.dart';
 import 'auth.dart';
 import 'backend.dart';
+import 'profile_dossier.dart';
 import 'company_public_page.dart' show CompanyPublicPage;
 import 'messages.dart';
 import 'reels.dart';
@@ -232,6 +233,7 @@ class SocialProfilePanel extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
+                          if (p.certified) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('Badge bleu : compte vérifié par l’établissement.', style: _t(11, FontWeight.w500, const Color(0xFF2F7DF6)))),
                           UserLevelBadge(userId: p.id),
                           Text(
                             profileSubtitle(p),
@@ -329,6 +331,10 @@ class SocialProfilePanel extends ConsumerWidget {
                       label: const Text('Bloquer cette personne'),
                     ),
                   ),
+                if (p.role == 'student') ...[
+                  const SizedBox(height: 8),
+                  ProfileDossier(userId: own ? '' : p.id, ownerName: p.name, compact: true),
+                ],
                 if (p.bio.trim().isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(

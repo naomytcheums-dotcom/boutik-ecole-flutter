@@ -54,6 +54,8 @@ void main() {
     srv = await FakeSupabase.start();
     await srv.initSupabase();
     srv.unknownIsError = false;
+    // exemples de test (faux serveur uniquement) pour voir les cartes remplies : CAPTURE_DATA=1
+    if (Platform.environment['CAPTURE_DATA'] == '1') _exemples(srv);
     if (compte != null) {
       final exp = DateTime.now().add(const Duration(hours: 4)).millisecondsSinceEpoch ~/ 1000;
       String b64(Map m) => base64Url.encode(utf8.encode(jsonEncode(m))).replaceAll('=', '');
@@ -98,4 +100,30 @@ void main() {
       });
     }
   }
+}
+
+void _exemples(FakeSupabase srv) {
+  const autre = '22222222-2222-2222-2222-222222222222';
+  Map<String, dynamic> besoin(String titre, String statut) => {
+        'id': 'b-$titre', 'number': '#BR-2026-0001', 'title': titre, 'status': statut, 'category': 'Design graphique', 'filiere': 'Génie informatique',
+        'budget_min': 100000, 'budget_max': 150000, 'deadline': '2027-01-15', 'description': 'Refaire notre identité visuelle et les supports de la rentrée.',
+        'target_count': 1, 'media': [{'kind': 'link', 'path': 'https://example.test/maquette', 'name': 'Maquette'}], 'proposals': <dynamic>[], 'milestones': <dynamic>[],
+      };
+  srv.rpc['needs_overview'] = (_) => {'needs': [besoin('Identité visuelle', 'published'), besoin('Site vitrine', 'draft'), besoin('Vidéo de présentation', 'published')], 'can_decide': true};
+  srv.rpc['open_calls'] = (_) => [{...besoin('Identité visuelle', 'published'), 'company': 'Atelier Essai', 'verified': true, 'proposals': 0, 'created_at': DateTime.now().toIso8601String()}];
+  srv.rpc['talents_list'] = (_) => [
+        {'id': autre, 'name': 'Awa N.', 'department': 'Génie informatique', 'skills': 'Flutter, Figma, Réseaux', 'certified': true},
+        {'id': FakeSupabase.userId, 'name': 'Moi Même', 'department': 'Génie informatique', 'skills': 'Moi', 'certified': false},
+      ];
+  srv.tables['projects'] = [
+    {'id': 'p1', 'kind': 'projet', 'title': 'Séchoir solaire', 'summary': 'Un séchoir pour les fruits, alimenté par le soleil.', 'department': 'Génie mécanique', 'media': <dynamic>[], 'status': 'approved', 'updated_at': '2026-11-29T10:00:00Z'},
+    {'id': 'p2', 'kind': 'innovation', 'title': 'Alerte inondation', 'summary': 'Capteur et message d’alerte pour le quartier.', 'department': 'Génie électrique', 'media': <dynamic>[], 'status': 'draft', 'updated_at': '2026-11-20T10:00:00Z'},
+  ];
+  srv.rpc['my_shop'] = (_) => {'id': 's1', 'slug': 'atelier-essai', 'name': 'Atelier Essai', 'description': 'Objets en bois recyclé faits à l’IUT.', 'city': 'Douala', 'status': 'active', 'categories': <dynamic>[], 'socials': <String, dynamic>{}, 'is_owner': true, 'role': 'owner'};
+  srv.rpc['my_seller_capability'] = (_) => {'can_sell': true, 'can_publish': true, 'role': 'student', 'conditions': <dynamic>[]};
+  srv.rpc['public_profile'] = (a) => {'id': a['p_user'], 'name': 'Awa N.', 'role': 'student', 'city': 'Douala', 'department': 'Génie informatique', 'bio': 'Développeuse mobile et designer.', 'skills': 'Flutter, Figma', 'certified': true, 'followers': 3, 'following': 2, 'posts': 0};
+  srv.tables['portfolio_items'] = [
+    {'id': 'f1', 'kind': 'project', 'title': 'Application de cantine', 'url': '', 'media_path': '', 'featured': true},
+    {'id': 'f2', 'kind': 'link', 'title': 'Dépôt de code', 'url': 'https://example.test', 'media_path': '', 'featured': false},
+  ];
 }

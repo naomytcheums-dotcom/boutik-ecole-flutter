@@ -199,6 +199,38 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
     await gSaved(context, closed ? 'Boutique rouverte : elle est envoyée à la modération pour validation.' : 'Boutique envoyée à la modération pour validation.');
   }
 
+  late bool _identite = !exists || name.text.trim().isEmpty;
+
+  Widget _boutonsImages() => Wrap(spacing: 10, runSpacing: 10, children: [
+        mButton(logo.isEmpty ? 'Ajouter le logo' : 'Changer le logo', _busy || locked || closed ? null : () => _upload(true), dark: false, icon: Icons.image_outlined),
+        mButton(banner.isEmpty ? 'Ajouter la bannière' : 'Changer la bannière', _busy || locked || closed ? null : () => _upload(false), dark: false, icon: Icons.panorama_outlined),
+      ]);
+
+  /// Bannière, logo et nom de la boutique, tels que les verront les acheteurs.
+  Widget _entete() {
+    const fond = ColoredBox(color: Color(0xFFEDE9F6));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(height: 140, width: double.infinity, child: banner.isEmpty ? fond : MImage(banner)),
+        const SizedBox(height: 10),
+        Row(children: [
+          ClipOval(child: SizedBox(width: 68, height: 68, child: logo.isEmpty ? const ColoredBox(color: Color(0xFFEDE9F6), child: Icon(Icons.storefront_outlined, color: kViolet)) : MImage(logo))),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name.text.trim(), maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(19, w: FontWeight.w800)),
+              if (city.text.trim().isNotEmpty) Text(city.text.trim(), style: mst(12.5, c: kGrey)),
+            ]),
+          ),
+        ]),
+        if (desc.text.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(desc.text.trim(), maxLines: 3, overflow: TextOverflow.ellipsis, style: mst(13, c: kGrey).copyWith(height: 1.45))),
+        const SizedBox(height: 10),
+        _boutonsImages(),
+      ]),
+    );
+  }
+
   Future<void> _close() async {
     final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: const Text('Fermer la boutique ?'), content: const Text('Vos produits disparaissent de la marketplace. Vous pourrez la rouvrir en la soumettant de nouveau.'), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annuler')), TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Fermer la boutique'))]));
     if (ok != true) return;
@@ -213,6 +245,8 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
     final allCats = ref.watch(marcheCategoriesProviderForForm).value ?? const <String>[];
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
       if (exists) ...[
+        // En arrivant, on voit sa boutique : bannière, logo, nom ; l'identité déjà remplie ne se redemande pas.
+        _entete(),
         Container(
           padding: const EdgeInsets.all(14),
           margin: const EdgeInsets.only(bottom: 14),
@@ -235,20 +269,17 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
         if (status == 'active') Padding(padding: const EdgeInsets.only(bottom: 14), child: mButton('Tableau de bord vendeur', () => context.push('/marche/vendeur'))),
       ] else
         Padding(padding: const EdgeInsets.only(bottom: 14), child: Text('Créez votre boutique : elle sera validée par la modération avant d’apparaître dans la marketplace. Vos annonces existantes y seront rattachées automatiquement.', style: mst(13, c: kGrey).copyWith(height: 1.5))),
-      Text('Identité', style: mst(16, w: FontWeight.w800)),
-      const SizedBox(height: 10),
-      _field(name, 'Nom de la boutique', max: 60),
-      _field(slug, 'Adresse publique (unique)', hint: 'ma-boutique', max: 40),
-      _field(desc, 'Description', lines: 4, max: 1000),
-      Padding(padding: const EdgeInsets.only(bottom: 12), child: kelaButton(context, prompt: 'Rédige en français, en 400 caractères maximum, une description attrayante pour la boutique « ${name.text.trim()} » de la marketplace étudiante Boutik-École (catégories : ${cats.join(', ')}). N’invente ni prix ni promesse. Réponds uniquement par le texte de la description.', target: desc)),
-      _field(city, 'Ville ou lieu'),
-      Row(children: [
-        Expanded(child: mButton(logo.isEmpty ? 'Ajouter le logo' : 'Changer le logo', _busy || locked || closed ? null : () => _upload(true), dark: false, icon: Icons.image_outlined)),
-        const SizedBox(width: 10),
-        Expanded(child: mButton(banner.isEmpty ? 'Ajouter la bannière' : 'Changer la bannière', _busy || locked || closed ? null : () => _upload(false), dark: false, icon: Icons.panorama_outlined)),
-      ]),
-      if (logo.isNotEmpty || banner.isNotEmpty)
-        Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [if (logo.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 64, height: 64, child: MImage(logo))), const SizedBox(width: 10), if (banner.isNotEmpty) Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(height: 64, child: MImage(banner))))])),
+      if (_identite) ...[
+        Text('Identité', style: mst(16, w: FontWeight.w800)),
+        const SizedBox(height: 10),
+        _field(name, 'Nom de la boutique', max: 60),
+        _field(slug, 'Adresse publique (unique)', hint: 'ma-boutique', max: 40),
+        _field(desc, 'Description', lines: 4, max: 1000),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Align(alignment: Alignment.centerLeft, child: kelaButton(context, prompt: 'Rédige en français, en 400 caractères maximum, une description attrayante pour la boutique « ${name.text.trim()} » de la marketplace étudiante Boutik-École (catégories : ${cats.join(', ')}). N’invente ni prix ni promesse. Réponds uniquement par le texte de la description.', target: desc))),
+        _field(city, 'Ville ou lieu'),
+      ] else
+        Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => setState(() => _identite = true), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Modifier le nom, l’adresse, la description et la ville'))),
+      if (!exists) _boutonsImages(),
       const SizedBox(height: 18),
       Text('Catégories (5 au plus)', style: mst(16, w: FontWeight.w800)),
       Padding(
@@ -370,7 +401,7 @@ class SellerHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => DefaultTabController(
         length: 4,
-        child: MarchePage(
+        child: MarchePage(maxWidth: 820,
           title: 'Espace vendeur',
           child: Column(children: [
             const ActiveShopBar(),

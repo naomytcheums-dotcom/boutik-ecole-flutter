@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart' hide Text;
 import '../../i18n.dart' show Text;
-import '../tp_ui.dart' show GlassBack;
+import '../tp_ui.dart' show boutonMesure, GlassBack;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
@@ -23,7 +23,7 @@ const kCarouselInterval = Duration(seconds: 3);
 
 Widget mButton(String label, VoidCallback? onTap, {bool dark = true, bool busy = false, double? width, IconData? icon, Widget? leading}) {
   final fg = dark ? Colors.white : kInk;
-  return Semantics(
+  Widget bouton(bool plein) => Semantics(
     button: true,
     label: label,
     excludeSemantics: true,
@@ -32,8 +32,8 @@ Widget mButton(String label, VoidCallback? onTap, {bool dark = true, bool busy =
       behavior: HitTestBehavior.opaque,
       onTap: busy ? null : onTap,
       child: Container(
-        width: width,
-        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        width: width == double.infinity ? null : width,
+        constraints: BoxConstraints(minHeight: 48, minWidth: plein ? double.infinity : 48),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: onTap == null ? const Color(0xFFB9B4C7) : (dark ? kInk : Colors.white), borderRadius: BorderRadius.circular(4), border: dark ? null : Border.all(color: kLine)),
@@ -44,6 +44,9 @@ Widget mButton(String label, VoidCallback? onTap, {bool dark = true, bool busy =
       ),
     ),
   );
+  if (width != null && width != double.infinity) return bouton(false);
+  // téléphone : comme avant ; tablette et ordinateur : 360 au plus
+  return Builder(builder: (context) => MediaQuery.sizeOf(context).width < 600 ? bouton(width == double.infinity) : boutonMesure(context, min: width == double.infinity ? 240 : 0, child: bouton(false)));
 }
 
 Widget mNote(String text) => Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(text, textAlign: TextAlign.center, style: mst(14, c: kGrey).copyWith(height: 1.5))));
@@ -55,7 +58,9 @@ Widget mSectionTitle(String t, {Widget? trailing}) => Padding(
 
 /// Page type : fond uni, barre de titre avec retour, contenu défilant.
 class MarchePage extends StatelessWidget {
-  const MarchePage({super.key, required this.title, required this.child, this.actions = const []});
+  const MarchePage({super.key, required this.title, required this.child, this.actions = const [], this.maxWidth = 1600});
+  /// Les formulaires restent étroits (lisibles) sur grand écran ; les grilles prennent la largeur.
+  final double maxWidth;
   final String title;
   final Widget child;
   final List<Widget> actions;
@@ -88,7 +93,7 @@ class MarchePage extends StatelessWidget {
               ),
             ),
             // contenu centré : au-delà de 1600 px les grilles ne s'étirent plus
-            Expanded(child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1600), child: child))),
+            Expanded(child: Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child))),
           ]),
         ),
       );
@@ -218,8 +223,11 @@ class MarcheRail extends StatelessWidget {
 
 /// Photos d’un produit (4 au plus) qui défilent seules toutes les 3 secondes ; un doigt posé sur la galerie suspend le défilement.
 class AutoCarousel extends StatefulWidget {
-  const AutoCarousel({super.key, required this.urls, this.aspect = 1.0, this.radius = 0, this.interval = kCarouselInterval, this.autoplay});
+  const AutoCarousel({super.key, required this.urls, this.aspect = 1.0, this.radius = 0, this.interval = kCarouselInterval, this.autoplay, this.dernier});
   final List<String> urls;
+
+  /// Dernière vue après les photos (la vidéo) : le défilement automatique s'y arrête.
+  final Widget? dernier;
   final double aspect, radius;
   final Duration interval;
 
@@ -243,8 +251,9 @@ class _AutoCarouselState extends State<AutoCarousel> {
   }
 
   void _next() {
-    final count = widget.urls.length.clamp(0, 4);
+    final count = widget.urls.length.clamp(0, 4) + (widget.dernier == null ? 0 : 1);
     if (!mounted || _held || count < 2 || !_ctrl.hasClients) return;
+    if (widget.dernier != null && _page == count - 1) return;
     final n = (_page + 1) % count;
     _ctrl.animateToPage(n, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
   }
@@ -259,6 +268,7 @@ class _AutoCarouselState extends State<AutoCarousel> {
   @override
   Widget build(BuildContext context) {
     final urls = widget.urls.take(4).toList();
+    final vues = urls.length + (widget.dernier == null ? 0 : 1);
     return AspectRatio(
       aspectRatio: widget.aspect,
       child: Stack(children: [
@@ -270,16 +280,16 @@ class _AutoCarouselState extends State<AutoCarousel> {
             borderRadius: BorderRadius.circular(widget.radius),
             child: urls.isEmpty
                 ? const MImage('')
-                : PageView.builder(controller: _ctrl, itemCount: urls.length, onPageChanged: (i) => setState(() => _page = i), itemBuilder: (_, i) => MImage(urls[i])),
+                : PageView.builder(controller: _ctrl, itemCount: vues, onPageChanged: (i) => setState(() => _page = i), itemBuilder: (_, i) => i < urls.length ? MImage(urls[i]) : Center(child: widget.dernier)),
           ),
         ),
-        if (urls.length > 1)
+        if (vues > 1)
           Positioned(
             left: 0,
             right: 0,
             bottom: 10,
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              for (var i = 0; i < urls.length; i++) AnimatedContainer(duration: const Duration(milliseconds: 200), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == _page ? 18 : 7, height: 7, decoration: BoxDecoration(color: i == _page ? Colors.white : const Color(0x99FFFFFF), borderRadius: BorderRadius.circular(4))),
+              for (var i = 0; i < vues; i++) AnimatedContainer(duration: const Duration(milliseconds: 200), margin: const EdgeInsets.symmetric(horizontal: 3), width: i == _page ? 18 : 7, height: 7, decoration: BoxDecoration(color: i == _page ? const Color(0xFFFFFFFF) : const Color(0x99FFFFFF), boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 3)], borderRadius: BorderRadius.circular(4))),
             ]),
           ),
       ]),

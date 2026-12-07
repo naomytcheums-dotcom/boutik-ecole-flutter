@@ -9,6 +9,7 @@ import '../access.dart' show roleKey;
 import '../auth.dart';
 import '../backend.dart';
 import '../company_public_page.dart' show openCompanyPublic;
+import '../need_media.dart' show needMediaIcons, needMediaLabels, openNeedMedia;
 import '../project_cards.dart' show showProjectSheet;
 import 'marche_data.dart';
 import 'marche_widgets.dart';
@@ -132,13 +133,18 @@ class AppelsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (Backend.ready && ref.watch(authProvider.select((a) => a.current == null))) return marcheLoginRequired(context, ref, title: 'Appel aux organisations', pour: 'consulter les appels aux organisations');
-    return MarchePage(
-      title: 'Appel aux organisations',
+    if (Backend.ready && ref.watch(authProvider.select((a) => a.current == null))) return marcheLoginRequired(context, ref, title: 'Besoins des organisations', pour: 'consulter les besoins des organisations');
+    final organisation = roleKey(ref.watch(authProvider.select((a) => a.current))) == 'company';
+    return MarchePage(maxWidth: 820,
+      title: organisation ? 'Besoins publiés' : 'Besoins des organisations',
       child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Text('Une organisation publie « Je cherche une solution pour… » ; les étudiants répondent avec un prix, un délai et leur solution.', style: mst(13, c: kGrey).copyWith(height: 1.5)),
+          child: Text(
+              organisation
+                  ? 'Vous publiez ce que vous cherchez ; les étudiants vous répondent avec un prix, un délai et leur solution. Cette liste montre tous les besoins ouverts, les vôtres sont signalés.'
+                  : 'Une organisation publie « Je cherche une solution pour… » ; les étudiants répondent avec un prix, un délai et leur solution.',
+              style: mst(13, c: kGrey).copyWith(height: 1.5)),
         ),
         Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: mButton('Publier mon besoin', () => context.push('/s/191'), icon: Icons.add)),
         Padding(
@@ -164,6 +170,7 @@ class AppelsScreen extends ConsumerWidget {
               : Column(children: [
                   for (final c in l)
                     Container(
+                      width: double.infinity,
                       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4), border: Border.all(color: kLine)),
@@ -175,8 +182,15 @@ class AppelsScreen extends ConsumerWidget {
                             if (c['verified'] == true) ...[const SizedBox(width: 4), const Icon(Icons.verified, size: 14, color: kGreen)],
                           ]),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 6),
+                        Wrap(spacing: 6, runSpacing: 6, children: [
+                          if (c['verified'] == true) _badge('Organisation vérifiée', kGreen),
+                          _badge(mInt(c['proposals']) == 0 ? 'Aucune proposition : soyez le premier' : 'Ouvert aux propositions', kViolet),
+                          if (_recent(c['created_at'])) _badge('Nouveau', const Color(0xFF8F5400)),
+                        ]),
+                        const SizedBox(height: 8),
                         Text('${c['title']}', style: mst(15, w: FontWeight.w800)),
+                        CallMedia(key: ValueKey('media-${c['id']}'), missionId: '${c['id'] ?? ''}'),
                         if ('${c['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${c['description']}', maxLines: 4, overflow: TextOverflow.ellipsis, style: mst(13, c: kGrey).copyWith(height: 1.45))),
                         const SizedBox(height: 8),
                         Text([if (_budget(c).isNotEmpty) _budget(c), if ('${c['deadline'] ?? ''}'.isNotEmpty) 'Avant le ${c['deadline']}', '${mInt(c['proposals'])} proposition${mInt(c['proposals']) > 1 ? 's' : ''}'].join(' · '), style: mst(12, c: kGrey)),
@@ -196,6 +210,78 @@ class AppelsScreen extends ConsumerWidget {
       ]),
     );
   }
+}
+
+/// Un filtre garde une largeur de liste déroulante, même sur ordinateur.
+Widget _filtre(Widget child) => Align(alignment: Alignment.centerLeft, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 340), child: child));
+
+bool _recent(Object? createdAt) {
+  final d = DateTime.tryParse('${createdAt ?? ''}');
+  return d != null && DateTime.now().difference(d).inDays < 7;
+}
+
+Widget _badge(String label, Color c) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(color: c.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
+      child: Text(label, style: mst(11, w: FontWeight.w800, c: c)),
+    );
+
+/// Images (en défilement), vidéos, fichiers et liens joints à un besoin publié. La lecture suit les droits du serveur.
+class CallMedia extends StatefulWidget {
+  const CallMedia({super.key, required this.missionId});
+  final String missionId;
+
+  @override
+  State<CallMedia> createState() => _CallMediaState();
+}
+
+class _CallMediaState extends State<CallMedia> {
+  List<String> images = const [];
+  List<Map<String, dynamic>> autres = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!Backend.ready || Backend.userId == null || widget.missionId.isEmpty) return;
+    final r = await Backend.rows('need_media', 'id,kind,path,name,position,removed_at', eq: {'mission_id': widget.missionId}, order: 'position', ascending: true, limit: 12);
+    final urls = <String>[];
+    final reste = <Map<String, dynamic>>[];
+    for (final m in r.rows) {
+      if (m['removed_at'] != null) continue;
+      if ('${m['kind']}' == 'image') {
+        final u = await Backend.signedFileUrl('need-media', '${m['path']}');
+        if (u != null) urls.add(u);
+      } else {
+        reste.add(m);
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      images = urls;
+      autres = reste;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (images.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: AutoCarousel(urls: images, aspect: 16 / 9)),
+        if (autres.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final m in autres)
+                ActionChip(
+                  avatar: Icon(needMediaIcons['${m['kind']}'] ?? Icons.attach_file_rounded, size: 16),
+                  label: Text(needMediaLabels['${m['kind']}'] ?? 'Fichier', style: mst(12, w: FontWeight.w600)),
+                  onPressed: () => openNeedMedia(context, m),
+                ),
+            ]),
+          ),
+      ]);
 }
 
 /// Projets de l'IUT : les projets validés, regroupés par filière.
@@ -223,12 +309,12 @@ class ProjetsIutScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MarchePage(
+    return MarchePage(maxWidth: 820,
       title: 'Projets de l’IUT',
       child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: MDropdown(label: 'Classer', value: ref.watch(projectsSortProvider), items: projectSorts, onChanged: (v) => ref.read(projectsSortProvider.notifier).set(v)),
+          child: _filtre(MDropdown(label: 'Classer', value: ref.watch(projectsSortProvider), items: projectSorts, onChanged: (v) => ref.read(projectsSortProvider.notifier).set(v))),
         ),
         mAsync<List<Map<String, dynamic>>>(ref.watch(marcheIutProjectsProvider), (all) {
           if (all.isEmpty) return mNote('Aucun projet validé pour le moment.\nLes meilleurs projets de chaque filière apparaîtront ici après validation.');
@@ -240,7 +326,7 @@ class ProjetsIutScreen extends ConsumerWidget {
             byDept.putIfAbsent('${p['department']}', () => []).add(p);
           }
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: MDropdown(label: 'Filière', value: sel, items: depts, onChanged: (v) => ref.read(_projectDeptProvider.notifier).set(v))),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 4), child: _filtre(MDropdown(label: 'Filière', value: sel, items: depts, onChanged: (v) => ref.read(_projectDeptProvider.notifier).set(v)))),
             for (final e in byDept.entries) ...[
               mSectionTitle(e.key),
               for (final p in e.value)

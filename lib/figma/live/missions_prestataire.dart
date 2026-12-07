@@ -123,7 +123,10 @@ Future<void> missionSwitcherDialog(BuildContext context, WidgetRef ref) async {
 
 /// Écran 201 « Mes missions » : missions retenues avec leurs jalons, règlements à confirmer, propositions envoyées, relevé de ventes.
 class ProviderMissionsPanel extends ConsumerStatefulWidget {
-  const ProviderMissionsPanel({super.key});
+  const ProviderMissionsPanel({super.key, this.wide = false});
+
+  /// Tablette et ordinateur : chiffres sur une ligne, missions et propositions en grille, défilement porté par la page.
+  final bool wide;
 
   @override
   ConsumerState<ProviderMissionsPanel> createState() => _ProviderMissionsPanelState();
@@ -180,13 +183,25 @@ class _ProviderMissionsPanelState extends ConsumerState<ProviderMissionsPanel> {
             Text(label, style: _muted, textAlign: TextAlign.center),
           ]),
         );
-    return SingleChildScrollView(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    final chiffres = [stat('En cours', '$active'), stat('Réglé par les clients', _money(paid)), stat('Validé, à régler', _money(toPay)), stat('Livré, à valider', _money(waiting))];
+    List<Widget> grille(List<Widget> cartes) => widget.wide
+        ? [
+            LayoutBuilder(builder: (context, c) {
+              final n = (c.maxWidth / 360).floor().clamp(1, 3);
+              return Wrap(spacing: 14, children: [for (final x in cartes) SizedBox(width: (c.maxWidth - 14 * (n - 1)) / n, child: x)]);
+            }),
+          ]
+        : cartes;
+    final corps = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _card(
           child: Column(children: [
-            Row(children: [stat('En cours', '$active'), stat('Réglé par les clients', _money(paid))]),
-            const SizedBox(height: 10),
-            Row(children: [stat('Validé, à régler', _money(toPay)), stat('Livré, à valider', _money(waiting))]),
+            if (widget.wide)
+              Row(children: chiffres)
+            else ...[
+              Row(children: chiffres.sublist(0, 2)),
+              const SizedBox(height: 10),
+              Row(children: chiffres.sublist(2)),
+            ],
             const SizedBox(height: 8),
             Text('Montants des jalons selon l’état convenu avec chaque client. Boutik-École ne bloque ni ne verse l’argent d’une mission : chaque règlement se fait directement et se confirme ici.', style: _muted),
           ]),
@@ -201,23 +216,25 @@ class _ProviderMissionsPanelState extends ConsumerState<ProviderMissionsPanel> {
               TextButton(onPressed: () => openNeedsDialog(context, ref), child: const Text('Voir les besoins à pourvoir')),
             ]),
           ),
-        for (final m in missions) _missionCard(m),
+        ...grille([for (final m in missions) _missionCard(m)]),
         if (proposals.isNotEmpty) ...[
           Padding(padding: const EdgeInsets.only(bottom: 8, top: 4), child: Text('Mes propositions', style: _st.copyWith(fontWeight: FontWeight.w700))),
-          for (final p in proposals)
-            _card(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${p['title']}', style: _st.copyWith(fontWeight: FontWeight.w600)),
-                Text('${_money(p['amount'])} en ${p['delay_days']} j · ${proposalStatusLabel('${p['status']}')}', style: _muted),
-                if (p['status'] == 'submitted')
-                  TextButton(onPressed: () => _act(() => Backend.rpc('withdraw_proposal', {'p_id': p['id']}), 'Proposition retirée.'), child: const Text('Retirer ma proposition')),
-              ]),
-            ),
+          ...grille([
+            for (final p in proposals)
+              _card(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${p['title']}', style: _st.copyWith(fontWeight: FontWeight.w600)),
+                  Text('${_money(p['amount'])} en ${p['delay_days']} j · ${proposalStatusLabel('${p['status']}')}', style: _muted),
+                  if (p['status'] == 'submitted')
+                    TextButton(onPressed: () => _act(() => Backend.rpc('withdraw_proposal', {'p_id': p['id']}), 'Proposition retirée.'), child: const Text('Retirer ma proposition')),
+                ]),
+              ),
+          ]),
         ],
         TextButton(onPressed: () => downloadSellerStatement(context, ref), child: const Text('Relevé de ventes et de missions (PDF)')),
         TextButton(onPressed: () => openNeedsDialog(context, ref), child: const Text('Besoins à pourvoir')),
-      ]),
-    );
+      ]);
+    return widget.wide ? corps : SingleChildScrollView(child: corps);
   }
 
   Widget _missionCard(Map<String, dynamic> m) {

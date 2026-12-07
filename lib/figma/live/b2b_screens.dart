@@ -421,10 +421,9 @@ class _Chips extends StatelessWidget {
               widthFactor: 1,
               child: Container(
                 height: 36,
-                alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(color: id == selected ? tpInk : const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(18), border: Border.all(color: id == selected ? tpInk : tpLine)),
-                child: Text(label, style: tpSt(12.5, w: FontWeight.w600, c: id == selected ? Colors.white : tpInk)),
+                child: Center(widthFactor: 1, child: Text(label, style: tpSt(12.5, w: FontWeight.w600, c: id == selected ? Colors.white : tpInk))),
               ),
             ),
           ),

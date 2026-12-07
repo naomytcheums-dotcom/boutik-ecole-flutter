@@ -73,7 +73,7 @@ class _CompanyReserved extends StatelessWidget {
   const _CompanyReserved();
 
   @override
-  Widget build(BuildContext context) => MarchePage(
+  Widget build(BuildContext context) => MarchePage(maxWidth: 760, 
         title: 'Espace organisation',
         child: Center(
           child: Padding(
@@ -158,7 +158,7 @@ class _MembersState extends ConsumerState<CompanyMembersScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(companyMembersProvider);
     final me = ref.watch(authProvider.select((a) => a.current?.serverId ?? ''));
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Équipe de l’organisation',
       child: mAsync<Map<String, dynamic>>(async, (d) {
         final myRole = '${d['my_role']}';
@@ -296,7 +296,7 @@ class MyCompaniesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Mes organisations',
       child: mAsync<List<Map<String, dynamic>>>(
         ref.watch(myOrganizationsProvider),

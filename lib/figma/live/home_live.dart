@@ -52,14 +52,15 @@ class TalentsNotifier extends Notifier<List<LiveTalent>?> {
   @override
   List<LiveTalent>? build() {
     if (!Backend.ready) return null;
-    // Relue à la connexion et à la déconnexion : la liste des talents est réservée aux comptes connectés.
+    // Relue à la connexion et à la déconnexion : un visiteur reçoit la liste publique (données minimales).
     ref.watch(authProvider.select((a) => a.current?.serverId));
     Future.microtask(refresh);
     return null;
   }
 
   Future<void> refresh() async {
-    final r = await Backend.rpc('talents_list', {'p_query': '', 'p_limit': 12});
+    final visiteur = ref.read(authProvider).current == null;
+    final r = visiteur ? await Backend.rpc('talents_public', {'p_limit': 12}) : await Backend.rpc('talents_list', {'p_query': '', 'p_limit': 12});
     if (!ref.mounted) return;
     error = r.error != null || r.data is! List;
     state = error ? const [] : [for (final x in r.data as List) LiveTalent.fromRow(x as Map)];
@@ -94,8 +95,9 @@ class HomeTalents extends ConsumerWidget {
           ]),
         );
     final signedIn = ref.watch(authProvider.select((a) => a.current != null));
-    if (!signedIn) return note('Connectez-vous pour découvrir les talents.', action: 'Se connecter', onTap: () => requireLogin(context, ref, 'découvrir les talents'));
     final list = ref.watch(liveTalentsProvider);
+    // visiteur sans liste publique (aucun talent, ou serveur qui ne la propose pas encore) : invitation à se connecter
+    if (!signedIn && (list == null || list.isEmpty)) return note('Connectez-vous pour découvrir les talents.', action: 'Se connecter', onTap: () => requireLogin(context, ref, 'découvrir les talents'));
     if (list == null) return note('Chargement des talents…');
     final failed = ref.read(liveTalentsProvider.notifier).error;
     if (list.isEmpty && failed) return note('Les talents ne peuvent pas être chargés pour le moment.');
@@ -134,8 +136,9 @@ class TalentGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     Widget note(String t) => Padding(padding: const EdgeInsets.symmetric(vertical: 20), child: Text(t, style: _st(13.5, c: _grey).copyWith(height: 1.5)));
-    if (ref.watch(authProvider.select((a) => a.current == null))) return note('Connectez-vous pour découvrir les talents.');
+    final visiteur = ref.watch(authProvider.select((a) => a.current == null));
     final list = ref.watch(liveTalentsProvider);
+    if (visiteur && (list == null || list.isEmpty)) return note('Connectez-vous pour découvrir les talents.');
     if (list == null) return note('Chargement des talents…');
     if (list.isEmpty) return note(ref.read(liveTalentsProvider.notifier).error ? 'Les talents ne peuvent pas être chargés pour le moment.' : 'Aucun talent à présenter pour le moment.');
     return LayoutBuilder(builder: (context, c) {

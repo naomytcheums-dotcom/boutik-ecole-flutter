@@ -247,7 +247,7 @@ class _AnnsState extends ConsumerState<ContestAnnouncementsScreen> {
   Widget build(BuildContext context) {
     final role = roleKey(ref.watch(authProvider).current);
     final async = ref.watch(annsProvider(_query));
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Concours et bourses',
       actions: [IconButton(tooltip: 'Mes annonces', onPressed: () => context.push('/concours/mes'), icon: const Icon(Icons.inbox_outlined))],
       child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
@@ -348,7 +348,7 @@ class AnnouncementDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Annonce',
       child: mAsync<Map<String, dynamic>>(ref.watch(annDetailProvider(id)), (a) {
         final link = '$siteUrl/#/concours/$id';
@@ -483,7 +483,7 @@ class MyAnnouncementsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final staff = (ref.watch(authProvider).current?.staff ?? '').isNotEmpty;
     final admin = roleKey(ref.watch(authProvider).current) == 'admin';
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: staff ? 'Annonces à valider' : 'Mes annonces',
       child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
         mAsync<List<Map<String, dynamic>>>(
@@ -711,9 +711,9 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
   Widget build(BuildContext context) {
     final role = roleKey(ref.watch(authProvider).current);
     if (!_canPost(role)) {
-      return MarchePage(title: 'Publier une annonce', child: mNote('La publication d’annonces est réservée à l’équipe, aux départements et aux organisations.\nVotre compte ne peut pas publier.'));
+      return MarchePage(maxWidth: 760, title: 'Publier une annonce', child: mNote('La publication d’annonces est réservée à l’équipe, aux départements et aux organisations.\nVotre compte ne peut pas publier.'));
     }
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Publier une annonce',
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 90), children: [
         Text('Réservé à l’équipe, aux départements et aux organisations. L’annonce est relue avant d’être publiée.', style: mst(13, c: kGrey).copyWith(height: 1.5)),

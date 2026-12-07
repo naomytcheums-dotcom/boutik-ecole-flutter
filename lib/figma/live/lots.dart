@@ -1,3 +1,4 @@
+import 'l8_actions.dart' show ouvrirQuestionProposition;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
@@ -278,7 +279,7 @@ Future<bool> decideNeedProposal(BuildContext context, WidgetRef ref, Map<String,
 Future<bool> decideNeedMilestone(BuildContext context, Map<String, dynamic> j, bool validate) => _decideMilestone(context, j, validate);
 Future<bool> declareNeedPayment(BuildContext context, Map<String, dynamic> j) => _declarePayment(context, j);
 Future<bool> closeNeedMission(BuildContext context, WidgetRef ref, Map<String, dynamic> m) => _closeMission(context, ref, m);
-Future<bool> askNeedAuthor(BuildContext context, Map<String, dynamic> p) => _askAuthor(context, p);
+Future<bool> askNeedAuthor(BuildContext context, Map<String, dynamic> p) => ouvrirQuestionProposition(context, '${p['author_id']}').then((_) => false);
 
 /// Libellé du règlement d'un jalon validé entre le client et le prestataire (aucun séquestre).
 String payStatusLabel(String payStatus, String method) => switch (payStatus) {
@@ -305,20 +306,6 @@ Future<bool> _closeMission(BuildContext context, WidgetRef ref, Map<String, dyna
     gToast(context, 'Mission clôturée.');
   }
   return r.ok;
-}
-
-/// Question à l'auteur d'une proposition, avant de l'accepter : message direct (la réponse arrive dans la messagerie).
-Future<bool> _askAuthor(BuildContext context, Map<String, dynamic> p) async {
-  final v = await formDialog(context, 'Question à ${p['author_name']}', [('Votre question', '')], submit: 'Envoyer');
-  if (v == null || v.first.isEmpty || !context.mounted) return false;
-  final r = await Backend.startDirectConversation('${p['author_id']}', 'À propos de ma proposition de mission :\n\n${v.first}');
-  if (!context.mounted) return false;
-  if (r.error != null) {
-    await gAlert(context, 'Message non envoyé', r.error!);
-    return false;
-  }
-  gToast(context, 'Question envoyée : la réponse arrive dans vos messages.');
-  return false;
 }
 
 Future<bool> _decideProposal(BuildContext context, WidgetRef ref, Map<String, dynamic> p, bool accept, {int target = 1}) async {

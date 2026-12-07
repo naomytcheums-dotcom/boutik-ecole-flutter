@@ -212,6 +212,10 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
     final lo = int.tryParse(bmin.text.trim()), hi = int.tryParse(bmax.text.trim());
     if (publish && '${widget.existing?['status']}' != 'published' && lo == null && hi == null) return gToast(context, 'Indiquez un budget estimé (minimum ou maximum, en FCFA) pour publier.');
     if (lo != null && hi != null && hi < lo) return gToast(context, 'Le budget maximum doit être supérieur au minimum.');
+    bool visuel(Object? k) => k == 'image' || k == 'video';
+    if (publish && '${widget.existing?['status']}' != 'published' && !pending.any((p) => visuel(p.kind)) && !media.any((m) => visuel(m['kind']))) {
+      return gToast(context, 'Ajoutez au moins une image ou une vidéo pour publier (le brouillon, lui, reste possible sans).');
+    }
     if (deadline.isNotEmpty) {
       final d = deadlineDate ?? parseDate(deadline);
       final now = DateTime.now();
@@ -315,7 +319,7 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
   Widget _mediaSection() {
     final tip = suggestedNeedMedia(category, filiere);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      tpSection('Images, vidéos et slides', hint: tip.hint),
+      tpSection('Images, vidéos et slides', hint: 'Une image ou une vidéo est obligatoire pour publier. ${tip.hint}'),
       for (final m in media)
         NeedMediaTile(kind: '${m['kind']}', title: '${m['name']}'.isEmpty ? '${m['path']}' : '${m['name']}', subtitle: needMediaLabels['${m['kind']}'] ?? '', onOpen: () => openNeedMedia(context, m), onRemove: editable ? () => _removeSaved(m) : null),
       for (final p in pending)

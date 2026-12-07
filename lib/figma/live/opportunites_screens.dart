@@ -10,6 +10,7 @@ import '../gen.dart' show gSaved, gToast;
 import '../i18n.dart' show Text;
 import '../nav.dart' show gOpen;
 import 'access.dart' show roleKey;
+import 'access.dart' show isCompanyAccount;
 import 'auth.dart';
 import 'backend.dart';
 import 'l8_common.dart' show l8Confirm;
@@ -325,7 +326,7 @@ class _OppsState extends ConsumerState<OpportunitiesScreen> {
           onTap: onTap,
           child: Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [Icon(onTap == null ? Icons.check_circle_outline : Icons.edit_outlined, size: 18, color: Colors.white), const SizedBox(width: 8), Expanded(child: Text(t, style: mst(12, w: FontWeight.w500, c: Colors.white)))])),
         );
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Opportunités',
       actions: [
         IconButton(tooltip: 'Mes candidatures et favoris', onPressed: () => context.push('/opportunites/mes'), icon: const Icon(Icons.inbox_outlined)),
@@ -522,7 +523,7 @@ class OpportunityDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Offre',
       child: mAsync<Map<String, dynamic>>(ref.watch(oppDetailProvider(id)), (o) {
         if (o['mine'] != true && o['status'] == 'published') _trackView(id, ref.read(authProvider).current != null);
@@ -574,7 +575,7 @@ class OpportunityDetailScreen extends ConsumerWidget {
               if (const {'sent', 'viewed', 'shortlisted'}.contains('${app['status']}'))
                 Padding(padding: const EdgeInsets.only(top: 8), child: mButton('Retirer ma candidature', () => withdrawApplication(context, ref, {'id': app['id'], 'title': o['title'], 'org': o['org']}), dark: false)),
             ]))
-          else if (!closed && o['mine'] != true)
+          else if (!closed && o['mine'] != true && !isCompanyAccount(ref.watch(authProvider).current))
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Column(children: [
@@ -597,7 +598,7 @@ class OpportunityDetailScreen extends ConsumerWidget {
             )
           else if (closed)
             _box(Text('Les candidatures sont closes.', style: mst(13.5, w: FontWeight.w700, c: kRed))),
-          Padding(
+          if (!isCompanyAccount(ref.watch(authProvider).current)) Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: Row(children: [
               Expanded(
@@ -650,7 +651,21 @@ class MyOpportunitiesScreen extends ConsumerWidget {
     if (Backend.ready && ref.watch(authProvider.select((a) => a.current == null))) return marcheLoginRequired(context, ref, title: 'Mes opportunités', pour: 'voir vos candidatures, vos favoris et vos offres');
     final posted = ref.watch(oppMyPostedProvider).value ?? const <Map<String, dynamic>>[];
     final staff = (ref.watch(authProvider).current?.staff ?? '').isNotEmpty;
-    return MarchePage(
+    // organisation : ses offres et ses talents enregistrés, jamais un parcours de candidat
+    if (isCompanyAccount(ref.watch(authProvider).current)) {
+      return MarchePage(maxWidth: 760, title: 'Nos offres', child: ListView(padding: const EdgeInsets.fromLTRB(0, 4, 0, 90), children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Wrap(spacing: 10, runSpacing: 10, children: [
+            mButton('Publier une offre', () => context.push('/opportunites/publier'), icon: Icons.add),
+            mButton('Talents enregistrés', () => context.push('/entreprise/vivier'), dark: false, icon: Icons.bookmark_border),
+          ]),
+        ),
+        if (posted.isEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('Aucune offre publiée pour le moment.', style: mst(13, c: kGrey))),
+        for (final o in posted) _PostedCard(o: o),
+      ]));
+    }
+    return MarchePage(maxWidth: 760, 
       title: 'Mes opportunités',
       child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
         if (roleKey(ref.watch(authProvider).current) == 'student') const TalentVisibilityCard(),
@@ -732,7 +747,11 @@ class _PostedCard extends ConsumerWidget {
     final pending = o['status'] == 'pending';
     return _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('${o['org']}${'${o['poster'] ?? ''}'.isEmpty ? '' : ' · ${o['poster']}'}', style: mst(12, w: FontWeight.w700, c: kGrey)),
-      Text('${o['title']}', style: mst(14.5, w: FontWeight.w800)),
+      Row(children: [
+        Expanded(child: Text('${o['title']}', style: mst(14.5, w: FontWeight.w800))),
+        const SizedBox(width: 10),
+        mButton('Voir', () => context.push('/opportunites/${o['id']}')),
+      ]),
       Text('${const {'pending': 'En attente de validation', 'published': 'Publiée', 'rejected': 'Refusée', 'closed': 'Clôturée'}['${o['status']}']} · ${mInt(o['applications'])} candidature${mInt(o['applications']) > 1 ? 's' : ''}', style: mst(12.5, c: pending ? const Color(0xFFB45309) : kGrey)),
       Builder(builder: (context) {
         final st = ref.watch(oppStatsProvider).asData?.value['${o['id']}'];
@@ -769,11 +788,8 @@ class _PostedCard extends ConsumerWidget {
             if (await _call(context, 'opp_decide', {'p_id': o['id'], 'p_approve': true, 'p_verified': true}, ok: 'Offre publiée avec le badge Vérifié.')) ref.invalidate(oppMyPostedProvider);
           })),
         ])
-      else
+      else if (o['status'] == 'published')
         Row(children: [
-          Expanded(child: mButton('Voir', () => context.push('/opportunites/${o['id']}'), dark: false)),
-          if (o['status'] == 'published') ...[
-            const SizedBox(width: 8),
             Expanded(child: mButton('Candidatures', () => context.push('/opportunites/${o['id']}/candidatures'), dark: false)),
             if (o['can_manage'] != false) ...[
               const SizedBox(width: 8),
@@ -781,7 +797,6 @@ class _PostedCard extends ConsumerWidget {
                 if (await _call(context, 'opp_close', {'p_id': o['id']}, ok: 'Offre clôturée.')) ref.invalidate(oppMyPostedProvider);
               }, dark: false)),
             ],
-          ],
         ]),
     ]));
   }
@@ -864,7 +879,7 @@ class _AppsState extends ConsumerState<OpportunityApplicationsScreen> {
   @override
   Widget build(BuildContext context) {
     final apps = _apps;
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Candidatures',
       child: apps == null
           ? const Center(child: CircularProgressIndicator())
@@ -1019,9 +1034,9 @@ class _EditState extends ConsumerState<OpportunityEditScreen> {
     final account = ref.watch(authProvider).current;
     if (Backend.ready && account == null) return marcheLoginRequired(context, ref, title: 'Publier une offre', pour: 'publier une offre');
     if (Backend.ready && const ['student', 'client'].contains(roleKey(account))) {
-      return MarchePage(title: 'Publier une offre', child: mNote('Réservé aux organisations et à l’équipe de l’IUT.'));
+      return MarchePage(maxWidth: 760, title: 'Publier une offre', child: mNote('Réservé aux organisations et à l’équipe de l’IUT.'));
     }
-    return MarchePage(
+    return MarchePage(maxWidth: 760, 
       title: 'Publier une offre',
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 90), children: [
         Text('Réservé aux organisations et à l’équipe de l’IUT. Votre offre est relue avant d’être publiée.', style: mst(13, c: kGrey).copyWith(height: 1.5)),

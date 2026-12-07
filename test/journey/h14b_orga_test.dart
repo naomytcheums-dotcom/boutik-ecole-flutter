@@ -206,6 +206,22 @@ void main() {
   });
 
   group('Publication d’un besoin avec médias', () {
+    testWidgets('publication sans image ni vidéo : refusée avec le motif, rien n’est envoyé', (t) async {
+      phone(t);
+      srv.rpc['company_publish_status'] = (_) => {'can': {'need': true, 'draft': true}};
+      await t.pumpWidget(opener(const NeedFormPage()));
+      await t.tap(find.text('ouvrir'));
+      await settleReal(t);
+      await t.enterText(field('Titre du besoin *'), 'Application mobile de suivi');
+      await t.enterText(field('Description (contexte, objectifs, contraintes)'), 'Une application avec tableau de bord et export des données.');
+      await t.ensureVisible(field('Minimum'));
+      await t.enterText(field('Minimum'), '50000');
+      await t.tap(find.text('Publier'));
+      await settleReal(t);
+      expect(find.textContaining('Ajoutez au moins une image ou une vidéo'), findsOneWidget);
+      expect(rpcCalls('save_mission'), isEmpty);
+    });
+
     testWidgets('titre, filière, catégorie, objectif de 5 personnes et lien joint : tout est envoyé, le besoin n’est créé qu’une fois', (t) async {
       phone(t);
       srv.rpc['company_publish_status'] = (_) => {'can': {'need': true, 'draft': true}, 'needs': {'used': 1, 'max': 10}};
@@ -241,12 +257,12 @@ void main() {
 
       await t.ensureVisible(field('Minimum'));
       await t.enterText(field('Minimum'), '50000');
-      await t.tap(find.text('Publier'));
+      await t.tap(find.text('Brouillon'));
       await settleReal(t);
       await settleReal(t, rounds: 12); // trois appels successifs : enregistrement, détails, média
       final save = rpcCalls('save_mission').single.args;
       expect(save, containsPair('p_title', 'Application mobile de suivi'));
-      expect(save, containsPair('p_publish', true));
+      expect(save, containsPair('p_publish', false));
       final details = rpcCalls('need_set_details').single.args;
       expect(details, containsPair('p_mission', _newId));
       expect(details, containsPair('p_filiere', 'Génie Informatique'));
@@ -279,13 +295,13 @@ void main() {
       await t.pumpAndSettle();
       await t.ensureVisible(field('Minimum'));
       await t.enterText(field('Minimum'), '50000');
-      await t.tap(find.text('Publier'));
+      await t.tap(find.text('Brouillon'));
       await settleReal(t);
       expect(find.textContaining('Ce lien n’est pas accepté.'), findsOneWidget);
       expect(find.text('Publier un besoin'), findsOneWidget);
       await t.pumpAndSettle(const Duration(seconds: 4));
       fail = false;
-      await t.tap(find.text('Publier'));
+      await t.tap(find.text('Brouillon'));
       await settleReal(t, rounds: 12);
       expect(rpcCalls('save_mission').last.args, containsPair('p_id', _newId));
       expect(find.text('ouvrir'), findsOneWidget);

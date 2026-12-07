@@ -25,6 +25,19 @@ Future<void> l8WriteTo(BuildContext context, WidgetRef ref, String userId, Strin
   if (context.mounted) gOpen(context, '53');
 }
 
+/// « Poser une question » à l'auteur d'une proposition : la conversation s'ouvre directement dans la messagerie.
+/// Le serveur n'ouvre une conversation qu'avec un premier message : il annonce simplement le sujet, la question s'écrit dans la messagerie.
+Future<void> ouvrirQuestionProposition(BuildContext context, String userId) async {
+  if (userId.isEmpty) return;
+  final scope = ProviderScope.containerOf(context, listen: false);
+  final r = await Backend.startDirectConversation(userId, 'Bonjour, j’ai une question à propos de votre proposition de mission.');
+  if (!context.mounted) return;
+  if (r.error != null || r.id == null) return gAlert(context, 'Conversation non ouverte', r.error ?? 'La conversation n’a pas pu être ouverte.');
+  scope.read(selectedConversationProvider.notifier).set(r.id!);
+  await scope.read(conversationsProvider.notifier).refresh();
+  if (context.mounted) gOpen(context, '53');
+}
+
 /// Écran 77 (profil de mentor) en production : il n'existe pas de faux profil. L'identifiant du mentor choisi (`?mentor=…`) ouvre sa vraie fiche, sinon l'annuaire des mentors.
 class MentorEntryRedirect extends StatefulWidget {
   const MentorEntryRedirect({super.key});

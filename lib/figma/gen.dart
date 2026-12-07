@@ -1216,6 +1216,10 @@ Widget gBox({
   double backBlur = 0,
   bool decor = false,
 }) {
+  // logo Boutik-École des maquettes : masqué quand l'en-tête ou la barre latérale le montre déjà (jamais deux logos)
+  if (image != null && image.endsWith('2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png')) {
+    return Builder(builder: (context) => SidebarScope.of(context) ? const SizedBox.shrink() : _gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit));
+  }
   if (backBlur > 0 && image == null) {
     return _commeDecor(_GGlassBox(make: () => _gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur)));
   }

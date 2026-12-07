@@ -273,7 +273,10 @@ class WideHome extends ConsumerWidget {
         ]),
         ),
         const SizedBox(height: 18),
-        if (wide)
+        // visiteur : pas de « Mon espace », les contenus publics remontent tout de suite
+        if (ref.watch(authProvider.select((a) => a.current == null)))
+          TourAnchor(id: 'home.hero', child: hero)
+        else if (wide)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 3, child: TourAnchor(id: 'home.hero', child: hero)), const SizedBox(width: 18), SizedBox(width: 300, child: shortcuts)])
         else ...[TourAnchor(id: 'home.hero', child: hero), const SizedBox(height: 14), shortcuts],
         _section(context, 'Produits', action: 'Voir tout', onTap: () => market(const MarcheFilters(offerType: 'product'))),

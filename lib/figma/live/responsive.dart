@@ -203,7 +203,7 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
                       minWidth: cible,
                       maxWidth: cible,
                       child: org
-                          ? OrgMenu(router: widget.router, path: path, width: cible, repliable: mq.size.width >= menuDeployeFrom)
+                          ? OrgMenu(router: widget.router, path: path, width: cible)
                           : _Sidebar(router: widget.router, path: path, repliee: repliee),
                     ),
                   ),
@@ -290,7 +290,7 @@ class _SidebarState extends State<_Sidebar> {
         key: const ValueKey('barre-bascule'),
         borderRadius: BorderRadius.circular(12),
         onTap: toggleSidebar,
-        child: SizedBox(width: 40, height: 40, child: Icon(repliee ? Icons.chevron_right_rounded : Icons.chevron_left_rounded, color: _encre)),
+        child: const SizedBox(width: 40, height: 40, child: Icon(Icons.menu_rounded, color: _encre)),
       ),
     );
     final logo = Image.asset(_logoBe, width: 36, height: 32, fit: BoxFit.contain, excludeFromSemantics: true);

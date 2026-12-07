@@ -140,8 +140,12 @@ class TpPage extends StatelessWidget {
                       Consumer(builder: (ctx, ref, _) => TpRound(icon: Icons.menu_rounded, label: 'Tous les menus', onTap: () => accountMenu(ctx, ref))),
                   ]),
                 ),
-                Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 10, 20, 28), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: children)),
-                if (bottom != null) Padding(padding: const EdgeInsets.fromLTRB(20, 6, 20, 14), child: bottom),
+                // ordinateur : l'action suit le contenu au lieu de rester posée par-dessus et d'en cacher la fin
+                Expanded(child: ListView(padding: const EdgeInsets.fromLTRB(20, 10, 20, 28), keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: [
+                  ...children,
+                  if (bottom != null && MediaQuery.sizeOf(context).width >= 1024) Padding(padding: const EdgeInsets.only(top: 16), child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: bottom))),
+                ])),
+                if (bottom != null && MediaQuery.sizeOf(context).width < 1024) Padding(padding: const EdgeInsets.fromLTRB(20, 6, 20, 14), child: bottom),
               ]),)
         ),
       ),

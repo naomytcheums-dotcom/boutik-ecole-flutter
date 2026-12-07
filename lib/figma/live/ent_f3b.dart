@@ -1,3 +1,4 @@
+import 'l8_actions.dart' show ouvrirQuestionProposition;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -333,7 +334,7 @@ class ProposalDetail extends ConsumerWidget {
           Row(children: [
             Expanded(child: EntButton('Voir le profil', authorId.isEmpty ? null : () => GoRouter.of(context).push('/etudiant/$authorId'), dark: false, icon: Icons.person_outline)),
             const SizedBox(width: 8),
-            Expanded(child: EntButton('Poser une question', authorId.isEmpty ? null : () => _askAuthor(context, ref, authorId, '${p['author']}'), dark: false, icon: Icons.chat_bubble_outline)),
+            Expanded(child: EntButton('Poser une question', authorId.isEmpty ? null : () => ouvrirQuestionProposition(context, authorId), dark: false, icon: Icons.chat_bubble_outline)),
           ]),
           const SizedBox(height: 14),
           _card('Offre', [
@@ -357,31 +358,6 @@ class ProposalDetail extends ConsumerWidget {
       ),
     );
   }
-}
-
-Future<void> _askAuthor(BuildContext context, WidgetRef ref, String authorId, String name) async {
-  final ctrl = TextEditingController();
-  final text = await gDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: Colors.white,
-      title: Text('Question à $name', style: _st(16, w: FontWeight.w700)),
-      content: TextField(controller: ctrl, maxLength: 1000, maxLines: 4, decoration: const InputDecoration(labelText: 'Votre question', border: OutlineInputBorder())),
-      actions: [
-        TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-        FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => Navigator.pop(ctx, ctrl.text.trim()), child: const Text('Envoyer')),
-      ],
-    ),
-  );
-  ctrl.dispose();
-  if (text == null || text.isEmpty || !context.mounted) return;
-  final r = await Backend.startDirectConversation(authorId, 'À propos de ma proposition de mission :\n\n$text');
-  if (!context.mounted) return;
-  if (r.error != null) {
-    await gAlert(context, 'Message non envoyé', Backend.userMessage(r.error!));
-    return;
-  }
-  gToast(context, 'Question envoyée : la réponse arrive dans vos messages.');
 }
 
 class _DecisionDialog extends StatefulWidget {
@@ -998,8 +974,11 @@ class ProjectSpacePanel extends ConsumerWidget {
           ]),
           _card('Messagerie du projet', [
             Text('Échangez avec ${m.isProvider ? 'le client' : (m.counterpart.isEmpty ? 'l’équipe retenue' : m.counterpart)} et déposez les fichiers du projet.', style: _st(12.5, c: _grey, h: 1.4)),
-            const SizedBox(height: 8),
-            EntButton('Ouvrir la messagerie du projet', () => missionDossierDialog(context, ref), dark: false, icon: Icons.chat_bubble_outline),
+            // le bouton du bas ouvre déjà la messagerie : celui-ci ne sert que lorsqu'il valide un jalon
+            if (m.isClient && deliveredMilestone(m) != null) ...[
+              const SizedBox(height: 8),
+              EntButton('Ouvrir la messagerie du projet', () => missionDossierDialog(context, ref), dark: false, icon: Icons.chat_bubble_outline),
+            ],
           ]),
           const SizedBox(height: 12),
         ]),

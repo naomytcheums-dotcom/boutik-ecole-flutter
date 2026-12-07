@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../gdata.dart' show gNetImage;
 import '../gen.dart' show gImg;
 import '../i18n.dart' show Text;
 import '../registry.dart' show gWidths;
@@ -12,6 +13,8 @@ import 'account_menu.dart' show accountMenu;
 import 'admin.dart' show backofficeSearch;
 import 'b2b_screens.dart' show b2bCompanyName, b2bExportNeeds, b2bExportProposals, b2bExportQuotes, b2bRefresh;
 import 'auth.dart' show authProvider, profileAccountProvider;
+import 'backend.dart' show Backend;
+import 'company_screens.dart' show companyProvider;
 import 'responsive.dart' show sidebarCollapsed, tabletFrom;
 
 /// Tableau de bord de l'organisation (maquette Figma 187) : sa barre du haut et son menu latéral sont la structure
@@ -186,18 +189,33 @@ class _OrgTopBarState extends ConsumerState<OrgTopBar> {
       _ => null,
     };
     final etroit = widget.menuWidth < 100;
+    final repliable = MediaQuery.sizeOf(context).width >= menuDeployeFrom;
+    // posée sur le fond de la page : ni bande blanche ni trait de séparation
     return Material(
-      color: Colors.white,
+      color: orgFond,
       child: Container(
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFECE9E4)))),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(children: [
+          if (repliable)
+            // sans infobulle : cette barre est posée au-dessus du navigateur, qui seul sait les afficher
+            Semantics(
+              button: true,
+              label: etroit ? 'Déplier le menu' : 'Replier le menu',
+              child: InkResponse(
+                key: const ValueKey('menu-org-bascule'),
+                onTap: () => sidebarCollapsed.value = !sidebarCollapsed.value,
+                child: const SizedBox(width: 44, height: 44, child: Icon(Icons.menu_rounded, color: _encre)),
+              ),
+            ),
           SizedBox(
-            width: etroit ? 190 : math.max(190, widget.menuWidth - 4),
+            width: etroit ? 170 : math.max(170, widget.menuWidth - 54),
             child: InkWell(
-              onTap: () {
-                final staff = ref.read(authProvider).current?.staff ?? '';
-                widget.router.go(screenPath(menuEquipe(staff) ? _menusEquipe[staff]!.first.$2.first.$2 : '187'));
+              onTap: () {
+
+                final staff = ref.read(authProvider).current?.staff ?? '';
+
+                widget.router.go(screenPath(menuEquipe(staff) ? _menusEquipe[staff]!.first.$2.first.$2 : '187'));
+
               },
               child: Row(children: [
                 const SizedBox(width: 4),
@@ -229,7 +247,9 @@ class _OrgTopBarState extends ConsumerState<OrgTopBar> {
                         hintText: 'Rechercher données, rapports, produits…',
                         hintStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: Color(0xFF57545F)),
                         prefixIcon: const Icon(Icons.search_rounded, size: 18, color: _encre),
-                        border: InputBorder.none,
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
                         contentPadding: const EdgeInsets.symmetric(vertical: 11),
                       ),
                     ),
@@ -253,19 +273,42 @@ class _OrgTopBarState extends ConsumerState<OrgTopBar> {
               ),
             ),
           ],
+          const SizedBox(width: 6),
+          Semantics(
+            button: true,
+            label: 'Mon compte et tous les menus',
+            child: InkResponse(
+              onTap: () {
+                final c = _dessous;
+                if (c != null) accountMenu(c, ref);
+              },
+              child: const SizedBox(width: 44, height: 44, child: Icon(Icons.more_vert_rounded, color: _encre)),
+            ),
+          ),
         ]),
       ),
     );
   }
 }
 
+class _Rond extends StatelessWidget {
+  const _Rond({required this.photo, required this.rayon});
+  final String photo;
+  final double rayon;
+
+  @override
+  Widget build(BuildContext context) {
+    const vide = ColoredBox(color: Color(0xFFEDE9F6), child: Icon(Icons.business_rounded, size: 16, color: Color(0xFF5A3FE0)));
+    return ClipOval(child: SizedBox(width: rayon * 2, height: rayon * 2, child: photo.isEmpty ? vide : gNetImage(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => vide)));
+  }
+}
+
 /// Menu latéral de la maquette : mêmes rubriques, mêmes pictogrammes, complété par les accès à la plateforme.
 class OrgMenu extends ConsumerWidget {
-  const OrgMenu({super.key, required this.router, required this.path, required this.width, required this.repliable});
+  const OrgMenu({super.key, required this.router, required this.path, required this.width});
   final GoRouter router;
   final String path;
   final double width;
-  final bool repliable;
 
   Widget _picto(_Entree e, Color couleur) => SizedBox(
         width: 22,
@@ -284,8 +327,12 @@ class OrgMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final etroit = width < 100;
     final company = b2bCompanyName(ref);
-    final account = ref.watch(profileAccountProvider).name.trim();
+    final account = ref.watch(profileAccountProvider).name.trim();
+
     final staff = ref.watch(authProvider.select((a) => a.current?.staff ?? ''));
+    // logo de l'organisation, sinon photo du compte
+    final logo = menuEquipe(staff) ? '' : '${ref.watch(companyProvider).asData?.value?['logo_path'] ?? ''}';
+    final photo = logo.isNotEmpty ? Backend.postMediaUrl(logo) : ref.watch(profileAccountProvider.select((a) => a.avatarUrl));
     return Material(
       color: _menuFond,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -331,37 +378,22 @@ class OrgMenu extends ConsumerWidget {
             ]),
           ),
         ),
-        if (repliable)
-          Align(
-            alignment: etroit ? Alignment.center : Alignment.centerRight,
-            // sans infobulle : ce menu est posé au-dessus du navigateur, qui seul sait les afficher
-            child: Semantics(
-              button: true,
-              label: etroit ? 'Déplier le menu' : 'Replier le menu',
-              child: InkResponse(
-                onTap: () => sidebarCollapsed.value = !sidebarCollapsed.value,
-                child: SizedBox(width: 48, height: 48, child: Icon(etroit ? Icons.chevron_right_rounded : Icons.chevron_left_rounded, color: _gris)),
-              ),
-            ),
-          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
           child: Semantics(
             button: true,
-            label: 'Mon compte et tous les menus',
+            label: 'Mon profil',
             child: Material(
+              key: const ValueKey('menu-org-profil'),
               color: Colors.white,
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),
-                onTap: () {
-                  final c = router.routerDelegate.navigatorKey.currentContext;
-                  if (c != null) accountMenu(c, ref);
-                },
+                onTap: () => router.go(screenPath('10')),
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Row(mainAxisAlignment: etroit ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
-                    CircleAvatar(radius: etroit ? 13 : 17, backgroundColor: const Color(0xFFEDE9F6), child: const Icon(Icons.business_rounded, size: 16, color: Color(0xFF5A3FE0))),
+                    _Rond(photo: photo, rayon: etroit ? 14 : 17), // replié : 28 px disponibles
                     if (!etroit) ...[
                       const SizedBox(width: 10),
                       Expanded(

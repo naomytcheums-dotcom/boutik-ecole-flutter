@@ -165,6 +165,8 @@ class _AppRootState extends State<AppRoot> {
     if (_expired) return '/s/150-2';
     if (_loggedOut) return '/s/03';
     final a = widget.remembered;
+    // ouverture du lien par une organisation encore connectée : l'accueil public, pas directement son tableau de bord
+    if (a != null && a.role == 2 && a.staff.isEmpty) return '/s/03?vue=standard';
     if (a != null) return '/s/${homeScreenFor(a)}';
     // visiteur sans session : l'écran de démarrage s'ouvre à chaque lancement (F-004), pas seulement au premier
     return '/s/S1';

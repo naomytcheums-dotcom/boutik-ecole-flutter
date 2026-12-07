@@ -634,7 +634,8 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
     final cert = extras['certificate'] is Map ? Map<String, dynamic>.from(extras['certificate'] as Map) : null;
     final product = liveProductFromDetail(d, widget.id);
     final hasSeller = d['seller'] is Map && '${d['seller_id'] ?? ''}'.isNotEmpty;
-    return ListView(padding: const EdgeInsets.only(bottom: 100), children: [
+    // ordinateur : toute la fiche tient dans une colonne centrée (boutons non étirés), la molette défile sur toute la largeur
+    return LayoutBuilder(builder: (context, c) => ListView(padding: EdgeInsets.fromLTRB(c.maxWidth > 592 ? (c.maxWidth - 592) / 2 : 0, 0, c.maxWidth > 592 ? (c.maxWidth - 592) / 2 : 0, 100), children: [
       // photos puis vidéo dans le même défilement ; sur ordinateur la photo garde une taille de fiche produit
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -715,7 +716,7 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => context.push('/marche/boutique/${card['shop_slug']}'),
-            child: Container(margin: const EdgeInsets.fromLTRB(16, 18, 16, 0), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: kLine)), child: Row(children: [const Icon(Icons.storefront_outlined), const SizedBox(width: 12), Expanded(child: Text('${card['shop_name']}', style: mst(14.5, w: FontWeight.w700))), Text('Voir la boutique', style: mst(12.5, w: FontWeight.w700, c: kViolet))])),
+            child: Container(margin: const EdgeInsets.fromLTRB(16, 18, 16, 0), padding: const EdgeInsets.symmetric(vertical: 14), decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: kLine))), child: Row(children: [const Icon(Icons.storefront_outlined), const SizedBox(width: 12), Expanded(child: Text('${card['shop_name']}', style: mst(14.5, w: FontWeight.w700))), Text('Voir la boutique', style: mst(12.5, w: FontWeight.w700, c: kViolet))])),
           ),
         ),
       DigitalProductInfo(listingId: widget.id),
@@ -758,7 +759,7 @@ class _ProductBodyState extends ConsumerState<_ProductBody> {
       mSectionTitle('Avis (${mInt(card['rating_count']) > rs.length ? mInt(card['rating_count']) : rs.length})', trailing: mInt(card['rating_count']) > 0 ? TextButton(onPressed: () => openForProduct(context, ref, product, '31'), child: Text('Tous les avis', style: mst(12.5, w: FontWeight.w700, c: kViolet))) : null),
       if (rs.isEmpty) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text('Aucun avis pour le moment. Seuls les acheteurs d’une commande payée peuvent noter.', style: mst(13, c: kGrey))),
       for (final r in rs) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${'★' * mInt(r['rating'])}  ${r['author']} · ${reviewDate(r['created_at'])}', style: mst(13, w: FontWeight.w700)), if ('${r['comment'] ?? ''}'.isNotEmpty) Text('${r['comment']}', style: mst(13, c: kGrey))])),
-    ]);
+    ]));
   }
 
   String offerTypeOf(Map<String, dynamic> card) => '${card['offer_type'] ?? 'product'}';

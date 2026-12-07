@@ -630,9 +630,10 @@ class SellerCard extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
+          // directement sur le fond de la page : un simple filet sépare le vendeur, sans cadre autour du texte
           margin: const EdgeInsets.only(top: 14),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4), border: Border.all(color: kLine)),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: const BoxDecoration(border: Border(top: BorderSide(color: kLine), bottom: BorderSide(color: kLine))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               ClipOval(child: SizedBox(width: 52, height: 52, child: MImage(avatar, icon: Icons.person_outline))),

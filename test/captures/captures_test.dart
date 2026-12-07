@@ -128,6 +128,9 @@ void _exemples(FakeSupabase srv) {
   srv.rpc['my_shop'] = (_) => {'id': 's1', 'slug': 'atelier-essai', 'name': 'Atelier Essai', 'description': 'Objets en bois recyclé faits à l’IUT.', 'city': 'Douala', 'status': 'active', 'categories': <dynamic>[], 'socials': <String, dynamic>{}, 'is_owner': true, 'role': 'owner'};
   srv.rpc['my_seller_capability'] = (_) => {'can_sell': true, 'can_publish': true, 'role': 'student', 'conditions': <dynamic>[]};
   srv.rpc['public_profile'] = (a) => {'id': a['p_user'], 'name': 'Awa N.', 'role': 'student', 'city': 'Douala', 'department': 'Génie informatique', 'bio': 'Développeuse mobile et designer.', 'skills': 'Flutter, Figma', 'certified': true, 'followers': 3, 'following': 2, 'posts': 0};
+  srv.rpc['product_detail'] = (_) => {'found': true, 'is_owner': false, 'seller_id': autre, 'description': 'Faite à la main en bois recyclé.',
+        'card': {'id': 'l1', 'title': 'Lampe en bois', 'price': 4500, 'stock': 3, 'offer_type': 'product', 'shop_slug': 'atelier-essai', 'shop_name': 'Atelier Essai'},
+        'seller': {'name': 'Awa N.', 'certified': true, 'department': 'Génie informatique'}, 'images': <dynamic>[]};
   srv.tables['listings'] = [
     {'id': 'l1', 'title': 'Lampe en bois', 'price': 4500, 'stock': 3, 'status': 'draft', 'category': 'Artisanat', 'seller_id': FakeSupabase.userId, 'images': <dynamic>[], 'description': 'Faite à la main.', 'created_at': '2026-11-01T10:00:00Z'},
   ];

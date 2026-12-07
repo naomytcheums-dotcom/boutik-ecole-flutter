@@ -46,4 +46,30 @@ void main() {
     await _pump(t, {...base, 'prize_amount': 0, 'prize_status': 'none'});
     expect(find.byIcon(Icons.lock_outline), findsNothing);
   });
+
+  testWidgets('avant la validation de l’équipe : aucun bouton de paiement', (t) async {
+    await _pump(t, {...base, 'prize_status': 'awaiting', 'approved': false});
+    expect(find.textContaining('après la validation'), findsOneWidget);
+    expect(find.textContaining('Payer la récompense'), findsNothing);
+  });
+
+  testWidgets('annonce validée : le paiement est proposé', (t) async {
+    await _pump(t, {...base, 'prize_status': 'awaiting', 'approved': true});
+    expect(find.textContaining('Payer la récompense'), findsOneWidget);
+  });
+
+  test('listes à cocher : adaptées au type, sans virgule, sans récompense pour un emploi ou un stage', () {
+    for (final k in annKinds.keys.where((k) => k.isNotEmpty)) {
+      for (final choix in [annDocumentChoices(k), annStepChoices(k), annCriteriaChoices(k)]) {
+        expect(choix, isNotEmpty, reason: k);
+        expect(choix.toSet().length, choix.length, reason: k);
+        expect(choix.where((c) => c.contains(',')), isEmpty, reason: k);
+      }
+    }
+    expect(annDocumentChoices('scholarship'), contains('Relevé de notes'));
+    expect(annDocumentChoices('hackathon'), contains('Prototype ou démonstration'));
+    expect(annAllowsPrize('job'), isFalse);
+    expect(annAllowsPrize('internship'), isFalse);
+    expect(annAllowsPrize('hackathon'), isTrue);
+  });
 }

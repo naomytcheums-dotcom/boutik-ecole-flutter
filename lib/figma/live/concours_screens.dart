@@ -14,6 +14,7 @@ import 'opportunites_screens.dart' show oppDeadlineLabel, oppModes;
 import 'share.dart' show openUrl, shareText, siteUrl;
 import 'tara_payment.dart';
 import 'access.dart' show roleKey;
+import 'company_screens.dart' show companyProvider;
 
 /// Concours, bourses, hackathons et appels à projets : fiche complète pour décider en 10 secondes, filtres, rappel 3 jours avant la date limite,
 /// partage WhatsApp et section « Ils ont gagné ». Tout vient du serveur (migration 20261114001400) ; aucune annonce n'est inventée.
@@ -48,6 +49,45 @@ String defaultOrganizerKind(String role) => switch (role) {
       'dept' || 'direction' || 'admin' => 'university',
       _ => 'other',
     };
+/// Choix proposés pour les documents, les étapes et les critères, selon le type d’annonce (aucune virgule dans les libellés).
+List<String> annDocumentChoices(String kind) => [
+      'CV',
+      'Carte d’étudiant',
+      'Pièce d’identité',
+      'Lettre de motivation',
+      ...switch (kind) {
+        'scholarship' => const ['Relevé de notes', 'Certificat de scolarité', 'Diplôme ou attestation de réussite', 'Lettre de recommandation', 'Justificatif de revenus'],
+        'call' => const ['Description du projet', 'Budget prévisionnel', 'Plan d’action', 'Présentation du projet'],
+        'internship' || 'job' => const ['Relevé de notes', 'Diplôme ou attestation de réussite', 'Portfolio', 'Lettre de recommandation'],
+        'training' => const ['Relevé de notes'],
+        _ => const ['Description du projet', 'Présentation du projet', 'Prototype ou démonstration', 'Vidéo de présentation', 'Composition de l’équipe'],
+      },
+    ];
+
+List<String> annStepChoices(String kind) => [
+      'Créer un compte sur le site officiel',
+      'Remplir le formulaire en ligne',
+      'Envoyer les documents',
+      if (kind == 'contest' || kind == 'hackathon' || kind == 'call') 'Soumettre le projet',
+      'Présélection des dossiers',
+      if (kind == 'scholarship' || kind == 'internship' || kind == 'job' || kind == 'training') 'Test ou épreuve écrite',
+      if (kind == 'scholarship' || kind == 'internship' || kind == 'job' || kind == 'training') 'Entretien',
+      if (kind == 'hackathon') 'Participer à l’événement',
+      if (kind == 'contest' || kind == 'hackathon' || kind == 'call') 'Présentation devant le jury',
+      'Annonce des résultats',
+    ];
+
+List<String> annCriteriaChoices(String kind) => switch (kind) {
+      'scholarship' => const ['Résultats scolaires', 'Motivation', 'Situation sociale', 'Projet d’études'],
+      'call' => const ['Impact attendu', 'Faisabilité', 'Budget réaliste', 'Compétences de l’équipe', 'Originalité'],
+      'internship' || 'job' => const ['Compétences', 'Expérience', 'Formation', 'Motivation', 'Disponibilité'],
+      'training' => const ['Motivation', 'Niveau requis', 'Ordre d’inscription'],
+      _ => const ['Originalité', 'Utilité pour la communauté', 'Faisabilité', 'Qualité de la démonstration', 'Travail d’équipe'],
+    };
+
+/// Une offre d’emploi ou de stage ne porte ni récompense ni séquestre.
+bool annAllowsPrize(String kind) => kind != 'job' && kind != 'internship';
+
 const annCosts = {'': 'Gratuit ou payant', 'free': 'Gratuit', 'paid': 'Payant'};
 const annWithin = {'': 'Toute date limite', '7': 'Dans 7 jours', '30': 'Dans 30 jours'};
 
@@ -459,8 +499,9 @@ List<Widget> prizeActions(BuildContext context, WidgetRef ref, Map<String, dynam
   final amount = mInt(a['prize_amount']);
   final st = '${a['prize_status'] ?? 'none'}';
   if (amount <= 0 || st == 'none') return const [];
+  final payable = !a.containsKey('approved') || (a['approved'] == true && a['status'] == 'pending');
   final label = switch (st) {
-    'awaiting' => 'Récompense ${mFcfa(amount)} : à payer pour pouvoir publier',
+    'awaiting' => payable ? 'Récompense ${mFcfa(amount)} : à payer pour pouvoir publier' : 'Récompense ${mFcfa(amount)} : sera à payer après la validation',
     'held' => 'Récompense ${mFcfa(amount)} : en attente d’attribution',
     'awarded' => 'Récompense ${mFcfa(amount)} : attribuée à ${a['prize_winner_name'] ?? 'un étudiant'}',
     'refunded' => 'Récompense ${mFcfa(amount)} : remboursée à l’organisateur',
@@ -468,13 +509,16 @@ List<Widget> prizeActions(BuildContext context, WidgetRef ref, Map<String, dynam
   };
   return [
     Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Row(children: [const Icon(Icons.lock_outline, size: 16, color: kViolet), const SizedBox(width: 6), Expanded(child: Text(label, style: mst(12.5, w: FontWeight.w700, c: st == 'awaiting' ? const Color(0xFFB45309) : kInk)))])),
-    if (!staff && st == 'awaiting') Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: mButton('Payer la récompense (${mFcfa(amount)})', () => payPrize(context, ref, '${a['id']}', title: '${a['title']}'), icon: Icons.phone_android)),
+    if (!staff && st == 'awaiting' && payable) Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: mButton('Payer la récompense (${mFcfa(amount)})', () => payPrize(context, ref, '${a['id']}', title: '${a['title']}'), icon: Icons.phone_android)),
     if (!staff && st == 'held' && a['status'] == 'published') Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: mButton('Attribuer la récompense', () => awardPrize(context, ref, a), icon: Icons.emoji_events_outlined)),
     if (admin && st == 'held') Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: mButton('Rembourser l’organisateur (aucun gagnant)', () async {
       if (await _call(context, 'ann_prize_refund', {'p_ann': a['id'], 'p_note': 'Aucun gagnant désigné'}, ok: 'Récompense marquée remboursée : effectuez le remboursement Mobile Money.')) ref.invalidate(annPostedProvider);
     }, dark: false)),
   ];
 }
+
+/// Avec une récompense encore à payer, « valider » n’est pas encore « publier » (migration 20261207030000).
+bool _awaitsPayment(Map<String, dynamic> a) => a.containsKey('approved') && a['prize_status'] == 'awaiting';
 
 class MyAnnouncementsScreen extends ConsumerWidget {
   const MyAnnouncementsScreen({super.key});
@@ -497,22 +541,22 @@ class MyAnnouncementsScreen extends ConsumerWidget {
                       ...prizeActions(context, ref, a, staff: staff, admin: admin),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                        child: a['status'] == 'pending' && staff
+                        child: a['status'] == 'pending' && staff && a['approved'] != true
                             ? Row(children: [
                                 Expanded(child: mButton('Refuser', () async {
                                   if (await _call(context, 'ann_decide', {'p_id': a['id'], 'p_approve': false, 'p_note': 'Annonce non conforme aux règles de publication'}, ok: 'Annonce refusée.')) ref.invalidate(annPostedProvider);
                                 }, dark: false)),
                                 const SizedBox(width: 8),
                                 Expanded(child: mButton('Publier', () async {
-                                  if (await _call(context, 'ann_decide', {'p_id': a['id'], 'p_approve': true, 'p_verified': false}, ok: 'Annonce publiée.')) ref.invalidate(annPostedProvider);
+                                  if (await _call(context, 'ann_decide', {'p_id': a['id'], 'p_approve': true, 'p_verified': false}, ok: _awaitsPayment(a) ? 'Annonce validée : l’organisateur est invité à payer.' : 'Annonce publiée.')) ref.invalidate(annPostedProvider);
                                 })),
                                 const SizedBox(width: 8),
                                 Expanded(child: mButton('Vérifiée', () async {
-                                  if (await _call(context, 'ann_decide', {'p_id': a['id'], 'p_approve': true, 'p_verified': true}, ok: 'Annonce publiée avec le badge Vérifié.')) ref.invalidate(annPostedProvider);
+                                  if (await _call(context, 'ann_decide', {'p_id': a['id'], 'p_approve': true, 'p_verified': true}, ok: _awaitsPayment(a) ? 'Annonce validée (badge Vérifié) : l’organisateur est invité à payer.' : 'Annonce publiée avec le badge Vérifié.')) ref.invalidate(annPostedProvider);
                                 })),
                               ])
                             : Row(children: [
-                                Expanded(child: Text(const {'pending': 'En attente de validation', 'published': 'Publiée', 'rejected': 'Refusée', 'closed': 'Clôturée'}['${a['status']}'] ?? '', style: mst(12.5, w: FontWeight.w700, c: kGrey))),
+                                Expanded(child: Text(a['status'] == 'pending' && a['approved'] == true ? 'Validée : en attente du paiement' : const {'pending': 'En attente de validation', 'published': 'Publiée', 'rejected': 'Refusée', 'closed': 'Clôturée'}['${a['status']}'] ?? '', style: mst(12.5, w: FontWeight.w700, c: kGrey))),
                                 if (a['status'] == 'published') SizedBox(width: 120, child: mButton('Clôturer', () async {
                                   if (await _call(context, 'ann_close', {'p_id': a['id']}, ok: 'Annonce clôturée.')) ref.invalidate(annPostedProvider);
                                 }, dark: false)),
@@ -609,14 +653,66 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
 
   List<String> _lines(String s) => [for (final x in s.split('\n')) if (x.trim().isNotEmpty) x.trim()];
   String? _iso(DateTime? d) => d?.toIso8601String().substring(0, 10);
+  List<String> _picked(String k) => [for (final x in _c[k]!.text.split(',')) if (x.trim().isNotEmpty) x.trim()];
+  int get _prize => annAllowsPrize(_kind) ? int.tryParse(_c['prize']!.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0 : 0;
+
+  /// Une organisation publie en son nom : le serveur impose déjà ce nom, on l’affiche au lieu de le faire saisir.
+  String _companyName() {
+    if (roleKey(ref.read(authProvider).current) != 'company') return '';
+    return '${ref.read(companyProvider).asData?.value?['company_name'] ?? ''}'.trim();
+  }
+
+  String get _organizer => _companyName().isNotEmpty ? _companyName() : _c['organizer']!.text.trim();
+
+  /// Changer de type retire les choix qui n’existent plus dans les listes.
+  void _setKind(String v) => setState(() {
+        _kind = v;
+        for (final (k, choices) in [('documents', annDocumentChoices(v)), ('steps', annStepChoices(v)), ('criteria', annCriteriaChoices(v))]) {
+          _c[k]!.text = _picked(k).where(choices.contains).join(', ');
+        }
+      });
+
+  /// Récapitulatif avant l’envoi à l’équipe.
+  Future<bool> _confirm() async {
+    final d = _deadline;
+    Widget line(String l, String v) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l, style: mst(11.5, c: kGrey)), Text(v, style: mst(13.5, w: FontWeight.w700))]),
+        );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: Colors.white,
+        icon: const Icon(Icons.fact_check_outlined, size: 40, color: kViolet),
+        title: const Text('Vérifiez avant d’envoyer'),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              line('Titre', _c['title']!.text.trim()),
+              line('Type', annKinds[_kind] ?? ''),
+              line('Organisateur', _organizer),
+              line('Date limite', d == null ? 'Non précisée' : '${d.day}/${d.month}/${d.year}'),
+              if (_picked('documents').isNotEmpty) line('Documents demandés', _picked('documents').join(', ')),
+              if (_prize > 0) line('Récompense en argent', mFcfa(_prize)),
+              Text(_prize > 0 ? 'L’équipe relit d’abord l’annonce. Vous paierez la récompense seulement après sa validation.' : 'L’équipe relit l’annonce avant qu’elle soit visible.', style: mst(12.5, c: kGrey).copyWith(height: 1.5)),
+            ]),
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Corriger')), TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Envoyer à l’équipe'))],
+      ),
+    );
+    return ok == true;
+  }
 
   String? _problem() {
     if (_c['title']!.text.trim().length < 3) return 'Indiquez le titre du concours (3 caractères au moins).';
-    if (_c['organizer']!.text.trim().length < 2) return 'Indiquez l’organisateur.';
+    if (_organizer.length < 2) return 'Indiquez l’organisateur.';
     if (!RegExp(r'^https?://[^\s]+\.[^\s]+').hasMatch(_c['url']!.text.trim())) return 'Indiquez le lien officiel complet, commençant par https://.';
     final today = DateTime.now();
     if (_deadline != null && DateTime(_deadline!.year, _deadline!.month, _deadline!.day).isBefore(DateTime(today.year, today.month, today.day))) return 'La date limite doit être dans le futur.';
-    final prize = int.tryParse(_c['prize']!.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    final prize = _prize;
+    if (prize > 0 && prize < 1000) return 'La récompense en argent est d’au moins 1 000 FCFA.';
     if (prize > 100000000) return 'La récompense en argent ne peut pas dépasser 100 000 000 FCFA.';
     final cost = _c['cost']!.text.replaceAll(RegExp(r'[^0-9]'), '');
     if (!_free && cost.length > 9) return 'Le coût de participation est trop élevé.';
@@ -627,11 +723,13 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
     if (!await requireLogin(context, ref, 'publier une annonce') || !mounted) return;
     final problem = _problem();
     if (problem != null) return gToast(context, problem);
+    if (!await _confirm() || !mounted) return;
+    final prize = _prize;
     setState(() => _busy = true);
     final r = await marcheCall('ann_save', {
       'p': {
         'title': _c['title']!.text,
-        'organizer': _c['organizer']!.text,
+        'organizer': _organizer,
         'organizer_kind': _orgKind,
         'country': _c['country']!.text,
         'place_kind': _placeKind,
@@ -641,9 +739,9 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
         'description': _c['description']!.text,
         'why': _c['why']!.text,
         'conditions': _lines(_c['conditions']!.text),
-        'documents': _lines(_c['documents']!.text),
-        'steps': _lines(_c['steps']!.text),
-        'criteria': _lines(_c['criteria']!.text),
+        'documents': _picked('documents'),
+        'steps': _picked('steps'),
+        'criteria': _picked('criteria'),
         'opens_on': _iso(_opens),
         'deadline': _iso(_deadline),
         'results_on': _iso(_results),
@@ -661,37 +759,23 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
       },
     });
     if (!mounted) return;
-    final prize = int.tryParse(_c['prize']!.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    if (r.error == null && prize > 0) {
+    if (r.error != null) {
+      setState(() => _busy = false);
+      return gToast(context, Backend.userMessage('${r.error}'));
+    }
+    var saved = prize > 0 ? 'Annonce envoyée. Après sa validation par l’équipe, vous paierez la récompense dans « Mes annonces » et elle sera publiée.' : 'Annonce envoyée : elle sera visible après validation par l’équipe.';
+    if (prize > 0) {
       final ps = await marcheCall('ann_prize_set', {'p_ann': '${r.data}', 'p_amount': prize});
       if (!mounted) return;
-      setState(() => _busy = false);
-      var prizeSaved = true;
       if (ps.error != null) {
-        prizeSaved = false;
         await gAlert(context, 'Récompense non enregistrée', Backend.userMessage('${ps.error}'));
-      } else {
-        ref.invalidate(annPostedProvider);
-        final pay = await showDialog<bool>(
-          context: context,
-          builder: (c) => AlertDialog(
-            title: Text('Payer la récompense maintenant ?'),
-            content: Text('${mFcfa(prize)} sont payés maintenant par Mobile Money. Le montant reste en attente de validation jusqu’à l’attribution au gagnant. Votre annonce ne peut pas être publiée avant ce paiement.'),
-            actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Plus tard')), TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Payer maintenant'))],
-          ),
-        );
-        if (pay == true && mounted) await payPrize(context, ref, '${r.data}', title: _c['title']!.text);
+        if (!mounted) return;
+        saved = 'Annonce envoyée sans récompense : elle sera relue par l’équipe.';
       }
-      if (!mounted) return;
-      ref.invalidate(annPostedProvider);
-      await gSaved(context, prizeSaved ? 'Annonce envoyée : elle sera visible après le paiement de la récompense et la validation par l’équipe.' : 'Annonce envoyée sans récompense : ouvrez « Mes annonces » pour la définir, puis elle sera relue par l’équipe.');
-      if (mounted) context.pop();
-      return;
     }
     setState(() => _busy = false);
-    if (r.error != null) return gToast(context, Backend.userMessage('${r.error}'));
     ref.invalidate(annPostedProvider);
-    await gSaved(context, 'Annonce envoyée : elle sera visible après validation par l’équipe.');
+    await gSaved(context, saved);
     if (mounted) context.pop();
   }
 
@@ -699,17 +783,26 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
 
   Widget _f(String k, String label, {String? hint, int lines = 1}) => Padding(padding: const EdgeInsets.only(bottom: 10), child: TextField(controller: _c[k], maxLines: lines, decoration: _deco(label, hint: hint)));
 
-  Widget _date(String label, DateTime? v, ValueChanged<DateTime> set) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: mButton(v == null ? label : '$label : ${v.day}/${v.month}/${v.year}', () async {
-          final d = await pickDate(context: context, initialDate: v ?? DateTime.now().add(const Duration(days: 14)), firstDate: DateTime.now().subtract(const Duration(days: 30)), lastDate: DateTime.now().add(const Duration(days: 1095)));
-          if (d != null) setState(() => set(d));
-        }, dark: false, width: double.infinity),
+  Widget _date(String label, DateTime? v, ValueChanged<DateTime> set) => Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          onTap: () async {
+            final d = await pickDate(context: context, initialDate: v ?? DateTime.now().add(const Duration(days: 14)), firstDate: DateTime.now().subtract(const Duration(days: 30)), lastDate: DateTime.now().add(const Duration(days: 1095)));
+            if (d != null) setState(() => set(d));
+          },
+          child: InputDecorator(
+            decoration: _deco(label).copyWith(contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10), floatingLabelBehavior: FloatingLabelBehavior.always),
+            child: Text(v == null ? 'Choisir' : '${v.day}/${v.month}/${v.year}', maxLines: 1, style: mst(13, w: FontWeight.w600, c: v == null ? kGrey : kInk)),
+          ),
+        ),
       );
 
   @override
   Widget build(BuildContext context) {
     final role = roleKey(ref.watch(authProvider).current);
+    if (role == 'company') ref.watch(companyProvider);
+    final company = _companyName();
     if (!_canPost(role)) {
       return MarchePage(maxWidth: 760, title: 'Publier une annonce', child: mNote('La publication d’annonces est réservée à l’équipe, aux départements et aux organisations.\nVotre compte ne peut pas publier.'));
     }
@@ -719,10 +812,14 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
         Text('Réservé à l’équipe, aux départements et aux organisations. L’annonce est relue avant d’être publiée.', style: mst(13, c: kGrey).copyWith(height: 1.5)),
         const SizedBox(height: 12),
         _f('title', 'Titre', hint: 'Bourse Canada, Hackathon…'),
-        _f('organizer', 'Organisateur', hint: 'Université, organisation, ONG…'),
-        MDropdown(label: 'Type d’organisateur', value: _orgKind, items: annOrganizers, onChanged: (v) => setState(() => _orgKind = v)),
-        const SizedBox(height: 10),
-        MDropdown(label: 'Type', value: _kind, items: {for (final e in annKinds.entries) if (e.key.isNotEmpty) e.key: e.value}, onChanged: (v) => setState(() => _kind = v)),
+        if (company.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: InputDecorator(decoration: _deco('Organisateur').copyWith(helperText: 'Votre compte : l’annonce est publiée à ce nom.'), child: Text(company, style: mst(14, w: FontWeight.w700))))
+        else ...[
+          _f('organizer', 'Organisateur', hint: 'Université, organisation, ONG…'),
+          MDropdown(label: 'Type d’organisateur', value: _orgKind, items: annOrganizers, onChanged: (v) => setState(() => _orgKind = v)),
+          const SizedBox(height: 10),
+        ],
+        MDropdown(label: 'Type', value: _kind, items: {for (final e in annKinds.entries) if (e.key.isNotEmpty) e.key: e.value}, onChanged: _setKind),
         const SizedBox(height: 10),
         MDropdown(label: 'Domaine', value: _domain, items: {for (final e in annDomains.entries) if (e.key.isNotEmpty) e.key: e.value}, onChanged: (v) => setState(() => _domain = v)),
         const SizedBox(height: 10),
@@ -734,25 +831,37 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
         _f('description', 'Description', lines: 5),
         _f('why', 'Pourquoi ce concours existe, quel problème il résout', lines: 3),
         _f('conditions', 'Conditions d’éligibilité (une par ligne)', lines: 4),
-        _f('documents', 'Documents à fournir (un par ligne)', lines: 3),
-        _f('steps', 'Étapes pour postuler (une par ligne)', lines: 4),
-        _f('criteria', 'Critères de sélection (un par ligne)', lines: 3),
-        _date('Ouverture', _opens, (d) => _opens = d),
-        _date('Date limite', _deadline, (d) => _deadline = d),
-        _date('Résultats', _results, (d) => _results = d),
-        _date('Début du programme', _start, (d) => _start = d),
-        const SizedBox(height: 4),
+        for (final (k, label, choices) in [('documents', 'Documents à fournir', annDocumentChoices(_kind)), ('steps', 'Étapes pour postuler', annStepChoices(_kind)), ('criteria', 'Critères de sélection', annCriteriaChoices(_kind))])
+          MultiPickField(label: label, options: choices, value: _c[k]!.text, emptyText: 'Aucun choix', onChanged: (v) => setState(() => _c[k]!.text = v)),
+        LayoutBuilder(builder: (_, box) {
+          final parLigne = box.maxWidth >= 560 ? 4 : 2;
+          final largeur = (box.maxWidth - 8 * (parLigne - 1)) / parLigne;
+          return Wrap(spacing: 8, runSpacing: 10, children: [
+            for (final champ in [
+              _date('Ouverture', _opens, (d) => _opens = d),
+              _date('Date limite', _deadline, (d) => _deadline = d),
+              _date('Résultats', _results, (d) => _results = d),
+              _date('Début', _start, (d) => _start = d),
+            ])
+              SizedBox(width: largeur, child: champ),
+          ]);
+        }),
+        const SizedBox(height: 12),
         _f('reward', 'Gain ou récompense', hint: 'Bourse complète, voyage, stage…'),
-        Padding(
+        if (annAllowsPrize(_kind)) Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: TextField(controller: _c['prize'], keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: _deco('Récompense en argent (FCFA, facultatif)', hint: '100000').copyWith(helperText: 'Payée à l’avance ; le montant reste en attente de validation jusqu’à l’attribution au gagnant.', helperMaxLines: 2)),
+          child: TextField(controller: _c['prize'], keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: _deco('Récompense en argent (FCFA, facultatif)', hint: '100000').copyWith(helperText: 'Payée après la validation de l’annonce par l’équipe ; la somme est gardée jusqu’à l’attribution au gagnant.', helperMaxLines: 2)),
         ),
-        _f('level', 'Niveau (facultatif)'),
-        _f('age', 'Âge (facultatif)'),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(top: 6),
+          title: Text('Limiter par niveau ou par âge (facultatif)', style: mst(13.5)),
+          children: [_f('level', 'Niveau'), _f('age', 'Âge')],
+        ),
         MultiPickField(label: 'Filières concernées', options: studyFields, value: _c['department']!.text, emptyText: 'Toutes les filières', onChanged: (v) => setState(() => _c['department']!.text = v)),
         MultiPickField(label: 'Pays éligibles', options: africanCountries, value: _c['eligCountry']!.text, emptyText: 'Tous les pays', onChanged: (v) => setState(() => _c['eligCountry']!.text = v)),
         SwitchListTile(contentPadding: EdgeInsets.zero, title: Text('Réservé aux étudiants de l’IUT', style: mst(13.5)), value: _iut, onChanged: (v) => setState(() => _iut = v)),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text('Participation gratuite', style: mst(13.5)), value: _free, onChanged: (v) => setState(() => _free = v)),
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: Text('Participation gratuite', style: mst(13.5)), subtitle: Text('Désactivez si les participants doivent payer des frais d’inscription.', style: mst(12, c: kGrey)), value: _free, onChanged: (v) => setState(() => _free = v)),
         if (!_free) ...[
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: 3, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: TextField(controller: _c['cost'], keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: _deco('Montant', hint: '5000')))),

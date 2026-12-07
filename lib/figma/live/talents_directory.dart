@@ -197,15 +197,12 @@ class WideTalents extends ConsumerWidget {
                     return Column(children: [
                       _grille([
                         for (final x in list)
-                          _carte(_TalentTile(
-                            name: x.name,
-                            sub: [if (x.department.isNotEmpty) x.department, x.skills].where((e) => e.isNotEmpty).join(' · '),
-                            avatar: TalentAvatar(talent: x),
-                            certified: x.certified,
-                            onTap: () => GoRouter.of(context).push('/etudiant/${x.id}'),
+                          _TalentCard(
+                            t: x,
+                            onOpen: () => GoRouter.of(context).push('/etudiant/${x.id}'),
                             onPropose: () => talentDialog(context, ref, Talent(x.name, x.department, x.skills, '', showStatus: false, avatarUrl: x.avatarUrl, userId: x.id, certified: x.certified)),
-                          )),
-                      ]),
+                          ),
+                      ], min: 230),
                       if (list.length >= limit && limit < 50) Padding(padding: const EdgeInsets.only(top: 16), child: wideButton(context, 'Voir plus de talents', () => ref.read(talentLimitProvider.notifier).more(), icon: Icons.expand_more_rounded, dark: false)),
                     ]);
                   },
@@ -217,9 +214,56 @@ class WideTalents extends ConsumerWidget {
 
   Widget _carte(Widget enfant) => wideCard(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: enfant);
 
-  Widget _grille(List<Widget> cartes) => LayoutBuilder(builder: (context, c) {
-        final n = (c.maxWidth / 340).floor().clamp(1, 4);
+  Widget _grille(List<Widget> cartes, {double min = 340}) => LayoutBuilder(builder: (context, c) {
+        final n = (c.maxWidth / min).floor().clamp(1, 5);
         final w = (c.maxWidth - 14 * (n - 1)) / n;
         return Wrap(spacing: 14, runSpacing: 14, children: [for (final x in cartes) SizedBox(width: w, child: x)]);
       });
+}
+
+/// Carte d'un talent : grande photo carrée en haut, nom et filière, compétences, puis les deux actions.
+class _TalentCard extends StatelessWidget {
+  const _TalentCard({required this.t, required this.onOpen, required this.onPropose});
+  final LiveTalent t;
+  final VoidCallback onOpen, onPropose;
+
+  @override
+  Widget build(BuildContext context) {
+    final skills = [for (final s in t.skills.split(RegExp(r'[,;\n]'))) if (s.trim().isNotEmpty) s.trim()].take(3).toList();
+    return wideCard(
+      padding: EdgeInsets.zero,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onOpen,
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              child: t.avatarUrl.isEmpty
+                  ? ColoredBox(color: const Color(0xFFEDE9F6), child: Center(child: Text(t.name.isEmpty ? '?' : t.name.characters.first.toUpperCase(), style: wideStyle(context, 44, w: FontWeight.w800, color: l8Grey))))
+                  : Image.network(t.avatarUrl, fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFEDE9F6))),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Flexible(child: Text(t.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 15, w: FontWeight.w800))),
+              if (t.certified) const Padding(padding: EdgeInsets.only(left: 4), child: Icon(Icons.verified, size: 16, color: Color(0xFF2F6BFF))),
+            ]),
+            if (t.department.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(t.department, maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 12.5, color: l8Grey))),
+            if (skills.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 6, runSpacing: 6, children: [for (final s in skills) Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: const Color(0xFFF1EEF8), borderRadius: BorderRadius.circular(10)), child: Text(s, style: wideStyle(context, 11.5, w: FontWeight.w600)))])),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: l8Pill('Voir le profil', onTap: onOpen)),
+              const SizedBox(width: 8),
+              Expanded(child: l8Pill('Proposer', onTap: onPropose)),
+            ]),
+          ]),
+        ),
+      ]),
+    );
+  }
 }

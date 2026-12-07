@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../gdata.dart' show gNetImage;
 import '../gen.dart' show GScreen;
-import '../nav.dart' show gBack, gOpen;
+import '../nav.dart' show gBack, gOpen, gOpenProfile;
 import 'account_menu.dart' show accountMenu;
 import 'auth.dart';
 import 'backend.dart';
@@ -25,6 +25,7 @@ import 'profile_session_state.dart' show ProfileUnavailableScreen, profileUnavai
 import 'project_cards.dart' show ProjectGrid;
 import 'project_pages.dart' show MyProjectsPage;
 import 'responsive.dart';
+import 'talent_pages.dart' show PortfolioPage;
 import 'talent_passport.dart' show TalentPassportPage;
 import 'seller.dart';
 import 'searches.dart' show conversationSearch;
@@ -263,7 +264,7 @@ class WideHome extends ConsumerWidget {
           for (final (label, tap) in <(String, VoidCallback)>[
             ('Tous', () => market()),
             ('Produits', () => market(const MarcheFilters(offerType: 'product'))),
-            ('Services', () => market(const MarcheFilters(offerType: 'service'))),
+            ('Services', () => GoRouter.of(context).push('/marche/services')),
             ('Talents', () => gOpen(context, '70')),
             ('Projets', () => gOpen(context, '78')),
           ])
@@ -276,7 +277,7 @@ class WideHome extends ConsumerWidget {
         else ...[TourAnchor(id: 'home.hero', child: hero), const SizedBox(height: 14), shortcuts],
         _section(context, 'Produits', action: 'Voir tout', onTap: () => market(const MarcheFilters(offerType: 'product'))),
         _offers(context, ref, services: false),
-        _section(context, 'Services', action: 'Voir tout', onTap: () => market(const MarcheFilters(offerType: 'service'))),
+        _section(context, 'Services', action: 'Voir tout', onTap: () => GoRouter.of(context).push('/marche/services')),
         _offers(context, ref, services: true),
         _section(context, 'Talents à découvrir', action: 'Voir tout', onTap: () => gOpen(context, '70')),
         const TalentGrid(),
@@ -405,7 +406,6 @@ class WideProfile extends ConsumerWidget {
     }
     final student = a.role == 1 && a.staff.isEmpty;
     final listings = student ? [for (final l in ref.watch(listingsProvider)) if (l.published) l] : const <Listing>[];
-    final twoColumns = MediaQuery.of(context).size.width >= 900;
     final identity = _card(
       child: Column(children: [
         GestureDetector(
@@ -431,20 +431,23 @@ class WideProfile extends ConsumerWidget {
           _button(context, 'Partager', () => shareMyProfile(context, ref), icon: Icons.ios_share_rounded, dark: false),
           _button(context, 'Site web', () => onProfileWebsiteTap(context, ref), icon: Icons.language_rounded, dark: false),
           _button(context, 'Ajouter un réseau', () => addNetworkLink(context, ref), icon: Icons.add_link_rounded, dark: false),
+          if ((Backend.userId ?? '').isNotEmpty) _button(context, 'Voir comme un visiteur', () => gOpenProfile(context, Backend.userId!), icon: Icons.visibility_outlined, dark: false),
         ]),
         const SizedBox(height: 12),
         const SizedBox(height: 40, child: ProfileLinkIcons()),
       ]),
     );
-    final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final phares = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Mes photos et vidéos phares', style: _st(context, 16, w: FontWeight.w800)),
       const SizedBox(height: 10),
       Row(children: [
         for (var i = 0; i < 3; i++) ...[
           if (i > 0) const SizedBox(width: 14),
-          Expanded(child: AspectRatio(aspectRatio: 0.7, child: FeaturedVideo(slot: i))),
+          Expanded(child: AspectRatio(aspectRatio: 0.85, child: FeaturedVideo(slot: i))),
         ],
       ]),
+    ]);
+    final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (listings.isNotEmpty) ...[
         _section(context, 'Mes annonces publiées', action: 'Mon catalogue', onTap: () => gOpen(context, '61')),
         TileGrid(minTile: 200, children: [
@@ -469,9 +472,13 @@ class WideProfile extends ConsumerWidget {
     return WidePage(
       title: 'Mon profil',
       children: [
-        if (twoColumns)
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 340, child: identity), const SizedBox(width: 22), Expanded(child: content)])
-        else ...[identity, const SizedBox(height: 22), content],
+        // une seule colonne centrée : les trois photos et vidéos phares, puis la photo de profil et ses infos, puis le reste du profil
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [phares, const SizedBox(height: 18), identity, const SizedBox(height: 22), content]),
+          ),
+        ),
       ],
     );
   }
@@ -502,21 +509,25 @@ Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback
         _button(context, 'Écrire', () => onPrimary?.call(), icon: Icons.chat_bubble_outline),
         _button(context, 'Partager', () => shareProfile(context, id: p.id, name: p.name, department: p.department, institution: p.institution), icon: Icons.ios_share_rounded, dark: false),
         _button(context, 'Site web', () => onProfileWebsiteTap(context, ref, userId: p.id, ownerName: p.name), icon: Icons.language_rounded, dark: false),
+        if (p.role == 'student') _button(context, 'Portfolio', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PortfolioPage(userId: p.id, ownerName: p.name))), icon: Icons.collections_outlined, dark: false),
+        if (p.role == 'student') _button(context, 'CV', () => context.push('/s/229?user=${Uri.encodeComponent(p.id)}'), icon: Icons.description_outlined, dark: false),
         if (p.role == 'student') _button(context, 'Talent Passport', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TalentPassportPage(userId: p.id, ownerName: p.name))), icon: Icons.verified_outlined, dark: false),
       ]),
       const SizedBox(height: 12),
       SizedBox(height: 40, child: ProfileLinkIcons(userId: p.id)),
     ]),
   );
-  final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  final phares = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text('Photos et vidéos phares', style: _st(context, 16, w: FontWeight.w800)),
     const SizedBox(height: 10),
     Row(children: [
       for (var i = 0; i < 3; i++) ...[
         if (i > 0) const SizedBox(width: 14),
-        Expanded(child: AspectRatio(aspectRatio: 0.7, child: FeaturedVideo(slot: i, userId: p.id))),
+        Expanded(child: AspectRatio(aspectRatio: 0.85, child: FeaturedVideo(slot: i, userId: p.id))),
       ],
     ]),
+  ]);
+  final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     if (p.skills.trim().isNotEmpty) ...[
       _section(context, 'Compétences'),
       Wrap(spacing: 8, runSpacing: 8, children: [for (final s in p.skills.split(RegExp(r'[,;\n]'))) if (s.trim().isNotEmpty) Chip(label: Text(s.trim(), style: _st(context, 12, w: FontWeight.w600)))]),
@@ -539,10 +550,12 @@ Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback
   return WidePage(
     title: p.role == 'student' ? 'Profil étudiant' : 'Profil',
     children: [
-      if (Navigator.of(context).canPop()) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back), label: const Text('Retour'))),
-      if (MediaQuery.of(context).size.width >= 900)
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [SizedBox(width: 340, child: identity), const SizedBox(width: 22), Expanded(child: content)])
-      else ...[identity, const SizedBox(height: 22), content],
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [phares, const SizedBox(height: 18), identity, const SizedBox(height: 22), content]),
+        ),
+      ),
     ],
   );
 }

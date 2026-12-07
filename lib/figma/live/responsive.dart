@@ -49,6 +49,7 @@ Future<void> toggleSidebar() async {
 /// Rubriques de la marketplace dans la barre latérale : route, libellé, icône.
 const marketEntries = <(String, String, IconData)>[
   ('/marche', 'Toutes les offres', Icons.grid_view_rounded),
+  ('/marche/services', 'Services', Icons.handyman_outlined),
   ('/marche/appels', 'Appels et besoins', Icons.campaign_outlined),
   ('/marche/projets', 'Projets des instituts', Icons.school_outlined),
   ('/marche/ventes-flash', 'Ventes flash', Icons.bolt_outlined),
@@ -124,6 +125,9 @@ class ResponsiveShell extends ConsumerStatefulWidget {
 }
 
 class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
+  /// Barre repliée survolée : elle se déplie par-dessus la page (sans la déplacer) et se replie quand la souris la quitte.
+  bool _survol = false;
+
   late String path = _current();
 
   String _current() => topPath(widget.router);
@@ -183,12 +187,15 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
           data: mq.copyWith(size: Size(largeur, mq.size.height - barre), padding: org ? mq.padding.copyWith(top: 0) : mq.padding),
           child: widget.child,
         );
-        return Column(textDirection: TextDirection.ltr, children: [
+        final deploiement = wide && repliee && _survol;
+        final pile = Column(textDirection: TextDirection.ltr, children: [
           if (org) SizedBox(height: barre, child: Padding(padding: EdgeInsets.only(top: mq.padding.top), child: OrgTopBar(router: widget.router, path: path, menuWidth: cible))),
           Expanded(
             child: Row(textDirection: TextDirection.ltr, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (wide || org)
-                SizedBox(
+                MouseRegion(
+                  onEnter: wide && repliee ? (_) => setState(() => _survol = true) : null,
+                  child: SizedBox(
                   width: side,
                   child: ClipRect(
                     child: OverflowBox(
@@ -200,9 +207,24 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
                           : _Sidebar(router: widget.router, path: path, repliee: repliee),
                     ),
                   ),
+                  ),
                 ),
               Expanded(child: org ? OrgShellScope(child: SidebarScope(child: content)) : (wide ? SidebarScope(child: content) : content)),
             ]),
+          ),
+        ]);
+        if (!deploiement) return pile;
+        return Stack(textDirection: TextDirection.ltr, fit: StackFit.expand, children: [
+          pile,
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: sidebarWidth(mq.size.width),
+            child: MouseRegion(
+              onExit: (_) => setState(() => _survol = false),
+              child: Material(elevation: 12, shadowColor: const Color(0x33403366), child: _Sidebar(router: widget.router, path: path, repliee: false)),
+            ),
           ),
         ]);
       },

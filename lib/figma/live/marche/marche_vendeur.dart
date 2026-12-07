@@ -251,7 +251,36 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
         Padding(padding: const EdgeInsets.only(top: 10), child: Row(children: [if (logo.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 64, height: 64, child: MImage(logo))), const SizedBox(width: 10), if (banner.isNotEmpty) Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(height: 64, child: MImage(banner))))])),
       const SizedBox(height: 18),
       Text('Catégories (5 au plus)', style: mst(16, w: FontWeight.w800)),
-      Wrap(spacing: 8, children: [for (final c in allCats) MChip(c, selected: cats.contains(c), onTap: () => setState(() => cats.contains(c) ? cats.remove(c) : (cats.length < 5 ? cats.add(c) : null)))]),
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: kLine)),
+          clipBehavior: Clip.antiAlias,
+          child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: const ValueKey('boutique-categories'),
+            title: Text(cats.isEmpty ? 'Choisir les catégories' : '${cats.length}/5 : ${cats.join(', ')}', maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(14, w: FontWeight.w600)),
+            children: [
+              for (final c in allCats)
+                CheckboxListTile(
+                  dense: true,
+                  value: cats.contains(c),
+                  title: Text(c, style: mst(13.5)),
+                  onChanged: (v) => setState(() {
+                    if (v == true) {
+                      if (cats.length < 5 && !cats.contains(c)) cats.add(c);
+                    } else {
+                      cats.remove(c);
+                    }
+                  }),
+                ),
+            ],
+          ),
+        ),
+        ),
+      ),
       const SizedBox(height: 18),
       Text('Couleurs de la vitrine', style: mst(16, w: FontWeight.w800)),
       const SizedBox(height: 8),
@@ -262,13 +291,49 @@ class _ShopFormState extends ConsumerState<_ShopForm> {
       const SizedBox(height: 10),
       _field(delivery, 'Livraison (délais, zones, frais)', lines: 3, max: 500),
       _field(terms, 'Conditions (retours, paiement)', lines: 3, max: 1500),
-      for (final e in socials.entries) _field(e.value, const {'tiktok': 'TikTok', 'linkedin': 'LinkedIn', 'youtube': 'YouTube', 'whatsapp': 'WhatsApp'}[e.key] ?? e.key[0].toUpperCase() + e.key.substring(1), hint: e.key == 'whatsapp' ? 'https://wa.me/237… ou numéro' : 'https://…'),
+      for (final e in socials.entries.where((e) => e.value.text.trim().isNotEmpty))
+        Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kLine)),
+          child: Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(_reseauNom(e.key), style: mst(13, w: FontWeight.w700)), Text(e.value.text.trim(), maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12, c: kGrey))])),
+            IconButton(tooltip: 'Modifier', icon: const Icon(Icons.edit_outlined, size: 20), onPressed: () => _reseau(e.key)),
+            IconButton(tooltip: 'Retirer', icon: const Icon(Icons.close_rounded, size: 20), onPressed: () => setState(() => e.value.clear())),
+          ]),
+        ),
+      if (socials.values.any((c) => c.text.trim().isEmpty))
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: PopupMenuButton<String>(
+            tooltip: 'Ajouter un réseau',
+            onSelected: _reseau,
+            itemBuilder: (_) => [for (final e in socials.entries) if (e.value.text.trim().isEmpty) PopupMenuItem(value: e.key, child: Text(_reseauNom(e.key)))],
+            child: IgnorePointer(child: mButton('Ajouter un réseau social', () {}, dark: false, icon: Icons.add_link_rounded)),
+          ),
+        ),
       if (status == 'active') Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('Boutique active : un changement de nom, de description, de logo, de bannière ou de réseaux reste publié et est signalé à la modération, qui peut le vérifier.', style: mst(12, c: kGrey).copyWith(height: 1.4))),
       const SizedBox(height: 8),
       mButton(exists ? 'Enregistrer' : 'Créer ma boutique (brouillon)', locked || closed ? null : _save, busy: _busy),
       if (exists && isOwner && (status == 'draft' || status == 'closed')) ...[const SizedBox(height: 10), mButton('Soumettre à la validation', _busy ? null : _submit, dark: false)],
       if (exists && isOwner && status != 'closed' && status != 'suspended') ...[const SizedBox(height: 10), mButton('Fermer la boutique', _close, dark: false)],
     ]);
+  }
+
+  static String _reseauNom(String k) => const {'tiktok': 'TikTok', 'linkedin': 'LinkedIn', 'youtube': 'YouTube', 'whatsapp': 'WhatsApp'}[k] ?? k[0].toUpperCase() + k.substring(1);
+
+  /// Saisie du lien d'un réseau choisi dans la liste.
+  Future<void> _reseau(String k) async {
+    final c = TextEditingController(text: socials[k]!.text);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(_reseauNom(k)),
+        content: TextField(controller: c, autofocus: true, keyboardType: TextInputType.url, decoration: InputDecoration(hintText: k == 'whatsapp' ? 'https://wa.me/237… ou numéro' : 'https://…')),
+        actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Annuler')), TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('Enregistrer'))],
+      ),
+    );
+    if (ok == true && mounted) setState(() => socials[k]!.text = c.text.trim());
   }
 
   Widget _swatches(String label, String value, ValueChanged<String> on) => Padding(

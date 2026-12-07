@@ -95,7 +95,7 @@ class G_191 extends ConsumerWidget {
       errorText('ms_budget', 28, 770),
       gP(38.25, 736.25, 20.25, 15.75, gImg('assets/figma/v/16ec94a7384869.svg')),
       gP(38.25, 737.75, 19.5, 18, gImg('assets/figma/v/fbc7a9ade9c600.svg')),
-      gP(334.5, 740.75, 15, 10.5, gImg('assets/figma/v/7abbf201b36418.svg')),
+      gP(334.5, 740.75, 15, 10.5, gImg('assets/figma/v/7abbf201b36418.svg'), show: demoContent),
       gP(24, 784, 91, 16, gText('Date souhaitée', 12.5, Color(0xFF111015), weight: 600)),
       gP(24, 804, 342, 48, gBox(color: Color(0xCCFFFFFF), border: Color(0xFFE6E1EE), radii: [18, 18, 18, 18]), show: !demoContent),
       gP(24, 804, 342, 48, GField(hint: 'JJ/MM/AAAA', size: 13.5, hintColor: Color(0xFF57545F), weight: 500, padL: 48, dateMask: true, maxLength: 10, onChanged: (v) { ref.read(formProvider.notifier).put('ms_date', v); })),

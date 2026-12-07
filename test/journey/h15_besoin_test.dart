@@ -40,7 +40,7 @@ void main() {
       t.view.physicalSize = taille;
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
-      const compte = Account(name: 'Compte Essai', phone: '690000001', email: 'essai.test@example.test', password: '', role: 2, serverId: FakeSupabase.userId);
+      const compte = Account(name: 'Compte Essai', phone: '690000001', email: 'essai.test@example.test', password: '', role: 0, serverId: FakeSupabase.userId);
       await t.pumpWidget(ProviderScope(overrides: [initialAccountProvider.overrideWithValue(compte)], child: const BoutikEcoleApp(initialLocation: '/s/191')));
       await settleReal(t, rounds: 4);
       for (var i = 0; i < 4; i++) {

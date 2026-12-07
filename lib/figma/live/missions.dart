@@ -690,6 +690,7 @@ void submitBrief(WidgetRef ref, BuildContext context) {
   final errors = <String, String>{};
   if (desc.length < 20) errors['ms_desc'] = 'Décrivez votre besoin (20 caractères minimum).';
   final range = bud.isEmpty ? null : parseBudgetRange(bud);
+  if (bud.isEmpty) errors['ms_budget'] = 'Indiquez votre budget estimé en FCFA (ex. 100 000 ou 100 000 – 150 000).';
   if (bud.isNotEmpty && range == null) errors['ms_budget'] = 'Indiquez un montant en FCFA (ex. 100 000 ou 100 000 – 150 000).';
   if (when.isNotEmpty && parseBriefDate(when) == null) errors['ms_date'] = 'Date invalide : JJ/MM/AAAA, à partir d’aujourd’hui.';
   if (errors.isNotEmpty) {

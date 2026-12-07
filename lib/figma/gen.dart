@@ -234,7 +234,7 @@ class GScreen extends StatelessWidget {
 
   /// Largeur de la colonne d'un écran de format mobile selon la place disponible : 480 px au plus sur téléphone et petite fenêtre,
   /// puis plus large sur tablette et ordinateur (même composition, mise à l'échelle) pour que le contenu occupe la page.
-  static double columnWidth(double available) => available < tabletFrom ? math.min(available, maxColumn) : (available >= 1100 ? 640.0 : (available >= 900 ? 600.0 : 560.0));
+  static double columnWidth(double available) => available < tabletFrom ? math.min(available, maxColumn) : (available >= 1100 ? 520.0 : (available >= 900 ? 500.0 : 480.0));
 
   /// Hauteur de la fausse barre d'état iOS dessinée dans les maquettes (9:41, réseau, batterie).
   static const statusBand = 44.0;
@@ -329,7 +329,7 @@ class GScreen extends StatelessWidget {
           // colonne dont la largeur suit la place disponible ([columnWidth]), centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
           final aside = c.maxWidth >= 840 ? GScreen.asides[_screenId(context)] : null;
           // connexion, inscription et vérification : un formulaire centré sur son propre fond, sans volet d'illustration à côté
-          var cw = aside != null ? math.min(c.maxWidth, maxColumn) : (_isAccountScreen(context) ? math.min(c.maxWidth, 560.0) : columnWidth(c.maxWidth));
+          var cw = aside != null ? math.min(c.maxWidth, maxColumn) : (_isAccountScreen(context) ? math.min(c.maxWidth, 480.0) : columnWidth(c.maxWidth));
           // assistante vocale : l'écran tient en entier, sinon le micro passait sous le bas de la page sur ordinateur
           if (c.maxWidth >= tabletFrom && _screenId(context) == '230') cw = math.min(cw, c.maxHeight * w / (h - statusBand));
           final column = _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight));

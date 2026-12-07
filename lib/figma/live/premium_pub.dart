@@ -137,7 +137,7 @@ class PlansScreen extends ConsumerWidget {
         ],
       ]);
     }
-    return DecoratedBox(decoration: tpBackground, child: TpFrame(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, leadingWidth: 64, foregroundColor: _ink, leading: Padding(padding: const EdgeInsets.only(left: 12, top: 4, bottom: 4), child: GlassBack(onTap: () => gBack(context))), title: Text('Offres premium', style: _st(16, w: FontWeight.w700))), body: SafeArea(child: _OnOpen(onOpen: () { if (!_out(ref)) ref.read(entitlementsProvider.notifier).refresh(); }, child: body)))));
+    return DecoratedBox(decoration: tpBackground, child: TpFrame(large: true, child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, leadingWidth: 64, foregroundColor: _ink, leading: Padding(padding: const EdgeInsets.only(left: 12, top: 4, bottom: 4), child: GlassBack(onTap: () => gBack(context))), title: Text('Offres premium', style: _st(16, w: FontWeight.w700))), body: SafeArea(child: _OnOpen(onOpen: () { if (!_out(ref)) ref.read(entitlementsProvider.notifier).refresh(); }, child: body)))));
   }
 
   static String _status(String s) => switch (s) { 'pending' => 'paiement en attente', 'active' => 'actif', 'cancel_at_period_end' => 'se termine à l’échéance', _ => 'expiré' };
@@ -265,7 +265,7 @@ class AdsScreen extends ConsumerWidget {
         if (admin) ...[const SizedBox(height: 12), _btn('Campagnes à valider', () => GoRouter.of(context).push('/campagnes/validation'), dark: false)],
       ]);
     }
-    return DecoratedBox(decoration: tpBackground, child: TpFrame(child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, leadingWidth: 64, foregroundColor: _ink, leading: Padding(padding: const EdgeInsets.only(left: 12, top: 4, bottom: 4), child: GlassBack(onTap: () => gBack(context))), title: Text('Campagnes sponsorisées', style: _st(16, w: FontWeight.w700))), body: SafeArea(child: _OnOpen(onOpen: () { if (!_out(ref)) { ref.read(entitlementsProvider.notifier).refresh(); ref.read(myPostsProvider.notifier).refresh(); ref.read(myListingsForAdsProvider.notifier).refresh(); } }, child: body)))));
+    return DecoratedBox(decoration: tpBackground, child: TpFrame(large: true, child: Scaffold(backgroundColor: Colors.transparent, appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0, leadingWidth: 64, foregroundColor: _ink, leading: Padding(padding: const EdgeInsets.only(left: 12, top: 4, bottom: 4), child: GlassBack(onTap: () => gBack(context))), title: Text('Campagnes sponsorisées', style: _st(16, w: FontWeight.w700))), body: SafeArea(child: _OnOpen(onOpen: () { if (!_out(ref)) { ref.read(entitlementsProvider.notifier).refresh(); ref.read(myPostsProvider.notifier).refresh(); ref.read(myListingsForAdsProvider.notifier).refresh(); } }, child: body)))));
   }
 }
 

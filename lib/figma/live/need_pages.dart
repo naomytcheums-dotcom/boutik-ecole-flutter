@@ -199,6 +199,7 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
     if (title.text.trim().length < 3) return gToast(context, 'Donnez un titre à votre besoin (3 caractères minimum).');
     if (publish && desc.text.trim().length < 20) return gToast(context, 'Pour publier, décrivez le besoin en 20 caractères minimum.');
     final lo = int.tryParse(bmin.text.trim()), hi = int.tryParse(bmax.text.trim());
+    if (publish && '${widget.existing?['status']}' != 'published' && lo == null && hi == null) return gToast(context, 'Indiquez un budget estimé (minimum ou maximum, en FCFA) pour publier.');
     if (lo != null && hi != null && hi < lo) return gToast(context, 'Le budget maximum doit être supérieur au minimum.');
     if (deadline.isNotEmpty) {
       final d = deadlineDate ?? parseDate(deadline);
@@ -359,7 +360,8 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
           TpField('Description (contexte, objectifs, contraintes)', desc, lines: 5, maxLength: 4000),
           TpField('Nombre de personnes recherchées (vide : une seule)', target, keyboard: TextInputType.number, maxLength: 5, formatters: [FilteringTextInputFormatter.digitsOnly]),
           tpNote('Au-delà d’une personne, le besoin est collectif : chaque personne retenue fait avancer le compteur « déjà atteints » (visible en temps réel dans Mes besoins) et le besoin se termine à l’objectif, sans jalon ni accord financier.'),
-          tpSection('Budget estimé (FCFA)'),
+          _mediaSection(),
+          tpSection('Budget estimé (FCFA) · obligatoire pour publier'),
           Row(children: [
             Expanded(child: TpField('Minimum', bmin, keyboard: TextInputType.number, maxLength: 10, formatters: [FilteringTextInputFormatter.digitsOnly])),
             const SizedBox(width: 10),
@@ -381,7 +383,6 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
               }),
             ],
           ]),
-          _mediaSection(),
           tpNote('Le cahier des charges peut aussi être transmis dans la messagerie du besoin une fois publié.'),
         ],
       ),

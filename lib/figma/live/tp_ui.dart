@@ -37,18 +37,21 @@ const tpBackground = BoxDecoration(
 /// Cadre commun des pages « réelles » : la page est composée à la largeur d'un téléphone (390) puis mise à l'échelle comme les autres
 /// écrans, pour que sa taille, ses polices et ses marges soient identiques et qu'elle tienne dans la fenêtre.
 class TpFrame extends StatelessWidget {
-  const TpFrame({super.key, required this.child});
+  const TpFrame({super.key, required this.child, this.large = false});
   final Widget child;
+
+  /// Page en cartes sur plusieurs colonnes : elle prend toute la largeur utile ; sinon (formulaires, listes) la colonne reste mesurée.
+  final bool large;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
         if (!c.hasBoundedWidth || !c.hasBoundedHeight || c.maxWidth <= 0 || c.maxHeight <= 0) return child;
         if (OrgShellScope.of(context)) {
           // tableau de bord de l'organisation : la rubrique occupe la zone de travail, sur le fond du tableau de bord
-          return ColoredBox(color: const Color(0xFFF7F6F4), child: Align(alignment: Alignment.topLeft, child: SizedBox(width: math.min(c.maxWidth, 1200), height: c.maxHeight, child: child)));
+          return ColoredBox(color: const Color(0xFFF7F6F4), child: Align(alignment: Alignment.topLeft, child: SizedBox(width: math.min(c.maxWidth, large ? 1200 : 900), height: c.maxHeight, child: child)));
         }
         if (c.maxWidth >= tabletFrom) {
           // tablette et ordinateur : pas d'agrandissement, le contenu prend une largeur confortable et centrée
-          return Align(alignment: Alignment.topCenter, child: SizedBox(width: math.min(c.maxWidth - 48, tpMaxWidth(c.maxWidth)), height: c.maxHeight, child: child));
+          return Align(alignment: Alignment.topCenter, child: SizedBox(width: math.min(c.maxWidth - 48, large ? tpMaxWidth(c.maxWidth) : tpColonne(c.maxWidth)), height: c.maxHeight, child: child));
         }
         final w = math.min(c.maxWidth, 480.0) / 390;
         final s = w; // pleine largeur du téléphone, comme les autres écrans (jamais plus étroit)
@@ -65,6 +68,9 @@ class TpFrame extends StatelessWidget {
 
 /// Largeur de la colonne des pages « réelles » sur tablette et ordinateur.
 double tpMaxWidth(double width) => width >= largeFrom ? 1160 : (width >= desktopFrom ? 980 : 720);
+
+/// Largeur d'une colonne de formulaire ou de liste : les boutons et les champs ne s'étirent pas sur tout l'écran.
+double tpColonne(double width) => width >= largeFrom ? 760 : (width >= desktopFrom ? 720 : 680);
 
 /// Cartes disposées sur plusieurs colonnes quand la place le permet (une seule sur téléphone), au lieu d'une colonne étroite.
 Widget tpGrid(List<Widget> items, {double minWidth = 340, double gap = 14}) => LayoutBuilder(builder: (context, c) {

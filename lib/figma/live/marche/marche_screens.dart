@@ -957,3 +957,37 @@ class _CartByShopScreenState extends ConsumerState<CartByShopScreen> {
     );
   }
 }
+
+// ------------------------------------------------------------------ services des étudiants, par filière
+
+/// Page dédiée aux services proposés par les étudiants : choix de la filière, puis les services de cette filière.
+class ServicesScreen extends ConsumerStatefulWidget {
+  const ServicesScreen({super.key});
+
+  @override
+  ConsumerState<ServicesScreen> createState() => _ServicesScreenState();
+}
+
+class _ServicesScreenState extends ConsumerState<ServicesScreen> {
+  String _filiere = '', _tri = 'popular';
+
+  @override
+  Widget build(BuildContext context) {
+    final f = MarcheFilters(offerType: 'service', department: _filiere, sort: _tri);
+    return MarchePage(
+      title: 'Services des étudiants',
+      child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
+        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: Text('Choisissez une filière pour voir les services que ses étudiants proposent : design, développement, audiovisuel, réparation, cours…', style: mst(13, c: kGrey))),
+        SizedBox(
+          height: 44,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [
+            for (final e in marcheFilieres.entries) Padding(padding: const EdgeInsets.only(right: 8), child: MChip(e.key.isEmpty ? 'Toutes' : e.value, selected: _filiere == e.key, onTap: () => setState(() => _filiere = e.key))),
+          ]),
+        ),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 8), child: MDropdown(label: 'Trier par', value: _tri, items: marcheSorts, onChanged: (v) => setState(() => _tri = v))),
+        mSectionTitle(_filiere.isEmpty ? 'Tous les services' : 'Services · ${marcheFilieres[_filiere] ?? _filiere}'),
+        PagedCatalog(key: ValueKey('services-$_filiere-$_tri'), fn: 'marketplace_search', params: f.productParams, emptyText: 'Aucun service dans cette filière pour le moment.'),
+      ]),
+    );
+  }
+}

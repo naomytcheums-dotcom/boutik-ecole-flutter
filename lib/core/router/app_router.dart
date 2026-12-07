@@ -137,6 +137,7 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/departement/mentors', builder: (_, _) => const RouteGuard(name: '/departement/mentors', roles: {'dept', 'direction', 'admin'}, child: DepartmentMentorsScreen())),
     GoRoute(path: '/communaute/:id', builder: (_, s) => CommunityScreen(id: s.pathParameters['id'] ?? '')),
     GoRoute(path: '/marche', builder: (_, _) => const MarketplaceScreen()),
+    GoRoute(path: '/marche/services', builder: (_, _) => const ServicesScreen()),
     GoRoute(path: '/marche/livraison', builder: (_, state) {
       final platform = state.uri.queryParameters['plateforme'] == '1';
       final screen = LivraisonTarifsScreen(platform: platform);

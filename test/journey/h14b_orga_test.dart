@@ -239,6 +239,8 @@ void main() {
       expect(find.text('https://exemple.test/prototype'), findsOneWidget);
       expect(find.textContaining('sera envoyé à l’enregistrement'), findsOneWidget);
 
+      await t.ensureVisible(field('Minimum'));
+      await t.enterText(field('Minimum'), '50000');
       await t.tap(find.text('Publier'));
       await settleReal(t);
       await settleReal(t, rounds: 12); // trois appels successifs : enregistrement, détails, média
@@ -275,6 +277,8 @@ void main() {
       await t.enterText(find.widgetWithText(TextField, 'Adresse (https://…)'), 'https://exemple.test/x');
       await t.tap(find.text('Ajouter'));
       await t.pumpAndSettle();
+      await t.ensureVisible(field('Minimum'));
+      await t.enterText(field('Minimum'), '50000');
       await t.tap(find.text('Publier'));
       await settleReal(t);
       expect(find.textContaining('Ce lien n’est pas accepté.'), findsOneWidget);

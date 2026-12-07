@@ -218,7 +218,7 @@ class MarcheRail extends StatelessWidget {
 
 /// Photos d’un produit (4 au plus) qui défilent seules toutes les 3 secondes ; un doigt posé sur la galerie suspend le défilement.
 class AutoCarousel extends StatefulWidget {
-  const AutoCarousel({super.key, required this.urls, this.aspect = 1.0, this.radius = 14, this.interval = kCarouselInterval, this.autoplay});
+  const AutoCarousel({super.key, required this.urls, this.aspect = 1.0, this.radius = 0, this.interval = kCarouselInterval, this.autoplay});
   final List<String> urls;
   final double aspect, radius;
   final Duration interval;

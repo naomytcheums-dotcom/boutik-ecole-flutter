@@ -9,6 +9,7 @@ import 'audit.dart';
 import 'auth.dart';
 import 'backend.dart';
 import 'admin_access.dart';
+import 'need_pages.dart' show NeedFormPage;
 import 'order_guard.dart';
 import 'seller_capability.dart' show SellerGate, isSellerScreenId;
 /// Contrôle d'accès par rôle : chaque écran réservé n'est visible que pour les rôles autorisés.
@@ -230,6 +231,8 @@ class AccessGuard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(authProvider).current;
+    // « Votre besoin » (191) et « Publier un besoin » (90) font double emploi : une organisation arrive sur le formulaire complet.
+    if (id == '191' && Backend.ready && account != null && account.role == 2 && account.staff.isEmpty) return const NeedFormPage();
     if (Backend.ready && isSellerScreenId(id)) return SellerGate(child: child);
     final guarded = Backend.ready && orderBoundScreens.contains(id.replaceAll('_', '-'))
         ? OrderGuard(child: child)

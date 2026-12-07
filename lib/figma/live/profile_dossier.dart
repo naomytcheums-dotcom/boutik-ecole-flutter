@@ -3,11 +3,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../gdata.dart' show gNetImage;
+import '../gen.dart' show gToast;
 import '../i18n.dart' show Text;
+import 'auth.dart';
 import 'backend.dart';
 import 'l10_cv.dart' show CvSections, cvPublicProvider;
 import 'talent_pages.dart' show PortfolioPage;
 import 'tp_ui.dart';
+
+/// Entre étudiants : inviter une personne dans son équipe (hackathon, concours, projet). Le serveur refuse si elle n'accepte pas les invitations.
+Future<void> inviterDansMonEquipe(BuildContext context, String userId, String name) async {
+  final msg = TextEditingController();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: Text('Inviter $name dans mon équipe'),
+      content: TextField(controller: msg, maxLength: 500, maxLines: 3, decoration: const InputDecoration(labelText: 'Message (facultatif)', hintText: 'Pour quel hackathon ou projet ?')),
+      actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Annuler')), TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Envoyer'))],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final r = await Backend.rpc('teammate_invite', {'p_user': userId, 'p_message': msg.text});
+  if (!context.mounted) return;
+  gToast(context, r.error != null ? Backend.userMessage(r.error!) : 'Invitation envoyée à $name.');
+}
 
 /// Ce qu'une personne a déposé, directement sur son profil : les éléments de son portfolio (images, vidéos, liens, réalisations) puis son CV.
 /// [userId] vide : le mien. [compact] : bande de hauteur fixe pour le profil sur téléphone.
@@ -84,6 +103,8 @@ class _ProfileDossierState extends ConsumerState<ProfileDossier> {
     final liens = Wrap(spacing: 4, children: [
       _lien(Icons.collections_outlined, mine ? 'Gérer mon portfolio' : 'Tout le portfolio', _portfolio),
       _lien(Icons.description_outlined, mine ? 'Mon CV' : 'Voir le CV', _cv),
+      if (!mine && widget.userId != Backend.userId && ref.watch(authProvider.select((a) => a.current?.role == 1 && (a.current?.staff.isEmpty ?? false))))
+        _lien(Icons.group_add_outlined, 'Inviter dans mon équipe', () => inviterDansMonEquipe(context, widget.userId, widget.ownerName.isEmpty ? 'cette personne' : widget.ownerName)),
     ]);
     final titre = Text('Portfolio et CV', style: tpSt(15, w: FontWeight.w800));
     if (widget.compact) {

@@ -518,11 +518,18 @@ class _MyProjectsPageState extends ConsumerState<MyProjectsPage> {
     return TpPage(
       title: 'Mes projets',
       large: true,
-      bottom: Row(children: [
-        Expanded(child: TpButton('Nouveau projet', () => _open(null, 'projet'), icon: Icons.add_rounded)),
-        const SizedBox(width: 10),
-        Expanded(child: TpButton('Innovation', () => _open(null, 'innovation'), dark: false, icon: Icons.lightbulb_outline_rounded)),
-      ]),
+      // côte à côte et centrés ; la place va au libellé le plus long, pour qu'il ne soit pas coupé sur téléphone
+      bottom: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Row(children: [
+            Expanded(flex: 3, child: TpButton('Nouveau projet', () => _open(null, 'projet'), icon: Icons.add_rounded)),
+            const SizedBox(width: 10),
+            Expanded(flex: 2, child: TpButton('Innovation', () => _open(null, 'innovation'), dark: false, icon: Icons.lightbulb_outline_rounded)),
+          ]),
+        ),
+      ),
       children: [
         if (l == null) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
         else if (error != null) TpEmpty(title: 'Lecture impossible', text: Backend.userMessage(error!), icon: Icons.cloud_off_rounded)

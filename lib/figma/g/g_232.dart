@@ -19,6 +19,8 @@ import '../live/ops.dart';
 import '../live/missions.dart';
 import '../live/docs.dart';
 import '../live/kela.dart';
+import '../live/desktop_pages.dart' show WidePage;
+import '../live/responsive.dart' show tabletFrom;
 import '../live/chat.dart';
 import '../live/share.dart';
 import '../live/pay.dart';
@@ -29,6 +31,13 @@ class G_232 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Tablette et ordinateur : retour et menu aux bords de la page, discussion à une largeur de lecture.
+    if (!demoContent && MediaQuery.sizeOf(context).width >= tabletFrom) {
+      final haut = MediaQuery.sizeOf(context).height - 170;
+      return WidePage(title: 'Voix en texte', retourToujours: true, children: [
+        Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: SizedBox(height: haut < 360 ? 360 : haut, child: const KelaThreadPanel()))),
+      ]);
+    }
     return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFEEE8F6), Color(0xFFF3EAE4), Color(0xFFEFDCCD)], stops: [0, 0.5, 1]), children: [
       gP(-90, 100, 260, 260, gBox(color: Color(0x80CDB2F2), layerBlur: 90, oval: true), fx: 'halo'),
       gP(230, 390, 260, 260, gBox(color: Color(0x80F7C9A4), layerBlur: 90, oval: true), fx: 'halo'),

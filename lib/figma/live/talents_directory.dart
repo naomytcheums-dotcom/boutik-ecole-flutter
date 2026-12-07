@@ -1,3 +1,4 @@
+import 'profile_dossier.dart' show inviterDansMonEquipe;
 import 'innovations_screens.dart' show UserLevelBadge;
 import 'talent_pages.dart' show PortfolioPage;
 import 'package:flutter/material.dart' hide Text;
@@ -277,6 +278,8 @@ class _TalentCard extends StatelessWidget {
             Row(children: [
               UserLevelBadge(userId: t.id, compact: true),
               const Spacer(),
+              // « Suivre » n'est proposé qu'entre étudiants : c'est aussi là qu'on peut inviter dans son équipe
+              if (action.$1 != 'Proposer') IconButton(tooltip: 'Inviter dans mon équipe', icon: const Icon(Icons.group_add_outlined, color: l8Violet), onPressed: () => inviterDansMonEquipe(context, t.id, t.name)),
               IconButton(tooltip: 'Portfolio', icon: const Icon(Icons.collections_outlined, color: l8Violet), onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PortfolioPage(userId: t.id, ownerName: t.name)))),
               IconButton(tooltip: 'CV', icon: const Icon(Icons.description_outlined, color: l8Violet), onPressed: () => GoRouter.of(context).push('/s/229?user=${Uri.encodeComponent(t.id)}')),
             ]),

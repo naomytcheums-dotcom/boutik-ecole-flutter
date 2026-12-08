@@ -1949,12 +1949,15 @@ class _GCheckState extends State<GCheck> {
 class GSplashBar extends StatefulWidget {
   const GSplashBar({super.key, required this.onDone});
   final VoidCallback onDone;
+
+  /// L'application est déjà chargée quand cet écran s'affiche : la barre ne doit pas ajouter d'attente.
+  static const duree = Duration(milliseconds: 1600);
   @override
   State<GSplashBar> createState() => _GSplashBarState();
 }
 
 class _GSplashBarState extends State<GSplashBar> with SingleTickerProviderStateMixin {
-  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200));
+  late final AnimationController c = AnimationController(vsync: this, duration: GSplashBar.duree);
   @override
   void initState() {
     super.initState();

@@ -20,6 +20,8 @@
   <!-- connexions ouvertes dès la première ligne : moteur d'affichage et serveur des données -->
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://zxqcnmgwhtbxkdpjqtlr.supabase.co" crossorigin>
+  <!-- le plus gros fichier de l'application est demandé en même temps que le reste, et non après le chargeur -->
+  <link rel="preload" href="main.dart.js" as="script">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Boutik-École : la marketplace des créations, services et talents des étudiants de l’IUT de Douala.">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">

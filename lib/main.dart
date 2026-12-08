@@ -38,9 +38,12 @@ Future<void> main() async {
   // Démarrage borné : sur un réseau lent, aucune étape réseau ne doit retenir l'écran blanc plus de quelques secondes.
   const limite = Duration(seconds: 8);
   await Backend.init().timeout(limite, onTimeout: () {});
-  await native_push.initNativePush().timeout(limite, onTimeout: () {});
-  await Drafts.load().timeout(limite, onTimeout: () {});
-  await capturePendingReferral().timeout(limite, onTimeout: () {});
+  // ces trois préparations ne dépendent pas les unes des autres : menées ensemble, la plus lente fixe l'attente
+  await Future.wait([
+    native_push.initNativePush().timeout(limite, onTimeout: () {}),
+    Drafts.load().timeout(limite, onTimeout: () {}),
+    capturePendingReferral().timeout(limite, onTimeout: () {}),
+  ]);
   capturePendingQr();
   // Terminal public (?kiosk=…&kt=…) : jamais de session personnelle, battement de cœur de la borne.
   KioskTerminal.configure();

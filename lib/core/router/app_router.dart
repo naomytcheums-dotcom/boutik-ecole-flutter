@@ -316,7 +316,8 @@ class SplashAdvance extends StatefulWidget {
   final Widget child;
   final String next;
 
-  static const delay = Duration(milliseconds: 2200);
+  /// S1 et 01 se ressemblent (même image, même logo) : à eux deux ils durent deux secondes, et un appui passe tout de suite.
+  static const delay = Duration(milliseconds: 400);
 
   @override
   State<SplashAdvance> createState() => _SplashAdvanceState();

@@ -945,7 +945,7 @@ class ProjectSpacePanel extends ConsumerWidget {
       if (!loaded) {
         return _note('Chargement…', width, action: TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: ref.read(missionProvider.notifier).refresh, child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: _violet))));
       }
-      return _note('Aucun projet en cours.\nQuand vous acceptez une proposition, le contrat, les jalons et la messagerie du projet apparaissent ici.', width, action: EntButton('Voir les propositions reçues', () => gOpen(context, '93'), dark: false));
+      return _note('Aucun projet en cours.\nQuand vous acceptez une proposition, le contrat, les jalons et la messagerie du projet apparaissent ici.', width);
     }
     final selected = choices.indexWhere((c) => '${c['id']}' == m.uuid);
     final steps = m.steps;

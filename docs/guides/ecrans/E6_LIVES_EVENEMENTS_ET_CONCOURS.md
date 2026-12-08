@@ -42,7 +42,8 @@ Inviter une organisation partenaire (rôle) ; elle **Accepte** ou **Refuse**, pe
 **Accepter** ou retirer un participant avec motif.
 
 ## Concours notés (équipes et jury)
-- Organisation : titre, thématique, clôture des dépôts, nombre d'équipes, jury ; **Valider et publier** ; **Ouvrir le jury**,
+- Organisation : titre, thématique, clôture des dépôts, nombre d'équipes ; l'administration valide avant publication.
+  **Désigner un juré** (e-mail d'un enseignant validé ou d'un membre actif de votre équipe) ; **Ouvrir le jury**,
   écarter une équipe avec motif, **Publier les résultats**.
 - Participant : nom d'équipe (ou seul), **Trouver des coéquipiers**, espace d'équipe avec onglets **Équipe, Tâches, Projet,
   Dépôt** ; **Déposer le projet** avant la clôture ; certificats après les résultats.

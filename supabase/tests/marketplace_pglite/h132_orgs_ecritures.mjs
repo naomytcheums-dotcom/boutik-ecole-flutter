@@ -22,6 +22,7 @@ const ALLOW = JSON.parse(process.env.O5_ALLOW || JSON.stringify({
 }));
 
 export async function run(db) {
+  await db.exec('drop trigger if exists trg_need_media_required on missions'); // cette suite vérifie d'autres règles : le média obligatoire est testé dans besoin_media.mjs
   const b = bench(db, 5);
   const t0 = Date.now();
   const fx = await buildFixture(db, b);

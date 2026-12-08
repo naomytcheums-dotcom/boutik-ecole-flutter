@@ -137,8 +137,10 @@ if (WRITE) {
     check('W4 le client regle ses preferences de notification', allowed(r), `HTTP ${r.status}`);
     r = await rpc('mark_notifications_read', {}, T('client'));
     check('W5 le client marque ses notifications comme lues', allowed(r), `HTTP ${r.status}`);
+    r = await rpc('save_mission', { p_id: null, p_title: `Besoin ${tag}`, p_description: 'Un besoin decrit avec plus de vingt caracteres', p_budget_min: 1000, p_budget_max: 2000, p_deadline: '2030-01-31', p_publish: false, p_kind: 'besoin', p_unpublish: false, p_owner: null }, T('client'));
+    check('W6 un client (compte non organisation) peut enregistrer un besoin', allowed(r), `HTTP ${r.status}`);
     r = await rpc('save_mission', { p_id: null, p_title: `Besoin ${tag}`, p_description: 'Un besoin decrit avec plus de vingt caracteres', p_budget_min: 1000, p_budget_max: 2000, p_deadline: '2030-01-31', p_publish: true, p_kind: 'besoin', p_unpublish: false, p_owner: null }, T('client'));
-    check('W6 un client (compte non organisation) peut publier un besoin', allowed(r), `HTTP ${r.status}`);
+    check('W6b la publication d un besoin sans image ni video est refusee', denied(r), `HTTP ${r.status}`);
   }
 
   if (need('W-Chaine etudiant -> administrateur -> client (boutique, annonce, commande a la livraison)', 'student', 'admin', 'client')) {
@@ -192,8 +194,10 @@ if (WRITE) {
     check('W30 l\'organisation verifiee cree une liste de vivier', allowed(r), `HTTP ${r.status} ${JSON.stringify(r.body).slice(0, 120)}`);
     r = await rpc('talent_list_create', { p_name: `Liste ${tag}` }, T('client'));
     check('W31 un client ne cree pas de vivier', denied(r), `HTTP ${r.status}`);
+    r = await rpc('save_mission', { p_id: null, p_title: `Besoin ${tag}`, p_description: 'Un besoin decrit avec plus de vingt caracteres', p_budget_min: 1000, p_budget_max: 2000, p_deadline: '2030-01-31', p_publish: false, p_kind: 'besoin', p_unpublish: false, p_owner: null }, T('org'));
+    check('W32 l\'organisation verifiee enregistre un besoin', allowed(r), `HTTP ${r.status} ${JSON.stringify(r.body).slice(0, 120)}`);
     r = await rpc('save_mission', { p_id: null, p_title: `Besoin ${tag}`, p_description: 'Un besoin decrit avec plus de vingt caracteres', p_budget_min: 1000, p_budget_max: 2000, p_deadline: '2030-01-31', p_publish: true, p_kind: 'besoin', p_unpublish: false, p_owner: null }, T('org'));
-    check('W32 l\'organisation verifiee publie un besoin', allowed(r), `HTTP ${r.status} ${JSON.stringify(r.body).slice(0, 120)}`);
+    check('W32b la publication d un besoin sans image ni video est refusee', denied(r), `HTTP ${r.status}`);
   }
 
   if (need('W-Departement (productions, evenements)', 'dept', 'student')) {

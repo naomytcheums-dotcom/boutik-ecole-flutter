@@ -1,5 +1,7 @@
 # Boutik-École : guide fonctionnel par acteur
 
+> Résumé ancien. Les guides à jour, par acteur, sont dans [`guides/`](guides/00_PRESENTATION_ET_PARCOURS.md).
+
 État au 08/12/2026. Rien de ce qui est décrit comme nouveau (lots 2 à 6) n'est en ligne : le site publié et sa base
 n'ont pas ces ajouts tant que la mise en ligne n'est pas autorisée.
 

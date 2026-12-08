@@ -176,8 +176,12 @@ se fera sur accord explicite. « § » renvoie à la demande « Mission globale 
       **B** 19/19, **T**.
 - [x] §12 Paiements : historique filtrable dans le menu, récapitulatif, frais, statut, échec expliqué ; **T** 3.
 - [ ] §23 Parcours joués sur le vrai service : seulement après la mise à jour autorisée du site.
-- [ ] §25 Guides séparés par acteur, écran par écran et bouton par bouton.
-- [ ] Vérification finale : appels de l'application contre la base, `flutter build web`, toutes les suites.
+- [x] §25 Guides par acteur dans `docs/guides/` : présentation et parcours, 7 guides, 194 entrées de menu expliquées.
+- [ ] §25 « chaque bouton de chaque écran » : expliqué à la main pour les parcours principaux seulement ; le reste est
+      listé sans explication dans `docs/guides/ANNEXE_INVENTAIRE_ECRANS.md` (relevé automatique).
+- [x] 1 042 appels de l'application comparés aux fonctions de la base : aucune fonction ni paramètre inconnu.
+- [x] `flutter build web --release` réussi (08/12).
+- [ ] Suites complètes (Flutter, images de référence, analyse, base) : en cours.
 
 Limites connues, dites telles quelles :
 - Logos MTN MoMo et Orange Money : monogrammes aux couleurs des opérateurs, pas les logos officiels.

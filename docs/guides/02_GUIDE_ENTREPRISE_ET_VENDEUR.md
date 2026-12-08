@@ -1,5 +1,7 @@
 # Guide entreprise et vendeur
 
+**Écrans expliqués un par un** (champs, boutons, résultats) : [E1](ecrans/E1_COMPTE_ET_SECURITE.md), [E3](ecrans/E3_VENTE_SERVICES_ET_BESOINS.md), [E6](ecrans/E6_LIVES_EVENEMENTS_ET_CONCOURS.md), [E7](ecrans/E7_ORGANISATIONS_ET_ETABLISSEMENTS.md) — [sommaire](ecrans/00_SOMMAIRE.md).
+
 > État au 08/12/2026. Les nouveautés (lots 2 à 7) **ne sont pas encore en ligne** : elles le seront après votre accord.
 > « Testé en essai » = vérifié automatiquement avec un serveur d’essai et une base jetable ; pas encore essayé sur le vrai service.
 

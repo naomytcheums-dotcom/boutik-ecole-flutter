@@ -43,18 +43,18 @@
 | Fiche organisation : fiche incomplète refusée ; barre des menus masquée | T | non |
 | « Inviter à postuler » expliqué, retiré si l'offre n'est pas publiée | T | non |
 | Équipe : formulaire court, « Voir le profil », envoi du lien d'inscription | T | non |
-| Suppression réelle d'un besoin sans proposition ni contrat (`need_delete`) | B | non |
+| Suppression réelle d'un besoin sans proposition ni contrat (`need_delete`) | B, T | non |
+| Photos de profil à côté des noms : conversations, candidats, équipe (initiales sans photo) | B, T | non |
+| Choix de l'opérateur de paiement avec un repère MTN MoMo / Orange Money (pas les logos officiels) | T | non |
+| Premier écran sur ordinateur : photo nette dans un volet, visages visibles | T, C | non |
+| Connexion et inscription sur ordinateur et tablette : sans photo ni cadre | T, C | non |
+| Ouverture : 2 s au lieu de 6,4 s ; préparations menées ensemble ; script principal préchargé | T | non |
+| Boutons : appui commun, respiration de l'action principale, coupée si l'appareil limite les animations | T | non |
+| Profil : plus de cadre autour des trois médias ni de titre en double ; bio longue coupée puis lisible en entier | T, C | non |
 
 ### Reste à faire
-- [ ] Photos de profil à côté des noms (conversations, candidats, équipe) : le serveur ne les renvoie pas partout.
 - [ ] Image ou vidéo obligatoire sur les **annonces** (aucun champ média côté serveur aujourd'hui).
 - [ ] Image obligatoire d'un besoin : la faire respecter aussi par le serveur.
-- [ ] Logos des moyens de paiement réellement intégrés.
-- [ ] Inscription sur ordinateur et tablette (retirer l'image à gauche et le cadre).
-- [ ] Image du premier écran : qualité et cadrage.
-- [ ] Attente au démarrage d'environ 5 s au plus, sans masquer une erreur.
-- [ ] Animation commune à tous les boutons.
-- [ ] Profil étudiant : trois cadres (sans titre redondant, « + » dans chacun, média ajusté, vidéo), bio.
 - [ ] Cadres et champs encore trop grands (espace projet notamment).
 - [ ] Fiche organisation, « rester sur la page après une action » : non reproduit à ce jour.
 - [ ] Relecture de tous les retours un par un avant de déclarer le lot terminé.
@@ -70,12 +70,16 @@ puis liste des manques ici avant de développer.
 | `20261207020000_talents_visiteur.sql` | oui (08/12/2026) |
 | `20261207030000_annonce_validation_avant_paiement.sql` | oui (08/12/2026) |
 | `20261208010000_besoin_suppression.sql` | **non** |
+| `20261208020000_photos_a_cote_des_noms.sql` | **non** |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
 - 08/12 : 6 111 tests ciblés et 322 images de référence réussis après les corrections recrutement/défis/équipe.
 
 ## Dépendances externes connues
+- Logos officiels MTN MoMo et Orange Money : fichiers à obtenir auprès des opérateurs.
+- Temps de chargement : le fichier principal pèse environ 4 Mo compressé ; sur un réseau lent, le téléchargement
+  seul peut dépasser 5 s. Non mesuré sur le site (rien n'est publié).
 - Paiements : dépendent des comptes prestataires et de leurs clés côté serveur ; aucun paiement réel essayé.
 - Ancrage blockchain des diplômes et purge du stockage : déployés mais jamais déclenchés.
 
@@ -84,4 +88,5 @@ puis liste des manques ici avant de développer.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-Lot 1 : finir la suppression d'un besoin (tests de l'application), puis les photos de profil à côté des noms.
+Lot 1 : image ou vidéo obligatoire sur les annonces (migration additive) et contrôle serveur pour les besoins,
+puis cadres trop grands (espace projet) et relecture des retours un par un.

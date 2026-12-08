@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// aucune entrée vers un écran refusé au rôle, rien de personnel pour un visiteur.
 const _commun = [
   'Informations personnelles', 'Paramètres', 'Langue et affichage', 'Mes données et confidentialité', 'Centre de sécurité', 'Vérification en 2 étapes',
-  'Canaux et notifications', 'Préférences d’alertes', 'Économie de données', 'Personnes bloquées', 'Aide et support', 'Guide d’utilisation', 'Centre de confiance',
+  'Canaux et notifications', 'Préférences d’alertes', 'Mes centres d’intérêt', 'Économie de données', 'Personnes bloquées', 'Aide et support', 'Guide d’utilisation', 'Centre de confiance',
   'Conditions générales', 'Se déconnecter',
 ];
 const _roles = ['client', 'student', 'company', 'dept', 'direction', 'finance', 'support', 'admin'];

@@ -15,6 +15,7 @@ import 'backend.dart';
 import 'profile_dossier.dart';
 import 'company_public_page.dart' show CompanyPublicPage;
 import 'messages.dart';
+import 'profile_public.dart' show PublicProfileView;
 import 'reels.dart';
 import 'social_posts.dart' show VerifiedBadge;
 import 'stories.dart' show ProfileStoryRing;
@@ -154,7 +155,10 @@ class SocialProfilePanel extends ConsumerWidget {
       ),
     );
     // Une entreprise ou une organisation : sa fiche réelle (raison sociale, secteur, badge vérifié), pas le profil de la personne qui l'a créée.
-    return orgPage ? CompanyPublicPage(ownerId: id, fallback: panel) : panel();
+    // Une autre personne : la même page publique que partout ailleurs. Le panneau ci-dessous reste la gestion de mon profil.
+    final other = profile.asData?.value;
+    Widget person() => !own && other != null ? PublicProfileView(profile: other, onMessage: () => _message(context, ref, other)) : panel();
+    return orgPage ? CompanyPublicPage(ownerId: id, fallback: person) : person();
   }
 
   Widget _topBar(BuildContext context, bool own, WidgetRef ref) => Padding(

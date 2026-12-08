@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../nav.dart';
 import 'backend.dart';
 import 'auth.dart';
 import 'premium_pub.dart';
+import 'interests.dart' show forYouFeedProvider;
 import 'reels.dart';
 import 'social_posts.dart';
 export 'profile_covers.dart' show FeaturedVideo, profileCoversProvider;
@@ -147,6 +149,24 @@ class CircleFeed extends ConsumerWidget {
     }
     if (tab == 1 && following == null) return note('Chargement des abonnements…');
     var list = filterCircle(all, tab, following: following);
+    if (tab == 4) {
+      final mine = ref.watch(forYouFeedProvider);
+      if (mine.hasError) return note('${mine.error}'.replaceFirst('Exception: ', ''), action: 'Réessayer', onTap: () => ref.invalidate(forYouFeedProvider));
+      final posts = mine.asData?.value;
+      if (posts == null) return note('Chargement des publications…');
+      if (posts.isEmpty) return note('Aucune publication ne correspond encore à vos centres d’intérêt.', action: 'Mes centres d’intérêt', onTap: () => GoRouter.of(context).push('/mes-interets'));
+      final known = {for (final r in all) r.id: r};
+      final missing = [for (final r in posts) if (!known.containsKey(r.id)) r];
+      if (missing.isNotEmpty) {
+        // le cœur, l'enregistrement et les commentaires agissent sur le fil commun : les publications ciblées y sont ajoutées
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          for (final r in missing) {
+            ref.read(reelsProvider.notifier).ensure(r);
+          }
+        });
+      }
+      list = [for (final r in posts) known[r.id] ?? r];
+    }
     if (list.isEmpty) {
       if (tab == 1) {
         return note(following!.isEmpty ? 'Vous ne suivez personne pour le moment.\nSuivez un créateur pour retrouver ses publications ici.' : 'Aucune publication récente des créateurs que vous suivez.', action: 'Découvrir', onTap: () => gOpen(context, '251'));
@@ -209,7 +229,7 @@ class CircleFeed extends ConsumerWidget {
   }
 }
 
-/// Filtres du fil : « Pour toi », « Abonnements », « Vidéos », « Boutiques ».
+/// Filtres du fil : « Pour toi », « Abonnements », « Vidéos », « Boutiques », « Mon domaine » ; puis l'accès à mon profil.
 class CircleTabs extends ConsumerWidget {
   const CircleTabs({super.key});
 
@@ -219,7 +239,7 @@ class CircleTabs extends ConsumerWidget {
     return SizedBox(
       height: 36,
       child: ListView(scrollDirection: Axis.horizontal, children: [
-        for (final (i, label) in const ['Pour toi', 'Abonnements', 'Vidéos', 'Boutiques'].indexed)
+        for (final (i, label) in const ['Pour toi', 'Abonnements', 'Vidéos', 'Boutiques', 'Mon domaine'].indexed)
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Semantics(
@@ -237,6 +257,20 @@ class CircleTabs extends ConsumerWidget {
               ),
             ),
           ),
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            key: const Key('circle-mon-profil'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => gOpen(context, '247'),
+            child: Container(
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: _ink)),
+              child: Text('Mon profil', style: _st(11.5, w: FontWeight.w600)),
+            ),
+          ),
+        ),
       ]),
     );
   }

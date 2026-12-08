@@ -287,7 +287,7 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
       if (uid.isEmpty) return false;
       gOpenProfile(context, uid);
       return true;
-    case 'post' || 'comment':
+    case 'post' || 'comment' || 'new_post' || 'post_match':
       final pid = first(['post', 'post_id']);
       final target = n.kind == 'comment' && pid.isNotEmpty ? screenPath('252') : screenPath('244');
       r.push(pid.isEmpty ? target : '$target?post=${Uri.encodeQueryComponent(pid)}');
@@ -492,7 +492,7 @@ String? notificationActionLabel(NotificationItem n) => switch (n.kind) {
       'company_review' => 'Voir la vérification',
       'talent_contact' => 'Voir qui vous contacte',
       'cv_shared' => 'Voir le CV',
-      'post' || 'comment' => 'Voir la publication',
+      'post' || 'comment' || 'new_post' || 'post_match' => 'Voir la publication',
       'post_review' => 'Valider les publications',
       'report' => 'Voir les signalements',
       'shop' => 'Voir la boutique',

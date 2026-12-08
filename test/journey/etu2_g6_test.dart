@@ -26,12 +26,13 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('profil d’un autre : bouton Bloquer présent, cible >= 48 dp, état vide réel, aucun débordement à 390 px', (t) async {
+  testWidgets('profil d’un autre : bouton Bloquer présent, cible >= 48 dp, rubrique Publications, aucun débordement à 390 px', (t) async {
     await monter(t);
     expect(t.takeException(), isNull);
     final block = find.byKey(const Key('social-block'));
     expect(block, findsOneWidget);
     expect(t.getSize(block).height, greaterThanOrEqualTo(48));
-    expect(find.text('Aucune publication pour le moment.'), findsOneWidget);
+    // les publications ont leur rubrique (état vide vérifié dans lot2_profil_reseau_test)
+    expect(find.byKey(const Key('profile-tab-publications')), findsOneWidget);
   });
 }

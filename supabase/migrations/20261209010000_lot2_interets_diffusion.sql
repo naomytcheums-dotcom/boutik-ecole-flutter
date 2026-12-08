@@ -6,7 +6,7 @@
 --  * notifications : les abonnés sont prévenus d'une nouvelle publication (12 h minimum entre deux alertes d'un même auteur) ;
 --    les personnes correspondant au ciblage ne le sont que si elles l'ont demandé.
 -- Additif. Retour arrière : drop trigger trg_lot2_notify_post on posts ; drop function _lot2_notify_post() cascade, _lot2_notify_matches(uuid), interests_get(), interests_set(jsonb),
---   post_audience_set(uuid, jsonb), post_audience_get(uuid) ; drop table post_audience, member_interests ; réexécuter circle_feed_page de 20261128050200.
+--   post_audience_set(uuid, jsonb), post_audience_get(uuid) ; drop table post_audience, member_interests ; retirer la portée 'foryou' de circle_feed_page.
 
 create table if not exists member_interests (
   user_id uuid primary key references profiles(id) on delete cascade,
@@ -178,53 +178,26 @@ drop trigger if exists trg_lot2_notify_post on posts;
 create constraint trigger trg_lot2_notify_post after insert or update of status on posts
   deferrable initially deferred for each row execute function _lot2_notify_post();
 
--- Fil : mêmes colonnes et mêmes règles que 20261128050200, avec la portée 'foryou' (publications qui s'adressent à moi).
-create or replace function circle_feed_page(p_limit integer default 20, p_before_at timestamptz default null, p_before_id uuid default null, p_scope text default 'all')
-returns table(id uuid, kind text, author text, author_id uuid, author_avatar text, author_verified boolean, media_path text, media_kind text, caption text, tags text[], listing_title text, link_url text,
-  likes integer, liked boolean, boosted boolean, published_at timestamptz, comments integer, saves integer, shares integer, saved boolean, reposts integer, media jsonb,
-  repost_id uuid, repost_author text, repost_author_id uuid, repost_caption text, repost_media_path text, repost_media_kind text)
-language plpgsql stable security definer set search_path = public as $$
+-- Fil : la fonction en vigueur, complétée par la portée 'foryou' (publications qui s'adressent à moi). Mêmes colonnes, mêmes règles de visibilité.
+
+-- Modification sur place : la définition EN VIGUEUR est relue puis complétée (les gardes ajoutées après coup restent intactes). Échec si le motif a disparu.
+create or replace function _lot2_patch_fn(p_name text, p_old text, p_new text) returns void
+language plpgsql set search_path = public as $patch$
+declare r record; v_def text; pos integer; n integer := 0;
 begin
-  if coalesce(p_scope, 'all') not in ('all', 'following', 'foryou') then raise exception 'Fil inconnu'; end if;
-  if p_before_at is null and p_before_id is not null then raise exception 'Curseur invalide'; end if;
-  return query
-  select p.id, p.kind,
-         coalesce(nullif(trim(split_part(a.name, ' ', 1) || ' ' || case when split_part(a.name, ' ', 2) <> '' then left(split_part(a.name, ' ', 2), 1) || '.' else '' end), ''), case when a.role::text = 'student' then 'Étudiant' else 'Membre' end),
-         p.author_id, a.avatar_url, a.certification::text = 'approved',
-         p.media_path, p.media_kind, case when p.kind = 'text' then coalesce(p.body, '') else p.caption end, p.tags, l.title, p.link_url,
-         (select count(*)::int from post_likes k where k.post_id = p.id),
-         exists (select 1 from post_likes k where k.post_id = p.id and k.user_id = auth.uid()),
-         exists (select 1 from post_boosts b where b.post_id = p.id and now() between b.starts_at and b.ends_at),
-         coalesce(p.published_at, p.created_at),
-         _post_comments_visible(p.id),
-         (select count(*)::int from post_saves s where s.post_id = p.id),
-         (select count(*)::int from post_shares h where h.post_id = p.id),
-         exists (select 1 from post_saves s where s.post_id = p.id and s.user_id = auth.uid()),
-         (select count(*)::int from posts r where r.repost_of = p.id and r.status = 'published'),
-         coalesce((select jsonb_agg(jsonb_build_object('path', pm.path, 'kind', pm.kind, 'w', pm.width, 'h', pm.height) order by pm.pos) from post_media pm where pm.post_id = p.id), '[]'::jsonb),
-         rp.id,
-         case when rp.id is not null then coalesce(nullif(trim(split_part(ra.name, ' ', 1) || ' ' || case when split_part(ra.name, ' ', 2) <> '' then left(split_part(ra.name, ' ', 2), 1) || '.' else '' end), ''), case when ra.role::text = 'student' then 'Étudiant' else 'Membre' end) end,
-         rp.author_id,
-         case when rp.id is not null then case when rp.kind = 'text' then coalesce(rp.body, '') else rp.caption end end,
-         rp.media_path, rp.media_kind
-  from posts p
-  join profiles a on a.id = p.author_id and not coalesce(a.suspended, false)
-  left join listings l on l.id = p.listing_id and l.status = 'approved'
-  left join posts rp on rp.id = p.repost_of and rp.status = 'published' and rp.community_id is null
-    and profile_visible(rp.author_id) and not is_blocked_between(auth.uid(), rp.author_id)
-    and not exists (select 1 from profiles z where z.id = rp.author_id and coalesce(z.suspended, false))
-  left join profiles ra on ra.id = rp.author_id
-  where p.status = 'published' and p.community_id is null
-    and not exists (select 1 from posts o where o.id = p.repost_of and o.community_id is not null)
-    and (p.repost_of is null or rp.id is not null or nullif(btrim(coalesce(p.body, '')), '') is not null or p.link_url is not null)
-    and profile_visible(p.author_id)
-    and not is_blocked_between(auth.uid(), p.author_id)
-    and (coalesce(p_scope, 'all') = 'all'
-      or (p_scope = 'foryou' and auth.uid() is not null and p.author_id <> auth.uid() and _lot2_matches(p.id, auth.uid()))
-      or p_scope = 'following' and exists (select 1 from engagements e where e.user_id = auth.uid() and e.kind = 'follow' and e.ref = p.author_id::text and e.status = 'active'))
-    and (p_before_at is null or (coalesce(p.published_at, p.created_at), p.id) < (p_before_at, coalesce(p_before_id, 'ffffffff-ffff-ffff-ffff-ffffffffffff'::uuid)))
-  order by coalesce(p.published_at, p.created_at) desc, p.id desc
-  limit least(greatest(coalesce(p_limit, 20), 1), 60);
-end $$;
-revoke all on function circle_feed_page(integer, timestamptz, uuid, text) from public;
-grant execute on function circle_feed_page(integer, timestamptz, uuid, text) to anon, authenticated;
+  for r in select p.oid from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname = p_name loop
+    v_def := replace(pg_get_functiondef(r.oid), E'
+', E'
+');
+    if position(p_new in v_def) > 0 then n := n + 1; continue; end if;
+    pos := position(p_old in v_def);
+    if pos = 0 then raise exception 'lot2 : motif introuvable dans %', p_name; end if;
+    execute overlay(v_def placing p_new from pos for char_length(p_old));
+    n := n + 1;
+  end loop;
+  if n = 0 then raise exception 'lot2 : fonction introuvable : %', p_name; end if;
+end $patch$;
+revoke all on function _lot2_patch_fn(text, text, text) from public, anon, authenticated;
+select _lot2_patch_fn('circle_feed_page', $m$not in ('all', 'following') then$m$, $m$not in ('all', 'following', 'foryou') then$m$);
+select _lot2_patch_fn('circle_feed_page', $m$and (coalesce(p_scope, 'all') = 'all' or exists$m$, $m$and (coalesce(p_scope, 'all') = 'all' or (p_scope = 'foryou' and auth.uid() is not null and p.author_id <> auth.uid() and _lot2_matches(p.id, auth.uid())) or p_scope = 'following' and exists$m$);
+drop function _lot2_patch_fn(text, text, text);

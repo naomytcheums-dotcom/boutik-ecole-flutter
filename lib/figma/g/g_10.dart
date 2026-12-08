@@ -1,6 +1,7 @@
 // GÉNÉRÉ par tool/figma_export/convert.py — écran 10 (nœud Figma 15:96). Ne pas éditer à la main.
 // ignore_for_file: camel_case_types, prefer_is_empty, prefer_interpolation_to_compose_strings, unnecessary_string_interpolations, unused_import, prefer_const_constructors, prefer_const_literals_to_create_immutables
 import '../live/desktop_pages.dart';
+import '../live/profile_public.dart' show PublicProfileView;
 import '../live/stories.dart' show StoryHalo;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,9 +59,11 @@ class G_10 extends ConsumerWidget {
     if (viewProfile == null && !demoContent && profileUnavailable(me)) return const ProfileUnavailableScreen();
     // Une organisation a le même écran 10 (design du Figma) avec son propre contenu : nom, type, secteur, présentation, chiffres, vérification.
     final isView = viewProfile != null;
+    // Une autre personne : la page publique unique (profile_public.dart), à toutes les largeurs.
+    if (isView) return PublicProfileView(profile: viewProfile!, onMessage: onPrimary ?? () {});
     final isCo = !isView && !demoContent && me != null && me.role == 2 && me.staff.isEmpty;
     // le profil d'une organisation garde la présentation actuelle
-    if (!isCo && wideLayout(context)) return WideProfile(view: viewProfile, onPrimary: onPrimary);
+    if (!isCo && wideLayout(context)) return const WideProfile();
     final hideLinks = isCo || isView || !demoContent; // connecté : seuls les liens réellement enregistrés s'affichent (ProfileLinkIcons)
     final isClient = !isView && !isCo && !demoContent && me != null && me.role == 0 && me.staff.isEmpty;
     // Un Client n'a ni boutique ni talent à certifier : le Talent Passport et la demande de certification ne lui sont proposés que si son compte est déjà certifié ou en cours d'examen.

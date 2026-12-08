@@ -406,15 +406,11 @@ class WideProjects extends ConsumerWidget {
 // ------------------------------------------------------------------ profil (10)
 
 class WideProfile extends ConsumerWidget {
-  const WideProfile({super.key, this.view, this.onPrimary});
-
-  /// Profil d'une autre personne ; nul : le mien.
-  final SocialProfile? view;
-  final VoidCallback? onPrimary;
+  /// Mon profil sur grand écran ; celui d'une autre personne est [PublicProfileView].
+  const WideProfile({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (view != null) return _other(context, ref, view!, onPrimary);
     final a = ref.watch(authProvider.select((x) => x.current));
     if (a == null) {
       if (profileUnavailable(a)) return const ProfileUnavailableScreen();
@@ -499,79 +495,6 @@ class WideProfile extends ConsumerWidget {
   }
 }
 
-// ------------------------------------------------------------------ profil d'une autre personne
-
-Widget _other(BuildContext context, WidgetRef ref, SocialProfile p, VoidCallback? onPrimary) {
-  final me = Backend.userId ?? '';
-  final products = [for (final x in ref.watch(allProductsProvider)) if (x.sellerId == p.id) x];
-  Widget stat(String value, String label) => Expanded(child: Column(children: [Text(value, style: _st(context, 18, w: FontWeight.w800)), Text(label, style: _st(context, 11.5, color: _grey))]));
-  final identity = Column(children: [
-      CircleAvatar(
-        radius: 56,
-        backgroundColor: const Color(0xFFEDE9F6),
-        foregroundImage: p.avatarUrl.isEmpty ? null : NetworkImage(p.avatarUrl),
-        child: Text(p.name.isEmpty ? '?' : p.name.characters.first.toUpperCase(), style: _st(context, 30, w: FontWeight.w800, color: _grey)),
-      ),
-      const SizedBox(height: 12),
-      Text(p.name, textAlign: TextAlign.center, style: _st(context, 20, w: FontWeight.w800)),
-      Text(profileSubtitle(p), textAlign: TextAlign.center, style: _st(context, 12.5, color: _grey)),
-      if (p.bio.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(p.bio.trim(), textAlign: TextAlign.center, style: _st(context, 13))),
-      const SizedBox(height: 14),
-      Row(children: [stat('${p.postsCount}', 'Publications'), stat('${p.followersCount}', 'Abonnés'), stat('${p.followingCount}', 'Suivis')]),
-      const SizedBox(height: 14),
-      Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
-        _button(context, 'Écrire', () => onPrimary?.call(), icon: Icons.chat_bubble_outline),
-        _button(context, 'Partager', () => shareProfile(context, id: p.id, name: p.name, department: p.department, institution: p.institution), icon: Icons.ios_share_rounded, dark: false),
-        _button(context, 'Site web', () => onProfileWebsiteTap(context, ref, userId: p.id, ownerName: p.name), icon: Icons.language_rounded, dark: false),
-        if (p.role == 'student') _button(context, 'Talent Passport', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TalentPassportPage(userId: p.id, ownerName: p.name))), icon: Icons.verified_outlined, dark: false),
-      ]),
-      const SizedBox(height: 12),
-      SizedBox(height: 40, child: ProfileLinkIcons(userId: p.id)),
-    ]);
-  final phares = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text('Photos et vidéos phares', style: _st(context, 16, w: FontWeight.w800)),
-    const SizedBox(height: 10),
-    Row(children: [
-      for (var i = 0; i < 3; i++) ...[
-        if (i > 0) const SizedBox(width: 14),
-        Expanded(child: AspectRatio(aspectRatio: 0.85, child: FeaturedVideo(slot: i, userId: p.id))),
-      ],
-    ]),
-  ]);
-  final content = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    if (p.role == 'student') ...[ProfileDossier(userId: p.id, ownerName: p.name), const SizedBox(height: 18)],
-    if (p.skills.trim().isNotEmpty) ...[
-      _section(context, 'Compétences'),
-      Wrap(spacing: 8, runSpacing: 8, children: [for (final s in p.skills.split(RegExp(r'[,;\n]'))) if (s.trim().isNotEmpty) Chip(label: Text(s.trim(), style: _st(context, 12, w: FontWeight.w600)))]),
-    ],
-    if (products.isNotEmpty) ...[
-      _section(context, 'Ses annonces'),
-      TileGrid(minTile: 210, children: [
-        for (final x in products)
-          _card(
-            padding: const EdgeInsets.all(14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(x.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(context, 13.5, w: FontWeight.w700)),
-              Text(mFcfa(x.price), style: _st(context, 12.5, color: _grey)),
-              if (x.id != null) TextButton(onPressed: () => context.push('/marche/produit/${x.id}'), child: const Text('Voir le produit')),
-            ]),
-          ),
-      ]),
-    ],
-  ]);
-  return WidePage(
-    title: p.role == 'student' ? 'Profil étudiant' : 'Profil',
-    children: [
-      Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [phares, const SizedBox(height: 18), identity, const SizedBox(height: 22), content]),
-        ),
-      ),
-    ],
-  );
-}
-
 // ------------------------------------------------------------------ messages (52), réseau social (244), Kéla (231)
 
 class WideMessages extends ConsumerWidget {
@@ -632,12 +555,14 @@ class WideSocial extends ConsumerWidget {
           (Icons.event_outlined, 'Événements', '100'),
           (Icons.emoji_events_outlined, 'Hackathons et concours', '160'),
           (Icons.notifications_none_rounded, 'Notifications', '50'),
+          (Icons.person_outline_rounded, 'Mon profil sur le réseau', '247'),
         ])
           ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon, color: _ink), title: Text(label, style: _st(context, 13.5, w: FontWeight.w600)), onTap: () => gOpen(context, id)),
+        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.interests_outlined, color: _ink), title: Text('Mes centres d’intérêt', style: _st(context, 13.5, w: FontWeight.w600)), onTap: () => context.push('/mes-interets')),
       ]),
     );
     return WidePage(
-      title: 'Réseau social',
+      title: '', // le menu dit déjà où l'on est
       children: [if (three) Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: feed), const SizedBox(width: 22), SizedBox(width: 300, child: links)]) else feed],
     );
   }

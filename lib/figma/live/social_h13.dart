@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../gdata.dart' show gNetImage;
 import '../gen.dart';
 import '../i18n.dart' show Text;
 import 'auth.dart';
@@ -62,8 +63,8 @@ final creatorVisitsProvider = FutureProvider.autoDispose.family<int, int>((ref, 
 }, retry: (_, _) => null);
 
 class CreatorItem {
-  const CreatorItem({required this.id, required this.title, required this.subtitle, required this.at, required this.pinned});
-  final String id, title, subtitle;
+  const CreatorItem({required this.id, required this.title, required this.subtitle, required this.at, required this.pinned, this.mediaPath = '', this.mediaKind = ''});
+  final String id, title, subtitle, mediaPath, mediaKind;
   final DateTime? at;
   final bool pinned;
 
@@ -73,6 +74,8 @@ class CreatorItem {
         subtitle: '${x['subtitle'] ?? ''}',
         at: DateTime.tryParse('${x['at'] ?? ''}')?.toLocal(),
         pinned: x['pinned'] == true,
+        mediaPath: '${x['media_path'] ?? ''}',
+        mediaKind: '${x['media_kind'] ?? ''}',
       );
 }
 
@@ -202,9 +205,12 @@ class _CreatorProfileScreenState extends ConsumerState<CreatorProfileScreen> {
 
 /// Éléments d'une rubrique : épinglés d'abord, puis pages successives par curseur ; état vide et erreur distincts.
 class CreatorTabList extends StatefulWidget {
-  const CreatorTabList({super.key, required this.userId, required this.tab, required this.own});
+  const CreatorTabList({super.key, required this.userId, required this.tab, required this.own, this.onOpen});
   final String userId, tab;
   final bool own;
+
+  /// Ouvre un élément (page publique) ; nul : la liste sert à la gestion (épingles).
+  final void Function(CreatorItem)? onOpen;
 
   @override
   State<CreatorTabList> createState() => _CreatorTabListState();
@@ -305,12 +311,32 @@ class _CreatorTabListState extends State<CreatorTabList> {
     ]);
   }
 
-  Widget _tile(CreatorItem it) => Container(
+  Widget _tile(CreatorItem it) => widget.onOpen == null
+      ? _card(it)
+      : Semantics(button: true, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => widget.onOpen!(it), child: _card(it)));
+
+  /// Vignette : l'image de l'élément remplit son cadre ; une vidéo montre un repère de lecture.
+  Widget _thumb(CreatorItem it) => Padding(
+        padding: const EdgeInsets.only(right: 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(
+            width: 64,
+            height: 64,
+            child: it.mediaKind == 'video'
+                ? const ColoredBox(color: Color(0xFF18171F), child: Icon(Icons.play_circle_fill, color: Colors.white))
+                : gNetImage(widget.tab == 'produits' ? Backend.listingImageUrl(it.mediaPath) : (it.mediaPath.startsWith('http') ? it.mediaPath : Backend.postMediaUrl(it.mediaPath)), fit: BoxFit.cover, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFEDE9F6))),
+          ),
+        ),
+      );
+
+  Widget _card(CreatorItem it) => Container(
         key: Key('creator-item-${it.id}'),
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: kLine)),
         child: Row(children: [
+          if (it.mediaPath.isNotEmpty) _thumb(it),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (it.pinned) Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('Épinglé', style: mst(11, w: FontWeight.w700, c: kViolet))),

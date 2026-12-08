@@ -19,6 +19,7 @@ import 'backend.dart';
 import 'dictation_stub.dart' if (dart.library.js_interop) 'dictation_web.dart';
 import 'media_access.dart' show MediaAccess;
 import 'download_stub.dart' if (dart.library.js_interop) 'download_web.dart' show saveRemoteFile;
+import 'interests.dart' show askPostAudience, audienceIsEmpty, audienceSummary;
 import 'reels.dart';
 import 'seller.dart' show Listing;
 import 'share.dart';
@@ -957,7 +958,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
   Widget build(BuildContext context) {
     final m = widget.media;
     if (m.isEmpty) return const SizedBox.shrink();
-    // bornes d'Instagram : du portrait 4:5 au paysage 1,91:1 ; l'image reste entière (contain)
+    // bornes d'Instagram : du portrait 4:5 au paysage 1,91:1 ; l'image remplit son cadre
     final ratio = (m.first.ratio ?? _natural ?? (m.first.video ? 4 / 5 : 1.0)).clamp(0.8, 1.91);
     return Stack(children: [
       AspectRatio(
@@ -970,7 +971,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
             onPageChanged: (v) => setState(() => _i = v),
             itemBuilder: (_, k) => m[k].video
                 ? InlineVideo(url: m[k].url)
-                : gNetImage(m[k].url, fit: BoxFit.contain, width: double.infinity, height: double.infinity, errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined, color: kGrey)), loadingBuilder: (_, child, p) => p == null ? child : const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))),
+                : gNetImage(m[k].url, fit: BoxFit.cover, width: double.infinity, height: double.infinity, errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined, color: kGrey)), loadingBuilder: (_, child, p) => p == null ? child : const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)))),
           ),
         ),
       ),
@@ -1242,6 +1243,7 @@ class _ComposerSheetState extends ConsumerState<_ComposerSheet> {
   List<Listing> _listings = const []; // annonces approuvées du compte, à relier à la publication (facultatif)
   String? _listingId;
   DateTime? _at; // publication programmée (jusqu'à 6 mois)
+  Map<String, List<String>>? _audience; // public visé (facultatif)
   bool _busy = false;
   String _step = '';
 
@@ -1367,12 +1369,18 @@ class _ComposerSheetState extends ConsumerState<_ComposerSheet> {
       return;
     }
     final st = res.data is Map ? '${(res.data as Map)['status']}' : '';
+    var ciblage = '';
+    final postId = res.data is Map ? '${(res.data as Map)['id'] ?? ''}' : '';
+    if (!audienceIsEmpty(_audience) && postId.isNotEmpty) {
+      final a = await Backend.rpc('post_audience_set', {'p_post': postId, 'p': _audience});
+      if (a.error != null) ciblage = ' Le public visé n’a pas pu être enregistré.';
+    }
     await ref.read(reelsProvider.notifier).refresh();
     if (!mounted) return;
     final nav = Navigator.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     widget.page ? gBack(context) : nav.pop();
-    messenger?.showSnackBar(SnackBar(content: Text(st == 'published' ? 'Publication en ligne' : 'Publication envoyée : elle sera visible après validation par l’équipe'), behavior: SnackBarBehavior.floating));
+    messenger?.showSnackBar(SnackBar(content: Text('${st == 'published' ? 'Publication en ligne' : 'Publication envoyée : elle sera visible après validation par l’équipe'}$ciblage'), behavior: SnackBarBehavior.floating));
   }
 
   Widget _form() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -1403,6 +1411,24 @@ class _ComposerSheetState extends ConsumerState<_ComposerSheet> {
             const SizedBox(height: 10),
             TextField(controller: _link, enabled: !_busy, keyboardType: TextInputType.url, style: sty(14), decoration: InputDecoration(prefixIcon: const Icon(Icons.link), hintText: 'Lien (facultatif)', hintStyle: sty(14, c: kGrey), border: const OutlineInputBorder(), isDense: true)),
             const SizedBox(height: 10),
+            // une publication programmée n'a pas encore d'identifiant : le public se choisit pour une publication immédiate
+            if (_at == null) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('composer-audience'),
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: _busy
+                      ? null
+                      : () async {
+                          final v = await askPostAudience(context, _audience);
+                          if (v != null && mounted) setState(() => _audience = v);
+                        },
+                  icon: const Icon(Icons.groups_outlined, size: 18),
+                  label: Text(audienceIsEmpty(_audience) ? 'À qui s’adresse-t-elle ? (facultatif)' : 'Pour : ${audienceSummary(_audience!)}', maxLines: 2, overflow: TextOverflow.ellipsis, style: sty(13, w: FontWeight.w600)),
+                ),
+              ),
+            ],
             if (_at == null && _listings.isNotEmpty) ...[
               DropdownButtonFormField<String?>(
                 initialValue: _listingId,

@@ -71,6 +71,7 @@ Future<void> _statsCreateur(BuildContext context, WidgetRef ref) async => GoRout
 Future<void> _profilCreateur(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/profil-createur/moi');
 Future<void> _mesAbonnes(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/abonnes/moi');
 Future<void> _mesAbonnements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/abonnements/moi');
+Future<void> _mesInterets(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/mes-interets');
 Future<void> _createursASuivre(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/createurs-a-suivre');
 Future<void> _replays(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/replays');
 Future<void> _atelier(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/atelier');
@@ -311,6 +312,7 @@ final _groups = <_Group>[
     _Entry('Vérification en 2 étapes', screen: '272'),
     _Entry('Canaux et notifications', screen: '236'),
     _Entry('Préférences d’alertes', screen: '156'),
+    _Entry('Mes centres d’intérêt', action: _mesInterets, connected: true),
     _Entry('Économie de données', screen: '184'),
     _Entry('Personnes bloquées', action: blockedPeopleDialog, connected: true),
     _Entry('Aide et support', screen: '49'),

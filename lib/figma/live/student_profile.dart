@@ -10,6 +10,7 @@ import 'backend.dart';
 import 'company_public_page.dart' show CompanyPublicPage;
 import 'marche/marche_data.dart' show kGrey, mst;
 import 'messages.dart';
+import 'profile_public.dart';
 import 'social_profile.dart' show SocialProfile, publicProfileProvider;
 import 'talents.dart' show askText;
 
@@ -24,8 +25,8 @@ class DirectChats extends Notifier<Map<String, String>> {
 
 final directChatsProvider = NotifierProvider<DirectChats, Map<String, String>>(DirectChats.new);
 
-/// Profil d'une autre personne (par exemple un étudiant ouvert depuis « Rechercher des talents ») : c'est l'écran 10 du Figma, le même
-/// dessin que le profil de chacun, avec le contenu de cette personne. Aucune page supplémentaire.
+/// Profil d'une autre personne (par exemple un étudiant ouvert depuis « Rechercher des talents ») : la page publique unique,
+/// ou la fiche de l'organisation. Mon propre profil reste « Mon profil » (écran 10).
 class StudentProfileScreen extends ConsumerWidget {
   const StudentProfileScreen({super.key, required this.userId, this.apercu = false});
   final String userId;
@@ -70,25 +71,7 @@ class StudentProfileScreen extends ConsumerWidget {
       loading: () => const Scaffold(backgroundColor: Color(0xFFF7F4FA), body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(backgroundColor: const Color(0xFFF7F4FA), appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, foregroundColor: Colors.black), body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Ce profil est introuvable pour le moment.', textAlign: TextAlign.center, style: mst(14, c: kGrey))))),
       data: (p) {
-        final acc = Account(
-          name: p.name,
-          phone: '',
-          email: '',
-          password: '',
-          role: p.role == 'company' ? 2 : (p.role == 'student' ? 1 : 0),
-          city: p.city,
-          institution: p.institution,
-          department: p.department,
-          bio: p.bio,
-          skills: p.skills,
-          avatarUrl: p.avatarUrl,
-          certification: p.certified ? 'approved' : 'none',
-          serverId: p.id,
-        );
-        Widget person() => ProviderScope(
-          overrides: [profileAccountProvider.overrideWithValue(acc)],
-          child: G_10(viewProfile: p, onPrimary: () => _message(context, ref, p)),
-        );
+        Widget person() => PublicProfileView(profile: p, onMessage: () => _message(context, ref, p));
         // Entreprise ou organisation : la fiche réelle (raison sociale, secteur, badge vérifié) ; sans fiche visible, le profil de la personne.
         if (p.role == 'company' || p.role == 'other') return CompanyPublicPage(ownerId: p.id, fallback: person);
         return person();

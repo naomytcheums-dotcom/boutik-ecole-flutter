@@ -3,6 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../gdata.dart' show gNetImage;
+import '../gen.dart' show gAlert, gToast;
+import '../../core/router/paths.dart' show screenPath;
+import '../nav.dart' show gOpen;
+import 'auth.dart' show requireLogin;
+import 'messages.dart';
+import 'reels.dart' show followingIdsProvider;
+import 'social_h13.dart' show CreatorTabList, creatorTabsProvider;
+import 'talents.dart' show askText;
 import '../i18n.dart' show Text;
 import 'backend.dart';
 import 'f4_api.dart';
@@ -180,8 +188,10 @@ class _Body extends StatelessWidget {
                         ],
         if (site.isNotEmpty) ...[const SizedBox(height: 12), mButton('Visiter le site', () => openUrl(context, site), dark: false, icon: Icons.language_rounded)],
         if (mine) ...[const SizedBox(height: 10), mButton('Modifier la fiche', () => context.push('/entreprise/profil'), dark: false, icon: Icons.edit_outlined)],
+        if (!mine) _SocialActions(ownerId: ownerId, name: '${c['company_name'] ?? 'Organisation'}'),
         const SizedBox(height: 16),
         _StatsWrap(ownerId: ownerId, base: stats, recruits: (c['recruits'] as num?)?.toInt()),
+        _Rubriques(ownerId: ownerId, activity: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (offers.isNotEmpty) ...[
           mSectionTitle('Offres en cours'),
           for (final o in offers) _Tile(title: '${o['title']}', subtitle: [_kind('${o['kind']}'), if ('${o['location'] ?? ''}'.isNotEmpty) '${o['location']}', if (o['deadline'] != null) 'Avant le ${_date('${o['deadline']}')}'].join(' · '), onTap: () => context.push('/opportunites/${o['id']}')),
@@ -196,6 +206,7 @@ class _Body extends StatelessWidget {
         ],
         if (offers.isEmpty && contests.isEmpty && needs.isEmpty)
           Padding(padding: const EdgeInsets.only(top: 18), child: Text('Aucune offre, aucun défi ni aucun besoin ouvert pour le moment.', textAlign: TextAlign.center, style: mst(13, c: kGrey))),
+        ])),
       ]),
     );
   }
@@ -215,6 +226,84 @@ class _Body extends StatelessWidget {
       if ('${n['deadline'] ?? ''}'.isNotEmpty) 'Échéance : ${n['deadline']}',
     ];
     return parts.join(' · ');
+  }
+}
+
+/// S'abonner et écrire à l'organisation : les mêmes actions que sur la page d'une personne.
+class _SocialActions extends ConsumerStatefulWidget {
+  const _SocialActions({required this.ownerId, required this.name});
+  final String ownerId, name;
+
+  @override
+  ConsumerState<_SocialActions> createState() => _SocialActionsState();
+}
+
+class _SocialActionsState extends ConsumerState<_SocialActions> {
+  bool _busy = false;
+
+  Future<void> _follow(bool followed) async {
+    if (!await requireLogin(context, ref, 'suivre une organisation') || !mounted || _busy) return;
+    setState(() => _busy = true);
+    final err = followed ? await Backend.cancelEngagement('follow', widget.ownerId) : await Backend.engage('follow', widget.ownerId, const {});
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (err != null) return gAlert(context, 'Action impossible', Backend.userMessage(err));
+    ref.invalidate(followingIdsProvider);
+    gToast(context, followed ? 'Vous ne suivez plus ${widget.name}' : 'Vous suivez ${widget.name}');
+  }
+
+  Future<void> _write() async {
+    if (!await requireLogin(context, ref, 'écrire à une organisation') || !mounted) return;
+    final text = await askText(context, title: 'Écrire à ${widget.name}', body: 'Votre message ouvre une conversation directe.', hint: 'Bonjour…', ok: 'Envoyer', min: 1);
+    if (text == null || !mounted) return;
+    final r = await Backend.startDirectConversation(widget.ownerId, text.trim());
+    if (!mounted) return;
+    if (r.error != null || r.id == null) return gAlert(context, 'Message non envoyé', r.error ?? 'Réessayez dans un instant.');
+    ref.read(selectedConversationProvider.notifier).set(r.id!);
+    await ref.read(conversationsProvider.notifier).refresh();
+    if (mounted) gOpen(context, '53');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final followed = ref.watch(followingIdsProvider)?.contains(widget.ownerId) ?? false;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(children: [
+        Expanded(child: KeyedSubtree(key: const Key('org-follow'), child: mButton(followed ? 'Suivi' : 'S’abonner', () => _follow(followed), dark: !followed, busy: _busy))),
+        const SizedBox(width: 10),
+        Expanded(child: KeyedSubtree(key: const Key('org-message'), child: mButton('Écrire', _write, dark: false, icon: Icons.chat_bubble_outline))),
+      ]),
+    );
+  }
+}
+
+/// Rubriques de la page : l'activité (offres, défis, besoins) et, quand il y en a, les publications.
+class _Rubriques extends ConsumerStatefulWidget {
+  const _Rubriques({required this.ownerId, required this.activity});
+  final String ownerId;
+  final Widget activity;
+
+  @override
+  ConsumerState<_Rubriques> createState() => _RubriquesState();
+}
+
+class _RubriquesState extends ConsumerState<_Rubriques> {
+  bool _posts = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = ref.watch(creatorTabsProvider(widget.ownerId)).asData?.value?['publications'] ?? 0;
+    if (count == 0) return widget.activity;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, children: [
+        ChoiceChip(key: const Key('org-tab-activite'), label: const Text('Activité'), selected: !_posts, onSelected: (_) => setState(() => _posts = false)),
+        ChoiceChip(key: const Key('org-tab-publications'), label: Text('Publications ($count)'), selected: _posts, onSelected: (_) => setState(() => _posts = true)),
+      ]),
+      const SizedBox(height: 8),
+      if (_posts) CreatorTabList(userId: widget.ownerId, tab: 'publications', own: false, onOpen: (it) => context.push('${screenPath('244')}?post=${it.id}')) else widget.activity,
+    ]);
   }
 }
 

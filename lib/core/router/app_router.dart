@@ -8,6 +8,7 @@ import '../../features/design_lab/design_lab_screen.dart';
 import '../../figma/gsound.dart' show GAnim;
 import '../../figma/live/access.dart';
 import '../../figma/live/backend.dart' show Backend;
+import '../../figma/live/interests.dart' show InterestsScreen;
 import '../../figma/live/produit_fiche.dart' show listingIdByTitle;
 import '../../figma/live/start_gate.dart' show SignedInRedirect;
 import '../../figma/g/g_280.dart';
@@ -232,9 +233,18 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
   GoRoute(path: '/commandes/suivi', builder: (_, _) => const LoginGuard(child: OrderTrackingListScreen())),
   GoRoute(path: '/commandes/suivi/:number', builder: (_, s) => LoginGuard(child: OrderTrackingScreen(number: s.pathParameters['number'] ?? ''))),
     GoRoute(path: '/createur/statistiques', builder: (_, _) => const LoginGuard(child: CreatorAnalyticsScreen())),
-    GoRoute(path: '/profil-createur/:id', builder: (_, s) => CreatorProfileScreen(userId: s.pathParameters['id'] ?? '')),
+    // Rubriques d'une autre personne : sa page publique. « moi » : la gestion privée (visites, épingles).
+    GoRoute(
+      path: '/profil-createur/:id',
+      redirect: (_, s) {
+        final id = s.pathParameters['id'] ?? '';
+        return id.isEmpty || id == 'moi' || id == Backend.userId ? null : '/etudiant/${Uri.encodeComponent(id)}';
+      },
+      builder: (_, s) => CreatorProfileScreen(userId: s.pathParameters['id'] ?? ''),
+    ),
     GoRoute(path: '/abonnes/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.followers)),
     GoRoute(path: '/abonnements/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.following)),
+    GoRoute(path: '/mes-interets', builder: (_, _) => const LoginGuard(child: InterestsScreen())),
     GoRoute(path: '/createurs-a-suivre', builder: (_, _) => const SuggestedCreatorsScreen()),
     GoRoute(path: '/replays', builder: (_, _) => const ReplaysScreen()),
     GoRoute(path: '/atelier', builder: (_, state) => AtelierScreen(initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0)),

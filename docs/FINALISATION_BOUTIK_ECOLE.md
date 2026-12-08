@@ -16,11 +16,20 @@
 - **C** : capture d'écran relue.
 - **R** : essayé sur le vrai service avec un vrai compte. *Rien n'a encore ce niveau.*
 
+## ⚠ Correctif de sécurité en attente d'autorisation
+`20261207030000` (appliquée le 08/12) a recréé `ann_decide` en écrasant ses protections : un responsable de département peut
+décider l'annonce d'un autre département, et la décision n'est plus journalisée. Correctif écrit et vérifié (base jetable, 4/4) :
+`20261209000000_correctif_annonce_departement.sql`. **Non appliqué** : attend l'accord explicite.
+
+**Règle à suivre désormais** : ne jamais recréer une fonction existante en copiant un ancien fichier. Des gardes sont ajoutées
+« sur place » par d'autres migrations (enveloppes `_au_`/`_rl_`, `pg_get_functiondef`). Modifier la définition en vigueur
+(voir `_lot2_patch_fn`), puis contrôler qu'aucune garde ne disparaît (`C:\tmp\h14b\bench_orga\scen_enveloppes.mjs` et `rp2.mjs`).
+
 ## État des lots
 | Lot | Contenu | État |
 |---|---|---|
-| 1 | Retours sur captures, espace entreprise | en cours |
-| 2 | Profil unique, réseau social, segmentation | pas commencé |
+| 1 | Retours sur captures, espace entreprise | développé, tests complets réussis ; essai sur un vrai serveur à faire |
+| 2 | Profil unique, réseau social, segmentation | en cours |
 | 3 | Espace enseignant | pas commencé |
 | 4 | Espace investisseur | pas commencé |
 | 5 | Événements, co-organisation, besoins, recrutement avancé | pas commencé (existant corrigé en lot 1) |
@@ -56,7 +65,7 @@
 | Espace projet vide : un seul bouton au lieu de deux | T | non |
 
 ### Reste à faire
-- [ ] Suite complète de fin de lot (lancée, résultat à noter).
+- [x] Suite complète de fin de lot (08/12) : 13 336 réussis, 2 ignorés, 1 échec dû au test (vérification trop tôt), relancé avec succès.
 - [ ] Image obligatoire d'un besoin : contrôle dans l'application seulement, pas dans la base.
 - [ ] « Rester sur la page après une action » (fiche organisation) : non reproduit, à préciser avec un exemple.
 - [ ] « Bio répétée » : aucune répétition trouvée dans le code, à confirmer sur le site avec un vrai profil.
@@ -78,18 +87,18 @@ Manques :
 - [ ] Réseau social : retirer le titre, médias qui remplissent le cadre, lecture automatique, accès à son profil.
 - [ ] Segmentation par secteur, filière, compétences, centres d'intérêt ; distribution et notifications ciblées.
 
-### Avancement du lot 2 (08/12 après-midi)
-- Serveur écrit et vérifié sur base jetable (**B**, 21/21) : `20261209010000_lot2_interets_diffusion.sql`
-  (centres d'intérêt privés, public visé d'une publication, portée `foryou` du fil, alertes aux abonnés et aux personnes visées).
-- Écrans écrits, **pas encore branchés ni testés** : `lib/figma/live/interests.dart` (centres d'intérêt, choix du public,
-  fil « Pour mon domaine »), `lib/figma/live/profile_public.dart` (page publique unique à rubriques).
-- Reste à brancher (après la suite de tests) :
-  - [ ] `student_profile.dart` et `SocialProfilePanel` (autre personne) → `PublicProfileView` ;
-  - [ ] `CreatorTabList` : paramètre `onOpen` et vignettes ; `/profil-createur/:id` d'une autre personne → `/etudiant/:id` ;
-  - [ ] page organisation : s'abonner, écrire, rubrique Publications ;
-  - [ ] route `/mes-interets` + entrée du menu ; public visé dans la publication (pas pour une publication programmée) ;
-  - [ ] onglet du fil « Pour mon domaine », accès à son profil, titre « Réseau social » retiré, médias plein cadre ;
-  - [ ] notifications `new_post` et `post_match` : ouvrir la publication.
+### Avancement du lot 2 (08/12)
+| Point | Preuve |
+|---|---|
+| Une seule page publique à rubriques (téléphone, tablette, ordinateur), avec s'abonner, écrire, bloquer | T |
+| `/profil-createur/:id` d'une autre personne renvoie vers cette page ; « moi » reste la gestion privée | T (existants) |
+| Page organisation : s'abonner, écrire, rubrique Publications | T partiel |
+| Centres d'intérêt privés (`/mes-interets`, menu du compte) | B, T |
+| Public visé d'une publication (pas pour une publication programmée) ; fil « Mon domaine » | B, T partiel |
+| Alertes aux abonnés et aux personnes visées | B |
+| Réseau social : accès à son profil, titre retiré sur ordinateur, images plein cadre | T partiel |
+
+Reste : captures relues PC/tablette/téléphone ; essai sur un vrai serveur ; `flutter analyze`.
 
 ## Lot 3 : inventaire (08/12, lecture du code)
 - Il n'existe pas de compte « enseignant » : seulement un champ « Enseignant encadrant » sur les annonces, les mentors
@@ -97,6 +106,14 @@ Manques :
 - Réutilisable : `projects`/`project_members`, `posts`, `events`, `mentor_requests`, messagerie, `user_badges`.
 - Choix : un profil enseignant demandé par la personne et validé par un chef de département ou l'administration
   (table additive, aucun droit d'administration accordé).
+
+### Avancement du lot 3 (08/12)
+- Serveur écrit et vérifié sur base jetable (**B**, 36/36 ; suites événements et social existantes réussies) :
+  `20261209020000_lot3_enseignants.sql` (demande et validation, page publique, publications et travaux, encadrements,
+  annuaire, ateliers gratuits, aucun droit d'administration).
+- [ ] Écrans : « Je suis enseignant » (demande, travaux, encadrements), validation pour département et administration,
+      annuaire, demande d'encadrement par l'étudiant, rubrique enseignant de la page publique, notifications
+      `teacher_review`, `teacher_status`, `supervision`, accès à « Gérer les événements » pour un enseignant validé.
 
 ## Lots 4 à 6
 Première tâche de chaque lot : inventaire de l'existant (écrans, tables, fonctions) pour ne rien créer en double,
@@ -111,7 +128,9 @@ puis liste des manques ici avant de développer.
 | `20261208010000_besoin_suppression.sql` | **non** |
 | `20261208020000_photos_a_cote_des_noms.sql` | **non** |
 | `20261208030000_annonce_media_obligatoire.sql` | **non** (à appliquer en même temps que la mise en ligne : l'ancienne application ne pourrait plus déposer d'annonce) |
+| `20261209000000_correctif_annonce_departement.sql` | **non** (correctif de sécurité, voir en tête) |
 | `20261209010000_lot2_interets_diffusion.sql` | **non** |
+| `20261209020000_lot3_enseignants.sql` | **non** |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
@@ -119,7 +138,15 @@ puis liste des manques ici avant de développer.
 
 - 08/12 (soir) : 322 images de référence réussies ; 4 suites base de données touchées par `ann_publish` : 76/76, 28/28, 197/197, 24/24.
 
+- 08/12 (lot 2) : 34 fichiers de tests touchant le réseau et les menus (559 réussis, 8 attentes de menu mises à jour puis réussies) ;
+  base de données : lot 2 21/21, lot 3 36/36, événements 167/167, réseau 136/136, 141/141, 88/88, 67/67, concours 28/28.
+- À reprendre au lot 7 : `h13_audit` signale 2 fonctions publiques de vérification de diplômes hors liste (antérieures) ;
+  `h7_cloisonnement` 10.1 (alerte au responsable à la soumission d'un projet, échec antérieur) ; `defis_sequestre` attend
+  encore l'ancien ordre paiement puis validation.
+
 ## Dépendances externes connues
+- Vérification fonctionnelle sur un vrai serveur : un Supabase local est possible (Docker installé) mais demande de télécharger
+  environ 1 Go d'images ; il reste environ 3 Go libres sur le disque.
 - Logos officiels MTN MoMo et Orange Money : fichiers à obtenir auprès des opérateurs.
 - Temps de chargement : le fichier principal pèse environ 4 Mo compressé ; sur un réseau lent, le téléchargement
   seul peut dépasser 5 s. Non mesuré sur le site (rien n'est publié).
@@ -131,6 +158,4 @@ puis liste des manques ici avant de développer.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-1. Lire la fin de `C:	mp\h14bull.log` (suite complète du 08/12), relancer `test/journey/photos_noms_test.dart`
-   (un échec : le test vérifiait trop tôt, corrigé), noter le résultat dans « Tests exécutés ».
-2. Brancher le lot 2 (liste ci-dessus), tester.
+Écrans du lot 3 (liste ci-dessus), puis tests, `flutter analyze`, captures ; ensuite lot 4 (investisseur).

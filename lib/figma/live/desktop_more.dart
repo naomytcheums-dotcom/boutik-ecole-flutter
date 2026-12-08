@@ -12,6 +12,7 @@ import 'orders_list.dart';
 import 'qr.dart' show myQrDialog;
 import 'referral.dart';
 import 'vendeur.dart' show MyProfileCard;
+import 'avatars.dart';
 
 /// Deuxième série de pages tablette et ordinateur : notifications (50), commandes (45), événements (100), Talent Passport (74) et
 /// parrainage (240). Les mêmes données et actions que sur téléphone.
@@ -63,6 +64,7 @@ class WideChat extends ConsumerWidget {
                         padding: const EdgeInsets.fromLTRB(8, 12, 16, 4),
                         child: Row(children: [
                           IconButton(tooltip: 'Retour', onPressed: () => gBack(context), icon: const Icon(Icons.arrow_back)),
+                          if (item != null) Padding(padding: const EdgeInsets.only(right: 10), child: PersonPhoto(name: item.otherName, url: ref.watch(conversationPhotosProvider).asData?.value[item.id], size: 40)),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(item?.otherName ?? 'Conversation', maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 18, w: FontWeight.w800)),

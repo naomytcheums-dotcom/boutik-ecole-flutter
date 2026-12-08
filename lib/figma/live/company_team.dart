@@ -12,6 +12,7 @@ import 'company_screens.dart';
 import 'share.dart' show shareText, siteUrl;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
+import 'avatars.dart';
 
 /// Équipe de l'entreprise : plusieurs comptes, même interface, niveaux de droits (migration 20261114002900).
 
@@ -166,6 +167,7 @@ class _MembersState extends ConsumerState<CompanyMembersScreen> {
         final canManage = roleCanManage(myRole);
         final teamOpen = ref.watch(_teamAccessProvider(ref.watch(companyContextProvider))).maybeWhen(data: (v) => v, orElse: () => true);
         final members = [for (final x in (d['members'] as List? ?? const [])) Map<String, dynamic>.from(x as Map)];
+        final photos = ref.watch(teamPhotosProvider(ref.watch(companyContextProvider))).asData?.value ?? const <String, String>{};
         return ListView(padding: const EdgeInsets.only(bottom: 90), children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -175,7 +177,7 @@ class _MembersState extends ConsumerState<CompanyMembersScreen> {
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6), border: Border.all(color: kLine)),
-            child: Row(children: [const Icon(Icons.workspace_premium_outlined, color: kViolet), const SizedBox(width: 10), Expanded(child: Text('${(d['owner'] as Map)['name']}', style: mst(14, w: FontWeight.w800))), Text('Propriétaire', style: mst(12, w: FontWeight.w700, c: kViolet))]),
+            child: Row(children: [PersonPhoto(name: '${(d['owner'] as Map)['name']}', url: photos['${(d['owner'] as Map)['user_id']}'], size: 36), const SizedBox(width: 10), Expanded(child: Text('${(d['owner'] as Map)['name']}', style: mst(14, w: FontWeight.w800))), Text('Propriétaire', style: mst(12, w: FontWeight.w700, c: kViolet))]),
           ),
           for (final m in members)
             Container(
@@ -184,6 +186,8 @@ class _MembersState extends ConsumerState<CompanyMembersScreen> {
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6), border: Border.all(color: kLine)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
+                  PersonPhoto(name: '${m['name']}', url: photos['${m['user_id']}'], size: 36),
+                  const SizedBox(width: 10),
                   Expanded(child: Text('${m['name']}', style: mst(14, w: FontWeight.w800))),
                   Text(m['status'] == 'invited' ? 'Invitation envoyée' : (companyRoleLabels['${m['role']}'] ?? '${m['role']}'), style: mst(12, w: FontWeight.w700, c: m['status'] == 'invited' ? const Color(0xFFB45309) : kViolet)),
                 ]),

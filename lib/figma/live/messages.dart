@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart';
 import '../nav.dart';
 import 'auth.dart';
+import 'avatars.dart';
 import 'backend.dart';
 import 'retry_note.dart';
 import 'seller.dart' show currentSellerOrderProvider, selectedSellerOrderProvider;
@@ -185,10 +186,6 @@ String _ago(DateTime? d) {
 
 TextStyle _t(double size, FontWeight w, Color c) => TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c, textBaseline: TextBaseline.alphabetic);
 
-String _initials(String name) {
-  final p = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
-  return p.isEmpty ? '?' : (p.first[0] + (p.length > 1 ? p.last[0] : '')).toUpperCase();
-}
 
 /// Liste réelle des conversations (écran 52).
 Widget conversationsPanel() => gP(24, 180, 342, 560, const ConversationsList(), show: !demoContent);
@@ -222,6 +219,7 @@ class ConversationsList extends StatelessWidget {
             ),
           );
         }
+        final photos = ref.watch(conversationPhotosProvider).asData?.value ?? const <String, String>{};
         return ListView.separated(
           padding: EdgeInsets.zero,
           itemCount: items.length,
@@ -237,13 +235,7 @@ class ConversationsList extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                 child: Row(children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(color: Color(0xFFEDE9F6), shape: BoxShape.circle),
-                    alignment: Alignment.center,
-                    child: Text(_initials(c.otherName), style: _t(15, FontWeight.w600, const Color(0xFF4A4854))),
-                  ),
+                  PersonPhoto(name: c.otherName, url: photos[c.id], size: 48),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

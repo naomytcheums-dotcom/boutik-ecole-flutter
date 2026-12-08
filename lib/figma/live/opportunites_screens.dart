@@ -21,6 +21,7 @@ import 'marche/marche_widgets.dart';
 import 'share.dart' show openUrl, shareText, siteUrl;
 import 'social_posts.dart' show uploadPostMedia;
 import '../gdata.dart' show gNetImage;
+import 'avatars.dart';
 
 /// Opportunités : stages, emplois, missions, défis, bénévolat et formations publiés par des entreprises, ONG, startups ou l'IUT.
 /// Cartes qui permettent de décider en 10 secondes, fiche complète, candidature dans l'application ou par WhatsApp, favoris, rappel, alerte filière, recrutés.
@@ -882,6 +883,7 @@ class _AppsState extends ConsumerState<OpportunityApplicationsScreen> {
     // le serveur refuse d'inviter à une offre qui n'est pas publiée : on le dit au lieu de proposer le bouton
     final offre = ref.watch(oppMyPostedProvider).asData?.value.where((o) => '${o['id']}' == widget.id).firstOrNull;
     final ouverte = offre == null || offre['status'] == 'published';
+    final photos = ref.watch(applicantPhotosProvider(widget.id)).asData?.value ?? const <String, String>{};
     return MarchePage(maxWidth: 760, 
       title: 'Candidatures',
       child: apps == null
@@ -894,7 +896,11 @@ class _AppsState extends ConsumerState<OpportunityApplicationsScreen> {
                   if (apps.isEmpty) mNote('Aucune candidature pour le moment.'),
                   for (final a in apps)
                     _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${a['name']}${'${a['department'] ?? ''}'.isEmpty ? '' : ' · ${a['department']}'}', style: mst(14, w: FontWeight.w800)),
+                      Row(children: [
+                        PersonPhoto(name: '${a['name']}', url: photos['${a['applicant_id']}'], size: 36),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text('${a['name']}${'${a['department'] ?? ''}'.isEmpty ? '' : ' · ${a['department']}'}', style: mst(14, w: FontWeight.w800))),
+                      ]),
                       Text('Statut : ${MyOpportunitiesScreen._status['${a['status']}'] ?? a['status']}', style: mst(12, c: kGrey)),
                       matchBadge(a['match']),
                       const SizedBox(height: 6),
@@ -930,6 +936,8 @@ class _AppsState extends ConsumerState<OpportunityApplicationsScreen> {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => context.push('/etudiant/${st['id']}'),
                         child: _box(Row(children: [
+                          PersonPhoto(name: '${st['name']}', url: '${st['avatar_url'] ?? ''}', size: 36),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text('${st['name']}${'${st['department'] ?? ''}'.isEmpty ? '' : ' · ${st['department']}'}', style: mst(14, w: FontWeight.w800)),

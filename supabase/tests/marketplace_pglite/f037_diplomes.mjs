@@ -125,6 +125,10 @@ export async function run(db) {
   check('C6 titulaire : validé, référence 32 hex, preuve intacte, historique intact, partage coupé', m.status === 'verified' && /^[0-9a-f]{32}$/.test(m.public_ref) && m.proof.integrity === 'intact' && ['valid', 'unsigned'].includes(m.proof.signature) && m.history_intact === true && m.share_enabled === false, J(m.proof));
   console.log('INFO signature de la preuve :', m.proof.signature);
   check('C6 titulaire prévenu', (await asRoot(`select count(*)::int n from notifications where user_id = '${S1}' and title = 'Diplôme validé sur Boutik-École'`))[0].n === 1);
+  // le badge « Diplôme vérifié » découle de la validation : rien n'est attribué à la main
+  await as(S1);
+  check('C8 validation : badge « Diplôme vérifié » attribué', !!(await one(`select profile_badges('${S1}') r`)).find((x) => x.code === 'diplome_verifie'));
+  await as(ADM);
   const own = await full2(ADM, 'adm', { diploma_number: 'ADM-1' });
   await fails('C7 un administrateur ne contrôle pas son propre dossier', decide(own, 'start'), /propre dossier/);
 
@@ -181,6 +185,9 @@ export async function run(db) {
   v = await pub();
   check('F3 public : révoqué avec date', v.status === 'revoked' && !!v.revoked_at, J(v));
   await as(S1);
+  check('F3 révocation : le badge disparaît', !(await one(`select profile_badges('${S1}') r`)).some((x) => x.code === 'diplome_verifie'));
+  await as(ADM);
+  await as(S1);
   await fails('F4 contestation trop courte', `select diploma_contest('${d1}', 'non')`, /20 caractères/);
   await q(`select diploma_contest('${d1}', 'L organisme a rétabli mon authentification hier.')`);
   await fails('F4 une seule contestation ouverte', `select diploma_contest('${d1}', 'L organisme a rétabli mon authentification hier.')`, /déjà en cours/);
@@ -191,6 +198,8 @@ export async function run(db) {
   const h5 = await hashes(d1); await as(ADM);
   await fails('F5 la copie connue doit être réexaminée explicitement', decide(d1, 'verify', '', 'Référence confirmée', ALL, h5), /copie/);
   check('F5 nouvelle validation', await verify(d1, ALL.replace('}', ',"duplicates":true}')) === 'verified');
+  await as(S1);
+  check('F5 nouvelle validation : le badge revient', (await one(`select profile_badges('${S1}') r`)).some((x) => x.code === 'diplome_verifie'));
   m = await mine(S1, d1);
   check('F5 même référence, nouvelle preuve, ancienne conservée', m.public_ref === ref && m.proof.invalidated_at === null && (await asRoot(`select count(*)::int n from diploma_proofs where dossier_id = '${d1}'`))[0].n === 2);
 

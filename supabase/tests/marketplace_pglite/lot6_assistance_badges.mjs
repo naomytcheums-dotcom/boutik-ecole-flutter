@@ -59,6 +59,19 @@ export async function run(db) {
   check('projet validé : badge avec critère', b.length === 1 && b[0].code === 'projet_valide' && b[0].criterion.length > 5, JSON.stringify(b));
   await db.exec(`reset role; update projects set status='rejected' where id='${projet}'`);
   await as(etu); check('le fait disparaît : le badge aussi', (await one(`select profile_badges('${etu}') r`)).length === 0);
+  // dépôt d'une carte d'étudiant -> validation par l'équipe -> badge « Étudiant vérifié »
+  await db.exec('reset role; set session_replication_role = replica');
+  const piece = (await q(`insert into user_documents (owner_id, kind, name, path, mime, size_bytes) values ('${etu}', 'student_card', 'carte.pdf', '${etu}/carte.pdf', 'application/pdf', 1000) returning id`))[0].id;
+  await db.exec('set session_replication_role = origin');
+  await as(etu);
+  check('pièce en attente : pas de badge', (await one(`select profile_badges('${etu}') r`)).length === 0);
+  await refuse('on ne valide pas sa propre pièce', `select document_decide('${piece}', 'verified')`, /autorisée|propres/);
+  await as(client); await refuse('un autre compte ne la valide pas', `select document_decide('${piece}', 'verified')`, /autorisée/);
+  await db.exec('reset role'); const adm = (await q(`select id from profiles where role = 'admin' limit 1`))[0].id;
+  await as(adm); await q(`select document_decide('${piece}', 'verified')`);
+  await as(etu); check('pièce validée : badge « Étudiant vérifié »', (await one(`select profile_badges('${etu}') r`)).some((x) => x.code === 'etudiant_verifie'));
+  await as(adm); await q(`select document_decide('${piece}', 'rejected', 'Carte expirée depuis un an')`);
+  await as(etu); check('pièce refusée ensuite : le badge disparaît', !(await one(`select profile_badges('${etu}') r`)).some((x) => x.code === 'etudiant_verifie'));
   // pièces jointes
   await db.exec(`reset role; insert into storage.objects (bucket_id, name) values ('support-files', '${client}/a.png'), ('support-files', '${autre}/b.png')`);
   await as(client);

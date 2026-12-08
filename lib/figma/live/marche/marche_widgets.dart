@@ -447,7 +447,10 @@ class MDropdown extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4), border: Border.all(color: kLine)),
-          child: DropdownButtonHideUnderline(
+          child: ScrollbarTheme(
+            // la barre de défilement du menu déroulant ressemblait à une barre de progression
+            data: const ScrollbarThemeData(thumbColor: WidgetStatePropertyAll(Colors.transparent), trackColor: WidgetStatePropertyAll(Colors.transparent)),
+            child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               isExpanded: true,
               value: items.containsKey(value) ? value : items.keys.first,
@@ -472,6 +475,7 @@ class MDropdown extends StatelessWidget {
                 }
               },
             ),
+          ),
           ),
         ),
       );

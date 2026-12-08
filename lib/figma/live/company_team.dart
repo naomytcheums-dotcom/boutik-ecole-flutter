@@ -9,6 +9,7 @@ import 'auth.dart';
 import 'backend.dart';
 import 'company_home.dart';
 import 'company_screens.dart';
+import 'share.dart' show shareText, siteUrl;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
 
@@ -189,6 +190,7 @@ class _MembersState extends ConsumerState<CompanyMembersScreen> {
                 if ('${m['email'] ?? ''}'.isNotEmpty) Text('${m['email']}', style: mst(12, c: kGrey)),
                 if (m['status'] == 'active' && '${m['account_role'] ?? ''}'.isNotEmpty)
                   Text('Compte : ${roleNames['${m['account_role']}'] ?? m['account_role']} · ${m['certified'] == true ? 'profil certifié' : 'profil non certifié'}', style: mst(11.5, c: kGrey)),
+                if (m['status'] == 'active') TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: EdgeInsets.zero), onPressed: () => context.push('/etudiant/${m['user_id']}'), child: Text('Voir le profil', style: mst(12.5, w: FontWeight.w700, c: kViolet))),
                 if (canChangeMemberRole(myRole, '${m['role']}', isMe: '${m['user_id']}' == me) || canRemoveMember(myRole, '${m['role']}', isMe: '${m['user_id']}' == me))
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -223,7 +225,8 @@ class _MembersState extends ConsumerState<CompanyMembersScreen> {
             mSectionTitle('Inviter un collègue'),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              // formulaire court : pas de champs étirés sur toute la page
+              child: Align(alignment: Alignment.centerLeft, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: InputDecoration(labelText: 'E-mail du compte', hintText: 'collegue@organisation.cm', filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)))),
                 const SizedBox(height: 10),
                 MDropdown(label: 'Rôle', value: assignableCompanyRoles(myRole).containsKey(_role) ? _role : 'viewer', items: assignableCompanyRoles(myRole), onChanged: (v) => setState(() => _role = v)),
@@ -232,7 +235,9 @@ class _MembersState extends ConsumerState<CompanyMembersScreen> {
                 Text('La personne doit déjà avoir un compte Boutik-École. Elle reçoit une notification et accepte l’invitation.', style: mst(12, c: kGrey)),
                 const SizedBox(height: 10),
                 mButton('Envoyer l’invitation', _invite, busy: _busy, icon: Icons.person_add_alt),
-              ]),
+                const SizedBox(height: 8),
+                mButton('Pas encore de compte ? Envoyer le lien d’inscription', () => shareText(context, 'Créez votre compte Boutik-École, puis donnez-moi l’e-mail utilisé pour que je vous ajoute à notre équipe : $siteUrl'), dark: false, icon: Icons.share_outlined),
+              ]))),
             ),
           ],
         ]);

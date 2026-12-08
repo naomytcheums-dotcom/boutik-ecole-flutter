@@ -6,7 +6,7 @@ import 'contests.dart' show myContestTeamsProvider;
 import 'hackathons.dart' show currentEventProvider, placesKnown, placesLeft, prizeShort, registrationsProvider, shareEventLink;
 import 'l10_hackathons.dart' show ContestInfoPanel;
 import 'l8_opportunites.dart' show RecommendedOpportunities;
-import 'ent_f3b.dart' show ProposalsPanel, RecruitPanel, openOfferForm;
+import 'ent_f3b.dart' show DefisPanel, ProposalsPanel, RecruitPanel, openOfferForm, peutOrganiser;
 import 'vendeur_public.dart' show SellerProfileBlock;
 import 'decisions.dart' show CmsPageOverlay, cmsPagesProvider;
 import '../gen.dart' show GScreen, gToast;
@@ -463,6 +463,18 @@ class WideProposals extends StatelessWidget {
   Widget build(BuildContext context) => WidePage(title: 'Propositions reçues', children: [_narrow(_block(context, (w, h) => ProposalsPanel(width: w, height: h)), 1000)]);
 }
 
+/// Écran 96 : hackathons et défis, sur toute la largeur.
+class WideDefis extends ConsumerWidget {
+  const WideDefis({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => WidePage(
+        title: 'Hackathons et défis',
+        actions: [if (peutOrganiser(ref)) wideButton(context, 'Créer un hackathon ou un défi', () => GoRouter.of(context).push('/concours/publier'), icon: Icons.add_rounded)],
+        children: [_narrow(SizedBox(height: _tall(context, 200), child: LayoutBuilder(builder: (context, c) => DefisPanel(width: c.maxWidth, height: c.maxHeight, actions: false))), 1000)],
+      );
+}
+
 /// Écran 97 : recrutement.
 class WideRecruit extends StatelessWidget {
   const WideRecruit({super.key});
@@ -470,8 +482,12 @@ class WideRecruit extends StatelessWidget {
   @override
   Widget build(BuildContext context) => WidePage(
         title: 'Recrutement',
-        actions: [wideButton(context, 'Publier une offre', () => openOfferForm(context), icon: Icons.add_rounded)],
-        children: [_narrow(_block(context, (w, h) => RecruitPanel(width: w, height: h)), 1000)],
+        actions: [
+          wideButton(context, 'Mes offres et candidatures', () => GoRouter.of(context).push('/opportunites/mes'), dark: false),
+          wideButton(context, 'Publier une offre', () => openOfferForm(context), icon: Icons.add_rounded),
+        ],
+        // la liste est posée sur le fond de la page, sans cadre
+        children: [_narrow(SizedBox(height: _tall(context, 200), child: LayoutBuilder(builder: (context, c) => RecruitPanel(width: c.maxWidth, height: c.maxHeight, actions: false))), 1000)],
       );
 }
 

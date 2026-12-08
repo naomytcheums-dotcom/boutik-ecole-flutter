@@ -879,6 +879,9 @@ class _AppsState extends ConsumerState<OpportunityApplicationsScreen> {
   @override
   Widget build(BuildContext context) {
     final apps = _apps;
+    // le serveur refuse d'inviter à une offre qui n'est pas publiée : on le dit au lieu de proposer le bouton
+    final offre = ref.watch(oppMyPostedProvider).asData?.value.where((o) => '${o['id']}' == widget.id).firstOrNull;
+    final ouverte = offre == null || offre['status'] == 'published';
     return MarchePage(maxWidth: 760, 
       title: 'Candidatures',
       child: apps == null
@@ -918,6 +921,10 @@ class _AppsState extends ConsumerState<OpportunityApplicationsScreen> {
                     ])),
                   if (_suggested.isNotEmpty) ...[
                     mSectionTitle('Étudiants qui correspondent'),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Text(ouverte ? 'Inviter, c’est proposer à l’étudiant de postuler à cette offre. Il est prévenu et reste libre de répondre.' : 'Cette offre n’est pas publiée : les invitations sont fermées.', style: mst(12.5, c: kGrey).copyWith(height: 1.4)),
+                    ),
                     for (final st in _suggested)
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
@@ -931,7 +938,7 @@ class _AppsState extends ConsumerState<OpportunityApplicationsScreen> {
                           ),
                           st['invited'] == true
                               ? Padding(padding: const EdgeInsets.only(left: 8), child: Text('Invité', style: mst(12.5, w: FontWeight.w800, c: kGreen)))
-                              : SizedBox(width: 92, child: mButton('Inviter', () => _invite(st), dark: false)),
+                              : ouverte ? Padding(padding: const EdgeInsets.only(left: 8), child: mButton('Inviter à postuler', () => _invite(st), dark: false)) : const SizedBox.shrink(),
                         ])),
                       ),
                   ],

@@ -293,6 +293,13 @@ class _CompanyState extends ConsumerState<CompanyProfileScreen> {
     return true;
   }
 
+  /// « Enregistrer la fiche » refuse une fiche incomplète et reste sur la page. (Ajouter une pièce enregistre sans ce contrôle.)
+  Future<void> _saveComplete() async {
+    final missing = companyMissingForSubmit(sector: _sector.text, city: _city.text, contact: _contact.text, phone: _phone.text, documents: 1, type: _orgType, registration: _reg.text, tax: _tax.text, mission: _mission.text);
+    if (missing.isNotEmpty) return gToast(context, companyMissingMessage(missing));
+    if (await _save() && mounted) await gSaved(context, 'Fiche enregistrée.');
+  }
+
   Future<void> _pickLogo() async {
     final c = ref.read(companyProvider).asData?.value;
     final allowed = c != null ? const {'owner', 'admin'}.contains('${c['my_role'] ?? 'owner'}') : const {'company', 'admin'}.contains(roleKey(ref.read(authProvider).current));
@@ -483,7 +490,7 @@ class _CompanyState extends ConsumerState<CompanyProfileScreen> {
         if (isOwner && (status == 'draft' || status == 'rejected'))
           mButton(status == 'rejected' ? 'Enregistrer et renvoyer pour vérification' : 'Enregistrer et envoyer pour vérification', locked ? null : _submit, busy: _busy, icon: Icons.send_outlined)
         else
-          mButton('Enregistrer la fiche', locked ? null : () => _save().then((ok) { if (ok && mounted) gSaved(context, 'Fiche enregistrée.'); }), busy: _busy),
+          mButton('Enregistrer la fiche', locked ? null : _saveComplete, busy: _busy),
       ]);
     });
     return Scaffold(

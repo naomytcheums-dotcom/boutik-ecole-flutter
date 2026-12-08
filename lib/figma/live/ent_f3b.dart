@@ -7,6 +7,7 @@ import '../gen.dart' show gAlert, gDialog, gToast;
 import '../i18n.dart' show Text;
 import '../nav.dart' show gOpen;
 import 'auth.dart' show authProvider;
+import 'access.dart' show roleKey;
 import 'backend.dart';
 import 'company_public_page.dart' show openCompanyPublic;
 import 'company_screens.dart' show companyProvider, companyStatusColor, companyStatusLabel;
@@ -647,9 +648,15 @@ class DefisBanner extends ConsumerWidget {
   }
 }
 
+/// Organisations et équipe : les seules à pouvoir créer un hackathon ou un défi.
+bool peutOrganiser(WidgetRef ref) => const {'company', 'dept', 'direction', 'admin'}.contains(ref.watch(authProvider.select((a) => roleKey(a.current))));
+
 class DefisPanel extends ConsumerStatefulWidget {
-  const DefisPanel({super.key, this.width = 342, this.height = 420});
+  const DefisPanel({super.key, this.width = 342, this.height = 420, this.actions = true});
   final double width, height;
+
+  /// Faux sur grand écran : l'en-tête porte déjà le bouton de création.
+  final bool actions;
 
   @override
   ConsumerState<DefisPanel> createState() => _DefisPanelState();
@@ -662,6 +669,8 @@ class _DefisPanelState extends ConsumerState<DefisPanel> {
   Widget build(BuildContext context) {
     const phases = ['open', 'upcoming', 'ended'];
     const kinds = ['', 'contest', 'hackathon', 'call'];
+    // les organisateurs créent depuis cette page, sans la chercher ailleurs
+    final organise = widget.actions && peutOrganiser(ref);
     return SizedBox(
       width: widget.width,
       height: widget.height,
@@ -671,7 +680,7 @@ class _DefisPanelState extends ConsumerState<DefisPanel> {
         MobileList(
           provider: defisListProvider,
           width: widget.width,
-          height: widget.height - 96,
+          height: widget.height - 96 - (organise ? 54 : 0),
           where: (r) => '${r['phase']}' == phases[phase] && (kinds[kind].isEmpty || '${r['kind']}' == kinds[kind]),
           onRow: (context, ref, r) {
             final id = '${r['id'] ?? ''}';
@@ -682,6 +691,10 @@ class _DefisPanelState extends ConsumerState<DefisPanel> {
           trailing: defiPrize,
           emptyText: const ['Aucun défi ouvert pour le moment.', 'Aucun défi à venir pour le moment.', 'Aucun défi terminé pour le moment.'][phase],
         ),
+        if (organise) ...[
+          const Spacer(),
+          EntButton('Créer un hackathon ou un défi', () => GoRouter.of(context).push('/concours/publier'), icon: Icons.add),
+        ],
       ]),
     );
   }
@@ -693,8 +706,11 @@ const _offerStatus = {'pending': 'En attente', 'published': 'Publiée', 'rejecte
 
 /// Offres publiées par l'entreprise (stages, emplois…) et leurs candidatures : liens vers la publication et le suivi des offres.
 class RecruitPanel extends ConsumerStatefulWidget {
-  const RecruitPanel({super.key, this.width = 342, this.height = 600});
+  const RecruitPanel({super.key, this.width = 342, this.height = 600, this.actions = true});
   final double width, height;
+
+  /// Faux sur grand écran : l'en-tête porte déjà les deux boutons.
+  final bool actions;
 
   @override
   ConsumerState<RecruitPanel> createState() => _RecruitPanelState();
@@ -725,7 +741,7 @@ class _RecruitPanelState extends ConsumerState<RecruitPanel> {
               EntRows(
                 rows: rows,
                 width: w,
-                height: widget.height - 48 - 24 - 110,
+                height: widget.height - 48 - 24 - (widget.actions ? 110 : 0),
                 emptyText: all.isEmpty ? 'Vous n’avez publié aucune offre.\nPubliez un stage ou un emploi pour recevoir des candidatures.' : 'Aucune offre dans cette catégorie.',
                 title: (r) => '${r['title']}',
                 subtitle: (r) {
@@ -744,9 +760,11 @@ class _RecruitPanelState extends ConsumerState<RecruitPanel> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         EntChips(labels: const ['Toutes', 'Stages', 'Emplois', 'Autres'], selected: chip, onChanged: (i) => setState(() => chip = i), width: w),
         Expanded(child: body()),
-        EntButton('Publier une offre', () => GoRouter.of(context).push('/opportunites/publier'), icon: Icons.add),
-        const SizedBox(height: 6),
-        EntButton('Mes offres et candidatures', () => GoRouter.of(context).push('/opportunites/mes'), dark: false),
+        if (widget.actions) ...[
+          EntButton('Publier une offre', () => GoRouter.of(context).push('/opportunites/publier'), icon: Icons.add),
+          const SizedBox(height: 6),
+          EntButton('Mes offres et candidatures', () => GoRouter.of(context).push('/opportunites/mes'), dark: false),
+        ],
       ]),
     );
   }

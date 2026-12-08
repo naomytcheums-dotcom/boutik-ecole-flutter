@@ -270,7 +270,7 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/assistance', builder: (_, _) => const LoginGuard(child: SupportChatScreen())),
     GoRoute(path: '/assistance/equipe', builder: (_, _) => const RouteGuard(name: '/assistance/equipe', roles: {'admin', 'support', 'finance'}, perms: {'support.tickets'}, child: SupportChatInboxScreen())),
     GoRoute(path: '/assistance/equipe/:id', builder: (_, s) => RouteGuard(name: '/assistance/equipe', roles: const {'admin', 'support', 'finance'}, perms: const {'support.tickets'}, child: SupportChatScreen(userId: s.pathParameters['id']))),
-    GoRoute(path: '/mes-interets', builder: (_, _) => const LoginGuard(child: InterestsScreen())),
+    GoRoute(path: '/mes-interets', builder: (_, s) => LoginGuard(child: InterestsScreen(welcome: s.uri.queryParameters['bienvenue'] == '1'))),
     GoRoute(path: '/createurs-a-suivre', builder: (_, _) => const SuggestedCreatorsScreen()),
     GoRoute(path: '/replays', builder: (_, _) => const ReplaysScreen()),
     GoRoute(path: '/atelier', builder: (_, state) => AtelierScreen(initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0)),

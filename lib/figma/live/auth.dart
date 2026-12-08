@@ -13,6 +13,7 @@ import 'access.dart' show canOpen, roleKey;
 import 'package:go_router/go_router.dart' show GoRouter;
 import 'geo_stub.dart' if (dart.library.js_interop) 'geo_web.dart' as geo;
 import 'audit.dart';
+import 'interests.dart' show proposeInterestsAtSignup;
 import 'backend.dart';
 import 'profile_data.dart' show saveAcademic, changeProfilePhoto;
 import 'lots.dart' show formDialog;
@@ -1345,6 +1346,8 @@ Future<void> submitProfile(WidgetRef ref, BuildContext context) async {
   ref.read(authProvider.notifier).update(maj);
   if (!context.mounted) return;
   await gSaved(context, 'Profil enregistré');
+  if (!context.mounted) return;
+  await proposeInterestsAtSignup(context);
   if (!context.mounted) return;
   // La vérification étudiant (matricule, pièces) ne concerne que les étudiants-vendeurs ; un client arrive directement sur son accueil.
   if (maj.role == 1 && maj.staff.isEmpty) {

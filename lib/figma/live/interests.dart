@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../gen.dart' show gDialog, gToast;
 import '../i18n.dart' show Text;
@@ -93,7 +94,10 @@ class _TermsFieldState extends State<TermsField> {
 
 /// « Mes centres d'intérêt » : espace privé, lisible par la personne seule.
 class InterestsScreen extends ConsumerStatefulWidget {
-  const InterestsScreen({super.key});
+  const InterestsScreen({super.key, this.welcome = false});
+
+  /// Étape de l'inscription : explication, « Plus tard » possible, retour à la suite du parcours après l'enregistrement.
+  final bool welcome;
 
   @override
   ConsumerState<InterestsScreen> createState() => _InterestsScreenState();
@@ -134,19 +138,21 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
     setState(() => dirty = false);
     ref.invalidate(forYouFeedProvider);
     gToast(context, 'Centres d’intérêt enregistrés.');
+    if (widget.welcome) await Navigator.of(context).maybePop();
   }
 
   @override
   Widget build(BuildContext context) {
     final v = values;
     return MarchePage(
-      title: 'Mes centres d’intérêt',
+      title: widget.welcome ? 'Vos centres d’intérêt' : 'Mes centres d’intérêt',
       maxWidth: 720,
       child: error != null
           ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [mNote(error!), mButton('Réessayer', _load, dark: false)])
           : v == null
               ? const Center(child: CircularProgressIndicator())
               : ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 40), children: [
+                  if (widget.welcome) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Dernière étape : choisissez vos secteurs. Les publications et les besoins de ces domaines vous seront proposés en premier.', style: mst(14, w: FontWeight.w700).copyWith(height: 1.4))),
                   Text('Ils servent à vous proposer les publications qui vous concernent. Vous seul les voyez.', style: mst(13, c: kGrey).copyWith(height: 1.4)),
                   for (final g in interestGroups) TermsField(id: g.$1, label: g.$2, hint: g.$3, values: v[g.$1]!, onChanged: () => setState(() => dirty = true)),
                   const SizedBox(height: 12),
@@ -163,9 +169,24 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
                   ),
                   const SizedBox(height: 12),
                   mButton('Enregistrer', dirty && !busy ? _save : null, busy: busy),
+                  if (widget.welcome) ...[
+                    const SizedBox(height: 8),
+                    mButton('Plus tard', () => Navigator.of(context).maybePop(), dark: false),
+                  ],
                 ]),
     );
   }
+}
+
+/// Après la création du compte : propose de choisir ses secteurs, seulement si rien n'a encore été choisi.
+/// Silencieux si le serveur ne connaît pas encore cette fonction.
+Future<void> proposeInterestsAtSignup(BuildContext context) async {
+  if (!Backend.ready) return;
+  final router = GoRouter.maybeOf(context);
+  if (router == null) return;
+  final r = await marcheCall('interests_get', const {});
+  if (r.error != null || r.data is! Map || !_lists(r.data).values.every((l) => l.isEmpty)) return;
+  await router.push('/mes-interets?bienvenue=1');
 }
 
 /// Choix du public d'une publication. `null` : annulé ; listes vides : publication sans ciblage.

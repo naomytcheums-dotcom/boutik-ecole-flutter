@@ -91,10 +91,14 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function _lot2_terms(uuid) from public, anon, authenticated;
 
--- Vrai si la publication s'adresse à cette personne.
+-- Vrai si la publication s'adresse à cette personne. Une entreprise qui ne choisit pas de public s'adresse d'office à son secteur.
 create or replace function _lot2_matches(p_post uuid, p_user uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
+    select 1 from posts x join company_profiles c on c.owner_id = x.author_id
+     where x.id = p_post and not exists (select 1 from post_audience a where a.post_id = x.id)
+       and btrim(coalesce(c.sector, '')) <> '' and lower(btrim(c.sector)) = any (_lot2_terms(p_user))
+  ) or exists (
     select 1 from post_audience a
      where a.post_id = p_post
        and (cardinality(a.kinds) = 0 or _member_kind(p_user) = any (a.kinds))
@@ -201,3 +205,51 @@ revoke all on function _lot2_patch_fn(text, text, text) from public, anon, authe
 select _lot2_patch_fn('circle_feed_page', $m$not in ('all', 'following') then$m$, $m$not in ('all', 'following', 'foryou') then$m$);
 select _lot2_patch_fn('circle_feed_page', $m$and (coalesce(p_scope, 'all') = 'all' or exists$m$, $m$and (coalesce(p_scope, 'all') = 'all' or (p_scope = 'foryou' and auth.uid() is not null and p.author_id <> auth.uid() and _lot2_matches(p.id, auth.uid())) or p_scope = 'following' and exists$m$);
 drop function _lot2_patch_fn(text, text, text);
+
+-- Besoins des entreprises : proposés d'abord, et signalés (à ceux qui l'ont demandé), aux étudiants du secteur, de la filière ou de la catégorie.
+create or replace function _need_matches(p_mission uuid, p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from missions m
+      left join company_profiles c on c.owner_id = m.client_id
+      cross join lateral unnest(array[c.sector, m.filiere, _need_category(m.category, m.description)]) w
+     where m.id = p_mission and btrim(coalesce(w, '')) <> '' and lower(btrim(w)) = any (_lot2_terms(p_user)))
+$$;
+revoke all on function _need_matches(uuid, uuid) from public, anon, authenticated;
+
+create or replace function _lot2_notify_need() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare m missions%rowtype; v_user uuid;
+begin
+  select * into m from missions where id = new.id;
+  -- les missions réservées à un département ne sont pas diffusées largement
+  if m.status is distinct from 'published' or m.kind = 'mission' then return null; end if;
+  for v_user in
+    select i.user_id from member_interests i join profiles p on p.id = i.user_id
+     where i.notify_matches and p.role::text = 'student' and i.user_id <> m.client_id and _need_matches(m.id, i.user_id) limit 500
+  loop
+    if _h132_can_notify(v_user, m.client_id)
+       and not exists (select 1 from notifications n where n.user_id = v_user and n.kind = 'need_match' and n.data->>'mission_id' = m.id::text) then
+      perform notify_user(v_user, 'need_match', 'Un besoin dans votre domaine', left(coalesce(m.title, m.number), 200), jsonb_build_object('mission_id', m.id));
+    end if;
+  end loop;
+  return null;
+end $$;
+revoke all on function _lot2_notify_need() from public, anon, authenticated;
+drop trigger if exists trg_lot2_notify_need on missions;
+create constraint trigger trg_lot2_notify_need after insert or update of status, category, filiere on missions
+  deferrable initially deferred for each row execute function _lot2_notify_need();
+
+create or replace function _lot2_patch_need(p_old text, p_new text) returns void
+language plpgsql set search_path = public as $patch$
+declare v_def text := replace(pg_get_functiondef('public.open_needs()'::regprocedure), chr(13), ''); pos integer;
+begin
+  if position(p_new in v_def) > 0 then return; end if;
+  pos := position(p_old in v_def);
+  if pos = 0 then raise exception 'lot2 : motif introuvable dans open_needs'; end if;
+  execute overlay(v_def placing p_new from pos for char_length(p_old));
+end $patch$;
+revoke all on function _lot2_patch_need(text, text) from public, anon, authenticated;
+select _lot2_patch_need($m$'number', m.number,$m$, $m$'number', m.number, 'match', _need_matches(m.id, auth.uid()),$m$);
+select _lot2_patch_need($m$order by m.created_at desc)$m$, $m$order by _need_matches(m.id, auth.uid()) desc, m.created_at desc)$m$);
+drop function _lot2_patch_need(text, text);

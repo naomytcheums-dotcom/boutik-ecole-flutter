@@ -16,6 +16,7 @@ import '../gdata.dart' show GData;
 import 'backend.dart';
 import 'retry_note.dart';
 import 'certificates_page.dart' show CertificatesPage;
+import 'lots.dart' show openNeedsDialog;
 import 'messages.dart' show selectedConversationProvider, conversationsProvider, contactOrderSeller;
 import 'missions.dart' show selectedMissionIdProvider, missionProvider;
 import 'services.dart' show quotesDialog;
@@ -250,6 +251,10 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
         read(missionProvider.notifier).refresh();
       }
       gOpen(context, '194');
+      return true;
+    case 'need_match':
+      if (ref == null) return false;
+      openNeedsDialog(context, ref);
       return true;
     case 'quote':
       if (ref == null) return false;

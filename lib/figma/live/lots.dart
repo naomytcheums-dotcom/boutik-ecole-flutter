@@ -359,6 +359,7 @@ Future<void> openNeedsDialog(BuildContext context, WidgetRef ref) async {
     open,
     (m) => '${m['title'] ?? m['number']}',
     sub: (m) => [
+      if (m['match'] == true) 'Dans votre domaine',
       if ('${m['category'] ?? ''}'.isNotEmpty || '${m['filiere'] ?? ''}'.isNotEmpty) [if ('${m['category'] ?? ''}'.isNotEmpty) '${m['category']}', if ('${m['filiere'] ?? ''}'.isNotEmpty) '${m['filiere']}'].join(' · '),
       if ('${m['description'] ?? ''}'.isNotEmpty) '${m['description']}',
       [

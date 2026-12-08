@@ -52,8 +52,9 @@ Widget mButton(String label, VoidCallback? onTap, {bool dark = true, bool busy =
 
 Widget mNote(String text) => Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(text, textAlign: TextAlign.center, style: mst(14, c: kGrey).copyWith(height: 1.5))));
 
-Widget mSectionTitle(String t, {Widget? trailing}) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 10),
+/// [h] : marge sur les côtés ; 0 dans une page qui a déjà la sienne.
+Widget mSectionTitle(String t, {Widget? trailing, double h = 16}) => Padding(
+      padding: EdgeInsets.fromLTRB(h, 22, h, 10),
       child: Row(children: [Expanded(child: Text(t, style: mst(17, w: FontWeight.w800))), if (trailing != null) trailing]),
     );
 

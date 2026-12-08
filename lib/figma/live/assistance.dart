@@ -191,7 +191,7 @@ class BadgesBlock extends ConsumerWidget {
     final badges = ref.watch(profileBadgesProvider(userId)).asData?.value ?? const [];
     if (badges.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      mSectionTitle('Badges'),
+      mSectionTitle('Badges', h: 0),
       for (final b in badges)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),

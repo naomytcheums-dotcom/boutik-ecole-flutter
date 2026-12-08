@@ -310,7 +310,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (p.bio.trim().isNotEmpty) Text(p.bio.trim(), style: mst(14).copyWith(height: 1.5)),
       if (skills.isNotEmpty) ...[
-        mSectionTitle('Compétences'),
+        mSectionTitle('Compétences', h: 0),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))]),
       ],
       BadgesBlock(userId: p.id),

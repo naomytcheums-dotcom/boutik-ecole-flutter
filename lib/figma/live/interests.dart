@@ -62,7 +62,7 @@ class _TermsFieldState extends State<TermsField> {
 
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        mSectionTitle(widget.label),
+        mSectionTitle(widget.label, h: 0),
         if (widget.values.isNotEmpty)
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final v in widget.values)

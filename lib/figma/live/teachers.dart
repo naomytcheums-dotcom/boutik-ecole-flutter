@@ -161,7 +161,7 @@ class _TeacherSpaceScreenState extends ConsumerState<TeacherSpaceScreen> {
               ],
             ],
             if (status == 'approved' || status == 'pending') const TeacherWorksEditor(),
-            if (status == 'approved') ...[mSectionTitle('Encadrements'), const SupervisionList()],
+            if (status == 'approved') ...[mSectionTitle('Encadrements', h: 0), const SupervisionList()],
           ]);
         },
       ),
@@ -191,7 +191,7 @@ class TeacherWorksEditor extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(teacherPublicProvider(Backend.userId ?? ''));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      mSectionTitle('Publications, travaux et collaborations'),
+      mSectionTitle('Publications, travaux et collaborations', h: 0),
       async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _failed(e, () => ref.invalidate(teacherPublicProvider(Backend.userId ?? ''))),
@@ -523,7 +523,7 @@ class TeacherSection extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(['${t['grade']}', '${t['department']}', '${t['institution']}', '${t['field']}'].where((e) => e.isNotEmpty).join(' · '), style: mst(13, c: kGrey)),
                   if ('${t['bio']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text('${t['bio']}', style: mst(14).copyWith(height: 1.5))),
-                  if (specialties.isNotEmpty) ...[mSectionTitle('Spécialités'), Wrap(spacing: 8, runSpacing: 8, children: [for (final s in specialties) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))])],
+                  if (specialties.isNotEmpty) ...[mSectionTitle('Spécialités', h: 0), Wrap(spacing: 8, runSpacing: 8, children: [for (final s in specialties) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))])],
                   if (student && t['verified'] == true) ...[const SizedBox(height: 14), mButton('Demander un encadrement', () => _request(context, ref), icon: Icons.school_outlined)],
                 ]);
             }

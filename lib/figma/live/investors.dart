@@ -162,7 +162,7 @@ class _InvestorSpaceScreenState extends ConsumerState<InvestorSpaceScreen> {
               if (_kind != 'individual') TextField(key: const Key('investor-org'), controller: _org, maxLength: 120, decoration: _deco('Nom de la structure')),
               TextField(controller: _title, maxLength: 80, decoration: _deco('Votre fonction')),
               TextField(key: const Key('investor-bio'), controller: _bio, minLines: 3, maxLines: 6, maxLength: 1500, decoration: _deco('Présentation (30 caractères au moins)')),
-              mSectionTitle('Types de soutien proposés'),
+              mSectionTitle('Types de soutien proposés', h: 0),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final t in supportTypes.entries)
                   FilterChip(key: Key('support-${t.key}'), label: Text(t.value), selected: _types.contains(t.key), onSelected: (on) => setState(() => on ? _types.add(t.key) : _types.remove(t.key))),
@@ -632,10 +632,10 @@ class InvestorSection extends ConsumerWidget {
             const SizedBox(height: 8),
             Text([investorKinds['${i['kind']}'] ?? '', '${i['organisation']}', '${i['title']}'].where((e) => e.isNotEmpty).join(' · '), style: mst(13, c: kGrey)),
             Padding(padding: const EdgeInsets.only(top: 10), child: Text('${i['bio']}', style: mst(14).copyWith(height: 1.5))),
-            mSectionTitle('Types de soutien'),
+            mSectionTitle('Types de soutien', h: 0),
             _chips([for (final t in _strings(i['support_types'])) supportTypes[t] ?? t]),
-            if (sectors.isNotEmpty) ...[mSectionTitle('Secteurs recherchés'), _chips(sectors)],
-            if ('${i['criteria'] ?? ''}'.isNotEmpty) ...[mSectionTitle('Critères de sélection'), Text('${i['criteria']}', style: mst(13.5).copyWith(height: 1.5))],
+            if (sectors.isNotEmpty) ...[mSectionTitle('Secteurs recherchés', h: 0), _chips(sectors)],
+            if ('${i['criteria'] ?? ''}'.isNotEmpty) ...[mSectionTitle('Critères de sélection', h: 0), Text('${i['criteria']}', style: mst(13.5).copyWith(height: 1.5))],
           ]);
         },
       );

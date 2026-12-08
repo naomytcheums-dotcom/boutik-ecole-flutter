@@ -29,12 +29,12 @@ décider l'annonce d'un autre département, et la décision n'est plus journalis
 | Lot | Contenu | État |
 |---|---|---|
 | 1 | Retours sur captures, espace entreprise | développé, tests complets réussis ; essai sur un vrai serveur à faire |
-| 2 | Profil unique, réseau social, segmentation | développé et testé (serveur d'essai) ; captures à relire, vrai serveur à faire |
-| 3 | Espace enseignant | développé et testé (serveur d'essai) ; `analyze`, captures, vrai serveur à faire |
-| 4 | Espace investisseur | développé et testé (serveur d'essai) ; captures, vrai serveur à faire |
-| 5 | Événements, co-organisation, besoins, recrutement avancé | en cours : serveur de co-organisation testé, écrans en cours |
-| 6 | Messagerie d'assistance, paiements, badges, passeport | pas commencé |
-| 7 | Validation complète et documentation par acteur | pas commencé |
+| 2 | Profil unique, réseau social, segmentation | développé et testé (serveur d'essai), captures relues ; vrai serveur à faire |
+| 3 | Espace enseignant | développé et testé (serveur d'essai), captures relues ; vrai serveur à faire |
+| 4 | Espace investisseur | développé et testé (serveur d'essai), captures relues ; vrai serveur à faire |
+| 5 | Événements, co-organisation, besoins, recrutement avancé | développé et testé (serveur d'essai), captures relues ; vrai serveur à faire |
+| 6 | Messagerie d'assistance, paiements, badges, passeport | développé et testé (serveur d'essai) ; paiements dépendants des prestataires |
+| 7 | Validation complète et documentation par acteur | en cours : guide écrit, captures faites, suites complètes en cours |
 
 ## Lot 1
 ### Fait
@@ -98,7 +98,7 @@ Manques :
 | Alertes aux abonnés et aux personnes visées | B |
 | Réseau social : accès à son profil, titre retiré sur ordinateur, images plein cadre | T partiel |
 
-Reste : captures relues PC/tablette/téléphone ; essai sur un vrai serveur ; `flutter analyze`.
+Reste : essai sur un vrai serveur.
 
 ## Lot 3 : inventaire (08/12, lecture du code)
 - Il n'existe pas de compte « enseignant » : seulement un champ « Enseignant encadrant » sur les annonces, les mentors
@@ -131,11 +131,25 @@ Reste : captures relues PC/tablette/téléphone ; essai sur un vrai serveur ; `f
 - Manquaient : co-organisation entre organisations et gestion des participants des annonces.
 - Serveur `20261209040000_lot5_coorganisation.sql` (**B** 28/28) : invitations acceptées ou refusées, responsabilité de chacun,
   droit de gestion, inscriptions des étudiants (annonces gratuites), capacité, acceptation motivée.
-- [ ] Écrans (brouillon dans `C:	mp\h14b\coorganisation.dart`), tests.
+- [x] Écrans (`lib/figma/live/coorganisation.dart`) : bloc dans la fiche d'annonce, « Organiser : partenaires et inscrits »,
+      « Co-organisations (invitations) », notifications. Tests de parcours + 775 tests voisins réussis (**T**).
 
 ## Lot 6
-Première tâche de chaque lot : inventaire de l'existant (écrans, tables, fonctions) pour ne rien créer en double,
-puis liste des manques ici avant de développer.
+- Serveur `20261209050000_lot6_assistance_badges.sql` (**B** 20/20) : fil « Assistance Boutik-École » tenu par les personnes ayant
+  la permission `support.tickets`, archivage d'une conversation pour soi, badges calculés sur des faits enregistrés.
+- [x] Écrans (`lib/figma/live/assistance.dart`) : ligne épinglée dans Messages, fil, boîte de l'équipe, badges sur le profil.
+      156 tests voisins réussis (**T**).
+- Paiements relus (secret ou signature, montant, rejeu) : laissés tels quels, dépendent des comptes prestataires.
+- Passeport et diplômes : existaient déjà, rien recréé.
+
+## Lot 7
+- [x] `docs/GUIDE_FONCTIONNEL_PAR_ACTEUR.md` : parcours, états, dépendances, menu de chaque compte.
+- [x] 24 captures (8 écrans × 390, 820, 1536 px) relues : mise en page correcte (**C**). Les icônes y apparaissent en carrés
+      vides parce que l'environnement de test ne charge pas leur police : non vérifié dans un vrai navigateur.
+      Commande : `CAPTURE_LOTS=1` puis `test/captures/lots_captures_test.dart`.
+- [x] Titres de rubrique réalignés avec les cartes sur les nouveaux écrans (28 tests de parcours réussis ensuite).
+- [ ] Suite complète Flutter, images de référence, `flutter analyze`.
+- [ ] Toutes les suites base de données, puis tri des échecs.
 
 ## Migrations
 | Fichier | Appliquée en production |
@@ -151,6 +165,7 @@ puis liste des manques ici avant de développer.
 | `20261209020000_lot3_enseignants.sql` | **non** |
 | `20261209030000_lot4_investisseurs.sql` | **non** |
 | `20261209040000_lot5_coorganisation.sql` | **non** |
+| `20261209050000_lot6_assistance_badges.sql` | **non** |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
@@ -178,4 +193,7 @@ puis liste des manques ici avant de développer.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-Écrans du lot 5 et tests ; `flutter analyze` ; ensuite lot 6, puis lot 7 (dont captures PC, tablette, téléphone des lots 2 à 6).
+1. Résultat de la suite complète (`C:	mp\h14bull.txt`), corriger les échecs, puis images de référence et `analyze`.
+2. Résultat des suites base de données (`C:	mp\h14bench_orga	out.txt`, finit par « FIN ») : comparer chaque échec avec une
+   base sans les fichiers `20261209*` (`replay_avant.mjs`, `AVANT=20261209`). `act_h1` et `act_h4` : chemin du lanceur à corriger.
+3. Bilan final. Essai sur un vrai serveur et mise en ligne : seulement avec l'accord explicite.

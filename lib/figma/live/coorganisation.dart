@@ -191,7 +191,7 @@ class _AnnouncementOrganiseState extends ConsumerState<AnnouncementOrganiseScree
             _capacity.text = p['capacity'] == null ? '' : '${p['capacity']}';
           }
           return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 60), children: [
-            mSectionTitle('Inscriptions'),
+            mSectionTitle('Inscriptions', h: 0),
             Text(enabled ? 'Ouvertes aux étudiants jusqu’à la date limite.' : 'Fermées : les étudiants passent par le site officiel.', style: mst(13, c: kGrey)),
             if (main) ...[
               const SizedBox(height: 8),
@@ -200,7 +200,7 @@ class _AnnouncementOrganiseState extends ConsumerState<AnnouncementOrganiseScree
               mButton(enabled ? 'Enregistrer le nombre de places' : 'Ouvrir les inscriptions', () => _registration(true)),
               if (enabled) ...[const SizedBox(height: 8), mButton('Fermer les inscriptions', () => _registration(false), dark: false)],
             ],
-            mSectionTitle('Inscrits'),
+            mSectionTitle('Inscrits', h: 0),
             ref.watch(annParticipantsProvider(id)).when(
                   loading: () => const Center(child: CircularProgressIndicator()),
                   error: (e, _) => _failed(e, _refresh),
@@ -221,7 +221,7 @@ class _AnnouncementOrganiseState extends ConsumerState<AnnouncementOrganiseScree
                             ])),
                         ]),
                 ),
-            mSectionTitle('Organisations partenaires'),
+            mSectionTitle('Organisations partenaires', h: 0),
             ref.watch(annPartnersProvider(id)).when(
                   loading: () => const Center(child: CircularProgressIndicator()),
                   error: (e, _) => _failed(e, _refresh),

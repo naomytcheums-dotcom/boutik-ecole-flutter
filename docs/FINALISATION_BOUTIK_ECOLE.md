@@ -156,6 +156,29 @@ Reste : essai sur un vrai serveur.
       Défaut réel trouvé et corrigé : 8 index de clés étrangères manquaient aux tables des lots 4 à 6.
       Non exécuté : `h12_stock_concurrence` (demande un vrai PostgreSQL). `h132_orgs_fixture` est un jeu de données, pas une suite.
 
+## Écarts avec la demande complète (relecture du 08/12 : les lots 2 à 7 ne sont PAS complets)
+Aucun nouveau projet ou serveur (consigne du propriétaire) : tout se prépare dans ce dépôt, la mise à jour du site existant
+se fera sur accord explicite. « § » renvoie à la demande « Mission globale ».
+
+À construire (cocher seulement avec une preuve) :
+- [x] §10 Entreprise : concours/hackathons notés (équipes, dépôt, jury, résultats), validés par l'administration.
+      `20261209060000`, `lib/figma/live/org_contests.dart` ; **B** 29/29, **T** 6.
+- [ ] §10 Participation des enseignants et des institutions aux événements (aujourd'hui : étudiants seulement).
+- [ ] §13 Assistance : joindre une capture ou un document ; « Poser une question » vers la bonne conversation.
+- [ ] §7 Investisseur : entreprise vérifiée pouvant le devenir ; zones géographiques ; fourchettes déclarées ;
+      documents confidentiels réservés aux personnes autorisées ; vue d'ensemble du tableau de bord.
+- [ ] §6 Enseignant : étapes de suivi d'un encadrement ; vue d'ensemble ; collaboration avec les entreprises.
+- [ ] §5 Secteurs et centres d'intérêt demandés dès l'inscription.
+- [ ] §8.3 Types manquants : appel à partenariat, présentation d'innovation, recherche de financement, collaboration.
+- [ ] §8.7 L'administration peut demander des modifications à une annonce (pas seulement accepter ou refuser).
+- [ ] §17 Badges entreprise, investisseur, institution, partenaire.
+- [ ] §18 Mise en relation expliquée (entreprise↔enseignants, porteurs↔partenaires, institutions).
+- [ ] §19 Passeport pour entreprise, enseignant, investisseur, institution.
+- [ ] §4 Rubriques du profil institutionnel et rubriques manquantes des autres profils (à vérifier une à une).
+- [ ] §12 Paiements : historique, détail des frais, statuts, échecs (à vérifier un à un).
+- [ ] §25 Guides séparés par acteur, écran par écran et bouton par bouton (le guide actuel est un résumé).
+- [ ] §23 Parcours joués sur le vrai service : seulement après la mise à jour autorisée du site.
+
 ## Migrations
 | Fichier | Appliquée en production |
 |---|---|
@@ -171,6 +194,7 @@ Reste : essai sur un vrai serveur.
 | `20261209030000_lot4_investisseurs.sql` | **non** |
 | `20261209040000_lot5_coorganisation.sql` | **non** |
 | `20261209050000_lot6_assistance_badges.sql` | **non** |
+| `20261209060000_lot5_concours_entreprise.sql` | **non** |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
@@ -183,8 +207,7 @@ Reste : essai sur un vrai serveur.
 - 08/12 (lot 7) : base de données triée (voir Lot 7).
 
 ## Dépendances externes connues
-- Vérification fonctionnelle sur un vrai serveur : un Supabase local est possible (Docker installé) mais demande de télécharger
-  environ 1 Go d'images ; il reste environ 3 Go libres sur le disque.
+- Vérification sur le vrai service : sur le site existant, après la mise à jour autorisée.
 - Logos officiels MTN MoMo et Orange Money : fichiers à obtenir auprès des opérateurs.
 - Temps de chargement : le fichier principal pèse environ 4 Mo compressé ; sur un réseau lent, le téléchargement
   seul peut dépasser 5 s. Non mesuré sur le site (rien n'est publié).
@@ -196,7 +219,7 @@ Reste : essai sur un vrai serveur.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-1. Essai des parcours sur un vrai serveur (Supabase local : téléchargement à autoriser, disque presque plein : 2,7 Go libres).
-   Tant que ce n'est pas fait, aucun lot n'est « terminé » au sens des règles ci-dessus.
-2. Correctif de sécurité `20261209000000` : à appliquer en production seulement sur accord explicite.
-3. Mise en ligne : seulement sur accord explicite.
+1. Construire les points de « Écarts avec la demande complète », dans l'ordre, sans interrompre pour demander.
+2. Vérifier que chaque appel de l'application correspond à une fonction et à des paramètres existants dans la base.
+3. Construire le site (`flutter build web`), suites complètes, puis préparer la procédure de mise à jour du site existant.
+4. Correctif de sécurité et mise en ligne : seulement sur accord explicite. Ne pas proposer d'autre environnement.

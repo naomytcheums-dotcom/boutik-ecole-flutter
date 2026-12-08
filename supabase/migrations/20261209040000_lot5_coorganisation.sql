@@ -3,7 +3,7 @@
 --  * ann_partners : l'organisateur principal invite d'autres organisations (responsabilité de chacune, droit ou non de gérer les inscriptions) ;
 --  * ann_registration / ann_participants : inscriptions sur Boutik-École (annonces gratuites seulement), acceptées ou refusées par les organisateurs.
 -- Additif. Retour arrière : drop function ann_partner_search(text), ann_partner_invite(uuid, uuid, text, boolean), ann_partner_respond(uuid, boolean, uuid),
---   ann_partner_remove(uuid, uuid), ann_partners_list(uuid), ann_coorg_list(), ann_registration_set(uuid, boolean, integer), ann_participation(uuid),
+--   ann_partner_remove(uuid, uuid), ann_partners_list(uuid), ann_coorg_list(), ann_registration_set(uuid, boolean, integer, text[]), ann_participation(uuid),
 --   ann_participate(uuid, text, text), ann_participation_withdraw(uuid), ann_participants_list(uuid), ann_participant_decide(uuid, uuid, boolean, text),
 --   _ann_is_main(uuid), _ann_can_manage(uuid), _org_name(uuid) ; drop table ann_participants, ann_registration, ann_partners.
 
@@ -23,6 +23,8 @@ create table if not exists ann_registration (
   announcement_id uuid primary key references contest_announcements(id) on delete cascade,
   open boolean not null default false,
   capacity integer check (capacity is null or capacity between 1 and 10000),
+  -- Qui peut s'inscrire : étudiants (par défaut), enseignants validés, entreprises vérifiées, établissements.
+  audience text[] not null default '{student}' check (cardinality(audience) > 0 and audience <@ array['student', 'teacher', 'company', 'institution']),
   updated_at timestamptz not null default now()
 );
 create table if not exists ann_participants (
@@ -151,7 +153,18 @@ begin
                     where p.org_id = auth.uid() or coalesce(company_role_of(p.org_id), '') in ('owner', 'admin')), '[]'::jsonb);
 end $$;
 
-create or replace function ann_registration_set(p_ann uuid, p_open boolean, p_capacity integer default null) returns void
+-- Ce que la personne connectée peut être pour un événement (vide : visiteur ou compte non concerné).
+create or replace function _participant_kinds() returns text[]
+language sql stable security definer set search_path = public as $$
+  select array_remove(array[
+    case when coalesce(current_role_name()::text, '') = 'student' then 'student' end,
+    case when current_role_name() is not null and exists (select 1 from teacher_profiles t where t.user_id = auth.uid() and t.status = 'approved') then 'teacher' end,
+    case when coalesce(current_role_name()::text, '') = 'company' and _org_approved(auth.uid()) then 'company' end,
+    case when coalesce(current_role_name()::text, '') in ('dept', 'direction') then 'institution' end], null)
+$$;
+revoke all on function _participant_kinds() from public, anon, authenticated;
+
+create or replace function ann_registration_set(p_ann uuid, p_open boolean, p_capacity integer default null, p_audience text[] default null) returns void
 language plpgsql security definer set search_path = public as $$
 declare a contest_announcements%rowtype;
 begin
@@ -161,8 +174,9 @@ begin
   if p_open and a.kind not in ('contest', 'hackathon', 'call', 'training') then raise exception 'Les inscriptions sur Boutik-École concernent les concours, hackathons, appels à projets et formations'; end if;
   if p_open and (not a.free or coalesce(a.cost_amount, 0) > 0) then raise exception 'Les inscriptions sur Boutik-École sont réservées aux annonces gratuites'; end if;
   if p_capacity is not null and p_capacity < 1 then raise exception 'Au moins une place'; end if;
-  insert into ann_registration (announcement_id, open, capacity) values (p_ann, coalesce(p_open, false), p_capacity)
-  on conflict (announcement_id) do update set open = excluded.open, capacity = excluded.capacity, updated_at = now();
+  if p_audience is not null and (cardinality(p_audience) = 0 or not p_audience <@ array['student', 'teacher', 'company', 'institution']) then raise exception 'Indiquez qui peut s''inscrire'; end if;
+  insert into ann_registration (announcement_id, open, capacity, audience) values (p_ann, coalesce(p_open, false), p_capacity, coalesce(p_audience, '{student}'))
+  on conflict (announcement_id) do update set open = excluded.open, capacity = excluded.capacity, audience = coalesce(p_audience, ann_registration.audience), updated_at = now();
 end $$;
 
 create or replace function ann_participation(p_ann uuid) returns jsonb
@@ -175,7 +189,8 @@ begin
   if a.status <> 'published' and not v_manage then return null; end if;
   select * into r from ann_registration where announcement_id = p_ann;
   return jsonb_build_object('open', coalesce(r.open, false) and a.status = 'published' and (a.deadline is null or a.deadline >= current_date), 'enabled', coalesce(r.open, false),
-    'capacity', r.capacity, 'taken', (select count(*)::int from ann_participants where announcement_id = p_ann and status = 'accepted'),
+    'capacity', r.capacity, 'audience', to_jsonb(coalesce(r.audience, '{student}')),
+    'eligible', auth.uid() is not null and _participant_kinds() && coalesce(r.audience, '{student}'), 'taken', (select count(*)::int from ann_participants where announcement_id = p_ann and status = 'accepted'),
     'mine', (select status from ann_participants where announcement_id = p_ann and user_id = auth.uid()),
     'mine_note', (select note from ann_participants where announcement_id = p_ann and user_id = auth.uid()),
     'is_main', _ann_is_main(p_ann), 'can_manage', v_manage,
@@ -187,11 +202,12 @@ language plpgsql security definer set search_path = public as $$
 declare a contest_announcements%rowtype; r ann_registration%rowtype; v text := btrim(coalesce(p_motivation, ''));
 begin
   perform _assert_active();
-  if coalesce(current_role_name()::text, '') <> 'student' then raise exception 'Les inscriptions sont réservées aux étudiants'; end if;
   select * into a from contest_announcements where id = p_ann and status = 'published';
   if not found then raise exception 'Annonce introuvable'; end if;
   select * into r from ann_registration where announcement_id = p_ann for update;
   if not found or not r.open or (a.deadline is not null and a.deadline < current_date) then raise exception 'Les inscriptions sont fermées'; end if;
+  if not _participant_kinds() && r.audience then raise exception 'Les inscriptions de cet événement ne sont pas ouvertes à votre type de compte'; end if;
+  if a.poster_id = auth.uid() then raise exception 'Vous organisez cet événement'; end if;
   if char_length(v) not between 20 and 1000 then raise exception 'Expliquez votre motivation en 20 caractères au moins'; end if;
   if r.capacity is not null and (select count(*) from ann_participants where announcement_id = p_ann and status = 'accepted') >= r.capacity then raise exception 'Il n''y a plus de place'; end if;
   if exists (select 1 from ann_participants where announcement_id = p_ann and user_id = auth.uid() and status <> 'withdrawn') then raise exception 'Vous êtes déjà inscrit à cette annonce'; end if;
@@ -238,10 +254,10 @@ begin
 end $$;
 
 revoke all on function ann_partner_search(text), ann_partner_invite(uuid, uuid, text, boolean), ann_partner_respond(uuid, boolean, uuid), ann_partner_remove(uuid, uuid),
-  ann_coorg_list(), ann_registration_set(uuid, boolean, integer), ann_participate(uuid, text, text), ann_participation_withdraw(uuid), ann_participants_list(uuid),
+  ann_coorg_list(), ann_registration_set(uuid, boolean, integer, text[]), ann_participate(uuid, text, text), ann_participation_withdraw(uuid), ann_participants_list(uuid),
   ann_participant_decide(uuid, uuid, boolean, text) from public, anon;
 grant execute on function ann_partner_search(text), ann_partner_invite(uuid, uuid, text, boolean), ann_partner_respond(uuid, boolean, uuid), ann_partner_remove(uuid, uuid),
-  ann_coorg_list(), ann_registration_set(uuid, boolean, integer), ann_participate(uuid, text, text), ann_participation_withdraw(uuid), ann_participants_list(uuid),
+  ann_coorg_list(), ann_registration_set(uuid, boolean, integer, text[]), ann_participate(uuid, text, text), ann_participation_withdraw(uuid), ann_participants_list(uuid),
   ann_participant_decide(uuid, uuid, boolean, text) to authenticated;
 revoke all on function ann_partners_list(uuid), ann_participation(uuid) from public;
 grant execute on function ann_partners_list(uuid), ann_participation(uuid) to anon, authenticated;

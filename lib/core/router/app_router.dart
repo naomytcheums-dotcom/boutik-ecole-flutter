@@ -39,6 +39,7 @@ import '../../figma/live/communities.dart' show CommunityScreen;
 import '../../figma/live/community_explore.dart';
 import '../../figma/live/concours_screens.dart';
 import '../../figma/live/coorganisation.dart' show AnnouncementOrganiseScreen, CoorgListScreen;
+import '../../figma/live/org_contests.dart' show ContestReviewScreen, OrgContestsScreen;
 import '../../figma/live/company_home.dart';
 import '../../figma/live/company_screens.dart';
 import '../../figma/live/dossier_pages.dart';
@@ -189,6 +190,8 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/concours/mes', builder: (_, _) => const LoginGuard(child: MyAnnouncementsScreen())),
     GoRoute(path: '/concours/:id/organisation', builder: (_, state) => LoginGuard(child: AnnouncementOrganiseScreen(id: state.pathParameters['id'] ?? ''))),
     GoRoute(path: '/co-organisations', builder: (_, _) => const LoginGuard(child: CoorgListScreen())),
+    GoRoute(path: '/concours-notes', builder: (_, _) => const RouteGuard(name: '/concours-notes', roles: {'company'}, child: OrgContestsScreen())),
+    GoRoute(path: '/concours-notes/validation', builder: (_, _) => const RouteGuard(name: '/concours-notes/validation', roles: {'admin'}, child: ContestReviewScreen())),
     GoRoute(path: '/concours/:id', builder: (_, state) => AnnouncementDetailScreen(id: state.pathParameters['id'] ?? '')),
     GoRoute(path: '/opportunites', builder: (_, _) => const OpportunitiesScreen()),
     GoRoute(path: '/opportunites/publier', builder: (_, _) => const OpportunityEditScreen()),

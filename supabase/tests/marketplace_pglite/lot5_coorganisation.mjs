@@ -1,0 +1,93 @@
+// Lot 5 : co-organisation, inscriptions et public d’un événement (migration 20261209040000).
+export async function run(db) {
+  let ok = 0, ko = 0;
+  const id = (n) => `00000000-0000-0000-0000-0000000077${String(n).padStart(2, '0')}`;
+  const [boite, partenaire, autre, etu, etu2, membre, admin] = [id(1), id(2), id(3), id(4), id(5), id(6), id(7)];
+  const q = async (sql) => (await db.query(sql)).rows;
+  const check = (n, c, x = '') => { c ? ok++ : ko++; console.log(c ? 'OK' : 'ECHEC', n, c ? '' : x); };
+  const as = async (u) => { await db.exec('reset role'); await db.exec(`select set_config('request.jwt.claim.sub', '${u}', false)`); };
+  const refuse = async (n, sql, re) => { try { await q(sql); check(n, false, 'accepté'); } catch (e) { check(n, re.test(e.message), e.message); } };
+  const one = async (sql) => (await q(sql))[0].r;
+  await db.exec('reset role; set session_replication_role = replica');
+  for (const [i, nm, role] of [[boite, 'Boite Un', 'company'], [partenaire, 'Boite Deux', 'company'], [autre, 'Boite Trois', 'company'], [etu, 'Eve', 'student'], [etu2, 'Eli', 'student'], [membre, 'Marc', 'client'], [admin, 'Ada', 'admin']]) {
+    await db.exec(`insert into auth.users(id,email) values ('${i}','w${i.slice(-2)}@t.cm'); insert into profiles(id,name,role,email) values ('${i}','${nm}','${role}','w${i.slice(-2)}@t.cm')`);
+  }
+  for (const [i, n] of [[boite, 'Atelier Un'], [partenaire, 'Chantiers Deux'], [autre, 'Trois SA']]) await db.exec(`insert into company_profiles(owner_id,company_name) values ('${i}','${n}')`);
+  await db.exec(`insert into company_members(owner_id,user_id,role,status) values ('${boite}','${membre}','viewer','active')`);
+  const mk = async (title, kind, extra = '') => (await q(`insert into contest_announcements(poster_id,title,organizer,kind,official_url,status${extra ? ',free,cost_amount' : ''}) values ('${boite}','${title}','Atelier Un','${kind}','https://exemple.cm','published'${extra}) returning id`))[0].id;
+  const hack = await mk('Hackathon BTP', 'hackathon');
+  const payant = await mk('Formation payante', 'training', ',false,5000');
+  const emploi = await mk('Un emploi', 'job');
+  await db.exec('set session_replication_role = origin');
+
+  await as(partenaire); await refuse('seul l’organisateur invite', `select ann_partner_invite('${hack}','${autre}','Jury')`, /introuvable/);
+  await as(membre); await refuse('un membre en lecture seule n’invite pas', `select ann_partner_invite('${hack}','${partenaire}','Jury')`, /introuvable/);
+  await as(etu); await refuse('un étudiant ne cherche pas d’organisations', `select ann_partner_search('Chantiers')`, /organisations/);
+  await as(boite);
+  check('recherche d’organisation', (await one(`select ann_partner_search('chantiers') r`)).length === 1);
+  await refuse('responsabilité exigée', `select ann_partner_invite('${hack}','${partenaire}','')`, /responsabilité/);
+  await refuse('un étudiant n’est pas partenaire', `select ann_partner_invite('${hack}','${etu}','Jury')`, /organisation/);
+  await q(`select ann_partner_invite('${hack}','${partenaire}','Fournit le jury', true)`);
+  await q(`select ann_partner_invite('${hack}','${autre}','Fournit la salle')`);
+  await as(etu);
+  check('invitation non acceptée : invisible du public', (await one(`select ann_partners_list('${hack}') r`)).length === 0);
+  await as(partenaire);
+  let l = await one(`select ann_coorg_list() r`);
+  check('le partenaire voit son invitation', l.length === 1 && l[0].status === 'invited', JSON.stringify(l));
+  await refuse('avant accord : pas de gestion', `select ann_participants_list('${hack}')`, /introuvable/);
+  await q(`select ann_partner_respond('${hack}', true)`);
+  await refuse('pas de seconde réponse', `select ann_partner_respond('${hack}', false)`, /introuvable/);
+  await as(autre); await q(`select ann_partner_respond('${hack}', true)`);
+  await refuse('sans droit de gestion', `select ann_participants_list('${hack}')`, /introuvable/);
+  await as(etu);
+  check('partenaires acceptés visibles', (await one(`select ann_partners_list('${hack}') r`)).length === 2);
+  await refuse('inscriptions fermées par défaut', `select ann_participate('${hack}','','Je veux participer à ce hackathon.')`, /fermées/);
+  await as(partenaire); await refuse('le partenaire n’ouvre pas les inscriptions', `select ann_registration_set('${hack}', true, 1)`, /introuvable/);
+  await as(boite);
+  await refuse('annonce payante : pas d’inscription ici', `select ann_registration_set('${payant}', true)`, /gratuites/);
+  await refuse('offre d’emploi : circuit de recrutement', `select ann_registration_set('${emploi}', true)`, /concours/);
+  await q(`select ann_registration_set('${hack}', true, 1)`);
+  await as(autre); await refuse('une organisation ne s’inscrit pas', `select ann_participate('${hack}','','Je veux participer à ce hackathon.')`, /type de compte/);
+  await as(etu);
+  await refuse('motivation exigée', `select ann_participate('${hack}','','oui')`, /motivation/);
+  await q(`select ann_participate('${hack}','Les Bâtisseurs','Je veux participer à ce hackathon.')`);
+  await refuse('pas deux fois', `select ann_participate('${hack}','','Je veux participer à ce hackathon.')`, /déjà/);
+  await refuse('un étudiant ne voit pas les inscrits', `select ann_participants_list('${hack}')`, /introuvable/);
+  await as(etu2); await q(`select ann_participate('${hack}','','Je veux aussi participer, avec plaisir.')`);
+  await as(partenaire);
+  check('partenaire gestionnaire : voit les inscrits', (await one(`select ann_participants_list('${hack}') r`)).length === 2);
+  await refuse('refus sans motif', `select ann_participant_decide('${hack}','${etu}', false)`, /motif/);
+  await q(`select ann_participant_decide('${hack}','${etu}', true)`);
+  await refuse('capacité respectée', `select ann_participant_decide('${hack}','${etu2}', true)`, /plus de place/);
+  await db.exec('reset role');
+  check('étudiant prévenu', (await q(`select count(*)::int r from notifications where user_id='${etu}' and kind='ann_participation'`))[0].r === 1);
+  await as(etu);
+  let p = await one(`select ann_participation('${hack}') r`);
+  check('mon statut et le nombre de places', p.mine === 'accepted' && p.taken === 1 && p.can_manage === false, JSON.stringify(p));
+  await q(`select ann_participation_withdraw('${hack}')`);
+  check('désistement : la place se libère', (await one(`select ann_participation('${hack}') r`)).taken === 0);
+  await as(boite); await q(`select ann_partner_remove('${hack}','${partenaire}')`);
+  await as(partenaire); await refuse('partenaire retiré : plus de gestion', `select ann_participants_list('${hack}')`, /introuvable/);
+  // public de l'événement : enseignants et entreprises
+  const prof = id(8);
+  await db.exec(`reset role; set session_replication_role = replica;
+    insert into auth.users(id,email) values ('${prof}','w08@t.cm'); insert into profiles(id,name,role,email) values ('${prof}','Pia','client','w08@t.cm');
+    insert into teacher_profiles (user_id, status, institution, department) values ('${prof}', 'approved', 'IUT de Douala', 'Génie civil');
+    update company_profiles set status = 'approved' where owner_id in ('${boite}', '${autre}'); set session_replication_role = origin`);
+  await as(boite);
+  await refuse('public inconnu refusé', `select ann_registration_set('${hack}', true, null, array['visiteur'])`, /qui peut/);
+  await q(`select ann_registration_set('${hack}', true, null, array['teacher','company'])`);
+  await refuse('l’organisatrice ne s’inscrit pas à son événement', `select ann_participate('${hack}','','Nous participons à notre événement.')`, /organisez/);
+  await as(prof);
+  check('enseignant éligible', (await one(`select ann_participation('${hack}') r`)).eligible === true);
+  await q(`select ann_participate('${hack}','','Je souhaite encadrer et participer.')`);
+  await as(autre); await q(`select ann_participate('${hack}','Trois SA','Notre équipe souhaite participer.')`);
+  await as(etu2);
+  check('étudiant non visé : non éligible', (await one(`select ann_participation('${hack}') r`)).eligible === false);
+  await as(etu); await refuse('étudiant non visé : refusé', `select ann_participate('${hack}','','Je veux participer à nouveau.')`, /type de compte/);
+  await db.exec('reset role; set role authenticated');
+  await refuse('tables fermées', `select * from ann_participants`, /permission|denied/);
+  await db.exec('reset role');
+  console.log(`LOT5 ${ok} OK / ${ko} ECHEC`);
+}
+

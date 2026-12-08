@@ -273,6 +273,15 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
     case 'document':
       gOpen(context, '154');
       return true;
+    case 'contest' when n.title == 'Vous êtes juré':
+      gOpen(context, '167');
+      return true;
+    case 'contest' when n.title == 'Concours d\'entreprise à valider':
+      r.push('/concours-notes/validation');
+      return true;
+    case 'contest' when n.title == 'Concours publié' || n.title == 'Concours à corriger':
+      r.push('/concours-notes');
+      return true;
     case 'contest_reminder' || 'contest_review' || 'contest_prize' || 'contest':
       final id = first(['announcement', 'announcement_id']);
       r.push(id.isEmpty ? '/concours' : '/concours/$id');

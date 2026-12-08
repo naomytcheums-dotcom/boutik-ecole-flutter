@@ -310,3 +310,84 @@ create index if not exists supervisions_teacher on supervisions (teacher_id);
 create index if not exists supervisions_student on supervisions (student_id);
 create index if not exists supervisions_project on supervisions (project_id);
 create index if not exists teacher_profiles_reviewer on teacher_profiles (reviewed_by);
+
+-- Suivi d'un encadrement : étapes proposées par l'enseignant ou l'étudiant, réalisation documentée par l'un ou l'autre,
+-- validation par l'enseignant seul. Rien n'est modifiable une fois l'encadrement terminé.
+create table if not exists supervision_steps (
+  id uuid primary key default gen_random_uuid(),
+  supervision_id uuid not null references supervisions(id) on delete cascade,
+  author_id uuid references profiles(id) on delete set null,
+  title text not null check (char_length(btrim(title)) between 3 and 160),
+  due_on date,
+  status text not null default 'todo' check (status in ('todo', 'done', 'validated', 'redo')),
+  work_note text not null default '' check (char_length(work_note) <= 1500),
+  review_note text not null default '' check (char_length(review_note) <= 500),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists supervision_steps_supervision on supervision_steps (supervision_id, created_at);
+create index if not exists supervision_steps_author on supervision_steps (author_id);
+alter table supervision_steps enable row level security;
+revoke all on supervision_steps from anon, authenticated;
+
+create or replace function supervision_steps_list(p_supervision uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare s supervisions%rowtype;
+begin
+  select * into s from supervisions where id = p_supervision and auth.uid() in (teacher_id, student_id);
+  if not found then raise exception 'Encadrement introuvable'; end if;
+  return jsonb_build_object('as_teacher', s.teacher_id = auth.uid(), 'status', s.status, 'topic', s.topic,
+    'other', display_name(case when s.teacher_id = auth.uid() then s.student_id else s.teacher_id end),
+    'steps', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title, 'due_on', x.due_on, 'status', x.status,
+                  'work_note', x.work_note, 'review_note', x.review_note) order by x.created_at)
+                from supervision_steps x where x.supervision_id = s.id), '[]'::jsonb));
+end $$;
+
+create or replace function supervision_step_add(p_supervision uuid, p_title text, p_due date default null) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare s supervisions%rowtype; v_id uuid; v text := btrim(coalesce(p_title, ''));
+begin
+  perform _assert_active();
+  select * into s from supervisions where id = p_supervision and auth.uid() in (teacher_id, student_id);
+  if not found then raise exception 'Encadrement introuvable'; end if;
+  if s.status <> 'accepted' then raise exception 'Le suivi commence quand l''encadrement est accepté, et s''arrête à sa fin'; end if;
+  if char_length(v) not between 3 and 160 then raise exception 'Étape : 3 à 160 caractères'; end if;
+  if (select count(*) from supervision_steps where supervision_id = s.id) >= 50 then raise exception '50 étapes au plus'; end if;
+  insert into supervision_steps (supervision_id, author_id, title, due_on) values (s.id, auth.uid(), v, p_due) returning id into v_id;
+  perform notify_user(case when s.teacher_id = auth.uid() then s.student_id else s.teacher_id end, 'supervision', 'Nouvelle étape de suivi',
+    left(s.topic || ' : ' || v, 300), jsonb_build_object('supervision', s.id));
+  return v_id;
+end $$;
+
+-- p_action : 'done' (travail réalisé, décrit) par l'un ou l'autre ; 'validate' ou 'redo' par l'enseignant seul.
+create or replace function supervision_step_update(p_step uuid, p_action text, p_note text default '') returns text
+language plpgsql security definer set search_path = public as $$
+declare x supervision_steps%rowtype; s supervisions%rowtype; v text := btrim(coalesce(p_note, '')); v_new text;
+begin
+  perform _assert_active();
+  select * into x from supervision_steps where id = p_step for update;
+  if found then select * into s from supervisions where id = x.supervision_id and auth.uid() in (teacher_id, student_id); end if;
+  if s.id is null then raise exception 'Étape introuvable'; end if;
+  if s.status <> 'accepted' then raise exception 'L''encadrement est terminé : le suivi ne change plus'; end if;
+  if p_action = 'done' then
+    if x.status = 'validated' then raise exception 'Étape déjà validée'; end if;
+    if char_length(v) not between 10 and 1500 then raise exception 'Décrivez ce qui a été réalisé (10 caractères au moins)'; end if;
+    v_new := 'done';
+    update supervision_steps set status = v_new, work_note = v, review_note = '', updated_at = now() where id = x.id;
+  elsif p_action in ('validate', 'redo') then
+    if s.teacher_id <> auth.uid() then raise exception 'La validation revient à l''enseignant'; end if;
+    if x.status <> 'done' then raise exception 'Aucune réalisation à examiner'; end if;
+    if p_action = 'redo' and char_length(v) < 5 then raise exception 'Dites ce qu''il faut reprendre'; end if;
+    v_new := case when p_action = 'validate' then 'validated' else 'redo' end;
+    update supervision_steps set status = v_new, review_note = left(v, 500), updated_at = now() where id = x.id;
+  else
+    raise exception 'Action inconnue';
+  end if;
+  perform notify_user(case when s.teacher_id = auth.uid() then s.student_id else s.teacher_id end, 'supervision',
+    case v_new when 'done' then 'Étape réalisée' when 'validated' then 'Étape validée' else 'Étape à reprendre' end,
+    left(s.topic || ' : ' || x.title, 300), jsonb_build_object('supervision', s.id));
+  return v_new;
+end $$;
+
+revoke all on function supervision_steps_list(uuid), supervision_step_add(uuid, text, date), supervision_step_update(uuid, text, text) from public, anon;
+grant execute on function supervision_steps_list(uuid), supervision_step_add(uuid, text, date), supervision_step_update(uuid, text, text) to authenticated;

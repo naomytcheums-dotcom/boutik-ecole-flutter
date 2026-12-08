@@ -80,6 +80,8 @@ Future<void> _espaceInvestisseur(BuildContext context, WidgetRef ref) async => G
 Future<void> _suivisProjets(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/suivis-projets');
 Future<void> _validerInvestisseurs(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/investisseurs/validation');
 Future<void> _coorganisations(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/co-organisations');
+Future<void> _concoursNotes(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/concours-notes');
+Future<void> _validerConcoursNotes(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/concours-notes/validation');
 Future<void> _createursASuivre(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/createurs-a-suivre');
 Future<void> _replays(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/replays');
 Future<void> _atelier(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/atelier');
@@ -155,6 +157,8 @@ final _groups = <_Group>[
     _Entry('Suivis de projets (intérêts et soutiens)', action: _suivisProjets, roles: {'client', 'student'}, connected: true),
     _Entry('Valider les investisseurs', action: _validerInvestisseurs, roles: {'admin'}, connected: true),
     _Entry('Co-organisations (invitations)', action: _coorganisations, roles: {'company'}, connected: true),
+    _Entry('Concours notés (équipes et jury)', action: _concoursNotes, roles: {'company'}, connected: true),
+    _Entry('Valider les concours d’entreprise', action: _validerConcoursNotes, roles: {'admin'}, connected: true),
     _Entry('Valider les enseignants', action: _validerEnseignants, roles: {'dept', 'direction', 'admin'}, connected: true),
     _Entry('Concours, bourses et hackathons', action: _concours),
     _Entry('Innovations (SOS, défis, victoires)', action: _innovations),

@@ -4,7 +4,7 @@
 --  * Conversations : chacun peut archiver les siennes (pour lui seul) ; un nouveau message les fait revenir.
 --  * Badges : calculés à la lecture à partir de faits enregistrés (vente livrée et payée, diplôme vérifié, projet validé…).
 --    Rien n'est attribué à la main, et un badge disparaît si le fait n'est plus vrai.
--- Additif. Retour arrière : drop function support_chat_get(uuid), support_chat_send(text, uuid), support_chat_summary(), support_chat_inbox(),
+-- Additif. Retour arrière : drop function support_chat_get(uuid), support_chat_send(text, uuid, text, text), support_chat_summary(), support_chat_inbox(),
 --   conversation_archive(uuid, boolean), conversation_archived(), profile_badges(uuid), _support_agent() ;
 --   drop table support_chat_messages, support_chat_state ; alter table conversation_participants drop column archived_at.
 
@@ -17,6 +17,9 @@ create table if not exists support_chat_messages (
   created_at timestamptz not null default now()
 );
 create index if not exists support_chat_messages_user on support_chat_messages (user_id, id);
+-- Pièce jointe facultative (capture ou document), rangée dans un espace privé au dossier de la personne.
+alter table support_chat_messages add column if not exists file_path text;
+alter table support_chat_messages add column if not exists file_name text;
 create table if not exists support_chat_state (
   user_id uuid primary key references profiles(id) on delete cascade,
   user_read_id bigint not null default 0,
@@ -33,6 +36,17 @@ $$;
 revoke all on function _support_agent() from public, anon;
 grant execute on function _support_agent() to authenticated;
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('support-files', 'support-files', false, 10485760, array['image/jpeg', 'image/png', 'image/webp', 'application/pdf',
+  'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'])
+on conflict (id) do nothing;
+drop policy if exists "assistance : lecture" on storage.objects;
+create policy "assistance : lecture" on storage.objects for select to authenticated
+  using (bucket_id = 'support-files' and ((storage.foldername(name))[1] = auth.uid()::text or _support_agent()));
+drop policy if exists "assistance : depot" on storage.objects;
+create policy "assistance : depot" on storage.objects for insert to authenticated
+  with check (bucket_id = 'support-files' and ((storage.foldername(name))[1] = auth.uid()::text or _support_agent()));
+
 -- Lit le fil (le sien, ou celui d'une personne pour l'équipe) et le marque lu pour le côté qui lit.
 create or replace function support_chat_get(p_user uuid default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
@@ -47,21 +61,30 @@ begin
                                         staff_read_id = greatest(support_chat_state.staff_read_id, excluded.staff_read_id);
   end if;
   return jsonb_build_object('name', case when v_staff then display_name(v_user) else 'Boutik-École' end,
-    'messages', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'body', x.body, 'from_support', x.from_support, 'mine', x.from_support = v_staff, 'created_at', x.created_at) order by x.id)
+    'messages', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'body', x.body, 'from_support', x.from_support, 'mine', x.from_support = v_staff, 'created_at', x.created_at, 'file_path', x.file_path, 'file_name', x.file_name) order by x.id)
                             from (select * from support_chat_messages where user_id = v_user order by id desc limit 200) x), '[]'::jsonb));
 end $$;
 
-create or replace function support_chat_send(p_body text, p_user uuid default null) returns void
+create or replace function support_chat_send(p_body text, p_user uuid default null, p_path text default null, p_name text default null) returns void
 language plpgsql security definer set search_path = public as $$
-declare me uuid := auth.uid(); v_user uuid := coalesce(p_user, auth.uid()); v_staff boolean := v_user <> auth.uid(); v text := btrim(coalesce(p_body, '')); v_waiting boolean;
+declare me uuid := auth.uid(); v_user uuid := coalesce(p_user, auth.uid()); v_staff boolean := v_user <> auth.uid(); v text := btrim(coalesce(p_body, '')); v_waiting boolean; v_name text := nullif(left(btrim(coalesce(p_name, '')), 120), '');
 begin
   perform _assert_active();
   if v_staff and not _support_agent() then raise exception 'Conversation introuvable'; end if;
   if v_staff and not exists (select 1 from support_chat_messages where user_id = v_user) then raise exception 'Conversation introuvable'; end if;
+  if p_path is not null then
+    if split_part(p_path, '/', 1) <> v_user::text or p_path like '%..%' or char_length(p_path) > 300
+       or not exists (select 1 from storage.objects o where o.bucket_id = 'support-files' and o.name = p_path) then
+      raise exception 'Pièce jointe introuvable';
+    end if;
+    v_name := coalesce(v_name, 'Pièce jointe');
+    if v = '' then v := v_name; end if;
+  end if;
   if char_length(v) not between 1 and 2000 then raise exception 'Message : 1 à 2000 caractères'; end if;
   if not v_staff and (select count(*) from support_chat_messages where user_id = me and not from_support and created_at > now() - interval '1 hour') >= 30 then raise exception 'Trop de messages : réessayez dans une heure'; end if;
   v_waiting := coalesce((select not from_support from support_chat_messages where user_id = v_user order by id desc limit 1), false);
-  insert into support_chat_messages (user_id, sender_id, from_support, body) values (v_user, me, v_staff, v);
+  insert into support_chat_messages (user_id, sender_id, from_support, body, file_path, file_name)
+    values (v_user, me, v_staff, v, p_path, case when p_path is not null then v_name end);
   if v_staff then
     perform notify_user(v_user, 'support_chat', 'Réponse de Boutik-École', left(v, 300), jsonb_build_object('user', v_user));
   elsif not v_waiting then -- une seule alerte tant que l'équipe n'a pas répondu
@@ -144,8 +167,8 @@ begin
   ) b), '[]'::jsonb);
 end $$;
 
-revoke all on function support_chat_get(uuid), support_chat_send(text, uuid), support_chat_summary(), support_chat_inbox(), conversation_archive(uuid, boolean), conversation_archived() from public, anon;
-grant execute on function support_chat_get(uuid), support_chat_send(text, uuid), support_chat_summary(), support_chat_inbox(), conversation_archive(uuid, boolean), conversation_archived() to authenticated;
+revoke all on function support_chat_get(uuid), support_chat_send(text, uuid, text, text), support_chat_summary(), support_chat_inbox(), conversation_archive(uuid, boolean), conversation_archived() from public, anon;
+grant execute on function support_chat_get(uuid), support_chat_send(text, uuid, text, text), support_chat_summary(), support_chat_inbox(), conversation_archive(uuid, boolean), conversation_archived() to authenticated;
 revoke all on function profile_badges(uuid) from public;
 grant execute on function profile_badges(uuid) to anon, authenticated;
 

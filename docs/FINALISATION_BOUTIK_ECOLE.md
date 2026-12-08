@@ -182,7 +182,10 @@ se fera sur accord explicite. « § » renvoie à la demande « Mission globale 
 - [x] §3.2 Le lien de l'application ouvre l'accueil public pour une organisation connectée (`main.dart`, `_startLocation`).
 - [x] 1 042 appels de l'application comparés aux fonctions de la base : aucune fonction ni paramètre inconnu.
 - [x] `flutter build web --release` réussi (08/12).
-- [ ] Suites complètes (Flutter, images de référence, analyse, base) : en cours.
+- [x] Suites complètes (09/12) : détail et classement dans `docs/TESTS.md` (13 422 Flutter, 322 images, 44 accès,
+      140 + 4 suites base, 26 tests des fonctions serveur).
+- [x] Paiements : parcours, échecs et retours prestataires vérifiés avec prestataire simulé (`docs/PAIEMENTS.md`).
+- [x] Passeport : dépôt, contrôle, refus, révocation et badges (`f037_diplomes`, `lot6_assistance_badges`).
 
 Limites connues, dites telles quelles :
 - Logos MTN MoMo et Orange Money : monogrammes aux couleurs des opérateurs, pas les logos officiels.
@@ -231,7 +234,8 @@ Limites connues, dites telles quelles :
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-1. Vérifier que chaque appel de l'application correspond à une fonction et à des paramètres existants dans la base.
-2. Construire le site (`flutter build web`), suites complètes (Flutter, images de référence, analyse, base).
-3. Guides par acteur, bilan avec preuves, procédure de mise à jour du site existant.
-4. Correctif de sécurité et mise en ligne : seulement sur accord explicite. Ne pas proposer d'autre environnement.
+Le développement et les vérifications possibles sans le vrai service sont terminés. La suite dépend du ou de la propriétaire :
+1. Autoriser la mise à jour du site existant (`docs/MISE_A_JOUR_DU_SITE.md`) : elle comprend le correctif de sécurité.
+2. Après mise à jour : essais avec de vrais comptes et paiements en mode test.
+3. Préciser les deux points non reproduits du lot 1 (« rester sur la page », « bio répétée »).
+Ne pas proposer d'autre environnement.

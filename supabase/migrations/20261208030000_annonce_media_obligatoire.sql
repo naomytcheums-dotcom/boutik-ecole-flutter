@@ -24,7 +24,7 @@ language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_object_agg(a.id, jsonb_build_object('path', a.media_path, 'kind', a.media_kind)), '{}'::jsonb)
   from contest_announcements a
   where a.id = any(p_ids[1:200]) and a.media_path <> ''
-    and (a.status = 'published' or a.poster_id = auth.uid() or coalesce(current_role_name()::text, '') in ('admin', 'dept'))
+    and (a.status = 'published' or a.poster_id = auth.uid() or (coalesce(current_role_name()::text, '') in ('admin', 'dept') and _dept_visible(a.poster_id)))
 $$;
 
 revoke all on function ann_publish(jsonb, text, text, uuid), ann_media(uuid[]) from public, anon;

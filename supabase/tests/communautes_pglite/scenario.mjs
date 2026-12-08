@@ -16,10 +16,10 @@ export async function run(db) {
   const dep = (await q(`select id from departments where name='Génie logiciel'`))[0].id;
   await as(A);
   const words = n => Array.from({ length: n }, (_, i) => 'mot' + i).join(' ');
-  await fails('501 mots refusés', `select create_community('Les Devs', '${words(501)}', '', 'public', '', null)`, /500 mots/);
-  const id = (await q(`select create_community('Les Devs', '${words(500)}', '', 'public', '', '${dep}') id`))[0].id;
+  await fails('501 mots refusés', `select create_community('Les Devs', '${words(501)}', '', 'public', '', null, p_interest => 'Dev Flutter')`, /500 mots/);
+  const id = (await q(`select create_community('Les Devs', '${words(500)}', '', 'public', '', '${dep}', p_interest => 'Dev Flutter') id`))[0].id;
   check('500 mots acceptés', !!id);
-  await fails('département inconnu refusé', `select create_community('Autre', 'x', '', 'public', '', '00000000-0000-0000-0000-000000000999')`, /Département inconnu/);
+  await fails('département inconnu refusé', `select create_community('Autre', 'x', '', 'public', '', '00000000-0000-0000-0000-000000000999', p_interest => 'Dev Flutter')`, /Département inconnu/);
   check('statut en attente', (await q(`select status from communities where id='${id}'`))[0].status === 'pending');
   check('le créateur voit sa demande', (await q(`select count(*)::int n from communities_list('')`))[0].n === 1);
   await fails('publier avant validation refusé', `select create_community_post('${id}', 'bonjour')`, /pas encore validée/);

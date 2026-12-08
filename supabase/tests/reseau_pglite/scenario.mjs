@@ -70,7 +70,7 @@ export async function run(db) {
 
   // ---------------------------------------------------------------- lives
   await as(C);
-  await fails('un client ne peut pas créer de live', `select create_live('Mon live', '', null)`, /réservés/);
+  await fails('un client ne peut pas créer de live', `select create_live('Mon live', '', null)`, /réservée/);
   await as(A);
   const lid = (await q(`select create_live('Atelier lampe', 'Fabrication en direct', null) id`))[0].id;
   await fails('titre trop court refusé', `select create_live('ab')`, /titre/);
@@ -96,8 +96,10 @@ export async function run(db) {
   await fails('réaction inconnue refusée', `select react_live('${lid}', 'poison')`, /inconnue/);
   await fails('message vide refusé', `select post_live_message('${lid}', '  ')`, /1 à 300/);
   await as(null, 'anon');
+  await fails('le chat d’un live n’est pas lisible sans compte', `select 1 from live_messages where live_id='${lid}'`, /permission denied/);
+  await as(C);
   const msgs = await q(`select kind, body from live_messages where live_id='${lid}' order by id`);
-  check('messages lisibles par tous (système, chat, réaction)', msgs.map(m => m.kind).join() === 'system,chat,reaction', msgs.map(m => m.kind).join());
+  check('messages lisibles par les comptes connectés (système, chat, réaction)', msgs.map(m => m.kind).join() === 'system,chat,reaction', msgs.map(m => m.kind).join());
   check('lives_now : live en direct, 2 spectateurs, hôte certifié', (await q(`select * from lives_now(10)`)).some(l => l.id === lid && l.viewer_count === 2 && l.host_verified === true));
   await as(C);
   await q(`select leave_live('${lid}')`);

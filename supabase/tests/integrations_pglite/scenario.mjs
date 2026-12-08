@@ -131,6 +131,10 @@ export async function run(db) {
   await fails('5 essais maximum', `select momo_confirm_verification('${n2}','111111')`, /Trop d’essais|Trop d'essais/);
 
   // ------------------------------------------------------------ envoi : préparation, anti-doublon, annulation
+  // les virements sont réservés à la finance de l'administration depuis 20261117000100
+  await fails('un compte ordinaire ne prépare aucun virement', `select momo_prepare_transfer('${n1}','677123456',1000,'x','cle-envoi-000000')`, /réservés/);
+  await db.exec(`reset role; set session_replication_role = replica; insert into profiles (id, name, role, email) values ('${A}', 'Agent Finance', 'finance', 'finance@t.cm') on conflict (id) do update set role = 'finance'; insert into admin_team_members (user_id, team_code, permissions) values ('${A}', 'finance', array['finance.transfers']); set session_replication_role = origin`);
+  await as(A);
   await fails('numéro non vérifié : envoi refusé', `select momo_prepare_transfer('${n2}','677123456',1000,'x','cle-envoi-000001')`, /Vérifiez/);
   await fails('montant nul refusé', `select momo_prepare_transfer('${n1}','677123456',0,'x','cle-envoi-000002')`, /Montant/);
   await fails('montant au-dessus du plafond refusé', `select momo_prepare_transfer('${n1}','677123456',600000,'x','cle-envoi-000003')`, /Montant/);

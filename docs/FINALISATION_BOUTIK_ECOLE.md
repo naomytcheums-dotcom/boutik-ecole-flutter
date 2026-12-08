@@ -34,7 +34,7 @@ décider l'annonce d'un autre département, et la décision n'est plus journalis
 | 4 | Espace investisseur | développé et testé (serveur d'essai), captures relues ; vrai serveur à faire |
 | 5 | Événements, co-organisation, besoins, recrutement avancé | développé et testé (serveur d'essai), captures relues ; vrai serveur à faire |
 | 6 | Messagerie d'assistance, paiements, badges, passeport | développé et testé (serveur d'essai) ; paiements dépendants des prestataires |
-| 7 | Validation complète et documentation par acteur | en cours : guide écrit, captures faites, suites complètes en cours |
+| 7 | Validation complète et documentation par acteur | tests, captures et guide faits ; essai sur un vrai serveur à faire |
 
 ## Lot 1
 ### Fait
@@ -79,13 +79,12 @@ Existant à réutiliser :
 - Page organisation : `CompanyPublicPage`.
 - Base : `posts`, `post_comments`, `post_reactions`, `follow_set`, `followers_list`.
 
-Manques :
-- [ ] Une même personne a plusieurs pages (les trois premières ci-dessus) : une seule page publique à onglets, vers laquelle
-      renvoient le réseau social et les listes d'abonnés.
-- [ ] Onglets adaptés au rôle (organisation : publications, offres, besoins, concours).
-- [ ] Gestion privée (visites, épingles, modification) séparée de la vue publique.
-- [ ] Réseau social : retirer le titre, médias qui remplissent le cadre, lecture automatique, accès à son profil.
-- [ ] Segmentation par secteur, filière, compétences, centres d'intérêt ; distribution et notifications ciblées.
+Manques relevés à l'inventaire (traités, voir l'avancement ci-dessous) :
+- [x] Une seule page publique à onglets.
+- [x] Rubriques adaptées à l'organisation (offres, défis et concours, besoins, publications).
+- [x] Gestion privée séparée de la vue publique.
+- [x] Réseau social (titre, médias plein cadre, accès à son profil ; la lecture automatique sans son existait déjà).
+- [x] Centres d'intérêt, public visé, alertes ciblées.
 
 ### Avancement du lot 2 (08/12)
 | Point | Preuve |
@@ -148,7 +147,9 @@ Reste : essai sur un vrai serveur.
       vides parce que l'environnement de test ne charge pas leur police : non vérifié dans un vrai navigateur.
       Commande : `CAPTURE_LOTS=1` puis `test/captures/lots_captures_test.dart`.
 - [x] Titres de rubrique réalignés avec les cartes sur les nouveaux écrans (28 tests de parcours réussis ensuite).
-- [ ] Suite complète Flutter, images de référence, `flutter analyze`.
+- [x] Suite complète Flutter (08/12) : 13 381 réussis, 3 ignorés, 0 échec (**T**).
+- [x] 322 images de référence réussies ; `flutter analyze` : 0 erreur, 150 avis (dont 25 avertissements, aucun dans les
+      nouveaux fichiers ; ménage non fait).
 - [x] Les 132 fichiers de tests de la base passés, puis les échecs triés et les suites concernées relancées avec succès (08/12) :
       anciennes attentes remplacées par les règles en vigueur (validation des projets par l'administration, paiement après
       validation, mentorat réservé aux anciens, vérification publique des diplômes) ; erreurs de chemin du lanceur corrigées.
@@ -195,5 +196,7 @@ Reste : essai sur un vrai serveur.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-1. Résultat de la suite complète (`C:/tmp/h14b/full.txt`), corriger les échecs, puis images de référence et `analyze`.
-2. Bilan final. Essai sur un vrai serveur et mise en ligne : seulement avec l'accord explicite.
+1. Essai des parcours sur un vrai serveur (Supabase local : téléchargement à autoriser, disque presque plein : 2,7 Go libres).
+   Tant que ce n'est pas fait, aucun lot n'est « terminé » au sens des règles ci-dessus.
+2. Correctif de sécurité `20261209000000` : à appliquer en production seulement sur accord explicite.
+3. Mise en ligne : seulement sur accord explicite.

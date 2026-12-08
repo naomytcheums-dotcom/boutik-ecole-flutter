@@ -35,6 +35,7 @@ import 'stories.dart' show StoriesBar;
 import 'talents.dart' show projectTabProvider;
 import 'tour.dart' show TourAnchor;
 import 'vendeur.dart' show MyProfileCard;
+import '../gsound.dart' show GVie;
 
 /// Pages principales à partir de la tablette (768 px) : toute la largeur, grilles et colonnes, au lieu de l'écran de téléphone centré.
 /// Les mêmes données et les mêmes actions que sur téléphone.
@@ -131,12 +132,12 @@ class WidePage extends ConsumerWidget {
   }
 }
 
-Widget _button(BuildContext c, String label, VoidCallback onTap, {IconData? icon, bool dark = true}) => FilledButton.icon(
+Widget _button(BuildContext c, String label, VoidCallback onTap, {IconData? icon, bool dark = true}) => GVie(principal: dark, child: FilledButton.icon(
       style: FilledButton.styleFrom(backgroundColor: dark ? _ink : Colors.white, foregroundColor: dark ? Colors.white : _ink, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18), side: dark ? null : const BorderSide(color: Color(0xFFE3DFEC))),
       onPressed: onTap,
       icon: Icon(icon ?? Icons.arrow_forward_rounded, size: 18),
       label: Text(label, style: _st(c, 13.5, w: FontWeight.w700, color: dark ? Colors.white : _ink)),
-    );
+    ));
 
 Widget _section(BuildContext c, String title, {String? action, VoidCallback? onTap}) => Padding(
       padding: const EdgeInsets.only(top: 28, bottom: 12),

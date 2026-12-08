@@ -36,6 +36,72 @@ class GSound {
   }
 }
 
+/// Langage commun des boutons, repris du bouton « Commencer » : un léger retrait à l'appui pour tous, et une respiration
+/// discrète pour l'action principale (bouton plein). Rien ne bouge si l'appareil demande moins d'animations.
+class GVie extends StatefulWidget {
+  const GVie({super.key, required this.child, this.principal = true, this.actif = true, this.ampleur = .025});
+  final Widget child;
+  final bool principal, actif;
+  final double ampleur;
+
+  /// Coupée dans les tests : une animation sans fin les empêcherait de se terminer.
+  static bool respiration = true;
+
+  @override
+  State<GVie> createState() => _GVieState();
+}
+
+class _GVieState extends State<GVie> with SingleTickerProviderStateMixin {
+  AnimationController? _c;
+  bool _appui = false;
+
+  void _regler() {
+    final veut = widget.principal && widget.actif && GVie.respiration && GAnim.enabled && !MediaQuery.disableAnimationsOf(context);
+    if (veut && _c == null) {
+      _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+    } else if (!veut && _c != null) {
+      _c!.dispose();
+      _c = null;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _regler();
+  }
+
+  @override
+  void didUpdateWidget(GVie old) {
+    super.didUpdateWidget(old);
+    _regler();
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  void _toucher(bool v) {
+    if (widget.actif && _appui != v) setState(() => _appui = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget child = widget.child;
+    final c = _c;
+    if (c != null) child = ScaleTransition(key: const ValueKey('respiration'), scale: Tween<double>(begin: 1, end: 1 + widget.ampleur).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)), child: child);
+    // l'écoute des pointeurs ne prend aucun geste au bouton lui-même
+    return Listener(
+      onPointerDown: (_) => _toucher(true),
+      onPointerUp: (_) => _toucher(false),
+      onPointerCancel: (_) => _toucher(false),
+      child: AnimatedScale(scale: _appui ? .96 : 1, duration: const Duration(milliseconds: 110), curve: Curves.easeOut, child: child),
+    );
+  }
+}
+
 /// Retour tactile : léger effacement + rebond, son et vibration au toucher.
 class GPress extends StatefulWidget {
   const GPress({super.key, required this.child, required this.onTap, this.sound = 'click', this.flash = false});

@@ -1,7 +1,7 @@
 import 'backend.dart' show Backend;
 import 'package:flutter/material.dart' hide Text;
 
-import '../gsound.dart' show GAnim, GPress;
+import '../gsound.dart' show GPress, GVie;
 import '../i18n.dart' show Text;
 import '../nav.dart';
 
@@ -89,7 +89,7 @@ class WelcomeCapsules extends StatelessWidget {
       MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(context).scale(1) * facteur)), child: enfant);
 
   /// Bouton noir sans contour, texte au centre ; son et animation au toucher.
-  Widget _start(BuildContext context) => _Respire(
+  Widget _start(BuildContext context) => GVie(ampleur: .05,
         child: GPress(
           sound: 'success',
           onTap: () => Backend.ready && Backend.currentUserId != null ? gTab(context, '03') : gVisiteStart(context),
@@ -165,38 +165,4 @@ class WelcomeCapsules extends StatelessWidget {
           }),
         ),
       );
-}
-
-/// Légère respiration du bouton, pour attirer le regard (immobile quand les animations sont coupées).
-class _Respire extends StatefulWidget {
-  const _Respire({required this.child});
-  final Widget child;
-
-  @override
-  State<_Respire> createState() => _RespireState();
-}
-
-class _RespireState extends State<_Respire> with SingleTickerProviderStateMixin {
-  AnimationController? _c;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_c == null && GAnim.enabled && !MediaQuery.disableAnimationsOf(context)) {
-      _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = _c;
-    if (c == null) return widget.child;
-    return ScaleTransition(scale: Tween<double>(begin: 1, end: 1.05).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)), child: widget.child);
-  }
 }

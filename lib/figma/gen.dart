@@ -1114,6 +1114,9 @@ class _PhoneBodyState extends State<_PhoneBody> {
 }
 
 /// Positionne un élément (avec rotation, opacité, animation d'entrée, effet ambiant et retour tactile).
+/// Boîtes pleines noires : ce sont les boutons d'action principale de la maquette.
+final _pleins = Expando<bool>();
+
 Widget gP(double x, double y, double w, double h, Widget child,
     {double rot = 0, double op = 1, VoidCallback? tap, String? fx, String sound = 'click', bool show = true}) {
   if (!show) return const Positioned(left: 0, top: 0, width: 0, height: 0, child: SizedBox.shrink());
@@ -1139,6 +1142,7 @@ Widget gP(double x, double y, double w, double h, Widget child,
   if (fx != null && GAnim.enabled) c = GFx(kind: fx, seed: x * 7 + y, child: c);
   if (rot != 0) c = Transform.rotate(angle: rot, alignment: Alignment.topLeft, child: c);
   if (op < 1) c = Opacity(opacity: op, child: c);
+  if (tap != null && _pleins[child] == true && w >= 120 && h >= 36 && h <= 64) c = GVie(child: c);
   if (tap != null) c = GPress(onTap: tap, sound: sound, child: c);
   if (GAnim.enabled && w * h < 140000) c = GEnter(delay: Duration(milliseconds: (y * 0.5).clamp(0, 520).round()), child: c);
   return GPos(x: x, y: y, gw: w, gh: h, tap: tap != null, onTap: tap, decor: _decors[child] == true, optionnel: child is CmsPageOverlay ? child : null, label: child is GTextBox ? child.label : (child is GField && child.hint.isNotEmpty ? child.hint : null), kind: kind, child: c);
@@ -1202,7 +1206,9 @@ Widget gBox({
   if (backBlur > 0 && image == null) {
     return _commeDecor(_GGlassBox(make: () => _gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur)));
   }
-  return _commeDecor(_gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur, decor: decor));
+  final boite = _commeDecor(_gBoxBuild(color: color, gradient: gradient, radii: radii, border: border, bw: bw, shadows: shadows, oval: oval, image: image, fit: fit, layerBlur: layerBlur, backBlur: backBlur, decor: decor));
+  if (color == const Color(0xFF111015) && image == null) _pleins[boite] = true;
+  return boite;
 }
 
 final _decors = Expando<bool>();

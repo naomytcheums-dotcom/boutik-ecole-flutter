@@ -14,6 +14,7 @@ import '../lfav.dart' show FavoriteHeart;
 import '../offer_types.dart' show offerTypeBadges;
 import '../product_card.dart';
 import 'marche_data.dart';
+import '../../gsound.dart' show GVie;
 
 /// Éléments communs de la marketplace : cadre de produit (grande photo, coins modérés, texte hors du cadre), défilement automatique des
 /// photos toutes les 3 secondes, lecteur de vidéo, compte à rebours, boutons.
@@ -23,7 +24,7 @@ const kCarouselInterval = Duration(seconds: 3);
 
 Widget mButton(String label, VoidCallback? onTap, {bool dark = true, bool busy = false, double? width, IconData? icon, Widget? leading}) {
   final fg = dark ? Colors.white : kInk;
-  Widget bouton(bool plein) => Semantics(
+  Widget bouton(bool plein) => GVie(principal: dark, actif: onTap != null && !busy, child: Semantics(
     button: true,
     label: label,
     excludeSemantics: true,
@@ -43,7 +44,7 @@ Widget mButton(String label, VoidCallback? onTap, {bool dark = true, bool busy =
         ]),
       ),
     ),
-  );
+  ));
   if (width != null && width != double.infinity) return bouton(false);
   // téléphone : comme avant ; tablette et ordinateur : 360 au plus
   return Builder(builder: (context) => MediaQuery.sizeOf(context).width < 600 ? bouton(width == double.infinity) : boutonMesure(context, min: width == double.infinity ? 240 : 0, child: bouton(false)));

@@ -16,6 +16,7 @@ import 'backend.dart';
 import 'date_pick.dart';
 import 'responsive.dart';
 import 'profile_data.dart' show mimeFromName, sizeLabel;
+import '../gsound.dart' show GVie;
 
 /// Éléments d'interface communs aux pages « réelles » (talents, portfolio, projets, services) : fond de page, champs vides (jamais
 /// d'exemple prérempli), sélecteurs extensibles, pastilles de choix et sélection de fichiers contrôlée.
@@ -214,7 +215,7 @@ class TpButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = danger ? tpRed : (dark ? Colors.white : tpInk);
-    return boutonMesure(context, min: compact ? 0 : 240, child: Semantics(
+    return boutonMesure(context, min: compact ? 0 : 240, child: GVie(principal: dark && !danger && !compact, actif: onTap != null && !busy, child: Semantics(
       button: true,
       label: label,
       child: GestureDetector(
@@ -239,7 +240,7 @@ class TpButton extends StatelessWidget {
           ),
         ),
       ),
-    ));
+    )));
   }
 }
 

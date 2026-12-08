@@ -78,7 +78,27 @@ Manques :
 - [ ] Réseau social : retirer le titre, médias qui remplissent le cadre, lecture automatique, accès à son profil.
 - [ ] Segmentation par secteur, filière, compétences, centres d'intérêt ; distribution et notifications ciblées.
 
-## Lots 3 à 6
+### Avancement du lot 2 (08/12 après-midi)
+- Serveur écrit et vérifié sur base jetable (**B**, 21/21) : `20261209010000_lot2_interets_diffusion.sql`
+  (centres d'intérêt privés, public visé d'une publication, portée `foryou` du fil, alertes aux abonnés et aux personnes visées).
+- Écrans écrits, **pas encore branchés ni testés** : `lib/figma/live/interests.dart` (centres d'intérêt, choix du public,
+  fil « Pour mon domaine »), `lib/figma/live/profile_public.dart` (page publique unique à rubriques).
+- Reste à brancher (après la suite de tests) :
+  - [ ] `student_profile.dart` et `SocialProfilePanel` (autre personne) → `PublicProfileView` ;
+  - [ ] `CreatorTabList` : paramètre `onOpen` et vignettes ; `/profil-createur/:id` d'une autre personne → `/etudiant/:id` ;
+  - [ ] page organisation : s'abonner, écrire, rubrique Publications ;
+  - [ ] route `/mes-interets` + entrée du menu ; public visé dans la publication (pas pour une publication programmée) ;
+  - [ ] onglet du fil « Pour mon domaine », accès à son profil, titre « Réseau social » retiré, médias plein cadre ;
+  - [ ] notifications `new_post` et `post_match` : ouvrir la publication.
+
+## Lot 3 : inventaire (08/12, lecture du code)
+- Il n'existe pas de compte « enseignant » : seulement un champ « Enseignant encadrant » sur les annonces, les mentors
+  (`mentor_profiles`, `mentor_requests`) et une table `mentors` tenue par le département.
+- Réutilisable : `projects`/`project_members`, `posts`, `events`, `mentor_requests`, messagerie, `user_badges`.
+- Choix : un profil enseignant demandé par la personne et validé par un chef de département ou l'administration
+  (table additive, aucun droit d'administration accordé).
+
+## Lots 4 à 6
 Première tâche de chaque lot : inventaire de l'existant (écrans, tables, fonctions) pour ne rien créer en double,
 puis liste des manques ici avant de développer.
 
@@ -91,6 +111,7 @@ puis liste des manques ici avant de développer.
 | `20261208010000_besoin_suppression.sql` | **non** |
 | `20261208020000_photos_a_cote_des_noms.sql` | **non** |
 | `20261208030000_annonce_media_obligatoire.sql` | **non** (à appliquer en même temps que la mise en ligne : l'ancienne application ne pourrait plus déposer d'annonce) |
+| `20261209010000_lot2_interets_diffusion.sql` | **non** |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
@@ -110,4 +131,6 @@ puis liste des manques ici avant de développer.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-Noter le résultat de la suite complète, puis lot 2 : inventaire du profil et du réseau social existants.
+1. Lire la fin de `C:	mp\h14bull.log` (suite complète du 08/12), relancer `test/journey/photos_noms_test.dart`
+   (un échec : le test vérifiait trop tôt, corrigé), noter le résultat dans « Tests exécutés ».
+2. Brancher le lot 2 (liste ci-dessus), tester.

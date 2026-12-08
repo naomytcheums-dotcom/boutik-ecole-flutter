@@ -48,6 +48,10 @@ void main() {
     srv.rpc['company_team_avatars'] = (_) => <String, dynamic>{};
     await t.pumpWidget(ProviderScope(overrides: [initialAccountProvider.overrideWithValue(compte)], child: const MaterialApp(home: CompanyMembersScreen())));
     await settleReal(t);
+    // La demande de photos part après la liste : sur une machine chargée, un seul passage ne suffit pas toujours.
+    for (var i = 0; i < 20 && !srv.calls.any((c) => c.name == 'company_team_avatars'); i++) {
+      await settleReal(t, rounds: 2);
+    }
     expect(find.byType(PersonPhoto), findsNWidgets(2));
     expect(find.text('AN'), findsOneWidget);
     expect(find.text('AW'), findsOneWidget);

@@ -67,6 +67,61 @@ final paymentThreadProvider = NotifierProvider<PaymentThread, Map<String, dynami
 
 String paymentStatusLabel(Object? s) => switch ('$s') { 'pending' => 'En attente de vérification', 'confirmed' => 'Confirmé', 'failed' => 'Non retrouvé', 'cancelled' => 'Annulé', _ => 'À payer' };
 
+IconData _statusIcon(String s) => switch (s) { 'pending' => Icons.hourglass_top_rounded, 'confirmed' => Icons.check_circle_rounded, 'failed' => Icons.error_outline_rounded, 'cancelled' => Icons.block_rounded, _ => Icons.account_balance_wallet_outlined };
+
+Color _statusColor(String s) => switch (s) { 'confirmed' => const Color(0xFF0F7A52), 'failed' => const Color(0xFFB3261E), 'cancelled' => _grey, _ => const Color(0xFF5A3FE0) };
+
+String _day(Object? v) {
+  final d = DateTime.tryParse('${v ?? ''}')?.toLocal();
+  return d == null ? '' : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+}
+
+/// Récapitulatif d'un paiement : uniquement ce que le serveur a enregistré.
+Future<void> showPaymentSummary(BuildContext context, Map<String, dynamic> t) {
+  final messages = t['messages'] as List? ?? const [];
+  final date = messages.isEmpty ? '' : _day((messages.first as Map)['created_at']);
+  final lines = <(String, String)>[
+    ('Montant demandé', fcfa(((t['amount'] as num?) ?? 0).toInt())),
+    if ('${t['subject'] ?? ''}'.isNotEmpty) ('Objet', '${t['subject']}'),
+    ('Référence Boutik-École', '${t['reference']}'),
+    if (date.isNotEmpty) ('Demandé le', date),
+    ('Mode', '${t['provider']}' == 'tara' ? 'Mobile Money (Tara Money)' : 'Mobile Money déclaré, vérifié par la finance'),
+    if ('${t['provider_ref'] ?? ''}'.isNotEmpty) ('Référence de la transaction', '${t['provider_ref']}'),
+    ('Statut', paymentStatusLabel(t['status'])),
+  ];
+  return showDialog<void>(
+    context: context,
+    builder: (c) => AlertDialog(
+      icon: Icon(_statusIcon('${t['status']}'), size: 44, color: _statusColor('${t['status']}')),
+      title: Text('Récapitulatif', style: _st(17, w: FontWeight.w800)),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (label, value) in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Text(label, style: _st(12.5, c: _grey))),
+                const SizedBox(width: 12),
+                Expanded(child: Text(value, textAlign: TextAlign.right, style: _st(12.5, w: FontWeight.w700))),
+              ]),
+            ),
+          Text('Boutik-École n’ajoute aucun frais à ce montant. Votre opérateur peut en appliquer : ils ne sont pas connus ici.', style: _st(11.5, c: _grey)),
+        ]),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Fermer'))],
+    ),
+  );
+}
+
+/// Filtres de l'historique : libellé et statuts retenus (vide : tout).
+const _historyFilters = <(String, Set<String>)>[
+  ('Tous', {}),
+  ('À payer', {'created'}),
+  ('En attente', {'pending'}),
+  ('Confirmés', {'confirmed'}),
+  ('Non aboutis', {'failed', 'cancelled'}),
+];
+
 /// Crée la demande de paiement et ouvre le fil (depuis le récapitulatif de commande, un abonnement, une campagne ou un événement).
 Future<void> startMessagePayment(BuildContext context, WidgetRef ref, {required String kind, required String subject, required int amount}) async {
   if (amount <= 0) {
@@ -217,7 +272,16 @@ class _PaymentChatState extends ConsumerState<PaymentChatScreen> {
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
           child: Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(fcfa(((t['amount'] as num?) ?? 0).toInt()), style: _st(22, w: FontWeight.w800)), Text('${t['reference']}${'${t['subject']}'.isEmpty ? '' : ' · ${t['subject']}'}', style: _st(12, c: _grey))])),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: status == 'confirmed' ? const Color(0xFFDDF5EC) : const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(14)), child: Text(paymentStatusLabel(status), style: _st(11.5, w: FontWeight.w700, c: status == 'confirmed' ? const Color(0xFF0F7A52) : const Color(0xFF5A3FE0)))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: _statusColor(status).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(_statusIcon(status), size: 14, color: _statusColor(status)),
+                const SizedBox(width: 5),
+                Text(paymentStatusLabel(status), style: _st(11.5, w: FontWeight.w700, c: _statusColor(status))),
+              ]),
+            ),
+            IconButton(tooltip: 'Récapitulatif', icon: const Icon(Icons.receipt_long_outlined, size: 20), onPressed: () => showPaymentSummary(context, t)),
           ]),
         ),
         Expanded(
@@ -245,6 +309,16 @@ class _PaymentChatState extends ConsumerState<PaymentChatScreen> {
             },
           ),
         ),
+        if (status == 'failed' && !staff)
+          Container(
+            width: double.infinity,
+            color: const Color(0xFFFCEDEC),
+            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+            child: Row(children: [
+              Expanded(child: Text('Paiement non retrouvé. Vérifiez la référence du SMS et envoyez-la de nouveau.', style: _st(12, c: _statusColor('failed')))),
+              TextButton(onPressed: () => GoRouter.of(context).push('/assistance'), child: const Text('Assistance')),
+            ]),
+          ),
         if (status == 'created' || status == 'failed')
           Container(
             color: Colors.white,
@@ -271,7 +345,7 @@ class _PaymentChatState extends ConsumerState<PaymentChatScreen> {
         title: Row(children: [
           Container(width: 34, height: 34, alignment: Alignment.center, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF1F9D6B)), child: const Icon(Icons.chat_bubble_outline, size: 17, color: Colors.white)),
           const SizedBox(width: 10),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Paiement Boutik-École', style: _st(14.5, w: FontWeight.w700)), Text('Paiement par messagerie', style: _st(11, c: _grey))]),
+          Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Paiement Boutik-École', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(14.5, w: FontWeight.w700)), Text('Paiement par messagerie', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(11, c: _grey))])),
         ]),
       ),
       body: SafeArea(child: body),
@@ -280,11 +354,18 @@ class _PaymentChatState extends ConsumerState<PaymentChatScreen> {
 }
 
 /// Écran 290 : mes paiements par messagerie.
-class MyPaymentsScreen extends ConsumerWidget {
+class MyPaymentsScreen extends ConsumerStatefulWidget {
   const MyPaymentsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MyPaymentsScreen> createState() => _MyPaymentsState();
+}
+
+class _MyPaymentsState extends ConsumerState<MyPaymentsScreen> {
+  int _filter = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final signedOut = ref.watch(authProvider.select((a) => a.current == null));
     final staff = ref.watch(authProvider.select((a) => _isFinanceRole(roleKey(a.current))));
     final rows = ref.watch(myPaymentsProvider);
@@ -298,7 +379,7 @@ class MyPaymentsScreen extends ConsumerWidget {
     Widget info(String s) => Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(s, style: _st(13, c: _grey)));
     Widget row(Map<String, dynamic> r, {bool verify = false}) {
       final payer = '${r['payer'] ?? ''}', sms = '${r['provider_ref'] ?? ''}';
-      final detail = verify ? [if (payer.isNotEmpty) payer, if (sms.isNotEmpty) 'Réf. SMS : $sms'].join(' · ') : '${r['subject'] ?? ''}';
+      final detail = verify ? [if (payer.isNotEmpty) payer, if (sms.isNotEmpty) 'Réf. SMS : $sms'].join(' · ') : [_day(r['created_at']), '${r['subject'] ?? ''}'].where((e) => e.isNotEmpty).join(' · ');
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => open(r['id']),
@@ -310,7 +391,9 @@ class MyPaymentsScreen extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(12, c: _grey)),
             ])),
-            Text(paymentStatusLabel(r['status']), style: _st(11.5, w: FontWeight.w700, c: '${r['status']}' == 'confirmed' ? const Color(0xFF0F7A52) : const Color(0xFF5A3FE0))),
+            Icon(_statusIcon('${r['status']}'), size: 14, color: _statusColor('${r['status']}')),
+            const SizedBox(width: 5),
+            Text(paymentStatusLabel(r['status']), style: _st(11.5, w: FontWeight.w700, c: _statusColor('${r['status']}'))),
           ]),
         ),
       );
@@ -325,6 +408,8 @@ class MyPaymentsScreen extends ConsumerWidget {
       body = Center(child: Padding(padding: const EdgeInsets.all(32), child: Text('Aucun paiement pour le moment.', style: _st(14, c: _grey))));
     } else {
       final verifyError = staff && ref.read(paymentsToVerifyProvider.notifier).error;
+      final wanted = _historyFilters[_filter].$2;
+      final shown = [for (final r in rows) if (wanted.isEmpty || wanted.contains('${r['status']}')) r];
       body = RefreshIndicator(
         onRefresh: () async {
           await ref.read(myPaymentsProvider.notifier).refresh();
@@ -348,7 +433,13 @@ class MyPaymentsScreen extends ConsumerWidget {
               heading('Mes paiements'),
             ],
             if (rows.isEmpty) info('Aucun paiement pour le moment.'),
-            for (final r in rows) ...[row(r), const Divider(height: 12, color: Color(0xFFE9E5F0))],
+            if (rows.isNotEmpty)
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final (i, (label, _)) in _historyFilters.indexed)
+                  ChoiceChip(label: Text(label, style: _st(12)), selected: _filter == i, onSelected: (_) => setState(() => _filter = i)),
+              ]),
+            if (rows.isNotEmpty && shown.isEmpty) info('Aucun paiement dans cette catégorie.'),
+            for (final r in shown) ...[row(r), const Divider(height: 12, color: Color(0xFFE9E5F0))],
           ],
         ),
       );

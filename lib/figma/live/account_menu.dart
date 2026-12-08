@@ -74,6 +74,7 @@ Future<void> _mesAbonnements(BuildContext context, WidgetRef ref) async => GoRou
 Future<void> _etablissements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/etablissements');
 Future<void> _suggestions(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/suggestions');
 Future<void> _passeportActivite(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/passeport-activite/${ref.read(authProvider).current?.serverId ?? ''}');
+Future<void> _mesPaiements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/paiements');
 Future<void> _mesInterets(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/mes-interets');
 Future<void> _espaceEnseignant(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/enseignant');
 Future<void> _annuaireEnseignants(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/enseignants');
@@ -146,6 +147,7 @@ final _groups = <_Group>[
     _Entry('Mes adresses', screen: '27'),
     _Entry('Mes avis', action: _mesAvis, connected: true),
     _Entry('Mes devis', action: _devis, connected: true),
+    _Entry('Mes paiements (historique)', action: _mesPaiements, connected: true),
     _Entry('Mes réclamations', action: _reclamations, connected: true),
     _Entry('Comparer des offres', screen: '26'),
     _Entry('Mes litiges', action: _litiges, connected: true),

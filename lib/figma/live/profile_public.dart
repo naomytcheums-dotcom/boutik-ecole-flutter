@@ -189,6 +189,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                       ]),
                       const SizedBox(height: 12),
                       Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 10, children: [
+                        if (mine) mButton('Créer une publication', () => gOpen(context, '250'), width: 210, icon: Icons.add),
                         if (!mine) KeyedSubtree(key: const Key('social-follow'), child: mButton(followed ? 'Suivi' : 'S’abonner', following == null && me.isNotEmpty ? null : () => _follow(followed), dark: !followed, busy: _busy, width: 150)),
                         if (!mine) KeyedSubtree(key: const Key('social-message'), child: mButton('Écrire', widget.onMessage, dark: false, width: 150, icon: Icons.chat_bubble_outline)),
                         mButton('Partager', () => shareProfile(context, id: p.id, name: p.name, department: p.department, institution: p.institution), dark: false, width: 150, icon: Icons.ios_share_rounded),

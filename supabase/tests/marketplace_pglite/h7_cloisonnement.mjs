@@ -414,8 +414,11 @@ export async function run(db) {
     check(`11.${tbl} : lecture directe limitée à l'administrateur et à la permission qui la justifie`, bad.length === 0, bad.join(' ; '));
   }
   for (const [uid, forbidden, nm] of [[TECH, [STB, ORGB, STA, ORGA], 'agent Technique'], [SUPT, [STB, ORGB, STA, ORGA], 'agent Support (tickets seulement)'], [SUP, [STB, ORGB, STA, ORGA], 'agent Support (réclamations, commandes, litiges)']]) {
-    check(`11.stockage ${nm} : ne lit aucune pièce justificative privée`, (await seen(uid, 'authenticated', forbidden)).length === 0);
+    // les pièces jointes envoyées à l'assistance sont destinées à l'agent « tickets » : elles seules lui sont lisibles
+    const lus = (await seen(uid, 'authenticated', forbidden)).filter((x) => !(uid === SUPT && x.b === 'support-files'));
+    check(`11.stockage ${nm} : ne lit aucune pièce justificative privée`, lus.length === 0, JSON.stringify(lus.slice(0, 6)));
   }
+  check('11.stockage assistance : l’agent « tickets » lit les pièces jointes, l’agent technique non', (await seen(SUPT, 'authenticated', [STB])).some((x) => x.b === 'support-files') && !(await seen(TECH, 'authenticated', [STB])).some((x) => x.b === 'support-files'));
   check('11.stockage agent Support (support.requests) : lit les pièces à examiner', (await seen(SUPR, 'authenticated', [STB, ORGB])).length >= 2);
   check('11.stockage administrateur : lit les pièces', (await seen(ADM, 'authenticated', [STB, ORGB])).length >= 2);
   await db.exec('reset role');

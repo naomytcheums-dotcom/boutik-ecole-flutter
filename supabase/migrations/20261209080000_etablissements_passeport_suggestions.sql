@@ -57,6 +57,9 @@ begin
     'website', coalesce((select website from institution_pages where institution_id = i.id), ''),
     'can_edit', _institution_editor(i.id),
     'departments', coalesce((select jsonb_agg(d.name order by d.name) from departments d where d.institution_id = i.id and d.status = 'verified'), '[]'::jsonb),
+    'programs', coalesce((select jsonb_agg(distinct g.name order by g.name) from programs g where g.institution_id = i.id and g.active), '[]'::jsonb),
+    'posts', coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id', o.id, 'title', o.caption, 'author', o.author_id) j from posts o join profiles p on p.id = o.author_id
+                   where p.institution_id = i.id and p.role::text in ('dept', 'direction') and o.status = 'published' and btrim(o.caption) <> '' order by o.published_at desc limit 10) x), '[]'::jsonb),
     'students', (select count(*) from profiles p where p.institution_id = i.id and p.role::text = 'student' and is_verified_student(p.id)),
     'teachers', coalesce((select jsonb_agg(jsonb_build_object('id', t.user_id, 'name', display_name(t.user_id), 'department', t.department))
                     from teacher_profiles t join profiles p on p.id = t.user_id

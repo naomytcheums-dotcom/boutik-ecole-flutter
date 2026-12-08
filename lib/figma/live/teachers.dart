@@ -147,6 +147,7 @@ class _TeacherSpaceScreenState extends ConsumerState<TeacherSpaceScreen> {
                 const SizedBox(height: 4),
                 Text('${t['department']} · ${t['institution']}', style: mst(13, c: kGrey)),
               ])),
+            if (status == 'approved') const _TeacherDashboard(),
             if (showForm && status != 'suspended') ...[
               const SizedBox(height: 10),
               TextField(controller: _grade, maxLength: 80, decoration: _deco('Grade ou fonction')),
@@ -173,6 +174,44 @@ class _TeacherSpaceScreenState extends ConsumerState<TeacherSpaceScreen> {
         },
       ),
     );
+  }
+}
+
+/// Tableau de bord académique : des comptes calculés sur les données lues, et les raccourcis de l'enseignant.
+class _TeacherDashboard extends ConsumerWidget {
+  const _TeacherDashboard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final supervisions = ref.watch(supervisionsProvider).asData?.value;
+    final works = ref.watch(teacherPublicProvider(Backend.userId ?? '')).asData?.value?['works'] as List?;
+    int count(String status) => supervisions!.where((s) => s['as_teacher'] == true && s['status'] == status).length;
+    Widget figure(String value, String label) => Container(
+          width: 150,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: kLine)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(value, style: mst(22, w: FontWeight.w800)), Text(label, style: mst(12, c: kGrey))]),
+        );
+    Widget link(String label, IconData icon, VoidCallback onTap) => ActionChip(avatar: Icon(icon, size: 16, color: kViolet), label: Text(label, style: mst(12.5)), onPressed: onTap);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      mSectionTitle('Tableau de bord', h: 0),
+      if (supervisions != null)
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          figure('${count('pending')}', 'Demandes à traiter'),
+          figure('${count('accepted')}', 'Encadrements en cours'),
+          figure('${count('ended')}', 'Encadrements terminés'),
+          if (works != null) figure('${works.length}', 'Publications et travaux'),
+        ]),
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        link('Messages', Icons.chat_bubble_outline, () => gOpen(context, '52')),
+        link('Notifications', Icons.notifications_none, () => gOpen(context, '50')),
+        link('Concours, hackathons et collaborations', Icons.emoji_events_outlined, () => context.push('/concours')),
+        link('Suggestions pour moi', Icons.lightbulb_outline, () => context.push('/suggestions')),
+        link('Mon passeport', Icons.verified_outlined, () => context.push('/passeport-activite/${Backend.userId}')),
+      ]),
+      const SizedBox(height: 10),
+    ]);
   }
 }
 

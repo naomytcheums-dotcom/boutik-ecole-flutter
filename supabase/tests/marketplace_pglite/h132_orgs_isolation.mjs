@@ -10,6 +10,7 @@ const PRIV = (s) => [`Message prive de proposition ${s}`, `Note privee du vivier
   `Details de la convention ${s}`, `rh${s}@x.cm`, `Societe ${s} SARL`, `Rue ${s}`, `M0${s}1`, `chef${s.toLowerCase()}@t.cm`, `Vivier ${s}`, `Partenaire ${s}`, `Convention ${s}`, `gl${s}@iut.cm`, `Equipe ${s}`];
 
 export async function run(db) {
+  await db.exec('drop trigger if exists trg_need_media_required on missions'); // cette suite vérifie d'autres règles : le média obligatoire est testé dans besoin_media.mjs
   const b = bench(db, 5);
   const { as, anon, sup, q, qs, check, works } = b;
   const fx = await buildFixture(db, b);

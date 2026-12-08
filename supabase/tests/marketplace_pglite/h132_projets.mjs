@@ -4,6 +4,7 @@
 import { bench } from './h131_lib.mjs';
 
 export async function run(db) {
+  await db.exec('drop trigger if exists trg_need_media_required on missions'); // cette suite vérifie d'autres règles : le média obligatoire est testé dans besoin_media.mjs
   const b = bench(db, 8);
   const { U, as, anon, sup, q, qs, check, fails, works, noEffect, user, DENY } = b;
   await sup();

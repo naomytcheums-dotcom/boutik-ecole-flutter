@@ -51,7 +51,7 @@ void main() {
 
   Map<String, dynamic> page({bool editer = false, String presentation = ''}) => {
         'id': 'e1', 'name': 'Institut Essai', 'short_name': 'IE', 'city': 'Douala', 'presentation': presentation, 'website': '', 'can_edit': editer,
-        'departments': ['Génie civil'], 'students': 3, 'teachers': [], 'projects': [{'id': 'p1', 'title': 'Pont léger'}], 'events': [], 'announcements': [], 'partners': [],
+        'departments': ['Génie civil'], 'programs': ['Bâtiment'], 'posts': [{'id': 'o1', 'title': 'Journée portes ouvertes', 'author': 'u2'}], 'students': 3, 'teachers': [], 'projects': [{'id': 'p1', 'title': 'Pont léger'}], 'events': [], 'announcements': [], 'partners': [],
       };
 
   for (final largeur in [390.0, 820.0, 1536.0]) {
@@ -63,6 +63,8 @@ void main() {
       await settleReal(t);
       await settleReal(t);
       expect(find.text('Génie civil'), findsOneWidget);
+      expect(find.text('Bâtiment'), findsOneWidget);
+      expect(find.text('Journée portes ouvertes'), findsOneWidget);
       expect(find.textContaining('pas encore rédigé'), findsOneWidget);
       // une rubrique vide ne s'affiche pas, et un visiteur ne peut rien modifier
       expect(find.text('Partenaires'), findsNothing);

@@ -1,5 +1,6 @@
 let ok = 0, ko = 0;
 export async function run(db) {
+  await db.exec('drop trigger if exists trg_need_media_required on missions'); // cette suite vérifie d'autres règles : le média obligatoire est testé dans besoin_media.mjs
   const E = '00000000-0000-0000-0000-0000000000e1', O = '00000000-0000-0000-0000-0000000000e2', M = '00000000-0000-0000-0000-0000000000ee', C = '00000000-0000-0000-0000-0000000000e3';
   const as = async (uid, role = 'authenticated') => { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid ?? ''}', false)`); if (role) await db.exec(`set role ${role}`); };
   // ces scénarios portent sur les règles d'ann_save ; la porte avec image (ann_publish) est vérifiée à part

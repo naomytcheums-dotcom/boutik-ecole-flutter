@@ -187,7 +187,7 @@ class _Body extends StatelessWidget {
                           Text('${c['mission']}'.trim(), style: mst(14).copyWith(height: 1.5)),
                         ],
         if (site.isNotEmpty) ...[const SizedBox(height: 12), mButton('Visiter le site', () => openUrl(context, site), dark: false, icon: Icons.language_rounded)],
-        if (mine) ...[const SizedBox(height: 10), mButton('Modifier la fiche', () => context.push('/entreprise/profil'), dark: false, icon: Icons.edit_outlined)],
+        if (mine) ...[const SizedBox(height: 10), mButton('Modifier la fiche', () => context.push('/entreprise/profil'), dark: false, icon: Icons.edit_outlined), const SizedBox(height: 10), mButton('Créer une publication', () => gOpen(context, '250'), icon: Icons.add)],
         if (!mine) _SocialActions(ownerId: ownerId, name: '${c['company_name'] ?? 'Organisation'}'),
         const SizedBox(height: 16),
         _StatsWrap(ownerId: ownerId, base: stats, recruits: (c['recruits'] as num?)?.toInt()),

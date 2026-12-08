@@ -2,6 +2,7 @@
 // Usage (depuis supabase/tests/marketplace_pglite) : node replay.mjs all ./etu_money.mjs
 let ok = 0, ko = 0;
 export async function run(db) {
+  await db.exec('drop trigger if exists trg_need_media_required on missions'); // cette suite vérifie d'autres règles : le média obligatoire est testé dans besoin_media.mjs
   const id = (n) => `00000000-0000-0000-0000-0000000000${n}`;
   const S1 = id('a1'), S2 = id('a2'), B = id('b1'), B2 = id('b2'), B3 = id('b3'), R = id('c1'), M = id('ee'), F = id('f1'), SU = id('d1'), C = id('e1'), D = id('e2');
   let cur = null;

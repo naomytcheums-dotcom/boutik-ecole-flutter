@@ -134,6 +134,7 @@ class InstitutionScreen extends ConsumerWidget {
   Widget _body(BuildContext context, WidgetRef ref, Map<String, dynamic> i) {
     final presentation = '${i['presentation'] ?? ''}', website = '${i['website'] ?? ''}';
     final departments = [for (final d in (i['departments'] as List? ?? const [])) '$d'];
+    final programs = [for (final d in (i['programs'] as List? ?? const [])) '$d'];
     final students = mInt(i['students']);
     List<Widget> section(String title, String key, Widget Function(Map<String, dynamic>) row) {
       final rows = _maps(i[key]);
@@ -155,10 +156,15 @@ class InstitutionScreen extends ConsumerWidget {
         mSectionTitle('Départements', h: 0),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final d in departments) Chip(label: Text(d, style: mst(12, w: FontWeight.w600)))]),
       ],
+      if (programs.isNotEmpty) ...[
+        mSectionTitle('Filières', h: 0),
+        Wrap(spacing: 8, runSpacing: 8, children: [for (final d in programs) Chip(label: Text(d, style: mst(12, w: FontWeight.w600)))]),
+      ],
       ...section('Enseignants validés', 'teachers', (t) => _row('${t['name']}', subtitle: '${t['department'] ?? ''}', icon: Icons.person_outline, onTap: () => context.push('/etudiant/${t['id']}'))),
       ...section('Projets publiés', 'projects', (p) => _row('${p['title']}', icon: Icons.lightbulb_outline, onTap: () => context.push('/projet/${p['id']}'))),
       ...section('Événements', 'events', (e) => _row('${e['title']}', subtitle: _date(e['at']), icon: Icons.event_outlined)),
       ...section('Annonces', 'announcements', (a) => _row('${a['title']}', icon: Icons.campaign_outlined)),
+      ...section('Publications', 'posts', (p) => _row('${p['title']}', icon: Icons.article_outlined, onTap: () => context.push('/etudiant/${p['author']}'))),
       ...section('Partenaires', 'partners', (p) => _row('${p['name']}', icon: Icons.handshake_outlined, onTap: () => context.push('/etudiant/${p['id']}'))),
     ]);
   }

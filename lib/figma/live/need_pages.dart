@@ -236,7 +236,7 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
     setState(() => busy = true);
     // Publication avec des fichiers à envoyer : d'abord en brouillon, puis les fichiers, puis la publication. Un envoi raté ne laisse
     // ainsi jamais un besoin en ligne sans son image ou sa vidéo.
-    final deuxTemps = publish && !wasPublished && pending.isNotEmpty && info.canDraft;
+    final deuxTemps = publish && !wasPublished && pending.isNotEmpty;
     final dejaLa = media.any((m) => visuel(m['kind']));
     var visuelEnvoye = false;
     Map<String, dynamic> fiche(String? id, bool enLigne) => {

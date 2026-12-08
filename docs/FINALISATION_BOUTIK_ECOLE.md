@@ -66,7 +66,8 @@ décider l'annonce d'un autre département, et la décision n'est plus journalis
 
 ### Reste à faire
 - [x] Suite complète de fin de lot (08/12) : 13 336 réussis, 2 ignorés, 1 échec dû au test (vérification trop tôt), relancé avec succès.
-- [ ] Image obligatoire d'un besoin : contrôle dans l'application seulement, pas dans la base.
+- [x] Image obligatoire d'un besoin : aussi contrôlée par la base à la première mise en ligne (`20261209090000`, `besoin_media.mjs`).
+- [x] « Créer une publication » ajouté sur son propre profil public (personne et organisation).
 - [ ] « Rester sur la page après une action » (fiche organisation) : non reproduit, à préciser avec un exemple.
 - [ ] « Bio répétée » : aucune répétition trouvée dans le code, à confirmer sur le site avec un vrai profil.
 - [ ] Vérification avec de vrais comptes (rien n'a encore ce niveau de preuve).
@@ -163,21 +164,25 @@ se fera sur accord explicite. « § » renvoie à la demande « Mission globale 
 À construire (cocher seulement avec une preuve) :
 - [x] §10 Entreprise : concours/hackathons notés (équipes, dépôt, jury, résultats), validés par l'administration.
       `20261209060000`, `lib/figma/live/org_contests.dart` ; **B** 29/29, **T** 6.
-- [ ] §10 Participation des enseignants et des institutions aux événements (aujourd'hui : étudiants seulement).
-- [ ] §13 Assistance : joindre une capture ou un document ; « Poser une question » vers la bonne conversation.
-- [ ] §7 Investisseur : entreprise vérifiée pouvant le devenir ; zones géographiques ; fourchettes déclarées ;
-      documents confidentiels réservés aux personnes autorisées ; vue d'ensemble du tableau de bord.
-- [ ] §6 Enseignant : étapes de suivi d'un encadrement ; vue d'ensemble ; collaboration avec les entreprises.
-- [ ] §5 Secteurs et centres d'intérêt demandés dès l'inscription.
-- [ ] §8.3 Types manquants : appel à partenariat, présentation d'innovation, recherche de financement, collaboration.
-- [ ] §8.7 L'administration peut demander des modifications à une annonce (pas seulement accepter ou refuser).
-- [ ] §17 Badges entreprise, investisseur, institution, partenaire.
-- [ ] §18 Mise en relation expliquée (entreprise↔enseignants, porteurs↔partenaires, institutions).
-- [ ] §19 Passeport pour entreprise, enseignant, investisseur, institution.
-- [ ] §4 Rubriques du profil institutionnel et rubriques manquantes des autres profils (à vérifier une à une).
-- [ ] §12 Paiements : historique, détail des frais, statuts, échecs (à vérifier un à un).
-- [ ] §25 Guides séparés par acteur, écran par écran et bouton par bouton (le guide actuel est un résumé).
+- [x] §10 Public d'un événement : étudiants, enseignants, organisations, institutions (`participantKinds`) ; **B**, **T**.
+- [x] §13 Assistance : joindre une capture ou un document (stockage privé) ; **B**, **T**.
+- [x] §7 Investisseur : entreprise vérifiée, zones, fourchettes, 9 formes de soutien, documents confidentiels, tableau de
+      bord, présentation d'un projet par son porteur ; **B** 66/66, **T** 8.
+- [x] §6 Enseignant : étapes de suivi d'un encadrement, tableau de bord et raccourcis ; **B** 45/45, **T**.
+- [x] §5 Secteurs demandés à l'inscription, diffusion par secteur, alerte « besoin dans votre domaine » ; **B** 28/28, **T**.
+- [x] §8.3 Sept types d'annonce ajoutés ; §8.7 demande de corrections, renvoi et historique ; **B** 18/18, **T**.
+- [x] §17 Badges par famille d'acteur, calculés sur des faits ; §18 mise en relation expliquée (points communs écrits,
+      sans score) ; §19 passeport d'activité des autres acteurs ; §4 page d'établissement (`/etablissements`).
+      **B** 19/19, **T**.
+- [x] §12 Paiements : historique filtrable dans le menu, récapitulatif, frais, statut, échec expliqué ; **T** 3.
 - [ ] §23 Parcours joués sur le vrai service : seulement après la mise à jour autorisée du site.
+- [ ] §25 Guides séparés par acteur, écran par écran et bouton par bouton.
+- [ ] Vérification finale : appels de l'application contre la base, `flutter build web`, toutes les suites.
+
+Limites connues, dites telles quelles :
+- Logos MTN MoMo et Orange Money : monogrammes aux couleurs des opérateurs, pas les logos officiels.
+- Un enseignant n'est désigné juré que par les écrans de jury existants du département.
+- Toutes les annonces, quel que soit leur type, comptent dans le quota « concours » du forfait (règle existante).
 
 ## Migrations
 | Fichier | Appliquée en production |
@@ -195,6 +200,9 @@ se fera sur accord explicite. « § » renvoie à la demande « Mission globale 
 | `20261209040000_lot5_coorganisation.sql` | **non** |
 | `20261209050000_lot6_assistance_badges.sql` | **non** |
 | `20261209060000_lot5_concours_entreprise.sql` | **non** |
+| `20261209070000_annonces_types_corrections.sql` | **non** |
+| `20261209080000_etablissements_passeport_suggestions.sql` | **non** |
+| `20261209090000_besoin_media_obligatoire.sql` | **non** (à appliquer en même temps que la mise en ligne) |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
@@ -219,7 +227,7 @@ se fera sur accord explicite. « § » renvoie à la demande « Mission globale 
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-1. Construire les points de « Écarts avec la demande complète », dans l'ordre, sans interrompre pour demander.
-2. Vérifier que chaque appel de l'application correspond à une fonction et à des paramètres existants dans la base.
-3. Construire le site (`flutter build web`), suites complètes, puis préparer la procédure de mise à jour du site existant.
+1. Vérifier que chaque appel de l'application correspond à une fonction et à des paramètres existants dans la base.
+2. Construire le site (`flutter build web`), suites complètes (Flutter, images de référence, analyse, base).
+3. Guides par acteur, bilan avec preuves, procédure de mise à jour du site existant.
 4. Correctif de sécurité et mise en ligne : seulement sur accord explicite. Ne pas proposer d'autre environnement.

@@ -330,7 +330,7 @@ class _OppsState extends ConsumerState<OpportunitiesScreen> {
     return MarchePage(maxWidth: 760, 
       title: 'Opportunités',
       actions: [
-        IconButton(tooltip: 'Mes candidatures et favoris', onPressed: () => context.push('/opportunites/mes'), icon: const Icon(Icons.inbox_outlined)),
+        IconButton(tooltip: isCompanyAccount(ref.watch(authProvider).current) ? 'Nos offres' : 'Mes candidatures et favoris', onPressed: () => context.push('/opportunites/mes'), icon: const Icon(Icons.inbox_outlined)),
       ],
       child: ListView(padding: const EdgeInsets.only(bottom: 90), children: [
         // Assistant Opportunités : l'icône de Kéla, des lignes calculées sur les vraies offres

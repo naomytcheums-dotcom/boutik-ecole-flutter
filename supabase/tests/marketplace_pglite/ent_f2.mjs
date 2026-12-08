@@ -4,6 +4,7 @@
 // équipe (E4-14/15, E5-9/10), re-vérification (E4-16), vérification unique (E5-21), forfaits et paiements (E5-16/17/18/23), notifications (E5-20), 2FA (E5-24), expiration.
 let ok = 0, ko = 0;
 export async function run(db) {
+  await db.exec('drop trigger if exists trg_need_media_required on missions'); // cette suite vérifie d'autres règles : le média obligatoire est testé dans besoin_media.mjs
   let cur = { uid: null, role: null };
   const rawExec = db.exec.bind(db);
   db.exec = (s) => { if (s === 'reset role') { cur = { uid: null, role: null }; return rawExec("reset role; select set_config('request.jwt.claim.sub', '', false)"); } return rawExec(s); };

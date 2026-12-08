@@ -2,6 +2,7 @@
 // Un test PGlite prouve la logique SQL, pas la production.
 let ok = 0, ko = 0;
 export async function run(db) {
+  await db.exec('drop trigger if exists trg_need_media_required on missions'); // cette suite vérifie d'autres règles : le média obligatoire est testé dans besoin_media.mjs
   const rawExec = db.exec.bind(db);
   db.exec = (s) => (s === 'reset role' ? rawExec("reset role; select set_config('request.jwt.claim.sub', '', false)") : rawExec(s));
   const U = (n) => `00000000-0000-0000-0000-0000000f${String(n).padStart(4, '0')}`;

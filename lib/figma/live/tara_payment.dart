@@ -8,6 +8,7 @@ import '../gen.dart' show gAlert, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'marche/marche_data.dart';
+import 'integrations_widgets.dart' show IntLogo;
 
 /// Paiement Mobile Money (MTN / Orange) via Tara Money. La transaction est créée côté serveur (le montant vient toujours de la base) ;
 /// la confirmation vient uniquement du fournisseur (webhook) : l'application attend et vérifie, elle ne confirme jamais elle-même.
@@ -43,15 +44,31 @@ Future<bool> payWithTara(BuildContext context, WidgetRef ref, {required String r
     context: context,
     builder: (c) => StatefulBuilder(
       builder: (c, setS) => AlertDialog(
+        icon: const Icon(Icons.phone_android_rounded, size: 38, color: kViolet),
         title: Text('Payer $label'),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${amount.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ' ')} FCFA par Mobile Money', style: mst(14, w: FontWeight.w800)),
           const SizedBox(height: 12),
-          SegmentedButton<String>(
-            segments: const [ButtonSegment(value: 'MTN', label: Text('MTN MoMo')), ButtonSegment(value: 'ORANGE', label: Text('Orange Money'))],
-            selected: {network},
-            onSelectionChanged: (s) => setS(() => network = s.first),
-          ),
+          Row(children: [
+            for (final (code, logo, nom) in const [('MTN', 'mtn_momo', 'MTN MoMo'), ('ORANGE', 'orange_money', 'Orange Money')]) ...[
+              if (code == 'ORANGE') const SizedBox(width: 8),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: network == code,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setS(() => network = code),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: network == code ? kViolet : const Color(0xFFE3DFEC), width: network == code ? 2 : 1)),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [IntLogo(logo, size: 36), const SizedBox(height: 6), Text(nom, textAlign: TextAlign.center, style: mst(12, w: FontWeight.w700))]),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ]),
           const SizedBox(height: 12),
           TextField(controller: phoneCtl, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Numéro Mobile Money', hintText: '6XXXXXXXX'), onChanged: (v) => setS(() { final p = taraPhone(v); if (p != null) network = guessNetwork(p); })),
           const SizedBox(height: 8),

@@ -29,9 +29,9 @@ décider l'annonce d'un autre département, et la décision n'est plus journalis
 | Lot | Contenu | État |
 |---|---|---|
 | 1 | Retours sur captures, espace entreprise | développé, tests complets réussis ; essai sur un vrai serveur à faire |
-| 2 | Profil unique, réseau social, segmentation | en cours |
-| 3 | Espace enseignant | pas commencé |
-| 4 | Espace investisseur | pas commencé |
+| 2 | Profil unique, réseau social, segmentation | développé et testé (serveur d'essai) ; captures à relire, vrai serveur à faire |
+| 3 | Espace enseignant | développé et testé (serveur d'essai) ; `analyze`, captures, vrai serveur à faire |
+| 4 | Espace investisseur | serveur écrit et testé sur base jetable ; écrans en cours |
 | 5 | Événements, co-organisation, besoins, recrutement avancé | pas commencé (existant corrigé en lot 1) |
 | 6 | Messagerie d'assistance, paiements, badges, passeport | pas commencé |
 | 7 | Validation complète et documentation par acteur | pas commencé |
@@ -111,11 +111,19 @@ Reste : captures relues PC/tablette/téléphone ; essai sur un vrai serveur ; `f
 - Serveur écrit et vérifié sur base jetable (**B**, 36/36 ; suites événements et social existantes réussies) :
   `20261209020000_lot3_enseignants.sql` (demande et validation, page publique, publications et travaux, encadrements,
   annuaire, ateliers gratuits, aucun droit d'administration).
-- [ ] Écrans : « Je suis enseignant » (demande, travaux, encadrements), validation pour département et administration,
-      annuaire, demande d'encadrement par l'étudiant, rubrique enseignant de la page publique, notifications
-      `teacher_review`, `teacher_status`, `supervision`, accès à « Gérer les événements » pour un enseignant validé.
+- [x] Écrans (`lib/figma/live/teachers.dart`) : « Espace enseignant » (demande, travaux, encadrements), validation,
+      annuaire, « Mes encadrements », rubriques de la page publique, notifications, ateliers gratuits (`/enseignant/evenements`).
+      7 tests de parcours + 863 tests voisins réussis (**W**).
+- Corrigé en passant : le formulaire ne se pré-remplit plus avec les valeurs par défaut d'un compte (établissement jamais choisi).
 
-## Lots 4 à 6
+## Lot 4 : investisseur
+- Inventaire : aucun acteur investisseur n'existait ; existants réutilisés : `projects` (approuvés et publics), `public_project_get`
+  (sans les contacts du porteur), blocages, messagerie, page publique unique.
+- Serveur `20261209030000_lot4_investisseurs.sql` (**B** 40/40) : profil validé par l'administration, découverte, favoris,
+  suivi (messages, rendez-vous, engagement accepté par le porteur), portefeuille public seulement avec son accord. Aucune somme ne transite.
+- [ ] Écrans investisseur et « Intérêts reçus » côté étudiant, tests.
+
+## Lots 5 et 6
 Première tâche de chaque lot : inventaire de l'existant (écrans, tables, fonctions) pour ne rien créer en double,
 puis liste des manques ici avant de développer.
 
@@ -131,6 +139,7 @@ puis liste des manques ici avant de développer.
 | `20261209000000_correctif_annonce_departement.sql` | **non** (correctif de sécurité, voir en tête) |
 | `20261209010000_lot2_interets_diffusion.sql` | **non** |
 | `20261209020000_lot3_enseignants.sql` | **non** |
+| `20261209030000_lot4_investisseurs.sql` | **non** |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
@@ -158,4 +167,4 @@ puis liste des manques ici avant de développer.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-Écrans du lot 3 (liste ci-dessus), puis tests, `flutter analyze`, captures ; ensuite lot 4 (investisseur).
+Écrans du lot 4 (`lib/figma/live/investors.dart`), tests ; puis `flutter analyze` (lots 2 à 4), captures ; ensuite lot 5.

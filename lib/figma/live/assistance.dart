@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,9 +9,27 @@ import 'auth.dart';
 import 'backend.dart';
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
+import 'share.dart' show openUrl;
 
 /// Lot 6 : conversation d'assistance « Boutik-École » (épinglée en tête des messages), boîte de l'équipe, badges vérifiables
 /// (migration 20261209050000). Tant que le serveur ne connaît pas ces fonctions, rien de tout cela ne s'affiche.
+
+const _supportMimes = {
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'png': 'image/png',
+  'webp': 'image/webp',
+  'pdf': 'application/pdf',
+  'doc': 'application/msword',
+  'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'txt': 'text/plain',
+};
+
+/// Choix du fichier à joindre (remplacé dans les tests).
+Future<PlatformFile?> Function() supportPickFile = () async {
+  final r = await FilePicker.pickFiles();
+  return r.isEmpty ? null : r.first;
+};
 
 String assistanceError(Object? e) => e == 'missing' ? 'L’assistance n’est pas encore installée sur le serveur.' : Backend.userMessage('$e');
 
@@ -87,6 +106,7 @@ class SupportChatScreen extends ConsumerStatefulWidget {
 class _SupportChatState extends ConsumerState<SupportChatScreen> {
   final _c = TextEditingController();
   bool _busy = false;
+  PlatformFile? _file;
 
   @override
   void dispose() {
@@ -94,16 +114,56 @@ class _SupportChatState extends ConsumerState<SupportChatScreen> {
     super.dispose();
   }
 
+  String _ext(String name) => name.contains('.') ? name.split('.').last.toLowerCase() : '';
+
+  Future<void> _attach() async {
+    try {
+      final f = await supportPickFile();
+      if (f == null || !mounted) return;
+      if (_supportMimes[_ext(f.name)] == null) return gToast(context, 'Fichier non pris en charge : image, PDF, Word ou texte.');
+      if ((await f.length() ?? 0) > 10 * 1024 * 1024) {
+        if (mounted) gToast(context, 'Fichier trop lourd : 10 Mo au plus.');
+        return;
+      }
+      if (mounted) setState(() => _file = f);
+    } catch (_) {
+      if (mounted) gToast(context, 'Impossible d’ouvrir les fichiers.');
+    }
+  }
+
   Future<void> _send() async {
     final v = _c.text.trim();
-    if (v.isEmpty || _busy) return;
+    final file = _file;
+    if ((v.isEmpty && file == null) || _busy) return;
     setState(() => _busy = true);
-    final r = await marcheCall('support_chat_send', {'p_body': v, 'p_user': widget.userId});
+    String? path;
+    String? error;
+    if (file != null) {
+      // Le fichier est rangé dans le dossier de la personne concernée : elle seule et l'équipe peuvent le lire.
+      path = '${widget.userId ?? Backend.userId}/${DateTime.now().microsecondsSinceEpoch}.${_ext(file.name)}';
+      try {
+        error = await Backend.uploadFile('support-files', path, await file.readAsBytes(), _supportMimes[_ext(file.name)]!);
+      } catch (_) {
+        error = 'Fichier illisible.';
+      }
+    }
+    if (error == null) {
+      final r = await marcheCall('support_chat_send', {'p_body': v, 'p_user': widget.userId, if (path != null) 'p_path': path, if (path != null) 'p_name': file!.name});
+      if (r.error != null) error = assistanceError(r.error);
+    }
     if (!mounted) return;
     setState(() => _busy = false);
-    if (r.error != null) return gToast(context, assistanceError(r.error));
+    if (error != null) return gToast(context, error);
     _c.clear();
+    setState(() => _file = null);
     ref.invalidate(supportChatProvider(widget.userId));
+  }
+
+  Future<void> _open(String path) async {
+    final url = await Backend.signedFileUrl('support-files', path);
+    if (!mounted) return;
+    if (url == null) return gToast(context, 'Fichier momentanément inaccessible.');
+    await openUrl(context, url);
   }
 
   @override
@@ -131,6 +191,14 @@ class _SupportChatState extends ConsumerState<SupportChatScreen> {
                       decoration: BoxDecoration(color: m['mine'] == true ? const Color(0xFF111015) : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: kLine)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('${m['body']}', style: mst(13.5, c: m['mine'] == true ? Colors.white : kInk).copyWith(height: 1.4)),
+                        if (m['file_path'] != null)
+                          TextButton.icon(
+                            key: Key('support-file-${m['id']}'),
+                            style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: m['mine'] == true ? Colors.white : kViolet),
+                            onPressed: () => _open('${m['file_path']}'),
+                            icon: const Icon(Icons.attach_file, size: 16),
+                            label: Text('Ouvrir ${m['file_name'] ?? 'la pièce jointe'}', style: mst(12.5, w: FontWeight.w700, c: m['mine'] == true ? Colors.white : kViolet)),
+                          ),
                         Text(_date(m['created_at']), style: mst(10.5, c: m['mine'] == true ? Colors.white70 : kGrey)),
                       ]),
                     ),
@@ -139,9 +207,15 @@ class _SupportChatState extends ConsumerState<SupportChatScreen> {
             },
           ),
         ),
+        if (_file != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Align(alignment: Alignment.centerLeft, child: InputChip(key: const Key('support-attached'), label: Text(_file!.name, overflow: TextOverflow.ellipsis), onDeleted: _busy ? null : () => setState(() => _file = null))),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Row(children: [
+            IconButton(key: const Key('support-attach'), tooltip: 'Joindre un fichier', icon: const Icon(Icons.attach_file), onPressed: _busy ? null : _attach),
             Expanded(child: TextField(key: const Key('support-input'), controller: _c, minLines: 1, maxLines: 4, maxLength: 2000, decoration: const InputDecoration(hintText: 'Votre message', border: OutlineInputBorder(), isDense: true, counterText: ''))),
             IconButton(key: const Key('support-send'), tooltip: 'Envoyer', icon: const Icon(Icons.send_rounded), onPressed: _busy ? null : _send),
           ]),

@@ -12,7 +12,7 @@ import '../../figma/live/assistance.dart' show SupportChatInboxScreen, SupportCh
 import '../../figma/live/interests.dart' show InterestsScreen;
 import '../../figma/live/project_cards.dart' show ProjectDetailPage;
 import '../../figma/live/investors.dart' show DealScreen, DealsScreen, InvestorProjectsScreen, InvestorReviewScreen, InvestorSpaceScreen;
-import '../../figma/live/teachers.dart' show SupervisionsScreen, TeacherDirectoryScreen, TeacherReviewScreen, TeacherSpaceScreen;
+import '../../figma/live/teachers.dart' show SupervisionStepsScreen, SupervisionsScreen, TeacherDirectoryScreen, TeacherReviewScreen, TeacherSpaceScreen;
 import '../../figma/live/produit_fiche.dart' show listingIdByTitle;
 import '../../figma/live/start_gate.dart' show SignedInRedirect;
 import '../../figma/g/g_280.dart';
@@ -259,6 +259,7 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/enseignants', builder: (_, _) => const LoginGuard(child: TeacherDirectoryScreen())),
     GoRoute(path: '/enseignants/validation', builder: (_, _) => const RouteGuard(name: '/enseignants/validation', roles: {'dept', 'direction', 'admin'}, child: TeacherReviewScreen())),
     GoRoute(path: '/encadrements', builder: (_, _) => const LoginGuard(child: SupervisionsScreen())),
+    GoRoute(path: '/encadrements/:id', builder: (_, s) => LoginGuard(child: SupervisionStepsScreen(id: s.pathParameters['id']!))),
     GoRoute(path: '/investisseur', builder: (_, _) => const LoginGuard(child: InvestorSpaceScreen())),
     GoRoute(path: '/investisseur/projets', builder: (_, s) => LoginGuard(child: InvestorProjectsScreen(favorites: s.uri.queryParameters['favoris'] == '1'))),
     GoRoute(path: '/investisseurs/validation', builder: (_, _) => const RouteGuard(name: '/investisseurs/validation', roles: {'admin'}, child: InvestorReviewScreen())),

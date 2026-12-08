@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:cross_file/cross_file.dart' show XFile;
+import 'package:file_picker/file_picker.dart';
 import 'package:boutik_ecole/figma/gsound.dart';
 import 'package:boutik_ecole/figma/live/assistance.dart';
 import 'package:boutik_ecole/figma/live/auth.dart';
@@ -8,7 +12,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_supabase.dart';
 
-/// Lot 6 : assistance (ligne épinglée, fil, boîte de l'équipe) et badges (serveur d'essai).
+final class _Fichier extends PlatformFile {
+  _Fichier(this.name);
+  @override
+  final String name;
+  @override
+  Uri get uri => Uri.parse('memory:$name');
+  @override
+  XFile get xFile => throw UnimplementedError();
+  @override
+  int? lengthSync() => 3;
+  @override
+  Future<int?> length() async => 3;
+  @override
+  Future<Uint8List> readAsBytes() async => Uint8List.fromList([1, 2, 3]);
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(Uint8List.fromList([1, 2, 3]));
+}
+
+/// Lot 6 : assistance (ligne épinglée, fil, pièces jointes, boîte de l'équipe) et badges (serveur d'essai).
 void main() {
   late FakeSupabase srv;
   const compte = Account(name: 'Moi Test', phone: '', email: 'moi@example.test', password: '', role: 0, serverId: FakeSupabase.userId);
@@ -75,6 +97,36 @@ void main() {
       await fermer(t);
     });
   }
+
+  testWidgets('pièce jointe : dépôt dans le dossier de la personne puis envoi ; format refusé ; lecture proposée', (t) async {
+    srv.rpc['support_chat_get'] = (_) => {
+          'name': 'Boutik-École',
+          'messages': [
+            {'id': 7, 'body': 'recu.pdf', 'file_path': '${FakeSupabase.userId}/1.pdf', 'file_name': 'recu.pdf', 'mine': true, 'created_at': '2026-12-08T10:00:00Z'},
+          ],
+        };
+    srv.rpc['support_chat_send'] = (_) => null;
+    await ouvrir(t, const SupportChatScreen());
+    expect(find.byKey(const Key('support-file-7')), findsOneWidget);
+    supportPickFile = () async => _Fichier('virus.exe');
+    await t.tap(find.byKey(const Key('support-attach')));
+    await settleReal(t);
+    expect(find.byKey(const Key('support-attached')), findsNothing);
+    await t.pump(const Duration(seconds: 10));
+    supportPickFile = () async => _Fichier('capture.png');
+    await t.tap(find.byKey(const Key('support-attach')));
+    await settleReal(t);
+    expect(find.byKey(const Key('support-attached')), findsOneWidget);
+    await t.tap(find.byKey(const Key('support-send')));
+    await settleReal(t);
+    final a = args('support_chat_send');
+    expect(a['p_name'], 'capture.png');
+    expect(a['p_path'], startsWith('${FakeSupabase.userId}/'));
+    expect(srv.calls.where((c) => c.name.contains('support-files')), isNotEmpty);
+    expect(find.byKey(const Key('support-attached')), findsNothing);
+    expect(t.takeException(), isNull);
+    await fermer(t);
+  });
 
   testWidgets('boîte de l’équipe et réponse à une personne', (t) async {
     srv.rpc['support_chat_inbox'] = (_) => [

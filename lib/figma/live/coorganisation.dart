@@ -13,6 +13,7 @@ import 'talents.dart' show askText;
 /// Lot 5 : co-organisation d'une annonce (concours, hackathon, appel à projets, formation) et inscriptions des étudiants
 /// (migration 20261209040000). Les droits sont décidés par le serveur ; l'écran ne montre que ce qu'il autorise.
 
+const participantKinds = {'student': 'Étudiants', 'teacher': 'Enseignants', 'company': 'Entreprises', 'institution': 'Établissements'};
 const _partnerLabels = {'invited': 'Invitation envoyée', 'accepted': 'Partenaire', 'refused': 'Invitation refusée'};
 const _participantLabels = {'applied': 'En attente', 'accepted': 'Inscription acceptée', 'refused': 'Non retenue', 'withdrawn': 'Retirée'};
 
@@ -52,7 +53,7 @@ Widget _failed(Object e, VoidCallback retry) => Column(mainAxisSize: MainAxisSiz
 
 InputDecoration _deco(String label) => InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true);
 
-/// Bloc ajouté à la fiche d'une annonce : partenaires, inscription de l'étudiant, gestion pour les organisateurs.
+/// Bloc ajouté à la fiche d'une annonce : partenaires, inscription des participants, gestion pour les organisateurs.
 /// Tant que le serveur ne connaît pas ces fonctions, le bloc reste vide (l'annonce garde son comportement d'avant).
 class AnnouncementCoorgBlock extends ConsumerWidget {
   const AnnouncementCoorgBlock({super.key, required this.id});
@@ -83,6 +84,8 @@ class AnnouncementCoorgBlock extends ConsumerWidget {
     final p = ref.watch(annParticipationProvider(id)).asData?.value;
     final me = ref.watch(authProvider.select((a) => a.current));
     final student = me != null && me.role == 1 && me.staff.isEmpty;
+    final eligible = p?['eligible'] as bool? ?? student;
+    final audience = [for (final k in (p?['audience'] as List? ?? const ['student'])) participantKinds[k] ?? '$k'];
     final accepted = [for (final x in partners) if (x['status'] == 'accepted') x];
     final mine = p?['mine'] as String?;
     final manage = p?['can_manage'] == true;
@@ -99,13 +102,14 @@ class AnnouncementCoorgBlock extends ConsumerWidget {
         if (showRegistration)
           _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Inscription sur Boutik-École', style: mst(14, w: FontWeight.w800)),
+            Text('Ouverte aux : ${audience.join(', ').toLowerCase()}', style: mst(12.5, c: kGrey)),
             if (p['capacity'] != null) Text('${p['taken']} place(s) prise(s) sur ${p['capacity']}', style: mst(12.5, c: kGrey)),
             if (mine != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_participantLabels[mine] ?? mine, style: mst(13.5, w: FontWeight.w700, c: mine == 'accepted' ? kGreen : kInk))),
             if ('${p['mine_note'] ?? ''}'.isNotEmpty) Text('${p['mine_note']}', style: mst(12.5, c: kGrey)),
             const SizedBox(height: 8),
             if (mine == 'applied' || mine == 'accepted')
               mButton('Retirer mon inscription', () => _withdraw(context, ref), dark: false)
-            else if (p['open'] == true && (student || me == null) && mine != 'refused')
+            else if (p['open'] == true && (eligible || me == null) && mine != 'refused')
               mButton('S’inscrire', () async {
                 if (!await requireLogin(context, ref, 'vous inscrire') || !context.mounted) return;
                 await _apply(context, ref);
@@ -128,6 +132,7 @@ class AnnouncementOrganiseScreen extends ConsumerStatefulWidget {
 
 class _AnnouncementOrganiseState extends ConsumerState<AnnouncementOrganiseScreen> {
   final _capacity = TextEditingController();
+  final _audience = <String>{'student'};
   bool _filled = false;
 
   String get id => widget.id;
@@ -159,11 +164,12 @@ class _AnnouncementOrganiseState extends ConsumerState<AnnouncementOrganiseScree
     final t = _capacity.text.trim();
     final n = t.isEmpty ? null : int.tryParse(t);
     if (t.isNotEmpty && (n == null || n < 1)) return gToast(context, 'Nombre de places invalide.');
-    await _call('ann_registration_set', {'p_ann': id, 'p_open': open, 'p_capacity': n}, open ? 'Inscriptions ouvertes.' : 'Inscriptions fermées.');
+    if (_audience.isEmpty) return gToast(context, 'Choisissez au moins un public.');
+    await _call('ann_registration_set', {'p_ann': id, 'p_open': open, 'p_capacity': n, 'p_audience': [for (final k in participantKinds.keys) if (_audience.contains(k)) k]}, open ? 'Inscriptions ouvertes.' : 'Inscriptions fermées.');
   }
 
   Future<void> _refuse(Map<String, dynamic> x) async {
-    final why = await askText(context, title: 'Ne pas retenir ${x['name']}', body: 'Le motif est envoyé à l’étudiant.', hint: 'Motif…', ok: 'Confirmer', min: 3);
+    final why = await askText(context, title: 'Ne pas retenir ${x['name']}', body: 'Le motif est envoyé à la personne inscrite.', hint: 'Motif…', ok: 'Confirmer', min: 3);
     if (why == null || !mounted) return;
     await _call('ann_participant_decide', {'p_ann': id, 'p_user': x['user_id'], 'p_accept': false, 'p_note': why.trim()}, 'Réponse envoyée.');
   }
@@ -189,11 +195,23 @@ class _AnnouncementOrganiseState extends ConsumerState<AnnouncementOrganiseScree
           if (!_filled) {
             _filled = true;
             _capacity.text = p['capacity'] == null ? '' : '${p['capacity']}';
+            final saved = p['audience'] as List?;
+            if (saved != null && saved.isNotEmpty) {
+              _audience
+                ..clear()
+                ..addAll(saved.map((k) => '$k'));
+            }
           }
           return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 60), children: [
             mSectionTitle('Inscriptions', h: 0),
-            Text(enabled ? 'Ouvertes aux étudiants jusqu’à la date limite.' : 'Fermées : les étudiants passent par le site officiel.', style: mst(13, c: kGrey)),
+            Text(enabled ? 'Ouvertes jusqu’à la date limite.' : 'Fermées : les participants passent par le site officiel.', style: mst(13, c: kGrey)),
             if (main) ...[
+              const SizedBox(height: 8),
+              Text('Qui peut s’inscrire', style: mst(13, w: FontWeight.w700)),
+              Wrap(spacing: 8, children: [
+                for (final k in participantKinds.entries)
+                  FilterChip(key: Key('audience-${k.key}'), label: Text(k.value), selected: _audience.contains(k.key), onSelected: (v) => setState(() => v ? _audience.add(k.key) : _audience.remove(k.key))),
+              ]),
               const SizedBox(height: 8),
               TextField(key: const Key('coorg-capacity'), controller: _capacity, keyboardType: TextInputType.number, decoration: _deco('Nombre de places (vide = illimité)')),
               const SizedBox(height: 8),

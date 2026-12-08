@@ -95,8 +95,9 @@ void main() {
       srv.rpc['ann_partner_invite'] = (_) => null;
       await ouvrir(t, const AnnouncementOrganiseScreen(id: 'a1'), taille: taille);
       await t.enterText(find.byKey(const Key('coorg-capacity')), '25');
+      await toucher(t, find.byKey(const Key('audience-teacher')));
       await toucher(t, find.text('Ouvrir les inscriptions'));
-      expect(args('ann_registration_set'), {'p_ann': 'a1', 'p_open': true, 'p_capacity': 25});
+      expect(args('ann_registration_set'), {'p_ann': 'a1', 'p_open': true, 'p_capacity': 25, 'p_audience': ['student', 'teacher']});
       await toucher(t, find.byKey(const Key('part-accept-u1')));
       expect(args('ann_participant_decide')['p_accept'], true);
       await toucher(t, find.byKey(const Key('part-refuse-u1')));
@@ -118,6 +119,18 @@ void main() {
       await fermer(t);
     });
   }
+
+  testWidgets('public : le bouton « S’inscrire » suit l’éligibilité donnée par le serveur', (t) async {
+    srv.rpc['ann_partners_list'] = (_) => [];
+    for (final eligible in [true, false]) {
+      srv.rpc['ann_participation'] = (_) => {'open': true, 'capacity': null, 'taken': 0, 'mine': null, 'can_manage': false, 'audience': ['teacher', 'company'], 'eligible': eligible};
+      await ouvrir(t, const Scaffold(body: SingleChildScrollView(child: AnnouncementCoorgBlock(id: 'a1'))));
+      expect(find.text('Ouverte aux : enseignants, entreprises'), findsOneWidget);
+      expect(find.text('S’inscrire'), eligible ? findsOneWidget : findsNothing);
+      expect(t.takeException(), isNull);
+      await fermer(t);
+    }
+  });
 
   testWidgets('invitations reçues : accepter', (t) async {
     srv.rpc['ann_coorg_list'] = (_) => [

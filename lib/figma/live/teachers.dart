@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../gen.dart' show gAlert, gConfirm, gDialog, gToast;
 import '../i18n.dart' show Text;
+import 'date_pick.dart' show pickDateInto;
 import '../nav.dart' show gOpen;
 import 'auth.dart';
 import 'avatars.dart' show PersonPhoto;
@@ -26,6 +27,7 @@ const _statusLabels = {
   'suspended': 'Profil suspendu',
 };
 
+const _stepLabels = {'todo': 'À faire', 'done': 'Réalisée, à valider', 'validated': 'Validée', 'redo': 'À reprendre'};
 const _supervisionLabels = {'pending': 'En attente', 'accepted': 'Encadrement en cours', 'refused': 'Refusée', 'ended': 'Terminé'};
 
 String teacherError(Object? e) => e == 'missing' ? 'L’espace enseignant n’est pas encore installé sur le serveur.' : Backend.userMessage('$e');
@@ -52,6 +54,11 @@ final teacherPublicProvider = FutureProvider.autoDispose.family<Map<String, dyna
 final supervisionsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
   ref.watch(authProvider.select((a) => a.current?.serverId));
   return _maps(await _read('supervision_list'));
+}, retry: (_, _) => null);
+
+final supervisionStepsProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, id) async {
+  final d = await _read('supervision_steps_list', {'p_supervision': id});
+  return Map<String, dynamic>.from(d as Map);
 }, retry: (_, _) => null);
 
 final teacherReviewProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async => _maps(await _read('teacher_review_list')), retry: (_, _) => null);
@@ -309,6 +316,8 @@ class SupervisionList extends ConsumerWidget {
                     if ('${s['answer'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Réponse : ${s['answer']}', style: mst(12.5, c: kGrey))),
                     Wrap(spacing: 8, children: [
                       TextButton(onPressed: () => context.push('/etudiant/${s['other_id']}'), child: const Text('Voir le profil')),
+                      if (s['status'] == 'accepted' || s['status'] == 'ended')
+                        TextButton(key: Key('sup-steps-${s['id']}'), onPressed: () => context.push('/encadrements/${s['id']}'), child: const Text('Suivi')),
                       if (s['as_teacher'] == true && s['status'] == 'pending') ...[
                         TextButton(key: Key('sup-accept-${s['id']}'), onPressed: () => _call(context, ref, 'supervision_respond', {'p_id': s['id'], 'p_accept': true}, 'Encadrement accepté.'), child: const Text('Accepter')),
                         TextButton(key: Key('sup-refuse-${s['id']}'), onPressed: () => _refuse(context, ref, s), child: const Text('Refuser')),
@@ -328,6 +337,105 @@ class SupervisionList extends ConsumerWidget {
                     ]),
                   ])),
               ]),
+      );
+}
+
+/// Suivi d'un encadrement : étapes, réalisations décrites, validation par l'enseignant.
+class SupervisionStepsScreen extends ConsumerStatefulWidget {
+  const SupervisionStepsScreen({super.key, required this.id});
+  final String id;
+
+  @override
+  ConsumerState<SupervisionStepsScreen> createState() => _SupervisionStepsState();
+}
+
+class _SupervisionStepsState extends ConsumerState<SupervisionStepsScreen> {
+  final _title = TextEditingController(), _due = TextEditingController();
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _due.dispose();
+    super.dispose();
+  }
+
+  Future<bool> _call(String fn, Map<String, dynamic> params, String done) async {
+    final r = await marcheCall(fn, params);
+    if (!mounted) return false;
+    if (r.error != null) {
+      await gAlert(context, 'Action impossible', teacherError(r.error));
+      return false;
+    }
+    ref.invalidate(supervisionStepsProvider(widget.id));
+    gToast(context, done);
+    return true;
+  }
+
+  Future<void> _add() async {
+    final title = _title.text.trim(), due = _due.text.trim();
+    if (title.length < 3) return gToast(context, 'Décrivez l’étape en quelques mots.');
+    if (due.isNotEmpty && DateTime.tryParse(due) == null) return gToast(context, 'Date invalide.');
+    if (await _call('supervision_step_add', {'p_supervision': widget.id, 'p_title': title, 'p_due': due.isEmpty ? null : due}, 'Étape ajoutée.')) {
+      _title.clear();
+      _due.clear();
+    }
+  }
+
+  Future<void> _done(Map<String, dynamic> x) async {
+    final note = await askText(context, title: 'Étape réalisée', body: 'Décrivez ce qui a été fait (10 caractères au moins).', hint: 'Ce qui a été réalisé…', ok: 'Envoyer', min: 10);
+    if (note == null || !mounted) return;
+    await _call('supervision_step_update', {'p_step': x['id'], 'p_action': 'done', 'p_note': note.trim()}, 'Réalisation enregistrée.');
+  }
+
+  Future<void> _redo(Map<String, dynamic> x) async {
+    final note = await askText(context, title: 'À reprendre', body: 'Dites ce qu’il faut corriger.', hint: 'Il manque…', ok: 'Envoyer', min: 5);
+    if (note == null || !mounted) return;
+    await _call('supervision_step_update', {'p_step': x['id'], 'p_action': 'redo', 'p_note': note.trim()}, 'Demande envoyée.');
+  }
+
+  @override
+  Widget build(BuildContext context) => MarchePage(
+        title: 'Suivi de l’encadrement',
+        maxWidth: 760,
+        child: ref.watch(supervisionStepsProvider(widget.id)).when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => _failed(e, () => ref.invalidate(supervisionStepsProvider(widget.id))),
+              data: (d) {
+                final steps = _maps(d['steps']);
+                final teacher = d['as_teacher'] == true;
+                final running = d['status'] == 'accepted';
+                final validated = steps.where((x) => x['status'] == 'validated').length;
+                return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 60), children: [
+                  Text('${d['topic']}', style: mst(16, w: FontWeight.w800)),
+                  Text('${d['other']} · ${_supervisionLabels['${d['status']}'] ?? ''}', style: mst(12.5, c: kGrey)),
+                  if (steps.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('$validated étape(s) validée(s) sur ${steps.length}', style: mst(13, w: FontWeight.w700))),
+                  const SizedBox(height: 12),
+                  if (steps.isEmpty) mNote('Aucune étape pour le moment.'),
+                  for (final x in steps)
+                    _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${x['title']}', style: mst(14, w: FontWeight.w700)),
+                      Text([_stepLabels['${x['status']}'] ?? '', if (x['due_on'] != null) 'échéance ${x['due_on']}'].join(' · '), style: mst(12.5, c: x['status'] == 'validated' ? kGreen : kGrey)),
+                      if ('${x['work_note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('Réalisé : ${x['work_note']}', style: mst(13))),
+                      if ('${x['review_note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('Retour : ${x['review_note']}', style: mst(12.5, c: kGrey))),
+                      if (running)
+                        Wrap(spacing: 8, children: [
+                          if (x['status'] != 'validated') TextButton(key: Key('step-done-${x['id']}'), onPressed: () => _done(x), child: const Text('Déclarer réalisée')),
+                          if (teacher && x['status'] == 'done') ...[
+                            TextButton(key: Key('step-validate-${x['id']}'), onPressed: () => _call('supervision_step_update', {'p_step': x['id'], 'p_action': 'validate'}, 'Étape validée.'), child: const Text('Valider')),
+                            TextButton(key: Key('step-redo-${x['id']}'), onPressed: () => _redo(x), child: const Text('À reprendre')),
+                          ],
+                        ]),
+                    ])),
+                  if (running) ...[
+                    mSectionTitle('Nouvelle étape', h: 0),
+                    TextField(key: const Key('step-title'), controller: _title, maxLength: 160, decoration: _deco('Ce qu’il faut faire')),
+                    TextField(key: const Key('step-due'), controller: _due, readOnly: true, onTap: () => pickDateInto(context, _due), decoration: _deco('Échéance (facultatif)')),
+                    const SizedBox(height: 8),
+                    mButton('Ajouter l’étape', _add, icon: Icons.add),
+                  ],
+                ]);
+              },
+            ),
       );
 }
 

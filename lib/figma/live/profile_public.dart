@@ -194,6 +194,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                         mButton('Partager', () => shareProfile(context, id: p.id, name: p.name, department: p.department, institution: p.institution), dark: false, width: 150, icon: Icons.ios_share_rounded),
                         mButton('Site web', () => onProfileWebsiteTap(context, ref, userId: p.id, ownerName: p.name), dark: false, width: 150, icon: Icons.language_rounded),
                         if (student) mButton('Talent Passport', () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TalentPassportPage(userId: p.id, ownerName: p.name))), dark: false, width: 200, icon: Icons.verified_outlined),
+                        if (!student) mButton('Passeport', () => context.push('/passeport-activite/${p.id}'), dark: false, width: 200, icon: Icons.verified_outlined),
                       ]),
                       const SizedBox(height: 10),
                       SizedBox(height: 40, child: Center(child: ProfileLinkIcons(userId: p.id))),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/screens.dart';
 import '../../features/design_lab/design_lab_screen.dart';
 import '../../figma/gsound.dart' show GAnim;
+import '../../figma/live/etablissements.dart';
 import '../../figma/live/access.dart';
 import '../../figma/live/backend.dart' show Backend;
 import '../../figma/live/assistance.dart' show SupportChatInboxScreen, SupportChatScreen;
@@ -270,6 +271,10 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/assistance', builder: (_, _) => const LoginGuard(child: SupportChatScreen())),
     GoRoute(path: '/assistance/equipe', builder: (_, _) => const RouteGuard(name: '/assistance/equipe', roles: {'admin', 'support', 'finance'}, perms: {'support.tickets'}, child: SupportChatInboxScreen())),
     GoRoute(path: '/assistance/equipe/:id', builder: (_, s) => RouteGuard(name: '/assistance/equipe', roles: const {'admin', 'support', 'finance'}, perms: const {'support.tickets'}, child: SupportChatScreen(userId: s.pathParameters['id']))),
+    GoRoute(path: '/etablissements', builder: (_, _) => const InstitutionsScreen()),
+    GoRoute(path: '/etablissement/:id', builder: (_, s) => InstitutionScreen(id: s.pathParameters['id'] ?? '')),
+    GoRoute(path: '/suggestions', builder: (_, _) => const LoginGuard(child: SuggestionsScreen())),
+    GoRoute(path: '/passeport-activite/:id', builder: (_, s) => ActorRecordScreen(userId: s.pathParameters['id'] ?? '')),
     GoRoute(path: '/mes-interets', builder: (_, s) => LoginGuard(child: InterestsScreen(welcome: s.uri.queryParameters['bienvenue'] == '1'))),
     GoRoute(path: '/createurs-a-suivre', builder: (_, _) => const SuggestedCreatorsScreen()),
     GoRoute(path: '/replays', builder: (_, _) => const ReplaysScreen()),

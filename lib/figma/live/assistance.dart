@@ -255,6 +255,17 @@ class SupportChatInboxScreen extends ConsumerWidget {
       );
 }
 
+/// Un symbole par famille de badge (le chapeau de diplômé désigne un étudiant).
+const _badgeIcons = {
+  'etudiant': Icons.school_outlined,
+  'enseignant': Icons.cast_for_education_outlined,
+  'entreprise': Icons.business_outlined,
+  'investisseur': Icons.trending_up,
+  'expert': Icons.psychology_outlined,
+  'partenaire': Icons.handshake_outlined,
+  'participation': Icons.emoji_events_outlined,
+};
+
 /// Badges d'un profil : chacun dit sur quel fait il repose. Rien ne s'affiche s'il n'y en a aucun.
 class BadgesBlock extends ConsumerWidget {
   const BadgesBlock({super.key, required this.userId});
@@ -270,7 +281,7 @@ class BadgesBlock extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.workspace_premium_outlined, size: 20, color: kViolet),
+            Icon(_badgeIcons[b['family']] ?? Icons.workspace_premium_outlined, size: 20, color: kViolet),
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

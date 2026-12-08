@@ -142,7 +142,12 @@ declare v_own boolean := coalesce(p_user = auth.uid(), false);
 begin
   if not exists (select 1 from profiles where id = p_user and not coalesce(suspended, false)) then return '[]'::jsonb; end if;
   if not v_own and not _h132_author_visible(p_user, true) then return '[]'::jsonb; end if;
-  return coalesce((select jsonb_agg(jsonb_build_object('code', b.code, 'label', b.label, 'criterion', b.criterion, 'count', b.n, 'since', b.since) order by b.since)
+  return coalesce((select jsonb_agg(jsonb_build_object('code', b.code, 'family', case
+        when b.code in ('etudiant_verifie', 'diplome_verifie', 'projet_valide', 'vente_livree') then 'etudiant'
+        when b.code in ('enseignant_verifie', 'encadrant', 'jury') then 'enseignant'
+        when b.code in ('entreprise_verifiee', 'organisateur') then 'entreprise'
+        when b.code in ('investisseur_verifie', 'accompagnateur') then 'investisseur'
+        when b.code = 'expert' then 'expert' when b.code = 'partenaire' then 'partenaire' else 'participation' end, 'label', b.label, 'criterion', b.criterion, 'count', b.n, 'since', b.since) order by b.since)
   from (
     select 'etudiant_verifie' code, 'Étudiant vérifié' label, 'Statut d’étudiant vérifié par l’établissement' criterion, 1 n, null::timestamptz since
       where is_verified_student(p_user)
@@ -162,6 +167,30 @@ begin
     union all
     select 'encadrant', 'Encadrant', 'Encadrements d’étudiants menés à leur terme', count(*)::int, min(answered_at)
       from supervisions where teacher_id = p_user and status = 'ended' having count(*) > 0
+    union all
+    select 'enseignant_verifie', 'Enseignant vérifié', 'Profil validé par le département ou l’administration', 1, reviewed_at
+      from teacher_profiles where user_id = p_user and status = 'approved'
+    union all
+    select 'jury', 'Membre de jury', 'Concours dont des équipes ont été notées', count(distinct t.contest_id)::int, min(sc.updated_at)
+      from contest_scores sc join contest_submissions su on su.id = sc.submission_id join contest_teams t on t.id = su.team_id where sc.juror_id = p_user having count(*) > 0
+    union all
+    select 'entreprise_verifiee', 'Organisation vérifiée', 'Pièces contrôlées par l’administration', 1, null::timestamptz
+      from company_profiles where owner_id = p_user and status = 'approved'
+    union all
+    select 'organisateur', 'Organisateur', 'Annonces validées et publiées', count(*)::int, min(approved_at)
+      from contest_announcements where poster_id = p_user and status in ('published', 'closed') and approved_at is not null having count(*) > 0
+    union all
+    select 'partenaire', 'Partenaire', 'Co-organisations acceptées', count(*)::int, min(answered_at)
+      from ann_partners where org_id = p_user and status = 'accepted' having count(*) > 0
+    union all
+    select 'investisseur_verifie', 'Investisseur vérifié', 'Profil validé par l’administration', 1, reviewed_at
+      from investor_profiles where user_id = p_user and status = 'approved'
+    union all
+    select 'accompagnateur', 'Accompagnateur', 'Soutiens acceptés par des porteurs de projets', count(*)::int, min(updated_at)
+      from investor_deals where investor_id = p_user and status = 'supported' and public having count(*) > 0
+    union all
+    select 'expert', 'Expert mentor', 'Profil mentor validé, diplôme vérifié', 1, null::timestamptz
+      from mentor_profiles where user_id = p_user and active and status = 'verified' and _mentor_has_proof(p_user)
     union all
     select code, min(label), 'Replays suivis jusqu’au bout', count(*)::int, min(awarded_at) from user_badges where user_id = p_user group by code
   ) b), '[]'::jsonb);

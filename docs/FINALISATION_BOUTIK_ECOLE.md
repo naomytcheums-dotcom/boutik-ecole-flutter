@@ -193,7 +193,7 @@ Reste : essai sur un vrai serveur.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-1. Résultat de la suite complète (`C:	mp\h14bull.txt`), corriger les échecs, puis images de référence et `analyze`.
-2. Résultat des suites base de données (`C:	mp\h14bench_orga	out.txt`, finit par « FIN ») : comparer chaque échec avec une
+1. Résultat de la suite complète (`C:/tmp/h14b/full.txt`), corriger les échecs, puis images de référence et `analyze`.
+2. Résultat des suites base de données (`C:/tmp/h14b/bench_orga/tout.txt`, finit par « FIN ») : comparer chaque échec avec une
    base sans les fichiers `20261209*` (`replay_avant.mjs`, `AVANT=20261209`). `act_h1` et `act_h4` : chemin du lanceur à corriger.
 3. Bilan final. Essai sur un vrai serveur et mise en ligne : seulement avec l'accord explicite.

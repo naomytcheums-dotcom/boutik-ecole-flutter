@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../gen.dart' show gAlert, gSaved, gToast;
+import '../gen.dart' show gAlert, gDialog, gSaved, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'backend.dart';
@@ -19,6 +19,8 @@ import 'access.dart' show roleKey;
 import 'company_screens.dart' show companyProvider;
 import 'media_access.dart';
 import 'profile_covers.dart' show CoverMedia;
+import 'date_pick.dart' show pickDateInto;
+import 'talents.dart' show askText;
 import 'social_posts.dart' show uploadPostMedia;
 
 /// Concours, bourses, hackathons et appels à projets : fiche complète pour décider en 10 secondes, filtres, rappel 3 jours avant la date limite,
@@ -33,7 +35,17 @@ const annKinds = {
   'internship': 'Stage',
   'job': 'Emploi',
   'training': 'Formation gratuite',
+  'challenge': 'Défi',
+  'innovation_challenge': 'Challenge d’innovation',
+  'event': 'Événement',
+  'partnership': 'Appel à partenariat',
+  'innovation': 'Présentation d’innovation',
+  'funding': 'Recherche de financement',
+  'collaboration': 'Demande de collaboration',
 };
+
+/// Annonces entre organisations (pas un concours) : ni récompense en argent, ni conditions d'étudiant.
+bool annIsBusiness(String kind) => const {'partnership', 'innovation', 'funding', 'collaboration'}.contains(kind);
 const annDomains = {
   '': 'Tous les domaines',
   'tech': 'Tech',
@@ -55,7 +67,16 @@ String defaultOrganizerKind(String role) => switch (role) {
       _ => 'other',
     };
 /// Choix proposés pour les documents, les étapes et les critères, selon le type d’annonce (aucune virgule dans les libellés).
-List<String> annDocumentChoices(String kind) => [
+List<String> annDocumentChoices(String kind) => annIsBusiness(kind)
+    ? [
+        'Présentation de l’organisation',
+        ...switch (kind) {
+          'funding' => const ['Description du projet', 'Budget prévisionnel', 'Plan d’affaires', 'Prototype ou démonstration'],
+          'innovation' => const ['Description du projet', 'Prototype ou démonstration', 'Vidéo de présentation'],
+          _ => const ['Proposition de partenariat', 'Références'],
+        },
+      ]
+    : [
       'CV',
       'Carte d’étudiant',
       'Pièce d’identité',
@@ -69,16 +90,18 @@ List<String> annDocumentChoices(String kind) => [
       },
     ];
 
-List<String> annStepChoices(String kind) => [
+List<String> annStepChoices(String kind) => annIsBusiness(kind)
+    ? const ['Prendre contact', 'Envoyer les documents', 'Rendez-vous de présentation', 'Étude de la proposition', 'Réponse']
+    : [
       'Créer un compte sur le site officiel',
       'Remplir le formulaire en ligne',
       'Envoyer les documents',
-      if (kind == 'contest' || kind == 'hackathon' || kind == 'call') 'Soumettre le projet',
+      if (const {'contest', 'hackathon', 'call', 'challenge', 'innovation_challenge'}.contains(kind)) 'Soumettre le projet',
       'Présélection des dossiers',
       if (kind == 'scholarship' || kind == 'internship' || kind == 'job' || kind == 'training') 'Test ou épreuve écrite',
       if (kind == 'scholarship' || kind == 'internship' || kind == 'job' || kind == 'training') 'Entretien',
       if (kind == 'hackathon') 'Participer à l’événement',
-      if (kind == 'contest' || kind == 'hackathon' || kind == 'call') 'Présentation devant le jury',
+      if (const {'contest', 'hackathon', 'call', 'challenge', 'innovation_challenge'}.contains(kind)) 'Présentation devant le jury',
       'Annonce des résultats',
     ];
 
@@ -87,11 +110,14 @@ List<String> annCriteriaChoices(String kind) => switch (kind) {
       'call' => const ['Impact attendu', 'Faisabilité', 'Budget réaliste', 'Compétences de l’équipe', 'Originalité'],
       'internship' || 'job' => const ['Compétences', 'Expérience', 'Formation', 'Motivation', 'Disponibilité'],
       'training' => const ['Motivation', 'Niveau requis', 'Ordre d’inscription'],
+      'event' => const ['Ordre d’inscription', 'Public visé', 'Motivation'],
+      'partnership' || 'collaboration' => const ['Complémentarité', 'Références', 'Capacité à livrer', 'Proximité'],
+      'funding' || 'innovation' => const ['Impact attendu', 'Faisabilité', 'Marché visé', 'Compétences de l’équipe', 'Originalité'],
       _ => const ['Originalité', 'Utilité pour la communauté', 'Faisabilité', 'Qualité de la démonstration', 'Travail d’équipe'],
     };
 
 /// Une offre d’emploi ou de stage ne porte ni récompense ni séquestre.
-bool annAllowsPrize(String kind) => kind != 'job' && kind != 'internship';
+bool annAllowsPrize(String kind) => kind != 'job' && kind != 'internship' && kind != 'event' && !annIsBusiness(kind);
 
 const annCosts = {'': 'Gratuit ou payant', 'free': 'Gratuit', 'paid': 'Payant'};
 const annWithin = {'': 'Toute date limite', '7': 'Dans 7 jours', '30': 'Dans 30 jours'};
@@ -586,12 +612,32 @@ class MyAnnouncementsScreen extends ConsumerWidget {
                     Column(children: [
                       AnnouncementCard(a: a, onTap: () => context.push('/concours/${a['id']}')),
                       ...prizeActions(context, ref, a, staff: staff, admin: admin),
+                      if (const {'changes', 'rejected'}.contains(a['status']) && '${a['review_note'] ?? ''}'.isNotEmpty)
+                        Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 6), child: Align(alignment: Alignment.centerLeft, child: Text('Motif : ${a['review_note']}', style: mst(13).copyWith(height: 1.4)))),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Wrap(spacing: 8, children: [
+                          if (a['status'] == 'changes' && !staff)
+                            TextButton(key: Key('ann-fix-${a['id']}'), onPressed: () async {
+                              if (await gDialog<bool>(context: context, builder: (_) => _FixDialog(a: a)) == true) ref.invalidate(annPostedProvider);
+                            }, child: const Text('Corriger et renvoyer')),
+                          if (a['status'] == 'pending' && staff && a['approved'] != true)
+                            TextButton(key: Key('ann-changes-${a['id']}'), onPressed: () async {
+                              final why = await askText(context, title: 'Demander des corrections', body: 'Dites précisément ce que l’organisateur doit changer.', hint: 'À corriger…', ok: 'Envoyer', min: 10);
+                              if (why == null || !context.mounted) return;
+                              if (await _call(context, 'ann_request_changes', {'p_id': a['id'], 'p_note': why.trim()}, ok: 'Corrections demandées.')) ref.invalidate(annPostedProvider);
+                            }, child: const Text('Demander des corrections')),
+                          TextButton(key: Key('ann-history-${a['id']}'), onPressed: () => _showHistory(context, '${a['id']}'), child: const Text('Historique')),
+                        ]),
+                      ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                         child: a['status'] == 'pending' && staff && a['approved'] != true
                             ? Row(children: [
                                 Expanded(child: mButton('Refuser', () async {
-                                  if (await _call(context, 'ann_decide', {'p_id': a['id'], 'p_approve': false, 'p_note': 'Annonce non conforme aux règles de publication'}, ok: 'Annonce refusée.')) ref.invalidate(annPostedProvider);
+                                  final why = await askText(context, title: 'Refuser l’annonce', body: 'Le motif est envoyé à l’organisateur.', hint: 'Motif…', ok: 'Refuser', min: 3);
+                                  if (why == null || !context.mounted) return;
+                                  if (await _call(context, 'ann_decide', {'p_id': a['id'], 'p_approve': false, 'p_note': why.trim()}, ok: 'Annonce refusée.')) ref.invalidate(annPostedProvider);
                                 }, dark: false)),
                                 const SizedBox(width: 8),
                                 Expanded(child: mButton('Publier', () async {
@@ -603,7 +649,7 @@ class MyAnnouncementsScreen extends ConsumerWidget {
                                 })),
                               ])
                             : Row(children: [
-                                Expanded(child: Text(a['status'] == 'pending' && a['approved'] == true ? 'Validée : en attente du paiement' : const {'pending': 'En attente de validation', 'published': 'Publiée', 'rejected': 'Refusée', 'closed': 'Clôturée'}['${a['status']}'] ?? '', style: mst(12.5, w: FontWeight.w700, c: kGrey))),
+                                Expanded(child: Text(a['status'] == 'pending' && a['approved'] == true ? 'Validée : en attente du paiement' : const {'pending': 'En attente de validation', 'published': 'Publiée', 'rejected': 'Refusée', 'closed': 'Clôturée', 'changes': 'Corrections demandées'}['${a['status']}'] ?? '', style: mst(12.5, w: FontWeight.w700, c: kGrey))),
                                 if (a['status'] == 'published') SizedBox(width: 120, child: mButton('Clôturer', () async {
                                   if (await _call(context, 'ann_close', {'p_id': a['id']}, ok: 'Annonce clôturée.')) ref.invalidate(annPostedProvider);
                                 }, dark: false)),
@@ -915,7 +961,7 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
         const SizedBox(height: 10),
         _f('place', 'Ville ou plateforme (facultatif)'),
         _f('description', 'Description', lines: 5),
-        _f('why', 'Pourquoi ce concours existe, quel problème il résout', lines: 3),
+        _f('why', annIsBusiness(_kind) ? 'Pourquoi cette annonce, quel besoin elle vise' : 'Pourquoi ce concours existe, quel problème il résout', lines: 3),
         _f('conditions', 'Conditions d’éligibilité (une par ligne)', lines: 4),
         for (final (k, label, choices) in [('documents', 'Documents à fournir', annDocumentChoices(_kind)), ('steps', 'Étapes pour postuler', annStepChoices(_kind)), ('criteria', 'Critères de sélection', annCriteriaChoices(_kind))])
           MultiPickField(label: label, options: choices, value: _c[k]!.text, emptyText: 'Aucun choix', onChanged: (v) => setState(() => _c[k]!.text = v)),
@@ -933,11 +979,16 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
           ]);
         }),
         const SizedBox(height: 12),
-        _f('reward', 'Gain ou récompense', hint: 'Bourse complète, voyage, stage…'),
+        if (_kind == 'funding') ...[
+          _f('reward', 'Montant ou soutien recherché', hint: '2 000 000 FCFA, matériel, mentorat…'),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('Aucune somme ne transite par Boutik-École : les conditions se négocient entre les parties.', style: mst(12, c: kGrey))),
+        ] else if (!annIsBusiness(_kind))
+          _f('reward', 'Gain ou récompense', hint: 'Bourse complète, voyage, stage…'),
         if (annAllowsPrize(_kind)) Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: TextField(controller: _c['prize'], keyboardType: TextInputType.number, inputFormatters: [FilteringTextInputFormatter.digitsOnly], decoration: _deco('Récompense en argent (FCFA, facultatif)', hint: '100000').copyWith(helperText: 'Payée après la validation de l’annonce par l’équipe ; la somme est gardée jusqu’à l’attribution au gagnant.', helperMaxLines: 2)),
         ),
+        if (!annIsBusiness(_kind)) ...[
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
           childrenPadding: const EdgeInsets.only(top: 6),
@@ -956,9 +1007,146 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
           ]),
           const SizedBox(height: 10),
         ],
+        ],
         _f('url', 'Lien officiel', hint: 'https://…'),
         mButton(_busy ? 'Envoi…' : 'Envoyer pour validation', _busy ? null : _send, width: double.infinity),
       ]),
     );
   }
+}
+
+const _historyLabels = {'submitted': 'Envoyée', 'approved': 'Validée, paiement attendu', 'published': 'Publiée', 'rejected': 'Refusée', 'changes': 'Corrections demandées', 'resubmitted': 'Renvoyée', 'closed': 'Clôturée'};
+
+/// Historique des décisions d'une annonce.
+Future<void> _showHistory(BuildContext context, String id) async {
+  final r = await marcheCall('ann_history', {'p_id': id});
+  if (!context.mounted) return;
+  if (r.error != null || r.data is! List) return gToast(context, r.error == 'missing' ? 'L’historique n’est pas encore installé sur le serveur.' : Backend.userMessage('${r.error ?? 'illisible'}'));
+  String day(Object? iso) {
+    final d = DateTime.tryParse('$iso')?.toLocal();
+    return d == null ? '' : '${d.day}/${d.month}/${d.year}';
+  }
+  final rows = r.data as List;
+  await gAlert(context, 'Historique', rows.isEmpty
+      ? 'Aucune décision enregistrée.'
+      : [
+          for (final x in rows.cast<Map>())
+            '${day(x['at'])} · ${_historyLabels['${x['action']}'] ?? x['action']}${x['by'] == null ? '' : ' par ${x['by']}'}${'${x['note'] ?? ''}'.isEmpty ? '' : '\n${x['note']}'}',
+        ].join('\n\n'));
+}
+
+/// Corrections demandées par l'équipe : les champs principaux, et le visuel si besoin.
+class _FixDialog extends StatefulWidget {
+  const _FixDialog({required this.a});
+  final Map<String, dynamic> a;
+
+  @override
+  State<_FixDialog> createState() => _FixDialogState();
+}
+
+class _FixDialogState extends State<_FixDialog> {
+  late final Map<String, TextEditingController> c = {for (final k in ['title', 'description', 'deadline', 'official_url']) k: TextEditingController()};
+  bool loading = true, busy = false;
+  String? error;
+  PlatformFile? media;
+  bool video = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final r = await marcheCall('ann_detail', {'p_id': widget.a['id']});
+    if (!mounted) return;
+    final d = r.data is Map ? Map<String, dynamic>.from(r.data as Map) : widget.a;
+    setState(() {
+      loading = false;
+      for (final e in c.entries) {
+        final v = '${d[e.key] ?? ''}';
+        e.value.text = e.key == 'deadline' && v.length >= 10 ? v.substring(0, 10) : v;
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final x in c.values) {
+      x.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pick(bool isVideo) async {
+    final f = await annPickMedia(isVideo);
+    if (f != null && mounted) {
+      setState(() {
+        media = f;
+        video = isVideo;
+      });
+    }
+  }
+
+  Future<void> _send() async {
+    if (c['title']!.text.trim().length < 3) return setState(() => error = 'Indiquez le titre.');
+    if (!c['official_url']!.text.trim().startsWith('http')) return setState(() => error = 'Le lien officiel commence par http.');
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    ({String path, String kind})? up;
+    if (media != null) {
+      final u = await uploadPostMedia(context, media!);
+      if (!mounted) return;
+      if (u == null) return setState(() => busy = false);
+      up = (path: u.path, kind: u.kind);
+    }
+    final r = await marcheCall('ann_resubmit', {
+      'p_id': widget.a['id'],
+      'p': {for (final e in c.entries) e.key: e.value.text.trim()},
+      if (up != null) 'p_path': up.path,
+      if (up != null) 'p_kind': up.kind,
+    });
+    if (!mounted) return;
+    if (r.error != null) {
+      return setState(() {
+        busy = false;
+        error = Backend.userMessage('${r.error}');
+      });
+    }
+    gToast(context, 'Annonce renvoyée à l’équipe.');
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text('Corriger l’annonce', style: mst(16, w: FontWeight.w800)),
+        content: SizedBox(
+          width: 460,
+          child: loading
+              ? const SizedBox(height: 80, child: Center(child: CircularProgressIndicator()))
+              : SingleChildScrollView(
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    if ('${widget.a['review_note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('Demandé : ${widget.a['review_note']}', style: mst(13, w: FontWeight.w700))),
+                    TextField(key: const Key('fix-title'), controller: c['title'], maxLength: 140, decoration: const InputDecoration(labelText: 'Titre', border: OutlineInputBorder(), isDense: true)),
+                    TextField(key: const Key('fix-description'), controller: c['description'], minLines: 3, maxLines: 8, maxLength: 4000, decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), isDense: true)),
+                    TextField(key: const Key('fix-deadline'), controller: c['deadline'], readOnly: true, onTap: () => pickDateInto(context, c['deadline']!), decoration: const InputDecoration(labelText: 'Date limite', border: OutlineInputBorder(), isDense: true)),
+                    const SizedBox(height: 10),
+                    TextField(key: const Key('fix-url'), controller: c['official_url'], decoration: const InputDecoration(labelText: 'Lien officiel', border: OutlineInputBorder(), isDense: true)),
+                    const SizedBox(height: 8),
+                    Wrap(spacing: 8, children: [
+                      TextButton.icon(onPressed: () => _pick(false), icon: const Icon(Icons.image_outlined, size: 18), label: const Text('Changer l’image')),
+                      TextButton.icon(onPressed: () => _pick(true), icon: const Icon(Icons.videocam_outlined, size: 18), label: const Text('Changer la vidéo')),
+                    ]),
+                    if (media != null) Text('Nouveau fichier : ${media!.name}${video ? ' (vidéo)' : ''}', style: mst(12.5, c: kGrey)),
+                    if (error != null) Text(error!, style: mst(12.5, c: kRed)),
+                  ]),
+                ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('Annuler', style: mst(13.5, w: FontWeight.w700))),
+          TextButton(key: const Key('fix-send'), onPressed: busy || loading ? null : _send, child: Text('Renvoyer', style: mst(13.5, w: FontWeight.w700))),
+        ],
+      );
 }

@@ -211,7 +211,7 @@ class _Body extends StatelessWidget {
     );
   }
 
-  static String _kind(String k) => const {'stage': 'Stage', 'emploi': 'Emploi', 'mission': 'Mission', 'defi': 'Défi', 'benevolat': 'Bénévolat', 'formation': 'Formation', 'contest': 'Concours', 'hackathon': 'Hackathon', 'scholarship': 'Bourse'}[k] ?? 'Offre';
+  static String _kind(String k) => const {'stage': 'Stage', 'emploi': 'Emploi', 'mission': 'Mission', 'defi': 'Défi', 'benevolat': 'Bénévolat', 'formation': 'Formation', 'contest': 'Concours', 'hackathon': 'Hackathon', 'scholarship': 'Bourse', 'challenge': 'Défi', 'innovation_challenge': 'Challenge d’innovation', 'event': 'Événement', 'partnership': 'Partenariat', 'innovation': 'Innovation', 'funding': 'Financement', 'collaboration': 'Collaboration'}[k] ?? 'Offre';
 
   static String _date(String iso) {
     final d = DateTime.tryParse(iso);

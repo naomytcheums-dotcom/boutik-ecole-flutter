@@ -10,6 +10,7 @@ import 'auth.dart';
 import 'avatars.dart' show initialsOf;
 import 'backend.dart';
 import 'inert_actions.dart' show shareProfile;
+import 'investors.dart' show InvestorSection;
 import 'lives.dart' show openLive;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
@@ -39,6 +40,9 @@ const publicTabLabels = {
   'clips': 'Clips',
   'reposts': 'Reposts',
 };
+
+/// Rubriques d'un investisseur (lot 4).
+const investorTabLabels = {'apercu': 'À propos', 'portefeuille': 'Projets soutenus', 'publications': 'Publications', 'reposts': 'Reposts'};
 
 /// Rubriques d'un enseignant (lot 3) : son activité académique d'abord, puis ses publications du réseau.
 const teacherTabLabels = {
@@ -148,6 +152,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
     final counts = ref.watch(creatorTabsProvider(p.id)).asData?.value;
     final student = p.role == 'student';
     final teacher = p.role == 'teacher';
+    final investor = p.role == 'investor';
     return Scaffold(
       backgroundColor: const Color(0xFFF4EFE6),
       body: Container(
@@ -160,7 +165,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                 height: 48,
                 child: Row(children: [
                   Semantics(button: true, label: 'Retour', excludeSemantics: true, child: GlassBack(onTap: () => gBack(context))),
-                  Expanded(child: Text(student ? 'Profil étudiant' : (teacher ? 'Profil enseignant' : 'Profil'), textAlign: TextAlign.center, maxLines: 1, style: mst(16, w: FontWeight.w700))),
+                  Expanded(child: Text(student ? 'Profil étudiant' : (teacher ? 'Profil enseignant' : (investor ? 'Profil investisseur' : 'Profil')), textAlign: TextAlign.center, maxLines: 1, style: mst(16, w: FontWeight.w700))),
                   const SizedBox(width: 48),
                 ]),
               ),
@@ -195,7 +200,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                       SizedBox(
                         height: 48,
                         child: ListView(scrollDirection: Axis.horizontal, children: [
-                          for (final t in (teacher ? teacherTabLabels : publicTabLabels).entries)
+                          for (final t in (teacher ? teacherTabLabels : (investor ? investorTabLabels : publicTabLabels)).entries)
                             Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: ChoiceChip(
@@ -210,6 +215,9 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                       const SizedBox(height: 8),
                       if (teacher && const {'apercu', 'travaux', 'encadres', 'evenements'}.contains(tab)) ...[
                         TeacherSection(key: ValueKey('${p.id}-ens-$tab'), userId: p.id, tab: tab),
+                        if (tab == 'apercu') _about(false, teacher: true),
+                      ] else if (investor && const {'apercu', 'portefeuille'}.contains(tab)) ...[
+                        InvestorSection(key: ValueKey('${p.id}-inv-$tab'), userId: p.id, tab: tab),
                         if (tab == 'apercu') _about(false, teacher: true),
                       ] else if (tab == 'apercu') _about(student) else CreatorTabList(key: ValueKey('${p.id}-$tab'), userId: p.id, tab: tab, own: false, onOpen: (it) => _open(tab, it)),
                       if (!mine) ...[
@@ -296,7 +304,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
         ),
       );
 
-  Widget _about(bool student, {bool teacher = false}) {
+  Widget _about(bool student, {bool teacher = false /* page à rubrique propre : pas de « aucune présentation » */}) {
     final skills = [for (final s in p.skills.split(RegExp(r'[,;•\n]'))) if (s.trim().isNotEmpty) s.trim()];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (p.bio.trim().isNotEmpty) Text(p.bio.trim(), style: mst(14).copyWith(height: 1.5)),

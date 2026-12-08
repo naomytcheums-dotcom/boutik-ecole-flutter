@@ -1,0 +1,150 @@
+-- Lot 6.
+--  * Conversation d'assistance « Boutik-École » : un fil par personne, tenu par l'équipe autorisée (support.requests). Les demandes
+--    d'aide existantes (support_tickets) restent inchangées.
+--  * Conversations : chacun peut archiver les siennes (pour lui seul) ; un nouveau message les fait revenir.
+--  * Badges : calculés à la lecture à partir de faits enregistrés (vente livrée et payée, diplôme vérifié, projet validé…).
+--    Rien n'est attribué à la main, et un badge disparaît si le fait n'est plus vrai.
+-- Additif. Retour arrière : drop function support_chat_get(uuid), support_chat_send(text, uuid), support_chat_summary(), support_chat_inbox(),
+--   conversation_archive(uuid, boolean), conversation_archived(), profile_badges(uuid), _support_agent() ;
+--   drop table support_chat_messages, support_chat_state ; alter table conversation_participants drop column archived_at.
+
+create table if not exists support_chat_messages (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references profiles(id) on delete cascade,
+  sender_id uuid references profiles(id) on delete set null,
+  from_support boolean not null,
+  body text not null check (char_length(btrim(body)) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index if not exists support_chat_messages_user on support_chat_messages (user_id, id);
+create table if not exists support_chat_state (
+  user_id uuid primary key references profiles(id) on delete cascade,
+  user_read_id bigint not null default 0,
+  staff_read_id bigint not null default 0
+);
+alter table support_chat_messages enable row level security;
+alter table support_chat_state enable row level security;
+revoke all on support_chat_messages, support_chat_state from anon, authenticated;
+
+create or replace function _support_agent() returns boolean
+language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and has_admin_permission('support.requests')
+$$;
+revoke all on function _support_agent() from public, anon;
+grant execute on function _support_agent() to authenticated;
+
+-- Lit le fil (le sien, ou celui d'une personne pour l'équipe) et le marque lu pour le côté qui lit.
+create or replace function support_chat_get(p_user uuid default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); v_user uuid := coalesce(p_user, auth.uid()); v_staff boolean := v_user <> auth.uid(); v_last bigint;
+begin
+  if me is null then raise exception 'Connexion requise'; end if;
+  if v_staff and not _support_agent() then raise exception 'Conversation introuvable'; end if;
+  select coalesce(max(id), 0) into v_last from support_chat_messages where user_id = v_user;
+  if v_last > 0 then
+    insert into support_chat_state (user_id, user_read_id, staff_read_id) values (v_user, case when v_staff then 0 else v_last end, case when v_staff then v_last else 0 end)
+    on conflict (user_id) do update set user_read_id = greatest(support_chat_state.user_read_id, excluded.user_read_id),
+                                        staff_read_id = greatest(support_chat_state.staff_read_id, excluded.staff_read_id);
+  end if;
+  return jsonb_build_object('name', case when v_staff then display_name(v_user) else 'Boutik-École' end,
+    'messages', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'body', x.body, 'from_support', x.from_support, 'mine', x.from_support = v_staff, 'created_at', x.created_at) order by x.id)
+                            from (select * from support_chat_messages where user_id = v_user order by id desc limit 200) x), '[]'::jsonb));
+end $$;
+
+create or replace function support_chat_send(p_body text, p_user uuid default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid(); v_user uuid := coalesce(p_user, auth.uid()); v_staff boolean := v_user <> auth.uid(); v text := btrim(coalesce(p_body, '')); v_waiting boolean;
+begin
+  perform _assert_active();
+  if v_staff and not _support_agent() then raise exception 'Conversation introuvable'; end if;
+  if v_staff and not exists (select 1 from support_chat_messages where user_id = v_user) then raise exception 'Conversation introuvable'; end if;
+  if char_length(v) not between 1 and 2000 then raise exception 'Message : 1 à 2000 caractères'; end if;
+  if not v_staff and (select count(*) from support_chat_messages where user_id = me and not from_support and created_at > now() - interval '1 hour') >= 30 then raise exception 'Trop de messages : réessayez dans une heure'; end if;
+  v_waiting := coalesce((select not from_support from support_chat_messages where user_id = v_user order by id desc limit 1), false);
+  insert into support_chat_messages (user_id, sender_id, from_support, body) values (v_user, me, v_staff, v);
+  if v_staff then
+    perform notify_user(v_user, 'support_chat', 'Réponse de Boutik-École', left(v, 300), jsonb_build_object('user', v_user));
+  elsif not v_waiting then -- une seule alerte tant que l'équipe n'a pas répondu
+    insert into notifications (user_id, kind, title, body, data)
+      select a, 'support_chat', 'Message à l’assistance', left(display_name(me) || ' : ' || v, 300), jsonb_build_object('user', me, 'staff', true)
+        from _team_recipients(array['support.requests']) a where a <> me;
+  end if;
+end $$;
+
+create or replace function support_chat_summary() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Connexion requise'; end if;
+  return jsonb_build_object(
+    'last_body', (select left(body, 200) from support_chat_messages where user_id = me order by id desc limit 1),
+    'last_at', (select created_at from support_chat_messages where user_id = me order by id desc limit 1),
+    'unread', (select count(*)::int from support_chat_messages m where m.user_id = me and m.from_support
+                 and m.id > coalesce((select user_read_id from support_chat_state where user_id = me), 0)),
+    'agent', _support_agent());
+end $$;
+
+create or replace function support_chat_inbox() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not _support_agent() then raise exception 'Action non autorisée'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('user_id', l.user_id, 'name', display_name(l.user_id), 'last_body', left(l.body, 200), 'last_at', l.created_at,
+                      'waiting', not l.from_support) order by l.from_support, l.created_at desc)
+    from (select distinct on (user_id) * from support_chat_messages order by user_id, id desc) l), '[]'::jsonb);
+end $$;
+
+alter table conversation_participants add column if not exists archived_at timestamptz;
+
+create or replace function conversation_archive(p_conversation uuid, p_on boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Connexion requise'; end if;
+  update conversation_participants set archived_at = case when p_on then now() end where conversation_id = p_conversation and user_id = auth.uid();
+  if not found then raise exception 'Conversation introuvable'; end if;
+end $$;
+
+-- Mes conversations archivées et restées sans nouveau message depuis.
+create or replace function conversation_archived() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Connexion requise'; end if;
+  return coalesce((select jsonb_agg(p.conversation_id) from conversation_participants p join conversations c on c.id = p.conversation_id
+                    where p.user_id = auth.uid() and p.archived_at is not null and c.last_message_at <= p.archived_at), '[]'::jsonb);
+end $$;
+
+-- Badges : chaque ligne est un fait vérifiable, avec la date de ce fait.
+create or replace function profile_badges(p_user uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare v_own boolean := coalesce(p_user = auth.uid(), false);
+begin
+  if not exists (select 1 from profiles where id = p_user and not coalesce(suspended, false)) then return '[]'::jsonb; end if;
+  if not v_own and not _h132_author_visible(p_user, true) then return '[]'::jsonb; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('code', b.code, 'label', b.label, 'criterion', b.criterion, 'count', b.n, 'since', b.since) order by b.since)
+  from (
+    select 'etudiant_verifie' code, 'Étudiant vérifié' label, 'Statut d’étudiant vérifié par l’établissement' criterion, 1 n, null::timestamptz since
+      where is_verified_student(p_user)
+    union all
+    select 'diplome_verifie', 'Diplôme vérifié', 'Document contrôlé par une personne autorisée', count(*)::int, min(reviewed_at)
+      from diploma_dossiers where owner_id = p_user and status = 'verified' and kind in ('diploma', 'certification', 'qualification', 'attestation') having count(*) > 0
+    union all
+    select 'projet_valide', 'Projet validé', 'Projet publié après examen', count(*)::int, min(updated_at)
+      from projects where owner_id = p_user and status = 'approved' and visibility = 'public' having count(*) > 0
+    union all
+    select 'vente_livree', 'Vendeur', 'Commandes payées et livrées', count(distinct o.id)::int, min(o.created_at)
+      from orders o join order_lines l on l.order_id = o.id join listings s on s.id = l.listing_id
+      where s.seller_id = p_user and o.status = 3 and o.paid and not o.cancelled having count(*) > 0
+    union all
+    select 'participation', 'Participant', 'Inscription acceptée à un concours, hackathon, appel à projets ou formation', count(*)::int, min(decided_at)
+      from ann_participants where user_id = p_user and status = 'accepted' having count(*) > 0
+    union all
+    select 'encadrant', 'Encadrant', 'Encadrements d’étudiants menés à leur terme', count(*)::int, min(answered_at)
+      from supervisions where teacher_id = p_user and status = 'ended' having count(*) > 0
+    union all
+    select code, min(label), 'Replays suivis jusqu’au bout', count(*)::int, min(awarded_at) from user_badges where user_id = p_user group by code
+  ) b), '[]'::jsonb);
+end $$;
+
+revoke all on function support_chat_get(uuid), support_chat_send(text, uuid), support_chat_summary(), support_chat_inbox(), conversation_archive(uuid, boolean), conversation_archived() from public, anon;
+grant execute on function support_chat_get(uuid), support_chat_send(text, uuid), support_chat_summary(), support_chat_inbox(), conversation_archive(uuid, boolean), conversation_archived() to authenticated;
+revoke all on function profile_badges(uuid) from public;
+grant execute on function profile_badges(uuid) to anon, authenticated;

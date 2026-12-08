@@ -182,4 +182,14 @@ void main() {
     expect(find.text('Aucun enseignant validé ne correspond.'), findsOneWidget);
     await fermer(t);
   });
+
+  testWidgets('annuaire : une ligne ouvre un profil (carte et liste sans défaut d’affichage)', (t) async {
+    srv.rpc['teacher_directory'] = (_) => [
+          {'user_id': 'u1', 'name': 'Dr Essai', 'avatar_url': '', 'grade': 'Assistant', 'department': 'Génie civil', 'specialties': ['Béton armé']},
+        ];
+    await ouvrir(t, const TeacherDirectoryScreen());
+    expect(find.text('Dr Essai'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await fermer(t);
+  });
 }

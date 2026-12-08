@@ -31,8 +31,8 @@ décider l'annonce d'un autre département, et la décision n'est plus journalis
 | 1 | Retours sur captures, espace entreprise | développé, tests complets réussis ; essai sur un vrai serveur à faire |
 | 2 | Profil unique, réseau social, segmentation | développé et testé (serveur d'essai) ; captures à relire, vrai serveur à faire |
 | 3 | Espace enseignant | développé et testé (serveur d'essai) ; `analyze`, captures, vrai serveur à faire |
-| 4 | Espace investisseur | serveur écrit et testé sur base jetable ; écrans en cours |
-| 5 | Événements, co-organisation, besoins, recrutement avancé | pas commencé (existant corrigé en lot 1) |
+| 4 | Espace investisseur | développé et testé (serveur d'essai) ; captures, vrai serveur à faire |
+| 5 | Événements, co-organisation, besoins, recrutement avancé | en cours : serveur de co-organisation testé, écrans en cours |
 | 6 | Messagerie d'assistance, paiements, badges, passeport | pas commencé |
 | 7 | Validation complète et documentation par acteur | pas commencé |
 
@@ -121,9 +121,19 @@ Reste : captures relues PC/tablette/téléphone ; essai sur un vrai serveur ; `f
   (sans les contacts du porteur), blocages, messagerie, page publique unique.
 - Serveur `20261209030000_lot4_investisseurs.sql` (**B** 40/40) : profil validé par l'administration, découverte, favoris,
   suivi (messages, rendez-vous, engagement accepté par le porteur), portefeuille public seulement avec son accord. Aucune somme ne transite.
-- [ ] Écrans investisseur et « Intérêts reçus » côté étudiant, tests.
+- [x] Écrans (`lib/figma/live/investors.dart`) : espace, découverte, favoris, suivis (les deux côtés), validation, page publique.
+      8 tests de parcours (**W**). Corrigé en passant : retour au toucher invisible sur les cartes (enseignant et investisseur).
 
-## Lots 5 et 6
+## Lot 5 : inventaire
+- Existent déjà : besoins (créer, modifier, archiver, supprimer), offres et candidatures, entretiens, propositions, vivier,
+  recherche de talents, plus de 30 familles d'évaluation couvrant les filières (BTP, architecture, mécanique…) ;
+  les évaluations elles-mêmes dépendent d'un fournisseur externe à configurer. Concours notés : réservés au département.
+- Manquaient : co-organisation entre organisations et gestion des participants des annonces.
+- Serveur `20261209040000_lot5_coorganisation.sql` (**B** 28/28) : invitations acceptées ou refusées, responsabilité de chacun,
+  droit de gestion, inscriptions des étudiants (annonces gratuites), capacité, acceptation motivée.
+- [ ] Écrans (brouillon dans `C:	mp\h14b\coorganisation.dart`), tests.
+
+## Lot 6
 Première tâche de chaque lot : inventaire de l'existant (écrans, tables, fonctions) pour ne rien créer en double,
 puis liste des manques ici avant de développer.
 
@@ -140,6 +150,7 @@ puis liste des manques ici avant de développer.
 | `20261209010000_lot2_interets_diffusion.sql` | **non** |
 | `20261209020000_lot3_enseignants.sql` | **non** |
 | `20261209030000_lot4_investisseurs.sql` | **non** |
+| `20261209040000_lot5_coorganisation.sql` | **non** |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
@@ -167,4 +178,4 @@ puis liste des manques ici avant de développer.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-Écrans du lot 4 (`lib/figma/live/investors.dart`), tests ; puis `flutter analyze` (lots 2 à 4), captures ; ensuite lot 5.
+Écrans du lot 5 et tests ; `flutter analyze` ; ensuite lot 6, puis lot 7 (dont captures PC, tablette, téléphone des lots 2 à 6).

@@ -8,6 +8,7 @@ import '../gen.dart' show gAlert, gSaved, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'backend.dart';
+import 'coorganisation.dart' show AnnouncementCoorgBlock;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
 import 'form_options.dart';
@@ -453,6 +454,7 @@ class AnnouncementDetailScreen extends ConsumerWidget {
           _list('Comment postuler', a['steps'] as List? ?? const [], numbered: true),
           _list('Critères de sélection', a['criteria'] as List? ?? const []),
           if (dates.isNotEmpty) _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Dates clés', style: mst(14, w: FontWeight.w800)), for (final d in dates) Padding(padding: const EdgeInsets.only(top: 4), child: Text(d, style: mst(13)))])),
+          AnnouncementCoorgBlock(id: id),
           Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: mButton('Postuler sur le site officiel', () => _leave(context, '${a['official_url']}'), width: double.infinity, icon: Icons.open_in_new)),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),

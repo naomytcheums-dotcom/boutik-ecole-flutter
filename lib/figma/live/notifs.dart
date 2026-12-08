@@ -326,6 +326,25 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
     case 'supervision':
       r.push(roleKey(account) == 'student' ? '/encadrements' : '/enseignant');
       return true;
+    case 'investor_review':
+      if (roleKey(account) != 'admin') return false;
+      r.push('/investisseurs/validation');
+      return true;
+    case 'investor_status':
+      r.push('/investisseur');
+      return true;
+    case 'investor_deal':
+      r.push(s('deal').isEmpty ? '/suivis-projets' : '/suivis-projets/${s('deal')}');
+      return true;
+    case 'coorg':
+      final ann = first(['announcement']);
+      r.push(ann.isNotEmpty && (n.title == 'Co-organisation acceptée' || n.title == 'Co-organisation refusée') ? '/concours/$ann/organisation' : '/co-organisations');
+      return true;
+    case 'ann_participation':
+      final ann = first(['announcement']);
+      if (ann.isEmpty) return false;
+      r.push(d['organizer'] == true ? '/concours/$ann/organisation' : '/concours/$ann');
+      return true;
     case 'institution':
       // Partenariats et validations institutionnelles : seuls la direction, les départements et l'administration ont l'écran (une organisation liée n'a que la notification).
       if (const {'direction', 'dept', 'admin'}.contains(roleKey(account))) r.push(s('partnership').isNotEmpty ? '/direction/partenariats' : '/direction/validations');

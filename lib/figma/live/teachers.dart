@@ -60,7 +60,7 @@ Widget _card(Widget child) => Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: kLine)),
-      child: child,
+      child: Material(type: MaterialType.transparency, child: child), // le retour au toucher reste visible sur la carte
     );
 
 Widget _failed(Object e, VoidCallback retry) => Column(mainAxisSize: MainAxisSize.min, children: [mNote('$e'.replaceFirst('Exception: ', '')), mButton('Réessayer', retry, dark: false)]);

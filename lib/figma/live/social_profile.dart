@@ -105,6 +105,7 @@ String roleLabel(String role) => switch (role) {
   'student' => 'Étudiant',
   'client' => 'Client',
   'teacher' => 'Enseignant',
+  'investor' => 'Investisseur',
   'company' || 'other' => 'Organisation',
   'department' || 'dept' => 'Département',
   'admin' => 'Administration',

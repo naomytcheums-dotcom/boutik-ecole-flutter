@@ -9,6 +9,8 @@ import '../../figma/gsound.dart' show GAnim;
 import '../../figma/live/access.dart';
 import '../../figma/live/backend.dart' show Backend;
 import '../../figma/live/interests.dart' show InterestsScreen;
+import '../../figma/live/project_cards.dart' show ProjectDetailPage;
+import '../../figma/live/investors.dart' show DealScreen, DealsScreen, InvestorProjectsScreen, InvestorReviewScreen, InvestorSpaceScreen;
 import '../../figma/live/teachers.dart' show SupervisionsScreen, TeacherDirectoryScreen, TeacherReviewScreen, TeacherSpaceScreen;
 import '../../figma/live/produit_fiche.dart' show listingIdByTitle;
 import '../../figma/live/start_gate.dart' show SignedInRedirect;
@@ -35,6 +37,7 @@ import '../../figma/live/dept_space.dart';
 import '../../figma/live/communities.dart' show CommunityScreen;
 import '../../figma/live/community_explore.dart';
 import '../../figma/live/concours_screens.dart';
+import '../../figma/live/coorganisation.dart' show AnnouncementOrganiseScreen, CoorgListScreen;
 import '../../figma/live/company_home.dart';
 import '../../figma/live/company_screens.dart';
 import '../../figma/live/dossier_pages.dart';
@@ -183,6 +186,8 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/equipe/:key', builder: (_, s) => StaffPortalScreen(portalKey: s.pathParameters['key'] ?? '')),
     GoRoute(path: '/concours/publier', builder: (_, _) => const AnnouncementEditScreen()),
     GoRoute(path: '/concours/mes', builder: (_, _) => const LoginGuard(child: MyAnnouncementsScreen())),
+    GoRoute(path: '/concours/:id/organisation', builder: (_, state) => LoginGuard(child: AnnouncementOrganiseScreen(id: state.pathParameters['id'] ?? ''))),
+    GoRoute(path: '/co-organisations', builder: (_, _) => const LoginGuard(child: CoorgListScreen())),
     GoRoute(path: '/concours/:id', builder: (_, state) => AnnouncementDetailScreen(id: state.pathParameters['id'] ?? '')),
     GoRoute(path: '/opportunites', builder: (_, _) => const OpportunitiesScreen()),
     GoRoute(path: '/opportunites/publier', builder: (_, _) => const OpportunityEditScreen()),
@@ -250,6 +255,12 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/enseignants', builder: (_, _) => const LoginGuard(child: TeacherDirectoryScreen())),
     GoRoute(path: '/enseignants/validation', builder: (_, _) => const RouteGuard(name: '/enseignants/validation', roles: {'dept', 'direction', 'admin'}, child: TeacherReviewScreen())),
     GoRoute(path: '/encadrements', builder: (_, _) => const LoginGuard(child: SupervisionsScreen())),
+    GoRoute(path: '/investisseur', builder: (_, _) => const LoginGuard(child: InvestorSpaceScreen())),
+    GoRoute(path: '/investisseur/projets', builder: (_, s) => LoginGuard(child: InvestorProjectsScreen(favorites: s.uri.queryParameters['favoris'] == '1'))),
+    GoRoute(path: '/investisseurs/validation', builder: (_, _) => const RouteGuard(name: '/investisseurs/validation', roles: {'admin'}, child: InvestorReviewScreen())),
+    GoRoute(path: '/suivis-projets', builder: (_, _) => const LoginGuard(child: DealsScreen())),
+    GoRoute(path: '/suivis-projets/:id', builder: (_, s) => LoginGuard(child: DealScreen(dealId: s.pathParameters['id'] ?? ''))),
+    GoRoute(path: '/projet/:id', builder: (_, s) => ProjectDetailPage(projectId: s.pathParameters['id'])),
     GoRoute(path: '/mes-interets', builder: (_, _) => const LoginGuard(child: InterestsScreen())),
     GoRoute(path: '/createurs-a-suivre', builder: (_, _) => const SuggestedCreatorsScreen()),
     GoRoute(path: '/replays', builder: (_, _) => const ReplaysScreen()),

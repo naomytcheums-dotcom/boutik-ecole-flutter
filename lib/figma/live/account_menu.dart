@@ -76,6 +76,10 @@ Future<void> _espaceEnseignant(BuildContext context, WidgetRef ref) async => GoR
 Future<void> _annuaireEnseignants(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/enseignants');
 Future<void> _encadrements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/encadrements');
 Future<void> _validerEnseignants(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/enseignants/validation');
+Future<void> _espaceInvestisseur(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/investisseur');
+Future<void> _suivisProjets(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/suivis-projets');
+Future<void> _validerInvestisseurs(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/investisseurs/validation');
+Future<void> _coorganisations(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/co-organisations');
 Future<void> _createursASuivre(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/createurs-a-suivre');
 Future<void> _replays(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/replays');
 Future<void> _atelier(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/atelier');
@@ -147,6 +151,10 @@ final _groups = <_Group>[
     _Entry('Enseignants', action: _annuaireEnseignants, connected: true),
     _Entry('Mes encadrements', action: _encadrements, roles: {'student'}, connected: true),
     _Entry('Espace enseignant', action: _espaceEnseignant, roles: {'client', 'dept'}, connected: true),
+    _Entry('Espace investisseur', action: _espaceInvestisseur, roles: {'client'}, connected: true),
+    _Entry('Suivis de projets (intérêts et soutiens)', action: _suivisProjets, roles: {'client', 'student'}, connected: true),
+    _Entry('Valider les investisseurs', action: _validerInvestisseurs, roles: {'admin'}, connected: true),
+    _Entry('Co-organisations (invitations)', action: _coorganisations, roles: {'company'}, connected: true),
     _Entry('Valider les enseignants', action: _validerEnseignants, roles: {'dept', 'direction', 'admin'}, connected: true),
     _Entry('Concours, bourses et hackathons', action: _concours),
     _Entry('Innovations (SOS, défis, victoires)', action: _innovations),

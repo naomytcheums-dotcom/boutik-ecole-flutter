@@ -23,6 +23,7 @@ import 'social_posts.dart' show VerifiedBadge;
 import 'social_profile.dart';
 import 'stories.dart' show ProfileStoryRing;
 import 'talent_passport.dart' show TalentPassportPage;
+import 'teachers.dart' show TeacherSection;
 import 'tp_ui.dart' show GlassBack;
 
 /// Lot 2 : LA page publique d'une personne (téléphone, tablette, ordinateur). Même composition que l'écran 10 (trois cadres, photo ronde,
@@ -35,6 +36,17 @@ const publicTabLabels = {
   'projets': 'Projets',
   'produits': 'Produits',
   'lives': 'Lives',
+  'clips': 'Clips',
+  'reposts': 'Reposts',
+};
+
+/// Rubriques d'un enseignant (lot 3) : son activité académique d'abord, puis ses publications du réseau.
+const teacherTabLabels = {
+  'apercu': 'À propos',
+  'travaux': 'Travaux',
+  'encadres': 'Projets encadrés',
+  'evenements': 'Événements',
+  'publications': 'Publications',
   'clips': 'Clips',
   'reposts': 'Reposts',
 };
@@ -135,6 +147,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
     final followed = following?.contains(p.id) ?? false;
     final counts = ref.watch(creatorTabsProvider(p.id)).asData?.value;
     final student = p.role == 'student';
+    final teacher = p.role == 'teacher';
     return Scaffold(
       backgroundColor: const Color(0xFFF4EFE6),
       body: Container(
@@ -147,7 +160,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                 height: 48,
                 child: Row(children: [
                   Semantics(button: true, label: 'Retour', excludeSemantics: true, child: GlassBack(onTap: () => gBack(context))),
-                  Expanded(child: Text(student ? 'Profil étudiant' : 'Profil', textAlign: TextAlign.center, maxLines: 1, style: mst(16, w: FontWeight.w700))),
+                  Expanded(child: Text(student ? 'Profil étudiant' : (teacher ? 'Profil enseignant' : 'Profil'), textAlign: TextAlign.center, maxLines: 1, style: mst(16, w: FontWeight.w700))),
                   const SizedBox(width: 48),
                 ]),
               ),
@@ -182,7 +195,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                       SizedBox(
                         height: 48,
                         child: ListView(scrollDirection: Axis.horizontal, children: [
-                          for (final t in publicTabLabels.entries)
+                          for (final t in (teacher ? teacherTabLabels : publicTabLabels).entries)
                             Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: ChoiceChip(
@@ -195,7 +208,10 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                         ]),
                       ),
                       const SizedBox(height: 8),
-                      if (tab == 'apercu') _about(student) else CreatorTabList(key: ValueKey('${p.id}-$tab'), userId: p.id, tab: tab, own: false, onOpen: (it) => _open(tab, it)),
+                      if (teacher && const {'apercu', 'travaux', 'encadres', 'evenements'}.contains(tab)) ...[
+                        TeacherSection(key: ValueKey('${p.id}-ens-$tab'), userId: p.id, tab: tab),
+                        if (tab == 'apercu') _about(false, teacher: true),
+                      ] else if (tab == 'apercu') _about(student) else CreatorTabList(key: ValueKey('${p.id}-$tab'), userId: p.id, tab: tab, own: false, onOpen: (it) => _open(tab, it)),
                       if (!mine) ...[
                         const SizedBox(height: 20),
                         TextButton.icon(
@@ -280,7 +296,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
         ),
       );
 
-  Widget _about(bool student) {
+  Widget _about(bool student, {bool teacher = false}) {
     final skills = [for (final s in p.skills.split(RegExp(r'[,;•\n]'))) if (s.trim().isNotEmpty) s.trim()];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (p.bio.trim().isNotEmpty) Text(p.bio.trim(), style: mst(14).copyWith(height: 1.5)),
@@ -289,7 +305,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
         Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))]),
       ],
       if (student) ...[const SizedBox(height: 14), ProfileDossier(userId: p.id, ownerName: p.name)],
-      if (p.bio.trim().isEmpty && skills.isEmpty && !student) mNote('Aucune présentation pour le moment.'),
+      if (p.bio.trim().isEmpty && skills.isEmpty && !student && !teacher) mNote('Aucune présentation pour le moment.'),
     ]);
   }
 }

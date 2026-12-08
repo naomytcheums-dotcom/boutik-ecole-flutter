@@ -72,6 +72,10 @@ Future<void> _profilCreateur(BuildContext context, WidgetRef ref) async => GoRou
 Future<void> _mesAbonnes(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/abonnes/moi');
 Future<void> _mesAbonnements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/abonnements/moi');
 Future<void> _mesInterets(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/mes-interets');
+Future<void> _espaceEnseignant(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/enseignant');
+Future<void> _annuaireEnseignants(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/enseignants');
+Future<void> _encadrements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/encadrements');
+Future<void> _validerEnseignants(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/enseignants/validation');
 Future<void> _createursASuivre(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/createurs-a-suivre');
 Future<void> _replays(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/replays');
 Future<void> _atelier(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/atelier');
@@ -140,6 +144,10 @@ final _groups = <_Group>[
   ]),
   const _Group('Découvrir et participer', [
     _Entry('Mentors', action: _mentors),
+    _Entry('Enseignants', action: _annuaireEnseignants, connected: true),
+    _Entry('Mes encadrements', action: _encadrements, roles: {'student'}, connected: true),
+    _Entry('Espace enseignant', action: _espaceEnseignant, roles: {'client', 'dept'}, connected: true),
+    _Entry('Valider les enseignants', action: _validerEnseignants, roles: {'dept', 'direction', 'admin'}, connected: true),
     _Entry('Concours, bourses et hackathons', action: _concours),
     _Entry('Innovations (SOS, défis, victoires)', action: _innovations),
     _Entry('Événements', screen: '100'),

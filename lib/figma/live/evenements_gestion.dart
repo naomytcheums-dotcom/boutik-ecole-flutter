@@ -116,7 +116,10 @@ class MyEventsScreen extends ConsumerWidget {
 // ------------------------------------------------------------------ Gestion des événements
 
 class EventsManageScreen extends ConsumerWidget {
-  const EventsManageScreen({super.key});
+  const EventsManageScreen({super.key, this.teacher = false});
+
+  /// Lot 3 : un enseignant validé crée et gère ses propres événements gratuits (le serveur refuse tout tarif et tout autre événement).
+  final bool teacher;
 
   Future<void> _form(BuildContext context, WidgetRef ref, [Map<String, dynamic>? e]) async {
     final saved = await showModalBottomSheet<bool>(
@@ -124,7 +127,7 @@ class EventsManageScreen extends ConsumerWidget {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(8))),
-      builder: (c) => _EventForm(event: e),
+      builder: (c) => _EventForm(event: e, freeOnly: teacher),
     );
     if (saved == true) ref.invalidate(managedEventsProvider);
   }
@@ -168,11 +171,11 @@ class EventsManageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = roleKey(ref.watch(authProvider).current);
-    final canCreate = const {'dept', 'direction', 'admin'}.contains(role);
+    final canCreate = teacher || const {'dept', 'direction', 'admin'}.contains(role);
     final canRefund = const {'finance', 'admin'}.contains(role);
     final async = ref.watch(managedEventsProvider);
     return MarchePage(
-      title: 'Événements officiels',
+      title: teacher ? 'Mes ateliers et conférences' : 'Événements officiels',
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => mNote('Les événements ne peuvent pas être chargés pour le moment.'),
@@ -288,8 +291,9 @@ class _RegistrantsState extends State<_Registrants> {
 }
 
 class _EventForm extends StatefulWidget {
-  const _EventForm({this.event});
+  const _EventForm({this.event, this.freeOnly = false});
   final Map<String, dynamic>? event;
+  final bool freeOnly;
 
   @override
   State<_EventForm> createState() => _EventFormState();
@@ -336,7 +340,7 @@ class _EventFormState extends State<_EventForm> {
       'p_starts': start!.toUtc().toIso8601String(),
       'p_ends': end?.toUtc().toIso8601String(),
       'p_place': place.text.trim(),
-      'p_price': p,
+      'p_price': widget.freeOnly ? 0 : p,
       'p_capacity': cap,
     };
     final r = widget.event == null ? await marcheCall('event_create', params) : await marcheCall('event_update', {'p_id': widget.event!['id'], ...params});
@@ -368,7 +372,10 @@ class _EventFormState extends State<_EventForm> {
               Expanded(child: OutlinedButton(onPressed: () async { final d = await _pick(end ?? start); if (d != null) setState(() => end = d); }, child: Text('Fin : ${end == null ? 'facultatif' : _fmt(end)}'))),
             ]),
             const SizedBox(height: 10),
-            TextField(controller: price, keyboardType: TextInputType.number, decoration: _deco('Tarif (FCFA, 0 = gratuit)', hint: '0')),
+            if (widget.freeOnly)
+              Text('Événement gratuit. Pour un événement payant, adressez-vous à votre département.', style: mst(12.5, c: kGrey))
+            else
+              TextField(controller: price, keyboardType: TextInputType.number, decoration: _deco('Tarif (FCFA, 0 = gratuit)', hint: '0')),
             const SizedBox(height: 10),
             TextField(controller: capacity, keyboardType: TextInputType.number, decoration: _deco('Nombre de places (vide = illimité)')),
             if (error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(error!, style: mst(13, c: kRed))),

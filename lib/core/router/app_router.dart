@@ -9,6 +9,7 @@ import '../../figma/gsound.dart' show GAnim;
 import '../../figma/live/access.dart';
 import '../../figma/live/backend.dart' show Backend;
 import '../../figma/live/interests.dart' show InterestsScreen;
+import '../../figma/live/teachers.dart' show SupervisionsScreen, TeacherDirectoryScreen, TeacherReviewScreen, TeacherSpaceScreen;
 import '../../figma/live/produit_fiche.dart' show listingIdByTitle;
 import '../../figma/live/start_gate.dart' show SignedInRedirect;
 import '../../figma/g/g_280.dart';
@@ -244,6 +245,11 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     ),
     GoRoute(path: '/abonnes/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.followers)),
     GoRoute(path: '/abonnements/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.following)),
+    GoRoute(path: '/enseignant', builder: (_, _) => const LoginGuard(child: TeacherSpaceScreen())),
+    GoRoute(path: '/enseignant/evenements', builder: (_, _) => const LoginGuard(child: EventsManageScreen(teacher: true))),
+    GoRoute(path: '/enseignants', builder: (_, _) => const LoginGuard(child: TeacherDirectoryScreen())),
+    GoRoute(path: '/enseignants/validation', builder: (_, _) => const RouteGuard(name: '/enseignants/validation', roles: {'dept', 'direction', 'admin'}, child: TeacherReviewScreen())),
+    GoRoute(path: '/encadrements', builder: (_, _) => const LoginGuard(child: SupervisionsScreen())),
     GoRoute(path: '/mes-interets', builder: (_, _) => const LoginGuard(child: InterestsScreen())),
     GoRoute(path: '/createurs-a-suivre', builder: (_, _) => const SuggestedCreatorsScreen()),
     GoRoute(path: '/replays', builder: (_, _) => const ReplaysScreen()),

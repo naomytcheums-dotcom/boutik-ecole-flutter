@@ -316,6 +316,16 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
         r.push('/evenements/mes');
       }
       return true;
+    case 'teacher_review':
+      if (!const {'dept', 'direction', 'admin'}.contains(roleKey(account))) return false;
+      r.push('/enseignants/validation');
+      return true;
+    case 'teacher_status':
+      r.push('/enseignant');
+      return true;
+    case 'supervision':
+      r.push(roleKey(account) == 'student' ? '/encadrements' : '/enseignant');
+      return true;
     case 'institution':
       // Partenariats et validations institutionnelles : seuls la direction, les départements et l'administration ont l'écran (une organisation liée n'a que la notification).
       if (const {'direction', 'dept', 'admin'}.contains(roleKey(account))) r.push(s('partnership').isNotEmpty ? '/direction/partenariats' : '/direction/validations');

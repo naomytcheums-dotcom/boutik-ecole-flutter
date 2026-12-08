@@ -149,7 +149,11 @@ Reste : essai sur un vrai serveur.
       Commande : `CAPTURE_LOTS=1` puis `test/captures/lots_captures_test.dart`.
 - [x] Titres de rubrique réalignés avec les cartes sur les nouveaux écrans (28 tests de parcours réussis ensuite).
 - [ ] Suite complète Flutter, images de référence, `flutter analyze`.
-- [ ] Toutes les suites base de données, puis tri des échecs.
+- [x] Les 132 fichiers de tests de la base passés, puis les échecs triés et les suites concernées relancées avec succès (08/12) :
+      anciennes attentes remplacées par les règles en vigueur (validation des projets par l'administration, paiement après
+      validation, mentorat réservé aux anciens, vérification publique des diplômes) ; erreurs de chemin du lanceur corrigées.
+      Défaut réel trouvé et corrigé : 8 index de clés étrangères manquaient aux tables des lots 4 à 6.
+      Non exécuté : `h12_stock_concurrence` (demande un vrai PostgreSQL). `h132_orgs_fixture` est un jeu de données, pas une suite.
 
 ## Migrations
 | Fichier | Appliquée en production |
@@ -175,9 +179,7 @@ Reste : essai sur un vrai serveur.
 
 - 08/12 (lot 2) : 34 fichiers de tests touchant le réseau et les menus (559 réussis, 8 attentes de menu mises à jour puis réussies) ;
   base de données : lot 2 21/21, lot 3 36/36, événements 167/167, réseau 136/136, 141/141, 88/88, 67/67, concours 28/28.
-- À reprendre au lot 7 : `h13_audit` signale 2 fonctions publiques de vérification de diplômes hors liste (antérieures) ;
-  `h7_cloisonnement` 10.1 (alerte au responsable à la soumission d'un projet, échec antérieur) ; `defis_sequestre` attend
-  encore l'ancien ordre paiement puis validation.
+- 08/12 (lot 7) : base de données triée (voir Lot 7).
 
 ## Dépendances externes connues
 - Vérification fonctionnelle sur un vrai serveur : un Supabase local est possible (Docker installé) mais demande de télécharger
@@ -194,6 +196,4 @@ Reste : essai sur un vrai serveur.
 
 ## Prochaine tâche
 1. Résultat de la suite complète (`C:/tmp/h14b/full.txt`), corriger les échecs, puis images de référence et `analyze`.
-2. Résultat des suites base de données (`C:/tmp/h14b/bench_orga/tout.txt`, finit par « FIN ») : comparer chaque échec avec une
-   base sans les fichiers `20261209*` (`replay_avant.mjs`, `AVANT=20261209`). `act_h1` et `act_h4` : chemin du lanceur à corriger.
-3. Bilan final. Essai sur un vrai serveur et mise en ligne : seulement avec l'accord explicite.
+2. Bilan final. Essai sur un vrai serveur et mise en ligne : seulement avec l'accord explicite.

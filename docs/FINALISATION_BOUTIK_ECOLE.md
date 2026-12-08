@@ -51,15 +51,34 @@
 | Ouverture : 2 s au lieu de 6,4 s ; préparations menées ensemble ; script principal préchargé | T | non |
 | Boutons : appui commun, respiration de l'action principale, coupée si l'appareil limite les animations | T | non |
 | Profil : plus de cadre autour des trois médias ni de titre en double ; bio longue coupée puis lisible en entier | T, C | non |
+| Annonce : image ou vidéo obligatoire (refus côté serveur), affichée sur les cartes et la fiche | B, T | non |
+| Besoin : mis en ligne seulement après l'arrivée de l'image ou de la vidéo | T | non |
+| Espace projet vide : un seul bouton au lieu de deux | T | non |
 
 ### Reste à faire
-- [ ] Image ou vidéo obligatoire sur les **annonces** (aucun champ média côté serveur aujourd'hui).
-- [ ] Image obligatoire d'un besoin : la faire respecter aussi par le serveur.
-- [ ] Cadres et champs encore trop grands (espace projet notamment).
-- [ ] Fiche organisation, « rester sur la page après une action » : non reproduit à ce jour.
-- [ ] Relecture de tous les retours un par un avant de déclarer le lot terminé.
+- [ ] Suite complète de fin de lot (lancée, résultat à noter).
+- [ ] Image obligatoire d'un besoin : contrôle dans l'application seulement, pas dans la base.
+- [ ] « Rester sur la page après une action » (fiche organisation) : non reproduit, à préciser avec un exemple.
+- [ ] « Bio répétée » : aucune répétition trouvée dans le code, à confirmer sur le site avec un vrai profil.
+- [ ] Vérification avec de vrais comptes (rien n'a encore ce niveau de preuve).
 
-## Lots 2 à 6
+## Lot 2 : inventaire (08/12, lecture du code ; rien de modifié)
+Existant à réutiliser :
+- Profil étudiant/personne : `/etudiant/:id` (trois cadres, compteurs, Talent Passport, dossier) ; « Mon profil » (écran 10).
+- Profil créateur : `/profil-createur/:id`, onglets lives, publications, projets, produits, reposts, clips (`creator_tab_items`), abonnés, visites, épingles.
+- Panneau réseau social (écrans P1, P2) : suivre, bloquer, publications.
+- Page organisation : `CompanyPublicPage`.
+- Base : `posts`, `post_comments`, `post_reactions`, `follow_set`, `followers_list`.
+
+Manques :
+- [ ] Une même personne a plusieurs pages (les trois premières ci-dessus) : une seule page publique à onglets, vers laquelle
+      renvoient le réseau social et les listes d'abonnés.
+- [ ] Onglets adaptés au rôle (organisation : publications, offres, besoins, concours).
+- [ ] Gestion privée (visites, épingles, modification) séparée de la vue publique.
+- [ ] Réseau social : retirer le titre, médias qui remplissent le cadre, lecture automatique, accès à son profil.
+- [ ] Segmentation par secteur, filière, compétences, centres d'intérêt ; distribution et notifications ciblées.
+
+## Lots 3 à 6
 Première tâche de chaque lot : inventaire de l'existant (écrans, tables, fonctions) pour ne rien créer en double,
 puis liste des manques ici avant de développer.
 
@@ -71,10 +90,13 @@ puis liste des manques ici avant de développer.
 | `20261207030000_annonce_validation_avant_paiement.sql` | oui (08/12/2026) |
 | `20261208010000_besoin_suppression.sql` | **non** |
 | `20261208020000_photos_a_cote_des_noms.sql` | **non** |
+| `20261208030000_annonce_media_obligatoire.sql` | **non** (à appliquer en même temps que la mise en ligne : l'ancienne application ne pourrait plus déposer d'annonce) |
 
 ## Tests exécutés
 - 07/12 : suite complète (236 échecs dus à un débordement de 2 px, corrigé, relancés avec succès) ; 322 images de référence.
 - 08/12 : 6 111 tests ciblés et 322 images de référence réussis après les corrections recrutement/défis/équipe.
+
+- 08/12 (soir) : 322 images de référence réussies ; 4 suites base de données touchées par `ann_publish` : 76/76, 28/28, 197/197, 24/24.
 
 ## Dépendances externes connues
 - Logos officiels MTN MoMo et Orange Money : fichiers à obtenir auprès des opérateurs.
@@ -88,5 +110,4 @@ puis liste des manques ici avant de développer.
   la suite complète à la fin de chaque lot.
 
 ## Prochaine tâche
-Lot 1 : image ou vidéo obligatoire sur les annonces (migration additive) et contrôle serveur pour les besoins,
-puis cadres trop grands (espace projet) et relecture des retours un par un.
+Noter le résultat de la suite complète, puis lot 2 : inventaire du profil et du réseau social existants.

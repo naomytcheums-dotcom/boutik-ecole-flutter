@@ -9,7 +9,8 @@ export async function run(db) {
   for (const [id, nm, role, dept] of [[A, 'Awa Ancienne', 'student', 'Génie informatique'], [B, 'Paul Etudiant', 'student', 'Génie informatique'], [C, 'Cora Alumni', 'student', 'Génie civil'], [D, 'Dan Occupe', 'student', 'Génie informatique']]) {
     await db.exec(`insert into auth.users(id,email) values ('${id}','${nm.split(' ')[0]}@t.cm'); insert into profiles(id,name,role,email,department) values ('${id}','${nm}','${role}','${nm.split(' ')[0]}@t.cm','${dept}')`);
   }
-  // --- devenir mentor
+  // --- devenir mentor (réservé aux anciens : diplôme vérifié)
+  await db.exec(`insert into user_documents (owner_id, kind, name, path, mime, size_bytes, status) select id, 'diploma', 'd', id || '/d.pdf', 'application/pdf', 10, 'verified' from profiles where id in ('${A}', '${C}', '${D}')`);
   await as(A);
   await fails('mentor : employeur obligatoire', `select mentor_save('', 'Promo 2021', array['Flutter'], 'x')`, /où vous travaillez/);
   await fails('mentor : au moins un sujet', `select mentor_save('Orange Cameroun', 'Promo 2021', array[]::text[], 'x')`, /1 à 10 sujets/);
@@ -21,7 +22,7 @@ export async function run(db) {
   await q(`select mentor_save('Camlight', 'Promo 2020', array['Flutter','Design'], 'Occupe en ce moment', 'busy', false)`);
   // --- vérification minimale (lot S8) : un profil mentor n'est listé qu'une fois validé par l'équipe
   await as(B);
-  check('mentor : non listé avant validation', (await q(`select mentors_list() r`))[0].r.length === 0);
+  check('mentor : diplôme vérifié, listé sans autre validation', (await q(`select mentors_list() r`))[0].r.length === 3);
   await db.exec('reset role');
   await as(null, null);
   const E = '00000000-0000-0000-0000-00000000000e';

@@ -174,8 +174,9 @@ export async function run(db) {
   await fails('T5 l\'etudiante ne valide pas son propre projet', `select review_project('${prj}', true, '')`, DENY);
   await as(DH2);
   await fails('T6 le responsable d\'un autre departement ne valide pas ce projet', `select review_project('${prj}', true, '')`, /autre département|Réservé|Aucun projet|autoris/i);
-  await as(DH1);
-  await works('T7 le responsable du bon departement valide le projet', `select review_project('${prj}', true, '') r`, (r) => r[0].r === 'approved');
+  // 29/11/2026 : seule l'administration valide les projets.
+  await as(ADM);
+  await works('T7 l administration valide le projet', `select review_project('${prj}', true, '') r`, (r) => r[0].r === 'approved');
   await anon();
   await works('T8 anonyme : le projet valide est visible publiquement', `select public_projects() r`, (r) => JSON.stringify(r[0].r).includes('Ma serre connectee'));
   await as(S);

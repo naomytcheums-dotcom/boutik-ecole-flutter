@@ -167,6 +167,7 @@ export async function run(db) {
   check('G7-3 : une seule invitation en attente par paire (index)', (await n(`select count(*)::int n from pg_indexes where indexname = 'teammate_invites_pending_uk'`)) === 1);
 
   // ============================================================ 4. Mentors
+  await db.exec(`reset role; insert into user_documents (owner_id, kind, name, path, mime, size_bytes, status) select id, 'diploma', 'd', id || '/d.pdf', 'application/pdf', 10, 'verified' from profiles where id in ('${U(15)}')`);
   await as(U(15));
   await q(`select mentor_save('Eneo', 'Promo 2022', array['Flutter'], 'Je peux aider en mobile', 'available', true)`);
   await db.exec('reset role');

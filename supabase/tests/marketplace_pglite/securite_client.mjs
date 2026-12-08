@@ -74,7 +74,8 @@ export async function run(db) {
 
   // --- mentors et communautés éphémères
   await as(U(21));
-  await fails('mentor_save : refusé à un client', `select mentor_save('IUT', '2025', array['Dev'], 'bio')`, /Réservé aux étudiants/);
+  await fails('mentor_save : refusé à un client', `select mentor_save('IUT', '2025', array['Dev'], 'bio')`, /Réservé aux anciens étudiants/);
+  await db.exec(`reset role; insert into user_documents (owner_id, kind, name, path, mime, size_bytes, status) select id, 'diploma', 'd', id || '/d.pdf', 'application/pdf', 10, 'verified' from profiles where id in ('${U(23)}')`);
   await as(U(23));
   check('mentor_save : autorisé à un étudiant', (await q(`select mentor_save('IUT', '2025', array['Dev'], 'bio') r`)).length === 1);
   const eph = (await q(`select create_ephemeral_community('Révision examen', 'x', 3, 'public') id`))[0].id;

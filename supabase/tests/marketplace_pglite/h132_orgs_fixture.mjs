@@ -108,8 +108,10 @@ export async function buildFixture(db, b, log = () => {}) {
     await qs(`insert into listings (seller_id, title, department, category, price, stock, status, images, shop_id) select '${o.S1}', 'Lampe ${s}', '${o.dname}', 'Maison', 5000, 3, 'pending', '{${IMG}}', id from shops where owner_id='${o.S1}'`);
     await as(o.S1);
     ids.projects[s] = (await works(`F24${s} projet`, `select project_save_full(null, 'projet', 'Projet ${s}', 'Une description suffisamment longue pour publier ce projet.', '${o.dname}', '${detail}'::jsonb, '[]'::jsonb, 'public', true) id`))?.[0]?.id;
-    await as(o.H);
+    // 29/11/2026 : seule l'administration valide les projets.
+    await as(adm);
     await works(`F25${s} validation projet`, `select review_project('${ids.projects[s]}', true, 'Commentaire interne ${s}') r`);
+    await as(o.H);
     await works(`F26${s} mise en avant`, `select dept_highlight_set('project', '${ids.projects[s]}', 'Belle realisation ${s}') r`);
     await works(`F27${s} demande institutionnelle`, `select institutional_validation_request('other', 'Convention ${s}', 'Details de la convention ${s}', '${o.D}', null) r`);
     await works(`F28${s} invitation de responsable`, `select 1 r`);

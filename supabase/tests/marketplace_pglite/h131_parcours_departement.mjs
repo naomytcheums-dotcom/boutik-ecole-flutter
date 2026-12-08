@@ -75,12 +75,14 @@ export async function run(db) {
   await works('P1 projets soumis de son departement', `select dept_projects() r`, (r) => JSON.stringify(r[0].r).includes('Projet MARKA serre') && !JSON.stringify(r[0].r).includes('MARKB'));
   await fails('P2 type de projet inconnu refuse', `select dept_projects('autre')`, /Type inconnu/);
   await as(HB);
-  await fails('P3 le responsable de B ne valide pas le projet de A', `select review_project('${PA}', true, '')`, /autre département/);
+  await fails('P3 le responsable de B ne valide pas le projet de A', `select review_project('${PA}', true, '')`, /Réservé à l'administrateur/);
   await works('P4 ... et ne voit pas les projets de A', `select dept_projects() r`, (r) => !JSON.stringify(r[0].r).includes('MARKA'));
   await as(SA1);
   await fails('P5 un etudiant ne valide pas son propre projet', `select review_project('${PA}', true, '')`, DENY);
+  // 29/11/2026 : seule l'administration valide les projets.
+  await as(ADM);
+  await works('P6 l administration valide le projet', `select review_project('${PA}', true, '') r`, (r) => r[0].r === 'approved');
   await as(HA);
-  await works('P6 son responsable valide le projet de son departement', `select review_project('${PA}', true, '') r`, (r) => r[0].r === 'approved');
   await works('P7 mise en avant du projet valide', `select dept_highlight_set('project', '${PA}', 'Belle realisation') r`, (r) => r[0].r === true);
   await fails('P8 mise en avant d\'un projet de B refusee', `select dept_highlight_set('project', '${PB}')`, /de votre département/);
   const pr = (await works('P9 production creee', `select production_create('Production Alpha MARKA', 'Equipe A', null, null) r`))?.[0]?.r;

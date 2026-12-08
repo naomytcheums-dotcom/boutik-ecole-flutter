@@ -37,16 +37,20 @@ export async function run(db) {
   const dp = async () => { const r = (await q(`select dept_projects() r`))[0].r; return (Array.isArray(r) ? r : r.rows ?? r.items ?? []).find((x) => x.id === pid); };
   const seen = await dp();
   check('PJ5 le departement voit le projet avec le meme statut que l\'etudiant', !!seen && seen.status === 'submitted', JSON.stringify(seen));
+  // 29/11/2026 : seule l'administration valide les projets.
+  await as(ADM);
   await fails('PJ6 refus sans motif : rejete', `select review_project('${pid}', false, '')`, /./);
-  await works('PJ7 le departement refuse avec un motif', `select review_project('${pid}', false, 'Precisez le budget') r`, (r) => r[0].r === 'rejected');
+  await works('PJ7 l administration refuse avec un motif', `select review_project('${pid}', false, 'Precisez le budget') r`, (r) => r[0].r === 'rejected');
   check('PJ8 etat serveur : refuse + motif conserve', (await mine(pid)).status === 'rejected' && (await mine(pid)).review_note === 'Precisez le budget', JSON.stringify(await mine(pid)));
+  await as(HA);
   check('PJ9 le departement lit le meme statut', (await dp())?.status === 'rejected');
   await as(S1);
   check('PJ10 l\'etudiant est notifie du refus', (await notifs(S1, 'project')).length === 1);
   await works('PJ11 l\'etudiant corrige et soumet a nouveau', `select project_save_full('${pid}', 'projet', 'Serre connectee MARQPROJ', 'Une description suffisamment longue et corrigee pour publier ce projet.', 'Informatique', '${detail}'::jsonb, '[]'::jsonb, 'public', true) id`);
   check('PJ12 etat serveur : de nouveau soumis', (await mine(pid)).status === 'submitted', JSON.stringify(await mine(pid)));
+  await as(ADM);
+  await works('PJ13 l administration valide', `select review_project('${pid}', true, '') r`, (r) => r[0].r === 'approved');
   await as(HA);
-  await works('PJ13 le departement valide', `select review_project('${pid}', true, '') r`, (r) => r[0].r === 'approved');
   check('PJ14 etat serveur et vue departement identiques : valide', (await mine(pid)).status === 'approved' && (await dp())?.status === 'approved');
   await anon();
   await works('PJ15 anonyme : le projet valide devient public', `select public_projects() r`, (r) => JSON.stringify(r[0].r).includes('MARQPROJ'));

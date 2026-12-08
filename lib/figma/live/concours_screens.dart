@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,9 @@ import 'share.dart' show openUrl, shareText, siteUrl;
 import 'tara_payment.dart';
 import 'access.dart' show roleKey;
 import 'company_screens.dart' show companyProvider;
+import 'media_access.dart';
+import 'profile_covers.dart' show CoverMedia;
+import 'social_posts.dart' show uploadPostMedia;
 
 /// Concours, bourses, hackathons et appels à projets : fiche complète pour décider en 10 secondes, filtres, rappel 3 jours avant la date limite,
 /// partage WhatsApp et section « Ils ont gagné ». Tout vient du serveur (migration 20261114001400) ; aucune annonce n'est inventée.
@@ -147,6 +151,43 @@ final annsProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>
   ref.watch(authProvider.select((a) => a.current?.serverId));
   return _list('anns_list', q.params);
 });
+/// Image ou vidéo des annonces, demandées en une fois ([ids] séparés par des virgules). Une erreur de lecture laisse la carte sans
+/// visuel : l'annonce reste consultable.
+final annMediaProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, ids) async {
+  ref.watch(authProvider.select((a) => a.current?.serverId));
+  if (ids.isEmpty) return const {};
+  final r = await marcheCall('ann_media', {'p_ids': ids.split(',')});
+  return r.error == null && r.data is Map ? Map<String, dynamic>.from(r.data as Map) : const {};
+});
+
+/// Le visuel d'une annonce, au format large ; rien pour les annonces déposées avant qu'il soit demandé.
+class AnnMedia extends ConsumerWidget {
+  const AnnMedia(this.id, {super.key, this.ids});
+  final String id;
+
+  /// Toutes les annonces de la même liste, pour une seule demande au serveur.
+  final String? ids;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final m = ref.watch(annMediaProvider(ids ?? id)).value?[id];
+    if (m is! Map || '${m['path'] ?? ''}'.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: AspectRatio(aspectRatio: 16 / 9, child: CoverMedia(key: ValueKey('ann-media-$id'), url: Backend.postMediaUrl('${m['path']}'), video: m['kind'] == 'video')),
+      ),
+    );
+  }
+}
+
+/// Choix du fichier d'une annonce (remplaçable dans les tests).
+Future<PlatformFile?> Function(bool video) annPickMedia = (video) async {
+  final p = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: video ? const ['mp4', 'mov'] : const ['jpg', 'jpeg', 'png', 'webp']);
+  return p.isEmpty ? null : p.first;
+};
+
 final annWinsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => _list('ann_wins_list', const {'p_limit': 10}));
 final annPostedProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => _list('ann_my_posted', const {}));
 final annDetailProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, id) async {
@@ -179,7 +220,10 @@ Future<bool> _call(BuildContext context, String fn, Map<String, dynamic> params,
 
 /// Carte d'une annonce : de quoi décider en 10 secondes (date limite, gain, qui peut postuler, coût).
 class AnnouncementCard extends StatelessWidget {
-  const AnnouncementCard({super.key, required this.a, this.onTap, this.onSave, this.now});
+  const AnnouncementCard({super.key, required this.a, this.onTap, this.onSave, this.now, this.ids});
+
+  /// Annonces de la même liste (voir [AnnMedia]).
+  final String? ids;
   final Map<String, dynamic> a;
   final VoidCallback? onTap, onSave;
   final DateTime? now;
@@ -193,6 +237,7 @@ class AnnouncementCard extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AnnMedia('${a['id']}', ids: ids),
         Row(children: [
           Expanded(child: Text('${a['organizer']} · ${annOrganizers['${a['organizer_kind']}'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12, w: FontWeight.w700, c: kGrey))),
           if (onSave != null) GestureDetector(behavior: HitTestBehavior.opaque, onTap: onSave, child: Padding(padding: const EdgeInsets.all(4), child: Icon(a['saved'] == true ? Icons.bookmark : Icons.bookmark_border, color: a['saved'] == true ? kViolet : kGrey))),
@@ -332,7 +377,7 @@ class _AnnsState extends ConsumerState<ContestAnnouncementsScreen> {
           async,
           (l) => l.isEmpty
               ? mNote(_query.saved ? 'Aucune annonce enregistrée.' : 'Aucune annonce ne correspond pour le moment.\nBourses, hackathons et appels à projets apparaîtront ici dès leur publication.')
-              : Column(children: [for (final a in l) AnnouncementCard(a: a, onTap: () => context.push('/concours/${a['id']}'), onSave: () => _save(a))]),
+              : Column(children: [for (final a in l) AnnouncementCard(a: a, ids: l.map((x) => '${x['id']}').join(','), onTap: () => context.push('/concours/${a['id']}'), onSave: () => _save(a))]),
         ),
         mSectionTitle('Ils ont gagné', trailing: role == 'student' || role == 'visitor' ? GestureDetector(onTap: _won, child: Text('J’ai gagné', style: mst(12.5, w: FontWeight.w700, c: kViolet))) : null),
         mAsync<List<Map<String, dynamic>>>(
@@ -635,6 +680,7 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
   String _kind = 'contest', _domain = 'tech', _orgKind = 'university', _placeKind = 'online';
   String _currency = 'FCFA';
   bool _free = true, _iut = false, _busy = false;
+  PlatformFile? _media;
   DateTime? _opens, _deadline, _results, _start;
 
   @override
@@ -708,6 +754,7 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
   String? _problem() {
     if (_c['title']!.text.trim().length < 3) return 'Indiquez le titre du concours (3 caractères au moins).';
     if (_organizer.length < 2) return 'Indiquez l’organisateur.';
+    if (_media == null) return 'Ajoutez une image ou une vidéo à l’annonce.';
     if (!RegExp(r'^https?://[^\s]+\.[^\s]+').hasMatch(_c['url']!.text.trim())) return 'Indiquez le lien officiel complet, commençant par https://.';
     final today = DateTime.now();
     if (_deadline != null && DateTime(_deadline!.year, _deadline!.month, _deadline!.day).isBefore(DateTime(today.year, today.month, today.day))) return 'La date limite doit être dans le futur.';
@@ -726,7 +773,15 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
     if (!await _confirm() || !mounted) return;
     final prize = _prize;
     setState(() => _busy = true);
-    final r = await marcheCall('ann_save', {
+    final up = await uploadPostMedia(context, _media!);
+    if (!mounted) return;
+    if (up == null) {
+      setState(() => _busy = false);
+      return;
+    }
+    final r = await marcheCall('ann_publish', {
+      'p_path': up.path,
+      'p_kind': up.kind,
       'p': {
         'title': _c['title']!.text,
         'organizer': _organizer,
@@ -760,6 +815,9 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
     });
     if (!mounted) return;
     if (r.error != null) {
+      // l'annonce n'est pas créée : le fichier déposé ne doit pas rester orphelin
+      await Backend.removeFile(MediaAccess.publicBucket, up.path);
+      if (!mounted) return;
       setState(() => _busy = false);
       return gToast(context, Backend.userMessage('${r.error}'));
     }
@@ -778,6 +836,31 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
     await gSaved(context, saved);
     if (mounted) context.pop();
   }
+
+  Future<void> _choisir(bool video) async {
+    final f = await annPickMedia(video);
+    if (f != null && mounted) setState(() => _media = f);
+  }
+
+  Widget _visuel() => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Image ou vidéo (obligatoire)', style: mst(12.5, w: FontWeight.w700)),
+          const SizedBox(height: 6),
+          if (_media == null)
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              OutlinedButton.icon(onPressed: () => _choisir(false), icon: const Icon(Icons.photo_outlined, size: 18), label: const Text('Ajouter une image')),
+              OutlinedButton.icon(onPressed: () => _choisir(true), icon: const Icon(Icons.videocam_outlined, size: 18), label: const Text('Ajouter une vidéo')),
+            ])
+          else
+            Row(children: [
+              const Icon(Icons.check_circle, size: 18, color: kGreen),
+              const SizedBox(width: 8),
+              Expanded(child: Text(_media!.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(13))),
+              TextButton(onPressed: () => setState(() => _media = null), child: const Text('Retirer')),
+            ]),
+        ]),
+      );
 
   InputDecoration _deco(String l, {String? hint}) => InputDecoration(labelText: l, hintText: hint, border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), filled: true, fillColor: Colors.white);
 
@@ -812,6 +895,7 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
         Text('Réservé à l’équipe, aux départements et aux organisations. L’annonce est relue avant d’être publiée.', style: mst(13, c: kGrey).copyWith(height: 1.5)),
         const SizedBox(height: 12),
         _f('title', 'Titre', hint: 'Bourse Canada, Hackathon…'),
+        _visuel(),
         if (company.isNotEmpty)
           Padding(padding: const EdgeInsets.only(bottom: 10), child: InputDecorator(decoration: _deco('Organisateur').copyWith(helperText: 'Votre compte : l’annonce est publiée à ce nom.'), child: Text(company, style: mst(14, w: FontWeight.w700))))
         else ...[

@@ -7,6 +7,8 @@ export async function run(db) {
   const U = (n) => `00000000-0000-0000-0000-0000000f${String(n).padStart(4, '0')}`;
   let cur = [null, 'authenticated'];
   const as = async (uid, role = 'authenticated') => { cur = [uid, role]; await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid ?? ''}', false)`); if (role) await db.exec(`set role ${role}`); };
+  // ces scénarios portent sur les règles d'ann_save ; la porte avec image (ann_publish) est vérifiée à part
+  await db.exec('grant execute on function ann_save(jsonb, uuid) to authenticated');
   const q = async (sql) => (await db.query(sql)).rows;
   const one = async (sql) => (await q(sql))[0].r;
   // lecture directe d'une table protégée (rôle administrateur de base), puis retour au compte courant

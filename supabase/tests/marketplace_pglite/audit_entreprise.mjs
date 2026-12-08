@@ -5,6 +5,8 @@ export async function run(db) {
   const U = (n) => `00000000-0000-0000-0000-0000000000${n}`;
   const E = U('e1'), X = U('e2'), P = U('e3'), S = U('a1'), C = U('c1'), T = U('b1'), ADM = U('ad'), SUS = U('e4');
   const as = async (uid, role = 'authenticated') => { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid ?? ''}', false)`); if (role) await db.exec(`set role ${role}`); };
+  // ces scénarios portent sur les règles d'ann_save ; la porte avec image (ann_publish) est vérifiée à part
+  await db.exec('grant execute on function ann_save(jsonb, uuid) to authenticated');
   const q = async (sql) => (await db.query(sql)).rows;
   const good = (name) => { ok++; console.log('OK', name); };
   const bad = (name, extra = '') => { ko++; console.log('FAILLE', name, extra); };

@@ -6,6 +6,7 @@ import '../i18n.dart' show Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
 import '../gen.dart' show gToast;
 import '../nav.dart' show gOpen;
@@ -551,7 +552,29 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
     _load();
   }
 
-  /// Retrait (publié) ou suppression (brouillon) : le besoin est archivé, jamais effacé ; les propositions en attente sont déclinées.
+  /// Suppression définitive : proposée seulement quand aucune proposition n'a été reçue (le serveur le revérifie).
+  Future<void> _delete(Map<String, dynamic> m) async {
+    final ok = await _confirm('Supprimer définitivement ?', '« ${m['title'] ?? m['number']} » et ses fichiers sont effacés. Cette action est irréversible.', 'Supprimer', danger: true);
+    if (!ok || !mounted) return;
+    setState(() => busy = true);
+    final r = await Backend.rpc('need_delete', {'p_id': m['id']});
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (r.error != null) return gToast(context, Backend.userMessage(r.error!));
+    final paths = [for (final p in (r.data is List ? r.data as List : const [])) '$p'];
+    if (paths.isNotEmpty) {
+      try {
+        await Supabase.instance.client.storage.from('need-media').remove(paths);
+      } catch (_) {} // le besoin est supprimé ; un fichier resté seul n'est plus lisible par personne
+    }
+    if (!mounted) return;
+    invalidateCompanyData(context);
+    ref.read(missionProvider.notifier).refresh();
+    gToast(context, 'Besoin supprimé.');
+    _load();
+  }
+
+  /// Retrait : le besoin est archivé, les propositions en attente sont déclinées.
   Future<void> _withdraw(Map<String, dynamic> m) async {
     final pendingN = (m['pending'] as num?)?.toInt() ?? 0;
     final draft = '${m['status']}' == 'draft';
@@ -707,13 +730,16 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
         ]),
       );
 
+  bool _sansProposition(Map<String, dynamic> m) => (m['proposals'] as List? ?? const []).isEmpty;
+
   List<Widget> _needActions(Map<String, dynamic> m, String status, int reached) {
     final cancelledBack = status == 'cancelled' && const {'withdrawn', 'deleted'}.contains('${m['archive_reason']}');
     return [
       if (canDecide && const {'draft', 'published'}.contains(status)) _Act('Modifier', () => _open(m)),
       if (canDecide && status == 'published' && reached > 0) _Act('Clôturer le besoin', () => _closeNeed(m)),
       if (canDecide && status == 'published' && reached == 0) _Act('Retirer le besoin', () => _withdraw(m), danger: true),
-      if (canDecide && status == 'draft') _Act('Supprimer le brouillon', () => _withdraw(m), danger: true),
+      if (canDecide && status == 'draft') _Act('Supprimer le brouillon', () => _sansProposition(m) ? _delete(m) : _withdraw(m), danger: true),
+      if (canDecide && const {'published', 'cancelled', 'expired'}.contains(status) && _sansProposition(m)) _Act('Supprimer définitivement', () => _delete(m), danger: true),
       if (canDecide && status == 'expired') _Act('Republier avec une nouvelle date', () => _reopen(m)),
       if (canDecide && cancelledBack) _Act('Remettre en brouillon', () => _reopen(m)),
       if (canDecide && status == 'delivered') _Act('Clôturer la mission', () async {

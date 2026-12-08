@@ -139,7 +139,7 @@ void main() {
       expect(find.text('Application mobile'), findsNothing);
     });
 
-    testWidgets('retrait, suppression du brouillon et clôture : confirmation puis archivage (jamais d’effacement)', (t) async {
+    testWidgets('retrait et clôture archivent ; un brouillon sans proposition est réellement supprimé, après confirmation', (t) async {
       phone(t);
       srv.rpc['needs_overview'] = (_) => {
             'can_decide': true,
@@ -165,11 +165,13 @@ void main() {
       expect(rpcCalls('need_archive').single.args, containsPair('p_id', 'n1'));
       expect(rpcCalls('need_archive').single.args, containsPair('p_mode', 'withdraw'));
 
+      srv.rpc['need_delete'] = (_) => const <String>[];
       await t.tap(find.text('Supprimer le brouillon'));
       await t.pumpAndSettle();
+      expect(find.text('Supprimer définitivement ?'), findsOneWidget);
       await t.tap(find.text('Supprimer'));
       await settleReal(t);
-      expect(rpcCalls('need_archive').last.args, containsPair('p_id', 'n3'));
+      expect(rpcCalls('need_delete').single.args, containsPair('p_id', 'n3'));
 
       await t.tap(find.text('Clôturer le besoin'));
       await t.pumpAndSettle();

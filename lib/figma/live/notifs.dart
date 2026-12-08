@@ -345,6 +345,13 @@ bool openNotification(BuildContext context, WidgetRef? ref, NotificationItem n, 
       if (ann.isEmpty) return false;
       r.push(d['organizer'] == true ? '/concours/$ann/organisation' : '/concours/$ann');
       return true;
+    case 'support_chat':
+      if (d['staff'] == true && s('user').isNotEmpty && const {'admin', 'support', 'finance'}.contains(roleKey(account))) {
+        r.push('/assistance/equipe/${s('user')}');
+      } else {
+        r.push('/assistance');
+      }
+      return true;
     case 'institution':
       // Partenariats et validations institutionnelles : seuls la direction, les départements et l'administration ont l'écran (une organisation liée n'a que la notification).
       if (const {'direction', 'dept', 'admin'}.contains(roleKey(account))) r.push(s('partnership').isNotEmpty ? '/direction/partenariats' : '/direction/validations');

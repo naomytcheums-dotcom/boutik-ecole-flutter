@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../gen.dart';
 import '../nav.dart';
+import 'assistance.dart' show SupportPinnedTile;
 import 'auth.dart';
 import 'avatars.dart';
 import 'backend.dart';
@@ -58,6 +59,22 @@ class Conversations extends Notifier<List<ConversationItem>> {
 }
 
 final conversationsProvider = NotifierProvider<Conversations, List<ConversationItem>>(Conversations.new);
+
+/// Conversations archivées par la personne connectée (pour elle seule) ; un nouveau message les fait revenir.
+final archivedConversationsProvider = FutureProvider.autoDispose<Set<String>>((ref) async {
+  final all = ref.watch(conversationsProvider); // relu à chaque nouveau message
+  if (!Backend.ready || all.isEmpty) return const {};
+  final r = await Backend.rpc('conversation_archived', const {});
+  return r.error == null && r.data is List ? {for (final x in r.data as List) '$x'} : const {};
+}, retry: (_, _) => null);
+
+class ShowArchived extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void toggle() => state = !state;
+}
+
+final showArchivedProvider = NotifierProvider.autoDispose<ShowArchived, bool>(ShowArchived.new);
 
 /// Résultat de la dernière lecture des conversations : « chargement » tant qu'aucune lecture n'a abouti pour le compte connecté.
 class ConversationsStatus extends Notifier<LoadStatus> {
@@ -198,8 +215,24 @@ class ConversationsList extends StatelessWidget {
   final bool stay;
 
   @override
-  Widget build(BuildContext context) => Consumer(builder: (context, ref, _) {
-        final items = ref.watch(conversationsProvider);
+  Widget build(BuildContext context) => Column(children: [
+        const SupportPinnedTile(), // assistance Boutik-École, toujours en tête (rien si le serveur ne la connaît pas)
+        Expanded(child: _list()),
+      ]);
+
+  Widget _list() => Consumer(builder: (context, ref, _) {
+        final all = ref.watch(conversationsProvider);
+        final hidden = ref.watch(archivedConversationsProvider).asData?.value ?? const <String>{};
+        final showArchived = ref.watch(showArchivedProvider);
+        final items = [for (final c in all) if (hidden.contains(c.id) == showArchived) c];
+        final toggle = hidden.isEmpty && !showArchived
+            ? null
+            : TextButton(
+                key: const Key('conversations-archived'),
+                onPressed: () => ref.read(showArchivedProvider.notifier).toggle(),
+                child: Text(showArchived ? 'Revenir aux conversations' : 'Conversations archivées (${hidden.length})'),
+              );
+        if (items.isEmpty && toggle != null) return Align(alignment: Alignment.topCenter, child: Padding(padding: const EdgeInsets.only(top: 40), child: toggle));
         if (items.isEmpty && Backend.ready) {
           switch (ref.watch(conversationsStatusProvider)) {
             case LoadStatus.loading:
@@ -222,9 +255,10 @@ class ConversationsList extends StatelessWidget {
         final photos = ref.watch(conversationPhotosProvider).asData?.value ?? const <String, String>{};
         return ListView.separated(
           padding: EdgeInsets.zero,
-          itemCount: items.length,
+          itemCount: items.length + (toggle == null ? 0 : 1),
           separatorBuilder: (_, _) => const Divider(height: 1, indent: 72, color: Color(0xFFF2EFF6)),
           itemBuilder: (context, i) {
+            if (i == items.length) return toggle!;
             final c = items[i];
             return InkWell(
               borderRadius: BorderRadius.circular(14),

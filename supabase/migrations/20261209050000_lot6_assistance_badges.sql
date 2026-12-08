@@ -1,5 +1,5 @@
 -- Lot 6.
---  * Conversation d'assistance « Boutik-École » : un fil par personne, tenu par l'équipe autorisée (support.requests). Les demandes
+--  * Conversation d'assistance « Boutik-École » : un fil par personne, tenu par l'équipe autorisée (support.tickets). Les demandes
 --    d'aide existantes (support_tickets) restent inchangées.
 --  * Conversations : chacun peut archiver les siennes (pour lui seul) ; un nouveau message les fait revenir.
 --  * Badges : calculés à la lecture à partir de faits enregistrés (vente livrée et payée, diplôme vérifié, projet validé…).
@@ -28,7 +28,7 @@ revoke all on support_chat_messages, support_chat_state from anon, authenticated
 
 create or replace function _support_agent() returns boolean
 language sql stable security definer set search_path = public as $$
-  select auth.uid() is not null and has_admin_permission('support.requests')
+  select auth.uid() is not null and has_admin_permission('support.tickets')
 $$;
 revoke all on function _support_agent() from public, anon;
 grant execute on function _support_agent() to authenticated;
@@ -67,7 +67,7 @@ begin
   elsif not v_waiting then -- une seule alerte tant que l'équipe n'a pas répondu
     insert into notifications (user_id, kind, title, body, data)
       select a, 'support_chat', 'Message à l’assistance', left(display_name(me) || ' : ' || v, 300), jsonb_build_object('user', me, 'staff', true)
-        from _team_recipients(array['support.requests']) a where a <> me;
+        from _team_recipients(array['support.tickets']) a where a <> me;
   end if;
 end $$;
 

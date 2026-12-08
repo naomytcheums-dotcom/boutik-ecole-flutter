@@ -6,6 +6,7 @@ import '../gdata.dart' show gNetImage;
 import '../gen.dart' show gAlert, gConfirm, gDialog, gToast;
 import '../i18n.dart' show Text;
 import '../nav.dart' show gBack, gOpen;
+import 'assistance.dart' show BadgesBlock;
 import 'auth.dart';
 import 'avatars.dart' show initialsOf;
 import 'backend.dart';
@@ -312,6 +313,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
         mSectionTitle('Compétences'),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))]),
       ],
+      BadgesBlock(userId: p.id),
       if (student) ...[const SizedBox(height: 14), ProfileDossier(userId: p.id, ownerName: p.name)],
       if (p.bio.trim().isEmpty && skills.isEmpty && !student && !teacher) mNote('Aucune présentation pour le moment.'),
     ]);

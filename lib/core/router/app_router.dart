@@ -8,6 +8,7 @@ import '../../features/design_lab/design_lab_screen.dart';
 import '../../figma/gsound.dart' show GAnim;
 import '../../figma/live/access.dart';
 import '../../figma/live/backend.dart' show Backend;
+import '../../figma/live/assistance.dart' show SupportChatInboxScreen, SupportChatScreen;
 import '../../figma/live/interests.dart' show InterestsScreen;
 import '../../figma/live/project_cards.dart' show ProjectDetailPage;
 import '../../figma/live/investors.dart' show DealScreen, DealsScreen, InvestorProjectsScreen, InvestorReviewScreen, InvestorSpaceScreen;
@@ -261,6 +262,9 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/suivis-projets', builder: (_, _) => const LoginGuard(child: DealsScreen())),
     GoRoute(path: '/suivis-projets/:id', builder: (_, s) => LoginGuard(child: DealScreen(dealId: s.pathParameters['id'] ?? ''))),
     GoRoute(path: '/projet/:id', builder: (_, s) => ProjectDetailPage(projectId: s.pathParameters['id'])),
+    GoRoute(path: '/assistance', builder: (_, _) => const LoginGuard(child: SupportChatScreen())),
+    GoRoute(path: '/assistance/equipe', builder: (_, _) => const RouteGuard(name: '/assistance/equipe', roles: {'admin', 'support', 'finance'}, perms: {'support.tickets'}, child: SupportChatInboxScreen())),
+    GoRoute(path: '/assistance/equipe/:id', builder: (_, s) => RouteGuard(name: '/assistance/equipe', roles: const {'admin', 'support', 'finance'}, perms: const {'support.tickets'}, child: SupportChatScreen(userId: s.pathParameters['id']))),
     GoRoute(path: '/mes-interets', builder: (_, _) => const LoginGuard(child: InterestsScreen())),
     GoRoute(path: '/createurs-a-suivre', builder: (_, _) => const SuggestedCreatorsScreen()),
     GoRoute(path: '/replays', builder: (_, _) => const ReplaysScreen()),

@@ -170,6 +170,18 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
   }
 
   Future<void> _menu(String v, String cid) async {
+    if (v == 'archive') {
+      final on = !(ref.read(archivedConversationsProvider).asData?.value.contains(cid) ?? false);
+      final r = await Backend.rpc('conversation_archive', {'p_conversation': cid, 'p_on': on});
+      if (!mounted) return;
+      if (r.error != null) {
+        gToast(context, Backend.userMessage(r.error!));
+        return;
+      }
+      ref.invalidate(archivedConversationsProvider);
+      gToast(context, on ? 'Conversation archivée : un nouveau message la fera revenir.' : 'Conversation désarchivée.');
+      return;
+    }
     if (v == 'block') {
       if (_otherId.isEmpty) return;
       final r = await Backend.rpc('block_user', {'p_user': _otherId, 'p_block': !_blocked});
@@ -424,6 +436,7 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
           itemBuilder: (_) => [
             PopupMenuItem(value: 'block', child: Text(_blocked ? 'Débloquer cette personne' : 'Bloquer cette personne')),
             const PopupMenuItem(value: 'report', child: Text('Signaler la conversation')),
+            PopupMenuItem(value: 'archive', child: Text((ref.read(archivedConversationsProvider).asData?.value.contains(cid) ?? false) ? 'Désarchiver la conversation' : 'Archiver la conversation')),
           ],
         );
     final bloque = Text('Vous avez bloqué cette personne : elle ne peut plus vous écrire et vous ne pouvez plus lui écrire.', style: _st(11.5, c: const Color(0xFFD64545), w: FontWeight.w600));

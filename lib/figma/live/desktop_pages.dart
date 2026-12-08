@@ -451,11 +451,9 @@ class WideProfile extends ConsumerWidget {
           if ((Backend.userId ?? '').isNotEmpty) _button(context, 'Voir comme un visiteur', () => context.push('/etudiant/${Backend.userId}?apercu=1'), icon: Icons.visibility_outlined, dark: false),
         ]),
         const SizedBox(height: 12),
-        const SizedBox(height: 40, child: ProfileLinkIcons()),
+        const SizedBox(height: 40, child: Center(child: ProfileLinkIcons(muetSiVide: true))),
       ]);
     final phares = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('Mes photos et vidéos phares', style: _st(context, 16, w: FontWeight.w800)),
-      const SizedBox(height: 10),
       Row(children: [
         for (var i = 0; i < 3; i++) ...[
           if (i > 0) const SizedBox(width: 14),

@@ -101,9 +101,12 @@ final publicProfileLinksProvider = FutureProvider.autoDispose.family<List<Profil
 /// ouverts au toucher, pour le propriétaire comme pour les visiteurs. Au-delà de [maxIcons], « +N » ouvre la liste complète.
 /// Avec [userId], liens publics d'une autre personne (lecture seule).
 class ProfileLinkIcons extends ConsumerWidget {
-  const ProfileLinkIcons({super.key, this.userId, this.maxIcons = 4});
+  const ProfileLinkIcons({super.key, this.userId, this.maxIcons = 4, this.muetSiVide = false});
   final String? userId;
   final int maxIcons;
+
+  /// Vrai quand la page a déjà son bouton « Ajouter un réseau » : pas de renvoi vers un « + » absent.
+  final bool muetSiVide;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,6 +121,7 @@ class ProfileLinkIcons extends ConsumerWidget {
       ),
       data: (all) {
         final list = [for (final l in all) if (!isWebsiteLink(l)) l];
+        if (list.isEmpty && muetSiVide) return const SizedBox.shrink();
         if (list.isEmpty) return Align(alignment: Alignment.centerLeft, child: Text(other ? 'Aucun lien partagé' : 'Aucun lien · touchez +', style: intText(11, color: kMuted)));
         final more = list.length > maxIcons;
         final shown = more ? list.take(maxIcons - 1).toList() : list;

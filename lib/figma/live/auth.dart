@@ -1893,13 +1893,27 @@ Widget profileBio(double y) => gP(
     builder: (context, ref, _) {
       final a = ref.watch(profileAccountProvider);
       final empty = a.bio.trim().isEmpty;
-      return gText(
+      final texte = gText(
         empty ? 'Aucune description pour le moment.' : a.bio.trim(),
         11.5,
         empty ? const Color(0xFF57545F) : const Color(0xFF6F6D77),
         lh: 17,
         align: TextAlign.center,
         wrap: true,
+        maxLines: 2,
+      );
+      if (empty) return texte;
+      // la place est de deux lignes : une présentation plus longue est coupée proprement, et s'ouvre en entier au toucher
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            content: SingleChildScrollView(child: Text(a.bio.trim(), style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 14, height: 1.55, color: Color(0xFF111015)))),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Fermer'))],
+          ),
+        ),
+        child: texte,
       );
     },
   ),

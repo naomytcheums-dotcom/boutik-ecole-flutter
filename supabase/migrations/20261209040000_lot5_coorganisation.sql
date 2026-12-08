@@ -245,3 +245,8 @@ grant execute on function ann_partner_search(text), ann_partner_invite(uuid, uui
   ann_participant_decide(uuid, uuid, boolean, text) to authenticated;
 revoke all on function ann_partners_list(uuid), ann_participation(uuid) from public;
 grant execute on function ann_partners_list(uuid), ann_participation(uuid) to anon, authenticated;
+
+-- Index des clés étrangères (suppression d'un compte ou d'un projet sans parcours complet).
+create index if not exists ann_participants_decided_by_idx on ann_participants (decided_by);
+create index if not exists ann_participants_user_id_idx on ann_participants (user_id);
+create index if not exists ann_partners_invited_by_idx on ann_partners (invited_by);

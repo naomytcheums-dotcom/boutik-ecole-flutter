@@ -181,10 +181,13 @@ export async function run(db) {
   await fails('projets : type inconnu', `select dept_projects('autre')`, /Type inconnu/);
   const sk = (await q(`select dept_skills() s`))[0].s;
   check('compétences : agrégat du département seulement', sk.total === 3 && sk.students_with_skills === 2 && sk.skills.find((x) => x.skill === 'flutter').students === 2 && !sk.skills.find((x) => x.skill === 'comptabilité'), JSON.stringify(sk));
+  // 29/11/2026 : seule l'administration valide les projets.
   await as(U(72));
-  await fails('validation projet : le chef Y ne valide pas un projet de X', `select review_project('${L(11)}', true, '')`, /autre département/);
+  await fails('validation projet : le chef Y ne valide pas un projet de X', `select review_project('${L(11)}', true, '')`, /Réservé à l'administrateur/);
   await as(U(71));
-  check('validation projet : le chef X valide', (await q(`select review_project('${L(11)}', true, '') r`))[0].r === 'approved');
+  await fails('validation projet : le chef X non plus', `select review_project('${L(11)}', true, '')`, /Réservé à l'administrateur/);
+  await as(U(74));
+  check('validation projet : l administration valide', (await q(`select review_project('${L(11)}', true, '') r`))[0].r === 'approved');
   await as(U(72));
   check('RLS projets : le chef Y ne lit que les projets de son département', (await q(`select count(*)::int n from projects`))[0].n === 2);
   await as(U(71));

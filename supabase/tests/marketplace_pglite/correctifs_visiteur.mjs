@@ -34,12 +34,12 @@ export async function run(db) {
   check('iut_projects : le projet public est servi', pr.some((p) => p.title === 'Projet public'));
   check('iut_projects : le projet privé est masqué', !pr.some((p) => p.title === 'Projet prive'));
 
-  // 2. soumission d'un projet : le département et l'administration sont prévenus
+  // 2. soumission d'un projet : seule l'administration est prévenue (décision du 29/11/2026)
   await as(U(12));
   const pid = (await q(`select project_save_full(null, 'projet', 'Ma serre connectee', 'Une description suffisamment longue pour publier ce projet.', 'Genie', '{"domain":"agri","problem":"Arrosage manuel","solution":"Capteurs et pompe","progress":"prototype","contact_email":"a@b.cm"}'::jsonb, '[]'::jsonb, 'public', true) id`))[0].id;
   await db.exec('reset role');
   const n1 = await q(`select user_id from notifications where title = 'Projet à examiner' and body = 'Ma serre connectee'`);
-  check('projet soumis : dept et admin notifiés', n1.length === 2 && n1.some((r) => r.user_id === U(15)) && n1.some((r) => r.user_id === U(16)), JSON.stringify(n1));
+  check('projet soumis : administration seule notifiée', n1.length === 1 && n1[0].user_id === U(16), JSON.stringify(n1));
 
   // 3. publications : review_note, mentions j'aime et boosts ne sont plus lisibles en direct
   await db.exec(`insert into posts (id, author_id, media_path, media_kind, status, review_note) values ('00000000-0000-0000-0000-0000000000b1', '${U(11)}', '${U(11)}/a.jpg', 'image', 'published', 'note interne')`);

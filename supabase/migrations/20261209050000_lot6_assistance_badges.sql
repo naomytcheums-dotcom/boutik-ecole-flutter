@@ -148,3 +148,6 @@ revoke all on function support_chat_get(uuid), support_chat_send(text, uuid), su
 grant execute on function support_chat_get(uuid), support_chat_send(text, uuid), support_chat_summary(), support_chat_inbox(), conversation_archive(uuid, boolean), conversation_archived() to authenticated;
 revoke all on function profile_badges(uuid) from public;
 grant execute on function profile_badges(uuid) to anon, authenticated;
+
+-- Index des clés étrangères (suppression d'un compte ou d'un projet sans parcours complet).
+create index if not exists support_chat_messages_sender_id_idx on support_chat_messages (sender_id);

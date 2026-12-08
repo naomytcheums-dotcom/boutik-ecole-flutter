@@ -23,9 +23,9 @@ const ANON_RPC = new Set(['ann_media', 'talents_public', 'teacher_public', 'inve
   'ranking_institution_history', 'ranking_institutions_public', 'ranking_verify_hash', 'recommended_offers', 'record_view', 'reels_feed', 'replay_certificate_verify', 'replay_detail', 'replay_hosts_directory',
   'replay_library', 'replay_quiz_can_edit', 'replay_search', 'replay_share_info', 'seller_public', 'shared_cv', 'shop_public', 'showcase_listings', 'skills_list', 'stories_active', 'suggest_districts',
   'talent_passport', 'talent_public_profile', 'talents_most_viewed_by_companies', 'talents_new', 'talents_rising', 'top100_by_department', 'top100_by_domain', 'top100_by_institution', 'top100_by_program',
-  'top100_national', 'top_helpers', 'trending_products', 'user_level', 'verify_certificate', 'verify_certificate_public', 'victories_list', 'wish_get', 'wishes_market']);
+  'top100_national', 'top_helpers', 'trending_products', 'user_level', 'verify_certificate', 'verify_certificate_public', 'diploma_public_verify', 'diploma_public_check_file', 'victories_list', 'wish_get', 'wishes_market']);
 // Parmi elles, seules ces RPC contiennent une écriture : jeton d'appareil (bornes) ou compte connecté exigé avant toute écriture (compteurs de vues).
-const ANON_WRITERS = new Set(['kiosk_heartbeat', 'kiosk_pair_issue', 'kiosk_pair_revoke', 'record_view', 'ann_detail']);
+const ANON_WRITERS = new Set(['kiosk_heartbeat', 'kiosk_pair_issue', 'kiosk_pair_revoke', 'record_view', 'ann_detail', /* vérification publique d'un diplôme partagé : compteur de débit seulement */ 'diploma_public_verify', 'diploma_public_check_file']);
 // Fonctions appelées par les fonctions Edge avec la clé de service : ni anon ni authenticated ne doivent pouvoir les exécuter, service_role oui.
 const SERVICE_ONLY = ['assessment_dispatch_accepted', 'assessment_dispatch_claim', 'assessment_dispatch_failed', 'assessment_dispatch_provider_failed', 'assessment_dispatch_result', 'assessment_provider_health_report',
   'dispatch_key_check', 'auth_revoke_sessions', 'auth_throttle_check', 'auth_throttle_clear', 'auth_throttle_hit', 'phone_verify_apply', 'dispatch_claim', 'live_recording_egress_event', 'live_recording_egress_claim',

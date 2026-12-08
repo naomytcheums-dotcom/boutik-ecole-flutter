@@ -372,3 +372,9 @@ revoke all on function _lot4_patch_fn(text, text, text) from public, anon, authe
 select _lot4_patch_fn('public_profile', $m$'role', case when _is_teacher(p.id) then 'teacher'$m$, $m$'role', case when _is_investor(p.id) then 'investor' when _is_teacher(p.id) then 'teacher'$m$);
 select _lot4_patch_fn('public_profile', $m$or _is_teacher(p.id) or$m$, $m$or _is_investor(p.id) or _is_teacher(p.id) or$m$);
 drop function _lot4_patch_fn(text, text, text);
+
+-- Index des clés étrangères (suppression d'un compte ou d'un projet sans parcours complet).
+create index if not exists investor_deal_items_author_id_idx on investor_deal_items (author_id);
+create index if not exists investor_deals_project_id_idx on investor_deals (project_id);
+create index if not exists investor_favorites_project_id_idx on investor_favorites (project_id);
+create index if not exists investor_profiles_reviewed_by_idx on investor_profiles (reviewed_by);

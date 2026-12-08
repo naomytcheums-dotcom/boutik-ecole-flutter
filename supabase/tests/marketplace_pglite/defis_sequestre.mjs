@@ -16,7 +16,11 @@ export async function run(db) {
   await fails('montant trop petit', `select ann_prize_set('${N}', 500)`, /au moins 1 000/);
   check('recompense fixee : en attente de paiement', (await q(`select ann_prize_set('${N}', 100000) r`))[0].r === 'awaiting');
   await as(ADM);
-  await fails('publication refusee tant que non payee', `select ann_decide('${N}', true)`, /doit d'abord être payée/);
+  // 07/12/2026 : l'équipe valide d'abord, le paiement vient ensuite et publie l'annonce.
+  check('validation avant paiement : rien n est publie', (await q(`select ann_decide('${N}', true) r`))[0].r === 'approved'
+    );
+  await db.exec('reset role');
+  check('annonce validee encore en attente', (await q(`select status from contest_announcements where id = '${N}'`))[0].status === 'pending');
   await as(E);
   const co = (await q(`select ann_prize_checkout('${N}') r`))[0].r;
   check('paiement demarre avec le montant de la base', co.amount === 100000 && String(co.reference).startsWith('PAY-'), JSON.stringify(co));
@@ -29,8 +33,7 @@ export async function run(db) {
   const ent = (await q(`select status, gross, beneficiary_id, platform_amount from money_entries where id = '${st.prize_entry}'`))[0];
   check('ecriture de sequestre retenue', ent.status === 'held' && ent.gross === 100000 && ent.beneficiary_id === null && ent.platform_amount === 100000, JSON.stringify(ent));
   check('le sponsor est prevenu', (await q(`select count(*)::int n from notifications where user_id='${E}' and kind='contest_prize'`))[0].n === 1);
-  await as(ADM);
-  check('publication possible apres sequestre', (await q(`select ann_decide('${N}', true) r`))[0].r === 'published');
+  check('paiement confirme : annonce publiee', (await q(`select status from contest_announcements where id = '${N}'`))[0].status === 'published');
   await as(E);
   await fails('plus de modification apres publication', `select ann_prize_set('${N}', 200000)`, /avant la publication/);
   check('gagnant inconnu : not_eligible', (await q(`select ann_prize_award('${N}', 'inconnu@t.cm') r`))[0].r === 'not_eligible');
@@ -58,6 +61,10 @@ export async function run(db) {
   await db.exec(`reset role; insert into contest_announcements (id, poster_id, title, organizer, kind, status, official_url) values ('${M}', '${E}', 'Defi sans gagnant', 'Orange', 'contest', 'pending', 'https://orange.cm/defi2')`);
   await as(E);
   await q(`select ann_prize_set('${M}', 50000)`);
+  await fails('pas de paiement avant validation', `select ann_prize_checkout('${M}')`, /d'abord valider/);
+  await as(ADM);
+  await q(`select ann_decide('${M}', true)`);
+  await as(E);
   const c2 = (await q(`select ann_prize_checkout('${M}') r`))[0].r;
   await db.exec(`reset role; update payment_transactions set status = 'confirmed' where reference = '${c2.reference}'`);
   await as(E);

@@ -33,7 +33,7 @@ export async function run(db) {
   await fails('compte suspendu : pas de mention j\'aime (écriture sans rôle bloquée)', `select toggle_post_like('00000000-0000-0000-0000-0000000000b2')`, /Compte suspendu/);
   await fails('compte suspendu : pas de commentaire', `select add_post_comment_v2('00000000-0000-0000-0000-0000000000b1', 'bonjour', null, null)`, /Compte suspendu/);
   await as(U(14));
-  await fails('responsable suspendu : perd ses droits de département (jeton encore valide)', `select review_project('00000000-0000-0000-0000-0000000000a1', true, null)`, /Réservé au département|Aucun projet/);
+  await fails('responsable suspendu : perd ses droits de département (jeton encore valide)', `select ann_decide('00000000-0000-0000-0000-0000000000a1', true)`, /Réservé/);
   await db.exec('reset role');
   await db.exec(`update profiles set suspended = false where id in ('${U(13)}', '${U(14)}', '${U(11)}')`);
   await as(U(14));

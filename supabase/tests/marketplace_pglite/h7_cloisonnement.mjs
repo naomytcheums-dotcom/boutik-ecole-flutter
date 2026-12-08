@@ -379,7 +379,8 @@ export async function run(db) {
   await sup();
   const notifTo = async (uid) => (await q(`select count(*)::int n from notifications where user_id = '${uid}' and (title || ' ' || coalesce(body, '') || ' ' || coalesce(data::text, '')) like '%MARKB%'`))[0].n;
   console.log('INFO 10.1 notifications du département B :', JSON.stringify(await q(`select title, left(coalesce(body, ''), 80) body from notifications where user_id = '${DB}'`)));
-  check('10.1 le responsable du département B reçoit la notification', (await notifTo(DB)) >= 1);
+  // 29/11/2026 : la validation d'un projet revient à l'administration seule ; le département n'est plus prévenu.
+  check('10.1 l’administration reçoit la notification, pas le département B', (await notifTo(ADM)) >= 1 && (await notifTo(DB)) === 0);
   check('10.2 le responsable du département A n\'en reçoit aucune', (await notifTo(DA)) === 0);
   check('10.3 la direction, la finance, le support et le technique n\'en reçoivent aucune (pas une validation de leur périmètre)', (await notifTo(DIR)) + (await notifTo(FIN)) + (await notifTo(SUP)) + (await notifTo(TECH)) === 0);
   check('10.4 ni l\'organisation A ni le compte neuf', (await notifTo(ORGA)) + (await notifTo(NEW)) === 0);

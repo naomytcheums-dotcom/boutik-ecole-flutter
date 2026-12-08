@@ -1,0 +1,156 @@
+// Lot 4 : investisseurs, suivis, documents confidentiels, tableau de bord (migration 20261209030000).
+export async function run(db) {
+  let ok = 0, ko = 0;
+  const id = (n) => `00000000-0000-0000-0000-0000000099${String(n).padStart(2, '0')}`;
+  const [inv, etu, admin, autre, boite, inv2] = [id(1), id(2), id(3), id(4), id(5), id(6)];
+  const q = async (sql) => (await db.query(sql)).rows;
+  const check = (n, c, x = '') => { c ? ok++ : ko++; console.log(c ? 'OK' : 'ECHEC', n, c ? '' : x); };
+  const as = async (u) => { await db.exec('reset role'); await db.exec(`select set_config('request.jwt.claim.sub', '${u}', false)`); };
+  const refuse = async (n, sql, re) => { try { await q(sql); check(n, false, 'accepté'); } catch (e) { check(n, re.test(e.message), e.message); } };
+  const one = async (sql) => (await q(sql))[0].r;
+  await db.exec('reset role; set session_replication_role = replica');
+  for (const [i, nm, role] of [[inv, 'Ines Invest', 'client'], [etu, 'Eve Etu', 'student'], [admin, 'Ada Admin', 'admin'], [autre, 'Aline Autre', 'client'], [boite, 'Boite', 'company'], [inv2, 'Igor Invest', 'client']]) {
+    await db.exec(`insert into auth.users(id,email) values ('${i}','v${i.slice(-2)}@t.cm'); insert into profiles(id,name,role,email) values ('${i}','${nm}','${role}','v${i.slice(-2)}@t.cm')`);
+  }
+  const projet = (await q(`insert into projects(owner_id,title,summary,status,visibility,details) values ('${etu}','Four solaire','Un four','approved','public','{"domain":"Énergie","contact_email":"secret@t.cm"}') returning id`))[0].id;
+  const prive = (await q(`insert into projects(owner_id,title,status,visibility) values ('${etu}','Projet privé','approved','private') returning id`))[0].id;
+  const brouillon = (await q(`insert into projects(owner_id,title,status,visibility) values ('${etu}','Brouillon','draft','public') returning id`))[0].id;
+  await db.exec('set session_replication_role = origin');
+  const demande = `'{"kind":"individual","bio":"J accompagne des projets étudiants depuis cinq ans.","support_types":["funding","mentoring","x"],"sectors":["Énergie"]}'`;
+
+  await as(etu); await refuse('un étudiant ne devient pas investisseur', `select investor_apply(${demande})`, /compte personnel/);
+  await as(boite); await refuse('une entreprise non vérifiée est refusée', `select investor_apply(${demande})`, /vérifier votre entreprise/);
+  await as(inv);
+  await refuse('structure exigée pour un fonds', `select investor_apply('{"kind":"fund","bio":"J accompagne des projets étudiants depuis cinq ans.","support_types":["funding"]}')`, /structure/);
+  let r = await one(`select investor_apply(${demande}) r`);
+  check('demande en attente, types inconnus écartés', r.status === 'pending' && r.support_types.length === 2, JSON.stringify(r));
+  await refuse('non validé : pas de découverte', `select investor_projects()`, /validés/);
+  await refuse('non validé : pas de prise de contact', `select deal_open('${projet}','Bonjour, pouvez-vous m en dire plus ?')`, /validés/);
+  await as(etu); check('non validé : aucune page publique', await one(`select investor_public('${inv}') r`) === null);
+  await as(autre); await refuse('seul un administrateur valide', `select investor_review('${inv}','approve')`, /introuvable/);
+  await as(admin);
+  check('l’administrateur voit la demande', (await one(`select investor_review_list() r`)).length === 1);
+  await refuse('refus sans motif impossible', `select investor_review('${inv}','reject')`, /motif/);
+  await q(`select investor_review('${inv}','approve')`);
+  await db.exec('reset role');
+  check('le rôle du compte ne change pas', (await q(`select role::text r from profiles where id='${inv}'`))[0].r === 'client');
+
+  await as(inv);
+  let l = await one(`select investor_projects() r`);
+  check('découverte : projet public approuvé seul', l.some((p) => p.id === projet) && !l.some((p) => p.id === prive || p.id === brouillon), JSON.stringify(l.map((p) => p.title)));
+  check('secteur reconnu', l.find((p) => p.id === projet).match === true);
+  check('aucun contact dans la liste', !JSON.stringify(l).includes('secret@t.cm'));
+  check('aucun contact dans le dossier', !JSON.stringify(await one(`select public_project_get('${projet}') r`)).includes('secret@t.cm'));
+  await refuse('favori sur projet privé refusé', `select investor_favorite('${prive}', true)`, /introuvable/);
+  await q(`select investor_favorite('${projet}', true)`);
+  check('favoris', (await one(`select investor_projects('', true) r`)).length === 1);
+  await refuse('message trop court', `select deal_open('${projet}','Salut')`, /10 caractères/);
+  const deal = await one(`select deal_open('${projet}','Bonjour, pouvez-vous m en dire plus ?') r`);
+  await refuse('un seul suivi ouvert par projet', `select deal_open('${projet}','Bonjour à nouveau, une question.')`, /déjà/);
+  await db.exec('reset role');
+  check('porteur prévenu', (await q(`select count(*)::int r from notifications where user_id='${etu}' and kind='investor_deal'`))[0].r === 1);
+  await as(autre); await refuse('un tiers ne lit pas le suivi', `select deal_get('${deal}')`, /introuvable/);
+  await refuse('un tiers n’écrit pas', `select deal_message('${deal}','coucou')`, /introuvable/);
+  await as(admin); await refuse('même l’administrateur ne lit pas', `select deal_get('${deal}')`, /introuvable/);
+  await as(etu);
+  await q(`select deal_message('${deal}','Avec plaisir')`);
+  await refuse('le porteur ne propose pas d’engagement', `select deal_support('${deal}','funding','Une somme à discuter ensemble plus tard.')`, /investisseur/);
+  await as(inv);
+  await refuse('rendez-vous passé refusé', `select deal_meeting('${deal}', now() - interval '1 day', 'Douala')`, /futur/);
+  await q(`select deal_meeting('${deal}', now() + interval '3 days', 'IUT, salle 2')`);
+  let g = await one(`select deal_get('${deal}') r`);
+  let rdv = g.items.find((i) => i.kind === 'meeting').id;
+  await refuse('on n’accepte pas sa propre proposition', `select deal_answer(${rdv}, true)`, /autre personne/);
+  await as(etu);
+  check('liste : réponse attendue', (await one(`select deal_list() r`))[0].waiting === true);
+  check('rendez-vous accepté', await one(`select deal_answer(${rdv}, true) r`) === 'accepted');
+  await refuse('pas de double réponse', `select deal_answer(${rdv}, false)`, /déjà/);
+  await as(inv); await q(`select deal_support('${deal}','mentoring','Deux heures de suivi par mois pendant six mois.')`);
+  g = await one(`select deal_get('${deal}') r`);
+  const eng = g.items.find((i) => i.kind === 'support').id;
+  check('rien au portefeuille avant accord', (await one(`select investor_public('${inv}') r`)).portfolio.length === 0);
+  await as(etu); await q(`select deal_answer(${eng}, true, '', false)`);
+  check('accepté sans publication : portefeuille vide', (await one(`select investor_public('${inv}') r`)).portfolio.length === 0);
+  await db.exec(`reset role; update investor_deals set public = true where id='${deal}'`);
+  await as(autre);
+  let pub = await one(`select investor_public('${inv}') r`);
+  check('publié avec accord : au portefeuille', pub.portfolio.length === 1 && pub.portfolio[0].support[0] === 'mentoring', JSON.stringify(pub));
+  check('page unique : rôle investisseur', (await one(`select public_profile('${inv}') r`)).role === 'investor');
+  await as(etu); await refuse('clôture sans motif', `select deal_close('${deal}','')`, /motif/);
+  await q(`select deal_close('${deal}','Projet terminé')`);
+  await refuse('plus de message après clôture', `select deal_message('${deal}','encore')`, /clos/);
+  await as(autre);
+  check('clos : retiré du portefeuille', (await one(`select investor_public('${inv}') r`)).portfolio.length === 0);
+  // proposition par le porteur, documents confidentiels, tableau de bord
+  await as(etu);
+  check('projet proposable', (await one(`select pitchable_projects('${inv}') r`)).length === 1);
+  await refuse('projet privé non proposable', `select deal_pitch('${inv}', '${prive}', 'Voici notre projet de four.')`, /validé et public/);
+  const d2 = await one(`select deal_pitch('${inv}', '${projet}', 'Nous cherchons un accompagnement technique.') r`);
+  await refuse('pas de double proposition', `select deal_pitch('${inv}', '${projet}', 'Nous cherchons un accompagnement technique.')`, /déjà ouvert/);
+  await as(autre); await refuse('on ne propose pas le projet d’autrui', `select deal_pitch('${inv}', '${projet}', 'Ce projet n’est pas le mien.')`, /à vous/);
+  await db.exec(`reset role; insert into storage.objects (bucket_id, name) values ('project-confidential', '${etu}/plan.pdf'), ('project-confidential', '${autre}/x.pdf'); grant select on storage.objects to authenticated`);
+  await as(etu);
+  await refuse('document d’un autre dossier refusé', `select confidential_add('${projet}', '${autre}/x.pdf', 'x')`, /introuvable/);
+  await q(`select confidential_add('${projet}', '${etu}/plan.pdf', 'Plan financier.pdf')`);
+  await as(autre); await refuse('on n’ajoute rien au projet d’autrui', `select confidential_add('${projet}', '${autre}/x.pdf', 'x')`, /Projet introuvable/);
+  const lit = async (u) => { await as(u); await db.exec('set role authenticated'); const n = (await q(`select count(*)::int r from storage.objects where bucket_id='project-confidential' and name='${etu}/plan.pdf'`))[0].r; await db.exec('reset role'); return n; };
+  await as(inv);
+  await refuse('investisseur sans accord : rien', `select confidential_list('${projet}')`, /non accessibles/);
+  check('fichier fermé avant accord', await lit(inv) === 0);
+  await as(inv); await refuse('l’investisseur ne s’ouvre pas l’accès', `select deal_documents_access('${d2}', true)`, /porteur/);
+  await as(etu); await q(`select deal_documents_access('${d2}', true)`);
+  await as(inv);
+  check('accord : liste lisible', (await one(`select confidential_list('${projet}') r`)).documents.length === 1);
+  check('accord : fichier lisible', await lit(inv) === 1);
+  check('un tiers ne lit pas le fichier', await lit(autre) === 0);
+  check('l’administrateur non plus', await lit(admin) === 0);
+  await as(inv);
+  let tb = await one(`select investor_dashboard() r`);
+  check('tableau de bord : proposition reçue sans réponse', tb.received === 1 && tb.interests === 1 && tb.matching === 1 && tb.favorites === 1, JSON.stringify(tb));
+  await q(`select deal_meeting('${d2}', now() + interval '2 days', 'En ligne')`);
+  tb = await one(`select investor_dashboard() r`);
+  check('tableau de bord : rendez-vous et réponse envoyée', tb.meetings.length === 1 && tb.received === 0, JSON.stringify(tb));
+  await q(`select deal_close('${d2}','Pas dans nos priorités')`);
+  await refuse('clôture : documents refermés', `select confidential_list('${projet}')`, /non accessibles/);
+  check('clôture : fichier refermé', await lit(inv) === 0);
+
+  // profil complet : zones, fourchette, raisons de la correspondance
+  await as(inv);
+  const complet = (min, max) => `'{"kind":"individual","bio":"J accompagne des projets étudiants depuis cinq ans.","support_types":["funding","expertise"],"sectors":["Énergie"],"zones":["Douala"],"domains":["Solaire"],"funding_types":["grant","x"],"ticket_min":"${min}","ticket_max":"${max}","contact":"contact@ines.cm"}'`;
+  await refuse('fourchette incohérente', `select investor_apply(${complet(500, 100)})`, /incohérente/);
+  await refuse('montant non numérique', `select investor_apply(${complet('beaucoup', 100)})`, /entiers/);
+  r = await one(`select investor_apply(${complet(100000, 500000)}) r`);
+  check('profil complet enregistré, reste validé', r.status === 'approved' && r.zones[0] === 'Douala' && Number(r.ticket_max) === 500000 && r.funding_types.length === 1, JSON.stringify(r));
+  await db.exec(`reset role; update profiles set city='Douala' where id='${etu}'`);
+  await as(inv);
+  const raisons = (await one(`select investor_projects() r`)).find((p) => p.id === projet).reasons;
+  check('correspondance expliquée', raisons.includes('Secteur : Énergie') && raisons.includes('Zone : Douala'), JSON.stringify(raisons));
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false)`);
+  check('contact masqué au visiteur', (await one(`select investor_public('${inv}') r`)).contact === '');
+
+  // entreprise vérifiée devenant investisseur : sa page reste une page d'entreprise
+  await db.exec(`reset role; insert into company_profiles (owner_id, company_name, status, sector, city, phone, contact_name) values ('${boite}', 'Boite', 'approved', 'BTP', 'Douala', '699', 'M')`);
+  await as(boite);
+  r = await one(`select investor_apply(${demande.replace('"bio"', '"organisation":"Boite","bio"')}) r`);
+  check('entreprise vérifiée : demande reçue', r.status === 'pending' && r.kind === 'company', JSON.stringify(r));
+  await as(admin); await q(`select investor_review('${boite}','approve')`);
+  await as(autre);
+  check('page : reste « entreprise »', (await one(`select public_profile('${boite}') r`)).role === 'company');
+  check('et son profil investisseur est visible', (await one(`select investor_public('${boite}') r`)).verified === true);
+  await db.exec(`reset role; update company_profiles set status='rejected' where owner_id='${boite}'`);
+  await as(autre);
+  check('entreprise suspendue : plus investisseur', await one(`select investor_public('${boite}') r`) === null);
+
+  await db.exec(`reset role; insert into user_blocks(blocker_id, blocked_id) values ('${etu}','${inv}')`).catch((e) => console.log('blocage (colonnes)', e.message));
+  await as(inv);
+  check('porteur ayant bloqué : projet masqué', !(await one(`select investor_projects() r`)).some((p) => p.id === projet));
+  await refuse('et aucune nouvelle prise de contact', `select deal_open('${projet}','Bonjour, pouvez-vous m en dire plus ?')`, /bloqués|introuvable/);
+  await as(admin); await q(`select investor_review('${inv}','suspend','Comportement signalé')`);
+  await as(inv); await refuse('suspendu : plus de découverte', `select investor_projects()`, /validés/);
+  await db.exec('reset role');
+  await db.exec('set role authenticated');
+  await refuse('tables fermées (RLS)', `select * from investor_deals`, /permission|denied/);
+  await db.exec('reset role');
+  console.log(`LOT4 ${ok} OK / ${ko} ECHEC`);
+}
+

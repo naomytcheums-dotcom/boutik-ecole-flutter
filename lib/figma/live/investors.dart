@@ -1,21 +1,35 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../gen.dart' show gAlert, gConfirm, gDialog, gToast;
 import '../i18n.dart' show Text;
+import '../nav.dart' show gOpen;
 import 'auth.dart';
 import 'backend.dart';
 import 'interests.dart' show TermsField;
 import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
+import 'share.dart' show openUrl;
 import 'talents.dart' show askText;
 
 /// Lot 4 : investisseur / accompagnateur de projets (migration 20261209030000). Acteur distinct de l'entreprise, validé par l'administration.
 /// Aucune somme ne transite par Boutik-École : un « engagement » est une intention écrite, acceptée ou refusée par le porteur du projet.
 
-const investorKinds = {'individual': 'Particulier', 'fund': 'Fonds ou société d’investissement', 'incubator': 'Incubateur', 'institution': 'Institution', 'association': 'Association'};
-const supportTypes = {'funding': 'Financement', 'mentoring': 'Accompagnement', 'equipment': 'Matériel', 'incubation': 'Incubation', 'market': 'Accès au marché'};
+const investorKinds = {'individual': 'Particulier', 'fund': 'Fonds ou société d’investissement', 'incubator': 'Incubateur', 'institution': 'Institution', 'association': 'Association', 'company': 'Entreprise'};
+const supportTypes = {
+  'funding': 'Financement',
+  'mentoring': 'Mentorat',
+  'technical': 'Accompagnement technique',
+  'equipment': 'Équipements',
+  'incubation': 'Incubation',
+  'partnership': 'Partenariat industriel',
+  'networking': 'Mise en relation',
+  'expertise': 'Expertise',
+  'market': 'Accès au marché',
+};
+const fundingTypes = {'grant': 'Subvention ou don', 'loan': 'Prêt', 'equity': 'Prise de participation', 'sponsoring': 'Parrainage', 'prize': 'Prix'};
 const moneyNotice = 'Aucune somme ne transite par Boutik-École. Un engagement est une intention écrite : les conditions et la réglementation restent à traiter entre vous.';
 
 const _statusLabels = {'pending': 'En attente de validation', 'approved': 'Profil validé', 'rejected': 'Demande refusée', 'suspended': 'Profil suspendu'};
@@ -32,6 +46,24 @@ Future<Object?> _read(String fn, [Map<String, dynamic> params = const {}]) async
 
 List<Map<String, dynamic>> _maps(Object? d) => [for (final x in (d as List? ?? const [])) Map<String, dynamic>.from(x as Map)];
 List<String> _strings(Object? d) => [for (final x in (d as List? ?? const [])) '$x'];
+
+String _money(Object? n) {
+  final s = '${(n as num).toInt()}';
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(' ');
+    b.write(s[i]);
+  }
+  return '$b FCFA';
+}
+
+/// Fourchette déclarée par l'investisseur ; vide s'il n'a rien déclaré.
+String ticketRange(Object? min, Object? max) {
+  if (min is num && max is num) return 'de ${_money(min)} à ${_money(max)}';
+  if (min is num) return 'à partir de ${_money(min)}';
+  if (max is num) return 'jusqu’à ${_money(max)}';
+  return '';
+}
 
 String investorDate(Object? iso) {
   final d = DateTime.tryParse('$iso')?.toLocal();
@@ -58,6 +90,21 @@ final dealsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((re
 
 final dealProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, id) async => Map<String, dynamic>.from(await _read('deal_get', {'p_deal': id}) as Map), retry: (_, _) => null);
 
+final investorDashboardProvider = FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
+  ref.watch(authProvider.select((a) => a.current?.serverId));
+  final r = await marcheCall('investor_dashboard', const {});
+  return r.error == null && r.data is Map ? Map<String, dynamic>.from(r.data as Map) : null;
+}, retry: (_, _) => null);
+
+final pitchableProvider = FutureProvider.autoDispose.family<List<Map<String, dynamic>>, String>((ref, investor) async {
+  final me = ref.watch(authProvider.select((a) => a.current?.serverId));
+  if (me == null || me.isEmpty || me == investor) return const [];
+  final r = await marcheCall('pitchable_projects', {'p_investor': investor});
+  return r.error == null ? _maps(r.data) : const [];
+}, retry: (_, _) => null);
+
+final confidentialProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, project) async => Map<String, dynamic>.from(await _read('confidential_list', {'p_project': project}) as Map), retry: (_, _) => null);
+
 final investorReviewProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async => _maps(await _read('investor_review_list')), retry: (_, _) => null);
 
 Widget _card(Widget child) => Container(
@@ -83,14 +130,15 @@ class InvestorSpaceScreen extends ConsumerStatefulWidget {
 
 class _InvestorSpaceScreenState extends ConsumerState<InvestorSpaceScreen> {
   final _org = TextEditingController(), _title = TextEditingController(), _bio = TextEditingController(), _criteria = TextEditingController();
-  final List<String> _sectors = [];
-  final Set<String> _types = {};
+  final _min = TextEditingController(), _max = TextEditingController(), _contact = TextEditingController();
+  final List<String> _sectors = [], _domains = [], _zones = [];
+  final Set<String> _types = {}, _funding = {};
   String _kind = 'individual';
   bool _filled = false, _busy = false, _editing = false;
 
   @override
   void dispose() {
-    for (final c in [_org, _title, _bio, _criteria]) {
+    for (final c in [_org, _title, _bio, _criteria, _min, _max, _contact]) {
       c.dispose();
     }
     super.dispose();
@@ -106,15 +154,39 @@ class _InvestorSpaceScreenState extends ConsumerState<InvestorSpaceScreen> {
     _criteria.text = '${i['criteria'] ?? ''}';
     _sectors.addAll(_strings(i['sectors']));
     _types.addAll(_strings(i['support_types']));
+    _domains.addAll(_strings(i['domains']));
+    _zones.addAll(_strings(i['zones']));
+    _funding.addAll(_strings(i['funding_types']));
+    _min.text = i['ticket_min'] == null ? '' : '${i['ticket_min']}';
+    _max.text = i['ticket_max'] == null ? '' : '${i['ticket_max']}';
+    _contact.text = '${i['contact'] ?? ''}';
   }
 
   Future<void> _save() async {
-    if (_kind != 'individual' && _org.text.trim().length < 2) return gToast(context, 'Indiquez le nom de votre structure.');
+    final company = ref.read(authProvider).current?.role == 2;
+    final min = _min.text.replaceAll(' ', ''), max = _max.text.replaceAll(' ', '');
+    if ((min.isNotEmpty && int.tryParse(min) == null) || (max.isNotEmpty && int.tryParse(max) == null)) return gToast(context, 'Montants : des chiffres seulement, en francs CFA.');
+    if (min.isNotEmpty && max.isNotEmpty && int.parse(max) < int.parse(min)) return gToast(context, 'Le montant maximum doit dépasser le minimum.');
+    if ((company || _kind != 'individual') && _org.text.trim().length < 2) return gToast(context, 'Indiquez le nom de votre structure.');
     if (_bio.text.trim().length < 30) return gToast(context, 'Présentez-vous en 30 caractères au moins.');
     if (_types.isEmpty) return gToast(context, 'Choisissez au moins un type de soutien.');
     setState(() => _busy = true);
     final r = await marcheCall('investor_apply', {
-      'p': {'kind': _kind, 'organisation': _org.text.trim(), 'title': _title.text.trim(), 'bio': _bio.text.trim(), 'criteria': _criteria.text.trim(), 'sectors': _sectors, 'support_types': _types.toList()},
+      'p': {
+        'kind': company ? 'company' : _kind,
+        'organisation': _org.text.trim(),
+        'title': _title.text.trim(),
+        'bio': _bio.text.trim(),
+        'criteria': _criteria.text.trim(),
+        'sectors': _sectors,
+        'support_types': _types.toList(),
+        'domains': _domains,
+        'zones': _zones,
+        'funding_types': _funding.toList(),
+        'ticket_min': min,
+        'ticket_max': max,
+        'contact': _contact.text.trim(),
+      },
     });
     if (!mounted) return;
     setState(() => _busy = false);
@@ -127,6 +199,7 @@ class _InvestorSpaceScreenState extends ConsumerState<InvestorSpaceScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(investorMeProvider);
+    final company = ref.watch(authProvider.select((a) => a.current?.role)) == 2;
     return MarchePage(
       title: 'Espace investisseur',
       maxWidth: 760,
@@ -146,6 +219,7 @@ class _InvestorSpaceScreenState extends ConsumerState<InvestorSpaceScreen> {
                 if ('${i['review_note'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${i['review_note']}', style: mst(13, c: kGrey))),
               ])),
             if (status == 'approved' && !showForm) ...[
+              const _Dashboard(),
               mButton('Découvrir les projets', () => context.push('/investisseur/projets'), icon: Icons.travel_explore),
               const SizedBox(height: 8),
               mButton('Mes favoris', () => context.push('/investisseur/projets?favoris=1'), dark: false, icon: Icons.bookmark_border),
@@ -154,12 +228,19 @@ class _InvestorSpaceScreenState extends ConsumerState<InvestorSpaceScreen> {
               const SizedBox(height: 8),
               mButton('Voir ma page publique', () => context.push('/etudiant/${Backend.userId}?apercu=1'), dark: false, icon: Icons.visibility_outlined),
               const SizedBox(height: 8),
+              mButton('Messages', () => gOpen(context, '52'), dark: false, icon: Icons.chat_bubble_outline),
+              const SizedBox(height: 8),
+              mButton('Notifications', () => gOpen(context, '50'), dark: false, icon: Icons.notifications_outlined),
+              const SizedBox(height: 8),
             ],
             if (i != null && !showForm && status != 'suspended') mButton('Modifier mon profil', () => setState(() => _editing = true), dark: false, icon: Icons.edit_outlined),
             if (showForm) ...[
-              Wrap(spacing: 8, runSpacing: 8, children: [for (final k in investorKinds.entries) ChoiceChip(label: Text(k.value), selected: _kind == k.key, onSelected: (_) => setState(() => _kind = k.key))]),
+              if (company)
+                Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('Demande au nom de votre entreprise, qui doit déjà être vérifiée. Votre page reste une page d’entreprise.', style: mst(12.5, c: kGrey)))
+              else
+                Wrap(spacing: 8, runSpacing: 8, children: [for (final k in investorKinds.entries) if (k.key != 'company') ChoiceChip(label: Text(k.value), selected: _kind == k.key, onSelected: (_) => setState(() => _kind = k.key))]),
               const SizedBox(height: 10),
-              if (_kind != 'individual') TextField(key: const Key('investor-org'), controller: _org, maxLength: 120, decoration: _deco('Nom de la structure')),
+              if (company || _kind != 'individual') TextField(key: const Key('investor-org'), controller: _org, maxLength: 120, decoration: _deco('Nom de la structure')),
               TextField(controller: _title, maxLength: 80, decoration: _deco('Votre fonction')),
               TextField(key: const Key('investor-bio'), controller: _bio, minLines: 3, maxLines: 6, maxLength: 1500, decoration: _deco('Présentation (30 caractères au moins)')),
               mSectionTitle('Types de soutien proposés', h: 0),
@@ -170,6 +251,22 @@ class _InvestorSpaceScreenState extends ConsumerState<InvestorSpaceScreen> {
               TermsField(id: 'sectors', label: 'Secteurs recherchés', hint: 'Énergie, agriculture, BTP…', values: _sectors, onChanged: () => setState(() {})),
               const SizedBox(height: 10),
               TextField(controller: _criteria, minLines: 3, maxLines: 6, maxLength: 1500, decoration: _deco('Critères de sélection')),
+              TermsField(id: 'domains', label: 'Domaines d’intervention', hint: 'Solaire, irrigation, logiciel…', values: _domains, onChanged: () => setState(() {})),
+              const SizedBox(height: 10),
+              TermsField(id: 'zones', label: 'Zones géographiques', hint: 'Douala, Yaoundé, Ouest…', values: _zones, onChanged: () => setState(() {})),
+              mSectionTitle('Formes de financement (facultatif)', h: 0),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final t in fundingTypes.entries)
+                  FilterChip(key: Key('funding-${t.key}'), label: Text(t.value), selected: _funding.contains(t.key), onSelected: (on) => setState(() => on ? _funding.add(t.key) : _funding.remove(t.key))),
+              ]),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: TextField(key: const Key('ticket-min'), controller: _min, keyboardType: TextInputType.number, decoration: _deco('Montant minimum (FCFA)'))),
+                const SizedBox(width: 8),
+                Expanded(child: TextField(key: const Key('ticket-max'), controller: _max, keyboardType: TextInputType.number, decoration: _deco('Maximum (FCFA)'))),
+              ]),
+              const SizedBox(height: 10),
+              TextField(key: const Key('investor-contact'), controller: _contact, maxLength: 160, decoration: _deco('Contact montré aux membres connectés (facultatif)')),
               mButton(i == null ? 'Envoyer ma demande' : 'Enregistrer', _busy ? null : _save, busy: _busy),
             ],
           ]);
@@ -259,7 +356,7 @@ class _InvestorProjectsScreenState extends ConsumerState<InvestorProjectsScreen>
                   IconButton(key: Key('fav-${p['id']}'), tooltip: p['favorite'] == true ? 'Retirer des favoris' : 'Ajouter aux favoris', icon: Icon(p['favorite'] == true ? Icons.bookmark : Icons.bookmark_border), onPressed: () => _favorite(p)),
                 ]),
                 Text(['${p['domain'] ?? ''}', '${p['progress'] ?? ''}', '${p['owner'] ?? ''}'].where((e) => e.isNotEmpty).join(' · '), style: mst(12.5, c: kGrey)),
-                if (p['match'] == true) Text('Dans vos secteurs', style: mst(12, w: FontWeight.w700, c: kGreen)),
+                if (p['match'] == true) Text(_strings(p['reasons']).isEmpty ? 'Dans vos secteurs' : 'Correspond à vos critères : ${_strings(p['reasons']).join(' · ')}', style: mst(12, w: FontWeight.w700, c: kGreen)),
                 if ('${p['summary'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${p['summary']}', style: mst(13).copyWith(height: 1.45))),
                 Wrap(spacing: 8, children: [
                   TextButton(key: Key('dossier-${p['id']}'), onPressed: () => context.push('/projet/${p['id']}'), child: const Text('Voir le dossier')),
@@ -401,6 +498,19 @@ class _DealScreenState extends ConsumerState<DealScreen> {
                     TextButton(onPressed: () => context.push('/projet/${d['project']}'), child: const Text('Voir le dossier')),
                     TextButton(onPressed: () => context.push('/etudiant/${d['other_id']}'), child: const Text('Voir le profil')),
                   ]),
+                  if (!closed && d['as_investor'] != true)
+                    _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SwitchListTile(
+                        key: const Key('docs-access'),
+                        contentPadding: EdgeInsets.zero,
+                        value: d['docs_granted'] == true,
+                        onChanged: (v) => _call('deal_documents_access', {'p_deal': widget.dealId, 'p_on': v}, v ? 'Documents ouverts à cet investisseur.' : 'Accès retiré.'),
+                        title: Text('Ouvrir mes documents confidentiels à cet investisseur', style: mst(13, w: FontWeight.w700)),
+                      ),
+                      TextButton(key: const Key('docs-manage'), onPressed: () => context.push('/projet/${d['project']}/documents'), child: const Text('Gérer mes documents')),
+                    ])),
+                  if (!closed && d['as_investor'] == true && d['docs_granted'] == true)
+                    Padding(padding: const EdgeInsets.only(bottom: 10), child: mButton('Documents confidentiels', () => context.push('/projet/${d['project']}/documents'), dark: false, icon: Icons.lock_open_outlined)),
                   for (final t in items) _item(t, closed, d['as_investor'] == true),
                   if (!closed) ...[
                     const SizedBox(height: 6),
@@ -602,15 +712,38 @@ class InvestorReviewScreen extends ConsumerWidget {
 
 /// Rubriques propres à l'investisseur sur sa page publique : 'apercu', 'portefeuille'.
 class InvestorSection extends ConsumerWidget {
-  const InvestorSection({super.key, required this.userId, required this.tab});
+  const InvestorSection({super.key, required this.userId, required this.tab, this.quiet = false});
   final String userId, tab;
+
+  /// Sur une page d'entreprise : rien du tout tant que l'entreprise n'est pas investisseur validé.
+  final bool quiet;
+
+  Future<void> _pitch(BuildContext context, WidgetRef ref, List<Map<String, dynamic>> projects) async {
+    final chosen = projects.length == 1
+        ? projects.first
+        : await gDialog<Map<String, dynamic>>(
+            context: context,
+            builder: (ctx) => SimpleDialog(title: Text('Quel projet proposer ?', style: mst(16, w: FontWeight.w800)), children: [
+              for (final p in projects) SimpleDialogOption(key: Key('pitch-${p['id']}'), onPressed: () => Navigator.of(ctx).pop(p), child: Text('${p['title']}', style: mst(14))),
+            ]),
+          );
+    if (chosen == null || !context.mounted) return;
+    final msg = await askText(context, title: 'Proposer « ${chosen['title']} »', body: 'Dites ce que vous recherchez : financement, accompagnement…', hint: 'Votre demande…', ok: 'Envoyer', min: 10);
+    if (msg == null || !context.mounted) return;
+    final r = await marcheCall('deal_pitch', {'p_investor': userId, 'p_project': chosen['id'], 'p_message': msg.trim()});
+    if (!context.mounted) return;
+    if (r.error != null) return gAlert(context, 'Envoi impossible', investorError(r.error));
+    ref.invalidate(pitchableProvider(userId));
+    ref.invalidate(dealsProvider);
+    gToast(context, 'Projet proposé. Suivez la réponse dans « Suivis de projets ».');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ref.watch(investorPublicProvider(userId)).when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => _failed(e, () => ref.invalidate(investorPublicProvider(userId))),
+        loading: () => quiet ? const SizedBox.shrink() : const Center(child: CircularProgressIndicator()),
+        error: (e, _) => quiet ? const SizedBox.shrink() : _failed(e, () => ref.invalidate(investorPublicProvider(userId))),
         data: (i) {
-          if (i == null) return mNote('Ce profil investisseur n’est pas visible.');
+          if (i == null || (quiet && i['verified'] != true)) return quiet ? const SizedBox.shrink() : mNote('Ce profil investisseur n’est pas visible.');
           if (tab == 'portefeuille') {
             final list = _maps(i['portfolio']);
             if (list.isEmpty) return mNote('Aucun projet soutenu affiché pour le moment.');
@@ -626,8 +759,11 @@ class InvestorSection extends ConsumerWidget {
               Text('Soutiens acceptés par les porteurs, qui ont accepté leur affichage.', style: mst(11.5, c: kGrey)),
             ]);
           }
-          final sectors = _strings(i['sectors']);
+          final sectors = _strings(i['sectors']), domains = _strings(i['domains']), zones = _strings(i['zones']), funding = _strings(i['funding_types']);
+          final range = ticketRange(i['ticket_min'], i['ticket_max']);
+          final pitchable = i['verified'] == true ? (ref.watch(pitchableProvider(userId)).asData?.value ?? const []) : const <Map<String, dynamic>>[];
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (quiet) mSectionTitle('Aussi investisseur', h: 0),
             if (i['verified'] == true) Row(children: [const Icon(Icons.verified_rounded, size: 18, color: kGreen), const SizedBox(width: 6), Flexible(child: Text('Profil vérifié par Boutik-École', style: mst(13, w: FontWeight.w700, c: kGreen)))]),
             const SizedBox(height: 8),
             Text([investorKinds['${i['kind']}'] ?? '', '${i['organisation']}', '${i['title']}'].where((e) => e.isNotEmpty).join(' · '), style: mst(13, c: kGrey)),
@@ -635,8 +771,184 @@ class InvestorSection extends ConsumerWidget {
             mSectionTitle('Types de soutien', h: 0),
             _chips([for (final t in _strings(i['support_types'])) supportTypes[t] ?? t]),
             if (sectors.isNotEmpty) ...[mSectionTitle('Secteurs recherchés', h: 0), _chips(sectors)],
+            if (domains.isNotEmpty) ...[mSectionTitle('Domaines d’intervention', h: 0), _chips(domains)],
+            if (zones.isNotEmpty) ...[mSectionTitle('Zones géographiques', h: 0), _chips(zones)],
+            if (funding.isNotEmpty || range.isNotEmpty) ...[
+              mSectionTitle('Financement déclaré', h: 0),
+              if (funding.isNotEmpty) _chips([for (final t in funding) fundingTypes[t] ?? t]),
+              if (range.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(range, style: mst(13.5, w: FontWeight.w700))),
+              Text('Montants déclarés par l’investisseur, sans engagement de sa part.', style: mst(11.5, c: kGrey)),
+            ],
             if ('${i['criteria'] ?? ''}'.isNotEmpty) ...[mSectionTitle('Critères de sélection', h: 0), Text('${i['criteria']}', style: mst(13.5).copyWith(height: 1.5))],
+            if ('${i['contact'] ?? ''}'.isNotEmpty) ...[mSectionTitle('Contact', h: 0), Text('${i['contact']}', style: mst(13.5))],
+            if (pitchable.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: mButton('Proposer mon projet', () => _pitch(context, ref, pitchable), icon: Icons.send_outlined)),
           ]);
         },
+      );
+}
+
+/// Vue d'ensemble de l'investisseur : seulement des faits enregistrés, chaque ligne mène à sa page.
+class _Dashboard extends ConsumerWidget {
+  const _Dashboard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = ref.watch(investorDashboardProvider).asData?.value;
+    if (d == null) return const SizedBox.shrink();
+    Widget line(String key, String label, Object? n, String route) => ListTile(
+          key: Key('dash-$key'),
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          title: Text(label, style: mst(13.5)),
+          trailing: Text('${n ?? 0}', style: mst(15, w: FontWeight.w800)),
+          onTap: () async {
+            await context.push(route);
+            ref.invalidate(investorDashboardProvider);
+          },
+        );
+    final meetings = _maps(d['meetings']), engagements = _maps(d['engagements']);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      mSectionTitle('Vue d’ensemble', h: 0),
+      _card(Column(children: [
+        line('matching', 'Projets correspondant à vos critères', d['matching'], '/investisseur/projets'),
+        line('received', 'Projets qu’on vous propose, sans réponse', d['received'], '/suivis-projets'),
+        line('interests', 'Dossiers en discussion', d['interests'], '/suivis-projets'),
+        line('waiting', 'Réponses attendues de vous', d['waiting'], '/suivis-projets'),
+        line('portfolio', 'Projets soutenus (portefeuille)', d['portfolio'], '/suivis-projets'),
+        line('favorites', 'Favoris', d['favorites'], '/investisseur/projets?favoris=1'),
+      ])),
+      if (meetings.isNotEmpty) ...[
+        mSectionTitle('Rendez-vous à venir', h: 0),
+        for (final m in meetings)
+          _card(ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('${m['title']} · ${investorDate(m['at'])}', style: mst(13.5, w: FontWeight.w700)),
+            subtitle: Text('${m['other']} · ${m['place']} · ${_stateLabels['${m['state']}'] ?? ''}', style: mst(12.5, c: kGrey)),
+            onTap: () => context.push('/suivis-projets/${m['deal']}'),
+          )),
+      ],
+      if (engagements.isNotEmpty) ...[
+        mSectionTitle('Engagements', h: 0),
+        for (final e in engagements)
+          _card(ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text('${e['title']} · ${supportTypes['${e['support_type']}'] ?? ''}', style: mst(13.5, w: FontWeight.w700)),
+            subtitle: Text('${e['other']} · ${_stateLabels['${e['state']}'] ?? ''}', style: mst(12.5, c: kGrey)),
+            onTap: () => context.push('/suivis-projets/${e['deal']}'),
+          )),
+      ],
+      const SizedBox(height: 8),
+    ]);
+  }
+}
+
+const _confidentialMimes = {
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'png': 'image/png',
+  'webp': 'image/webp',
+  'pdf': 'application/pdf',
+  'doc': 'application/msword',
+  'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'xls': 'application/vnd.ms-excel',
+  'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'txt': 'text/plain',
+};
+
+/// Choix d'un document confidentiel (remplacé dans les tests).
+Future<PlatformFile?> Function() confidentialPickFile = () async {
+  final r = await FilePicker.pickFiles();
+  return r.isEmpty ? null : r.first;
+};
+
+/// Documents confidentiels d'un projet : le porteur les dépose ; un investisseur ne les voit qu'avec son accord.
+class ConfidentialDocsScreen extends ConsumerStatefulWidget {
+  const ConfidentialDocsScreen({super.key, required this.projectId});
+  final String projectId;
+
+  @override
+  ConsumerState<ConfidentialDocsScreen> createState() => _ConfidentialDocsState();
+}
+
+class _ConfidentialDocsState extends ConsumerState<ConfidentialDocsScreen> {
+  bool _busy = false;
+
+  Future<void> _add() async {
+    if (_busy) return;
+    PlatformFile? f;
+    try {
+      f = await confidentialPickFile();
+    } catch (_) {
+      if (mounted) gToast(context, 'Impossible d’ouvrir les fichiers.');
+      return;
+    }
+    if (f == null || !mounted) return;
+    final ext = f.name.contains('.') ? f.name.split('.').last.toLowerCase() : '';
+    final mime = _confidentialMimes[ext];
+    if (mime == null) return gToast(context, 'Fichier non pris en charge : image, PDF, Word, Excel ou texte.');
+    setState(() => _busy = true);
+    final path = '${Backend.userId}/${DateTime.now().microsecondsSinceEpoch}.$ext';
+    String? error;
+    try {
+      final bytes = await f.readAsBytes();
+      error = bytes.length > 10 * 1024 * 1024 ? 'Fichier trop lourd : 10 Mo au plus.' : await Backend.uploadFile('project-confidential', path, bytes, mime);
+    } catch (_) {
+      error = 'Fichier illisible.';
+    }
+    if (error == null) {
+      final r = await marcheCall('confidential_add', {'p_project': widget.projectId, 'p_path': path, 'p_name': f.name});
+      if (r.error != null) error = investorError(r.error);
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (error != null) return gToast(context, error);
+    ref.invalidate(confidentialProvider(widget.projectId));
+    gToast(context, 'Document ajouté.');
+  }
+
+  Future<void> _open(String path) async {
+    final url = await Backend.signedFileUrl('project-confidential', path);
+    if (!mounted) return;
+    if (url == null) return gToast(context, 'Document momentanément inaccessible.');
+    await openUrl(context, url);
+  }
+
+  Future<void> _remove(Map<String, dynamic> d) async {
+    if (!await gConfirm(context, 'Retirer « ${d['name']} » ?', 'Les investisseurs n’y auront plus accès.', yes: 'Retirer') || !mounted) return;
+    final r = await marcheCall('confidential_remove', {'p_id': d['id']});
+    if (!mounted) return;
+    if (r.error != null) return gToast(context, investorError(r.error));
+    ref.invalidate(confidentialProvider(widget.projectId));
+    gToast(context, 'Document retiré.');
+  }
+
+  @override
+  Widget build(BuildContext context) => MarchePage(
+        title: 'Documents confidentiels',
+        maxWidth: 760,
+        child: ref.watch(confidentialProvider(widget.projectId)).when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => _failed(e, () => ref.invalidate(confidentialProvider(widget.projectId))),
+              data: (d) {
+                final docs = _maps(d['documents']);
+                final owner = d['owner'] == true;
+                return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 60), children: [
+                  Text('${d['title']}', style: mst(16, w: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  Text(owner ? 'Visibles par vous seul, et par les investisseurs auxquels vous ouvrez l’accès dans un suivi.' : 'Le porteur vous a ouvert ces documents. Ne les diffusez pas.', style: mst(12.5, c: kGrey).copyWith(height: 1.4)),
+                  const SizedBox(height: 12),
+                  if (docs.isEmpty) mNote('Aucun document pour le moment.'),
+                  for (final x in docs)
+                    _card(Row(children: [
+                      const Icon(Icons.lock_outline, size: 18, color: kGrey),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text('${x['name']}', style: mst(13.5, w: FontWeight.w600))),
+                      IconButton(key: Key('doc-open-${x['id']}'), tooltip: 'Ouvrir', icon: const Icon(Icons.open_in_new), onPressed: () => _open('${x['path']}')),
+                      if (owner) IconButton(key: Key('doc-remove-${x['id']}'), tooltip: 'Retirer', icon: const Icon(Icons.delete_outline), onPressed: () => _remove(x)),
+                    ])),
+                  if (owner) mButton('Ajouter un document', _busy ? null : _add, busy: _busy, icon: Icons.upload_file),
+                ]);
+              },
+            ),
       );
 }

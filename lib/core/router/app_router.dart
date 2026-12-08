@@ -11,7 +11,7 @@ import '../../figma/live/backend.dart' show Backend;
 import '../../figma/live/assistance.dart' show SupportChatInboxScreen, SupportChatScreen;
 import '../../figma/live/interests.dart' show InterestsScreen;
 import '../../figma/live/project_cards.dart' show ProjectDetailPage;
-import '../../figma/live/investors.dart' show DealScreen, DealsScreen, InvestorProjectsScreen, InvestorReviewScreen, InvestorSpaceScreen;
+import '../../figma/live/investors.dart' show ConfidentialDocsScreen, DealScreen, DealsScreen, InvestorProjectsScreen, InvestorReviewScreen, InvestorSpaceScreen;
 import '../../figma/live/teachers.dart' show SupervisionStepsScreen, SupervisionsScreen, TeacherDirectoryScreen, TeacherReviewScreen, TeacherSpaceScreen;
 import '../../figma/live/produit_fiche.dart' show listingIdByTitle;
 import '../../figma/live/start_gate.dart' show SignedInRedirect;
@@ -266,6 +266,7 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/suivis-projets', builder: (_, _) => const LoginGuard(child: DealsScreen())),
     GoRoute(path: '/suivis-projets/:id', builder: (_, s) => LoginGuard(child: DealScreen(dealId: s.pathParameters['id'] ?? ''))),
     GoRoute(path: '/projet/:id', builder: (_, s) => ProjectDetailPage(projectId: s.pathParameters['id'])),
+    GoRoute(path: '/projet/:id/documents', builder: (_, s) => LoginGuard(child: ConfidentialDocsScreen(projectId: s.pathParameters['id']!))),
     GoRoute(path: '/assistance', builder: (_, _) => const LoginGuard(child: SupportChatScreen())),
     GoRoute(path: '/assistance/equipe', builder: (_, _) => const RouteGuard(name: '/assistance/equipe', roles: {'admin', 'support', 'finance'}, perms: {'support.tickets'}, child: SupportChatInboxScreen())),
     GoRoute(path: '/assistance/equipe/:id', builder: (_, s) => RouteGuard(name: '/assistance/equipe', roles: const {'admin', 'support', 'finance'}, perms: const {'support.tickets'}, child: SupportChatScreen(userId: s.pathParameters['id']))),

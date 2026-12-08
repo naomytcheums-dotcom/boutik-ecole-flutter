@@ -220,7 +220,10 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
                       ] else if (investor && const {'apercu', 'portefeuille'}.contains(tab)) ...[
                         InvestorSection(key: ValueKey('${p.id}-inv-$tab'), userId: p.id, tab: tab),
                         if (tab == 'apercu') _about(false, teacher: true),
-                      ] else if (tab == 'apercu') _about(student) else CreatorTabList(key: ValueKey('${p.id}-$tab'), userId: p.id, tab: tab, own: false, onOpen: (it) => _open(tab, it)),
+                      ] else if (tab == 'apercu') ...[
+                        _about(student),
+                        if (p.role == 'company') InvestorSection(key: ValueKey('${p.id}-aussi-inv'), userId: p.id, tab: 'apercu', quiet: true),
+                      ] else CreatorTabList(key: ValueKey('${p.id}-$tab'), userId: p.id, tab: tab, own: false, onOpen: (it) => _open(tab, it)),
                       if (!mine) ...[
                         const SizedBox(height: 20),
                         TextButton.icon(

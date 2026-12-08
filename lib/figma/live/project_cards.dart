@@ -1,6 +1,7 @@
 import '../gdata.dart' show GData, gNetImage;
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -608,6 +609,8 @@ class _ProjectDetailState extends ConsumerState<ProjectDetailPage> {
         if (team.isNotEmpty) block('Équipe', team.join('\n')),
         if (free.isNotEmpty) block(team.isEmpty ? 'Équipe' : 'Autres contributeurs', free.join('\n')),
         if (_fundingOf(cur) > 0) block('Besoin de financement', fcfa(_fundingOf(cur))),
+        if (mine && _id != null)
+          Padding(padding: const EdgeInsets.only(top: 10), child: TpButton('Documents confidentiels', () => context.push('/projet/$_id/documents'), dark: false, compact: true, icon: Icons.lock_outline)),
         if (campaign != null)
           Padding(padding: const EdgeInsets.only(top: 10), child: TpButton('Voir la campagne de financement', () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => CampaignDetailPage(campaignId: campaign))), dark: false, compact: true, icon: Icons.volunteer_activism_outlined)),
         block('Besoins de soutien', s('support_needs')),

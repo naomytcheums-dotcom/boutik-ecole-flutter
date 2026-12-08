@@ -84,7 +84,9 @@ class PendingNeedMedia {
 }
 
 /// Ouvre le sélecteur de fichiers du type voulu, puis contrôle l'extension et la taille avant tout envoi.
-Future<PendingNeedMedia?> pickNeedMedia(BuildContext context, String kind) async {
+Future<PendingNeedMedia?> Function(BuildContext context, String kind) pickNeedMedia = _pickNeedMedia; // remplaçable dans les tests
+
+Future<PendingNeedMedia?> _pickNeedMedia(BuildContext context, String kind) async {
   final exts = _kindExtensions[kind];
   if (exts == null) return null;
   try {

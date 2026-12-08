@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+import 'package:boutik_ecole/figma/live/need_media.dart';
 import 'package:boutik_ecole/figma/gsound.dart';
 import 'package:boutik_ecole/figma/live/auth.dart';
 import 'package:boutik_ecole/figma/live/backend.dart';
@@ -306,6 +308,41 @@ void main() {
       await t.tap(find.text('Brouillon'));
       await settleReal(t, rounds: 12);
       expect(rpcCalls('save_mission').last.args, containsPair('p_id', _newId));
+      expect(find.text('ouvrir'), findsOneWidget);
+    });
+
+    testWidgets('publication avec une image : brouillon d’abord ; si l’image n’arrive pas, rien n’est mis en ligne', (t) async {
+      phone(t);
+      srv.rpc['company_publish_status'] = (_) => {'can': {'need': true, 'draft': true}};
+      srv.rpc['save_mission'] = (_) => _newId;
+      var panne = true;
+      srv.rpc['need_media_add'] = (_) {
+        if (panne) throw const FakeRpcError('Envoi refusé.');
+        return _newId;
+      };
+      final avant = pickNeedMedia;
+      addTearDown(() => pickNeedMedia = avant);
+      pickNeedMedia = (_, _) async => PendingNeedMedia.file('image', 'photo.png', Uint8List.fromList([1, 2, 3]), 'image/png');
+      await t.pumpWidget(opener(const NeedFormPage()));
+      await t.tap(find.text('ouvrir'));
+      await settleReal(t);
+      await t.enterText(field('Titre du besoin *'), 'Application mobile de suivi');
+      await t.enterText(field('Description (contexte, objectifs, contraintes)'), 'Une application avec tableau de bord et export des données.');
+      await t.ensureVisible(find.bySemanticsLabel('Ajouter : image'));
+      await t.tap(find.bySemanticsLabel('Ajouter : image'));
+      await t.pumpAndSettle();
+      await t.ensureVisible(field('Minimum'));
+      await t.enterText(field('Minimum'), '50000');
+      await t.tap(find.text('Publier'));
+      await settleReal(t, rounds: 12);
+      expect([for (final c in rpcCalls('save_mission')) c.args['p_publish']], [false]);
+      expect(find.textContaining('le besoin reste en brouillon'), findsOneWidget);
+      await t.pumpAndSettle(const Duration(seconds: 6));
+
+      panne = false;
+      await t.tap(find.text('Publier'));
+      await settleReal(t, rounds: 20);
+      expect([for (final c in rpcCalls('save_mission')) c.args['p_publish']], [false, false, true]);
       expect(find.text('ouvrir'), findsOneWidget);
     });
 

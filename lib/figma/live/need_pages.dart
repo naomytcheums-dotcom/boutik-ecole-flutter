@@ -234,13 +234,19 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
     if (!await requireLogin(context, ref, 'publier un besoin') || !mounted) return;
     final ctx = ref.read(companyContextProvider);
     setState(() => busy = true);
-    final r = await Backend.rpc('save_mission', {
-      'p_id': needId, 'p_title': title.text.trim(),
-      'p_description': desc.text.trim(),
-      'p_budget_min': lo, 'p_budget_max': hi, 'p_deadline': deadline, 'p_publish': publish, 'p_kind': 'besoin',
-      if (!publish && wasPublished) 'p_unpublish': true,
-      'p_owner': ?ctx,
-    });
+    // Publication avec des fichiers à envoyer : d'abord en brouillon, puis les fichiers, puis la publication. Un envoi raté ne laisse
+    // ainsi jamais un besoin en ligne sans son image ou sa vidéo.
+    final deuxTemps = publish && !wasPublished && pending.isNotEmpty && info.canDraft;
+    final dejaLa = media.any((m) => visuel(m['kind']));
+    var visuelEnvoye = false;
+    Map<String, dynamic> fiche(String? id, bool enLigne) => {
+          'p_id': id, 'p_title': title.text.trim(),
+          'p_description': desc.text.trim(),
+          'p_budget_min': lo, 'p_budget_max': hi, 'p_deadline': deadline, 'p_publish': enLigne, 'p_kind': 'besoin',
+          if (!publish && wasPublished) 'p_unpublish': true,
+          'p_owner': ?ctx,
+        };
+    final r = await Backend.rpc('save_mission', fiche(needId, publish && !deuxTemps));
     if (!mounted) return;
     if (r.error != null) {
       setState(() => busy = false);
@@ -259,16 +265,28 @@ class _NeedFormPageState extends ConsumerState<NeedFormPage> {
       for (final m in List<PendingNeedMedia>.of(pending)) {
         final err = await sendNeedMedia(id, m);
         if (err == null) {
+          if (visuel(m.kind)) visuelEnvoye = true;
           pending.remove(m);
         } else {
           problems.add('« ${m.name} » non envoyé (${Backend.userMessage(err)})');
         }
       }
     }
+    var enLigne = publish && !deuxTemps;
+    if (deuxTemps && id != null && (visuelEnvoye || dejaLa)) {
+      final pub = await Backend.rpc('save_mission', fiche(id, true));
+      if (pub.error == null) {
+        enLigne = true;
+      } else {
+        problems.add('la publication a été refusée (${Backend.userMessage(pub.error!)})');
+      }
+    } else if (deuxTemps) {
+      problems.add('aucune image ni vidéo n’est arrivée : le besoin reste en brouillon');
+    }
     if (!mounted) return;
     setState(() => busy = false);
     invalidateCompanyData(context);
-    final base = publish ? 'Besoin publié : les talents peuvent vous faire des propositions.' : (wasPublished ? 'Besoin repassé en brouillon : il n’est plus visible des talents.' : 'Brouillon enregistré.');
+    final base = enLigne ? 'Besoin publié : les talents peuvent vous faire des propositions.' : (wasPublished ? 'Besoin repassé en brouillon : il n’est plus visible des talents.' : 'Brouillon enregistré.');
     if (problems.isNotEmpty) {
       // Le besoin est enregistré : la personne reste sur la page pour corriger puis réessayer (sans doublon).
       _initial = _snapshot();

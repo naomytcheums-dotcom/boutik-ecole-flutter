@@ -325,7 +325,7 @@ class GScreen extends StatelessWidget {
           final grand = c.maxWidth >= (OrgShellScope.of(context) ? 600 : tabletFrom);
           final colonnes = grand ? _columns(context, c) : null;
           if (colonnes != null) return colonnes;
-          // connexion et inscription sur tablette et ordinateur : une page d'accès (panneau photo et carte), pas un téléphone au milieu
+          // connexion et inscription sur tablette et ordinateur : le formulaire centré sur le fond, sans cadre
           if (grand && _isAccountScreen(context) && c.maxWidth >= tabletFrom) return _acces(context, c);
           // Écran de format mobile sur tablette ou ordinateur : même composition plein écran que sur téléphone, mais dans une
           // colonne dont la largeur suit la place disponible ([columnWidth]), centrée sur le fond de l'écran lui-même (ni cadre de téléphone, ni fausse barre d'état).
@@ -346,7 +346,7 @@ class GScreen extends StatelessWidget {
               ]),
             );
           }
-          // écran d'ouverture sur tablette et ordinateur : la photo couvre toute la page, d'un seul tenant, le logo et le chargement restent au centre
+          // écran d'ouverture sur tablette et ordinateur : voir [_ouverture]
           if (const {'01', 'S1'}.contains(_screenId(context))) return _ouverture(c);
           return DecoratedBox(
             decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
@@ -514,43 +514,16 @@ class GScreen extends StatelessWidget {
 
   bool _isAccountScreen(BuildContext context) => _accountScreens.contains(_screenId(context));
 
-  /// Largeur de la carte d'un formulaire de compte sur tablette et ordinateur : boutons et champs restent à taille humaine.
-  static const carteAcces = 400.0;
+  /// Largeur d'un formulaire de compte sur tablette et ordinateur : boutons et champs restent à taille humaine.
+  static const largeurAcces = 400.0;
 
-  /// Page d'accès sur tablette et ordinateur : photo et promesse à gauche (écran large), formulaire dans une carte à droite.
+  /// Page d'accès (connexion, inscription) sur tablette et ordinateur : le formulaire est posé au centre, directement sur le fond
+  /// de la page, sans photo à côté ni carte autour, et garde toute la hauteur.
   Widget _acces(BuildContext context, BoxConstraints c) {
-    final cw = math.min(carteAcces, c.maxWidth - 32);
-    final marge = c.maxHeight >= 760 ? 24.0 : 10.0;
-    final carte = Container(
-      width: cw,
-      height: c.maxHeight - 2 * marge,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x1F1C1230), blurRadius: 34, offset: Offset(0, 14))]),
-      child: _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight - 2 * marge)),
-    );
-    const blanc = TextStyle(inherit: false, fontFamily: _jakarta, color: Colors.white, textBaseline: TextBaseline.alphabetic);
+    final cw = math.min(largeurAcces, c.maxWidth - 32);
     return DecoratedBox(
       decoration: BoxDecoration(gradient: bg, color: color ?? (bg == null ? const Color(0xFFFFFFFF) : null)),
-      child: Row(children: [
-        if (c.maxWidth >= 900)
-          Expanded(
-            child: Stack(fit: StackFit.expand, children: [
-              Image.asset('assets/figma/img/b896412c022a294df9eb3c04f2396e17da24d53c.png', fit: BoxFit.cover, excludeFromSemantics: true),
-              const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x22120F1A), Color(0xE6120F1A)], stops: [0.4, 1]))),
-              Positioned(
-                left: 40,
-                right: 40,
-                bottom: 44,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Boutik-École', style: blanc.copyWith(fontSize: 34, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text('Les créations, services et talents des étudiants de l’IUT de Douala.', style: blanc.copyWith(fontSize: 16, fontWeight: FontWeight.w500, height: 1.5)),
-                ]),
-              ),
-            ]),
-          ),
-        Expanded(child: Center(child: carte)),
-      ]),
+      child: Center(child: SizedBox(width: cw, height: c.maxHeight, child: _phone(context, BoxConstraints.tightFor(width: cw, height: c.maxHeight), sansHalos: true))),
     );
   }
 
@@ -590,15 +563,21 @@ class GScreen extends StatelessWidget {
     bool fond(Widget e) => e is GPos && e.decor && e.rect.width >= w - 2 && e.rect.height >= h * 0.9;
     final devant = [for (final e in children) if (!fond(e) && !(e is GPos && !e.tap && e.rect.bottom <= statusBand + 2 && e.rect.width < 120) && !(e is GPos && e.tap && e.rect.height >= h * 0.9)) e];
     final toucher = [for (final e in children) if (e is GPos && e.tap && e.rect.height >= h * 0.9) e.onTap].whereType<VoidCallback>().firstOrNull;
+    // La photo est en hauteur : étirée sur une page large, elle serait floue et réduite aux vêtements. Sur une page plus large
+    // que haute, elle occupe donc un volet à droite, à sa netteté d'origine, visages visibles ; le contenu reste à gauche.
+    final fonds = [for (final e in children) if (fond(e)) FittedBox(fit: BoxFit.cover, alignment: const Alignment(0, -0.6), clipBehavior: Clip.hardEdge, child: (e as GPos).child)];
+    final contenu = Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: w, height: h, child: Stack(clipBehavior: Clip.none, children: devant))));
     return ColoredBox(
       color: color ?? const Color(0xFF120F1A),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: toucher,
-        child: Stack(fit: StackFit.expand, children: [
-          for (final e in children) if (fond(e)) FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: (e as GPos).child),
-          Center(child: FittedBox(fit: BoxFit.contain, child: SizedBox(width: w, height: h, child: Stack(clipBehavior: Clip.none, children: devant)))),
-        ]),
+        child: c.maxWidth > c.maxHeight
+            ? Row(children: [
+                Expanded(child: contenu),
+                SizedBox(key: const ValueKey('ouverture-photo'), width: math.min(c.maxWidth * .48, c.maxHeight * .72), height: c.maxHeight, child: Stack(fit: StackFit.expand, children: fonds)),
+              ])
+            : Stack(fit: StackFit.expand, children: [...fonds, contenu]),
       ),
     );
   }

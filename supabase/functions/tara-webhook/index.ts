@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
     if (up.data?.length) await admin.from("payment_messages").insert({ transaction_id: tx.id, sender: "system", body: "Paiement confirmé. Merci !" });
     return new Response("confirmed");
   }
-  await admin.from("payment_transactions").update({ status: "failed", decided_at: new Date().toISOString(), note: "Refusé ou expiré chez Tara Money" })
-    .eq("id", tx.id).in("status", ["pending", "created"]);
-  await admin.from("payment_messages").insert({ transaction_id: tx.id, sender: "system", body: "Paiement non abouti. Vous pouvez réessayer." });
+  const ko = await admin.from("payment_transactions").update({ status: "failed", decided_at: new Date().toISOString(), note: "Refusé ou expiré chez Tara Money" })
+    .eq("id", tx.id).in("status", ["pending", "created"]).select("id");
+  if (ko.data?.length) await admin.from("payment_messages").insert({ transaction_id: tx.id, sender: "system", body: "Paiement non abouti. Vous pouvez réessayer." });
   return new Response("failed");
 });

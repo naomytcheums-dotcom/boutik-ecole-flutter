@@ -33,7 +33,8 @@ Les fichiers `20261207…` sont déjà appliqués : ne pas les rejouer.
    le lien, `npx vercel deploy --prod --yes`.
 3. Comparer le SHA-256 de `main.dart.js` local et servi.
 
-Aucune fonction serveur (Edge Function) n'est modifiée par ces travaux.
+Deux fonctions serveur (Edge Functions) ont été modifiées et sont à redéployer après les migrations : `pay` et `tara-webhook`
+(`supabase functions deploy pay` ; `supabase functions deploy tara-webhook --no-verify-jwt`).
 
 ## Étape 3 : essais sur le vrai service, avec vos comptes
 Dans l'ordre : visiteur (boutique, établissements) ; organisation (publier un besoin avec image, une annonce) ;

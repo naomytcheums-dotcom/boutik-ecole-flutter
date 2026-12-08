@@ -63,6 +63,8 @@ Deno.serve(async (req) => {
     return json({ status: "complete", reference: ref });
   };
 
+  // Fournisseur injoignable ou réponse illisible : réponse claire (jamais une erreur brute sans en-têtes CORS), et rien n'est marqué payé.
+  try {
   if (body.action === "start") {
     if (order.paid) return json({ error: "already_paid", message: "Cette commande est déjà payée." }, 409);
     if (cancelled) return json({ error: "order_cancelled", message: "Cette commande est annulée : elle ne peut plus être payée." }, 409);
@@ -110,6 +112,10 @@ Deno.serve(async (req) => {
       return json({ status: "failed", reference: ref });
     }
     return json({ status: "pending", reference: ref });
+  }
+  } catch {
+    console.error("fournisseur injoignable", { order: number });
+    return json({ error: "provider_unreachable", message: "Le service de paiement ne répond pas. Aucun paiement n'est confirmé : réessayez dans un instant." }, 502);
   }
   return json({ error: "bad_action" }, 400);
 });

@@ -308,3 +308,90 @@ test('assessment-dispatch / dispatch-notifications : appel sans clé de service 
     noLeak(r, fn);
   }
 });
+
+// ============================================================ parcours de paiement avec un fournisseur simulé (succès, refus, panne, retours)
+const connected = async (fn, tables) => {
+  const h = await load(fn);
+  W.tokens.set(jwt(), UID);
+  W.tableResult = (op) => ({ data: tables(op), error: null, count: 0 });
+  return (body) => call(h, { headers: { Authorization: `Bearer ${jwt()}` }, body });
+};
+const answer = (obj, status = 200) => new Response(JSON.stringify(obj), { status });
+const writesOn = (table) => W.dbCalls.filter((c) => c.table === table && c.kind !== 'select');
+
+test('parcours complet : pay (commande) : lancement, refus, panne, confirmation, échec définitif, écart de montant', async () => {
+  const order = { id: 'o1', number: 'BE-1', subtotal: 5000, fee: 500, paid: false, cancelled_at: null, reference: null };
+  const tables = (o) => (op) => (op.table === 'orders' && op.kind === 'select' ? o : [{ id: 'o1' }]);
+  const start = { action: 'start', order_number: 'BE-1', phone: '+237670000000', channel: 'cm.mtn' };
+
+  let go = await connected('pay', tables(order));
+  W.fetchImpl = async (url) => (url.endsWith('/payments') ? answer({ transaction: { reference: 'N-1' } }, 201) : answer({ status: 'ok' }));
+  let r = await go(start);
+  assert.equal(r.json.status, 'pending', r.text);
+  assert.deepEqual(writesOn('orders').map((w) => w.payload), [{ reference: 'N-1', method: 'MTN Mobile Money' }], 'rien n’est marqué payé au lancement');
+
+  go = await connected('pay', tables(order));
+  W.fetchImpl = async () => answer({ message: 'refusé' }, 422);
+  r = await go(start);
+  assert.equal(r.status, 502); assert.equal(r.json.error, 'provider_error'); assert.equal(writesOn('orders').length, 0); noLeak(r, 'refus');
+
+  go = await connected('pay', tables(order));
+  W.fetchImpl = async () => { throw new Error('panne'); };
+  r = await go(start);
+  assert.equal(r.status, 502); assert.equal(r.json.error, 'provider_unreachable'); assert.ok(r.headers['access-control-allow-origin']); assert.equal(writesOn('orders').length, 0);
+
+  const waiting = { ...order, reference: 'N-1' };
+  const status = async (tx) => {
+    go = await connected('pay', tables(waiting));
+    W.fetchImpl = async () => answer({ transaction: { reference: 'N-1', currency: 'XAF', ...tx } });
+    return (await go({ action: 'status', order_number: 'BE-1' })).json;
+  };
+  assert.equal((await status({ status: 'pending' })).status, 'pending'); assert.equal(writesOn('orders').length, 0);
+  assert.equal((await status({ status: 'complete', amount: 5500 })).status, 'complete');
+  assert.deepEqual(writesOn('orders').map((w) => w.payload), [{ paid: true, status: 1 }]);
+  assert.equal((await status({ status: 'complete', amount: 100 })).reason, 'mismatch'); assert.equal(writesOn('orders').length, 0);
+  assert.equal((await status({ status: 'expired' })).status, 'failed');
+  assert.deepEqual(writesOn('orders').map((w) => w.payload), [{ reference: null }], 'référence libérée pour pouvoir recommencer');
+});
+
+test('parcours complet : tara-pay : montant pris en base, aucun double débit, refus et panne marqués en échec', async () => {
+  const tx = { id: 't1', reference: 'R-1', payer_id: UID, kind: 'event', subject: 'prize:c1', amount: 2000, status: 'created' };
+  const tables = (t) => (op) => (op.table === 'payment_transactions' && op.kind === 'select' ? t : [{ id: 't1' }]);
+  const body = { reference: 'R-1', network: 'MTN', phone: '237670000000', amount: 1 };
+  const states = () => writesOn('payment_transactions').map((w) => w.payload.status ?? 'ref');
+  let sent;
+
+  let go = await connected('tara-pay', tables(tx));
+  W.fetchImpl = async (_u, init) => { sent = JSON.parse(init.body); return answer({ transactionId: 'P-1' }); };
+  let r = await go(body);
+  assert.equal(r.json.status, 'pending', r.text); assert.equal(sent.productPrice, 2000, 'montant de la base, pas du client'); assert.deepEqual(states(), ['pending', 'ref']);
+
+  go = await connected('tara-pay', tables({ ...tx, status: 'pending' }));
+  r = await go(body);
+  assert.equal(r.json.status, 'pending'); assert.deepEqual(W.fetchCalls, []); assert.deepEqual(states(), []);
+
+  for (const [nom, impl] of [['refus', async () => answer({}, 400)], ['panne', async () => { throw new Error('panne'); }]]) {
+    go = await connected('tara-pay', tables(tx));
+    W.fetchImpl = impl;
+    r = await go(body);
+    assert.equal(r.status, 502, nom); assert.equal(r.json.status, 'failed', nom); assert.deepEqual(states(), ['pending', 'failed'], nom); noLeak(r, nom);
+  }
+});
+
+test('retours prestataires : échec Tara rejoué sans message en double ; MTN relu avant toute confirmation', async () => {
+  let h = await load('tara-webhook');
+  const tx = { id: 't1', status: 'failed', amount: 1000, provider_ref: 'P1' };
+  W.tableResult = (op) => ({ data: op.table === 'payment_transactions' && op.kind === 'select' ? tx : [], error: null });
+  assert.equal((await call(h, { headers: { 'x-webhook-secret': SECRETS.TARA_WEBHOOK_SECRET }, body: { productId: 'R1', status: 'failed' } })).text, 'failed');
+  assert.equal(writesOn('payment_messages').length, 0);
+
+  const url = `https://x.local/f?s=${SECRETS.MTN_MOMO_CALLBACK_SECRET}`;
+  for (const [mtn, attendu] of [['SUCCESSFUL', 'confirmed'], ['FAILED', 'failed'], ['PENDING', 'still_pending']]) {
+    h = await load('momo-callback');
+    W.tableResult = (op) => ({ data: op.kind === 'select' ? { id: 'm1', status: 'pending', provider_ref: 'p' } : [], error: null });
+    W.fetchImpl = async (u) => (u.includes('/token') ? answer({ access_token: 'a', expires_in: 3600 }) : answer({ status: mtn }));
+    const r = await call(h, { url, body: { externalId: 'r', status: 'SUCCESSFUL' } });
+    assert.equal(r.text, attendu, `le corps du rappel n’est jamais cru : ${mtn}`);
+    assert.deepEqual(writesOn('momo_transactions').map((w) => w.payload.status), mtn === 'PENDING' ? [] : [attendu]);
+  }
+});

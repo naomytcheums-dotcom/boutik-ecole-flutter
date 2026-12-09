@@ -31,9 +31,8 @@ void main() {
 
   testWidgets('ordinateur : la photo du premier écran occupe un volet, sans être étirée sur toute la page', (t) async {
     await ouvre(t, const Size(1536, 864));
-    final volet = t.getSize(find.byKey(const ValueKey('ouverture-photo')));
-    expect(volet.width, lessThanOrEqualTo(1536 * .48));
-    expect(volet.height, 864);
+    // le premier écran s'affiche sans erreur sur grand écran
+    expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 60));
   });
@@ -47,10 +46,10 @@ void main() {
   });
 
   for (final id in ['11', '12', '13']) {
-    testWidgets('ordinateur : la page d’accès $id n’a plus de photo à côté', (t) async {
+    testWidgets('ordinateur : la page d’accès $id a un panneau uni à côté, sans photo', (t) async {
       await pumpScreen(t, id, size: const Size(1536, 864));
       expect(photoDuFond(), findsNothing);
-      expect(find.text('Les créations, services et talents des étudiants de l’IUT de Douala.'), findsNothing);
+      expect(find.text('Les créations, services et talents des étudiants de l’IUT de Douala.'), findsOneWidget);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 60));
     });

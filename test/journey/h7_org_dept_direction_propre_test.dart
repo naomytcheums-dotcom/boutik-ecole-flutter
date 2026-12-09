@@ -43,7 +43,7 @@ const routesDirection = [
 final _tokens = jsonDecode(File('tool/maquette_tokens.json').readAsStringSync()) as Map<String, dynamic>;
 final _noms = <String>{...(_tokens['personas'] as List).cast<String>(), ...(_tokens['entities'] as List).cast<String>(), ...(_tokens['self'] as List).cast<String>()}.where((e) => e.length >= 4).toList();
 
-final _structurel = RegExp(r'^\+237$|^Étape \d|^Version \d|^Ex\. |^Organisation · \d+ écrans accessibles$|^Accueil B2B$|^PDF, DOC · 10 Mo max$|\(30 j\)$|^\d+ (jours|mois)$|^h7\.test@example\.test$|^5 images \(JPG|^\d+ / (10|40)$'); // « n / 10 » : curseurs de notation du jury (saisie, pas une donnée)
+final _structurel = RegExp(r'^\+237$|^Étape \d|^Version \d|^Ex\. |^Organisation · \d+ écrans accessibles$|^Accueil B2B$|^PDF, DOC · 10 Mo max$|^JPG, PNG, WebP, MP4 ou MOV · 50 Mo au plus$|^[123]\. (L’administrateur|Il vérifie|Vous recevez)|\(30 j\)$|^\d+ (jours|mois)$|^h7\.test@example\.test$|^5 images \(JPG|^\d+ / (10|40)$'); // « n / 10 » : curseurs de notation du jury (saisie, pas une donnée)
 
 /// Libellés fixes qui contiennent un chiffre sans être une donnée (périodes, filtres).
 String _sansLibelle(String t) => t.replaceAll(RegExp(r'sous 7 jours|B2B|(sur|derniers?) \d+ (jours|j|mois)|\d+ derniers (jours|mois)'), '');

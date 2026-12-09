@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
-const _alice = {'id': 'a', 'name': 'Alice Ngo', 'department': 'Génie informatique', 'skills': 'Flutter', 'avatar_url': null, 'certified': false};
-const _bob = {'id': 'b', 'name': 'Bob Eto', 'department': 'Gestion', 'skills': 'Excel', 'avatar_url': null, 'certified': false};
+const _alice = {'id': 'a', 'name': 'Alice Ngo', 'department': 'Génie informatique', 'skills': 'Flutter', 'avatar_url': null, 'certified': true};
+const _bob = {'id': 'b', 'name': 'Bob Eto', 'department': 'Gestion', 'skills': 'Excel', 'avatar_url': null, 'certified': true};
 
 /// Faux serveur : annuaire de deux étudiants (talents_search) et contenu des listes du vivier (pool_list_members_get).
 Future<({Object? data, String? error})> _server(String fn, Map<String, dynamic> p) async => switch (fn) {

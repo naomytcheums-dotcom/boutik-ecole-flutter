@@ -136,6 +136,8 @@ void main() {
     await ouvrir(t, const Scaffold(body: SingleChildScrollView(child: InvestorSection(userId: 'inv-1', tab: 'apercu'))));
     expect(find.text('de 100 000 FCFA à 2 500 000 FCFA'), findsOneWidget);
     expect(find.text('Prise de participation'), findsOneWidget);
+    await settleReal(t);
+    await t.pump();
     await toucher(t, find.text('Proposer mon projet'));
     await t.enterText(find.byType(TextField).last, 'Nous cherchons un financement.');
     await t.pump();

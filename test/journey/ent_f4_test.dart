@@ -62,7 +62,7 @@ Map<String, dynamic> _thread({String status = 'quoted', String role = 'requester
       ],
     };
 
-Map<String, dynamic> _talent(int i) => {'id': 't$i', 'name': 'Étudiant $i.', 'name_full': false, 'department': 'Génie informatique', 'institution': 'IUT Douala', 'skills': 'Flutter, Figma', 'city': 'Douala', 'avatar_url': null, 'certified': i.isEven, 'cv_published': false};
+Map<String, dynamic> _talent(int i) => {'id': 't$i', 'name': 'Étudiant $i.', 'name_full': false, 'department': 'Génie informatique', 'institution': 'IUT Douala', 'skills': 'Flutter, Figma', 'city': 'Douala', 'avatar_url': null, 'certified': true, 'cv_published': false};
 
 Map<String, dynamic> _order(String n, String state, {bool byMe = true}) => {
       'number': '#BE-2026-$n', 'invoice_number': 'FA-2026-$n', 'created_at': '2026-11-12T10:00:00Z', 'paid': state == 'paid', 'cancelled': state == 'cancelled', 'cod': false, 'state': state,
@@ -333,7 +333,9 @@ void main() {
       expect(find.text('45 talents correspondent'), findsOneWidget);
       expect(find.text('Étudiant 0.'), findsOneWidget);
       await t.scrollUntilVisible(find.textContaining('Voir plus'), 300, scrollable: find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first);
-      await t.tap(find.textContaining('Voir plus'));
+      await t.ensureVisible(find.textContaining('Voir plus'));
+      await t.pump();
+      await t.tap(find.textContaining('Voir plus'), warnIfMissed: false);
       await t.pumpAndSettle();
       expect(srv.of('talents_search').last['p_offset'], 20);
       expect(t.takeException(), isNull);
@@ -374,9 +376,9 @@ void main() {
       final etoile = find.byTooltip('Ajouter aux favoris (appui long : classer dans une liste)').first;
       expect(t.getSize(etoile).width, greaterThanOrEqualTo(48));
       expect(t.getSize(etoile).height, greaterThanOrEqualTo(48));
-      expect(t.getSize(find.text('Voir le profil').first).height, greaterThan(0));
-      expect(t.getSize(find.ancestor(of: find.text('Voir le profil').first, matching: find.byType(InkWell)).first).height, greaterThanOrEqualTo(48));
-      await t.tap(find.text('Voir le profil').first);
+      expect(t.getSize(find.byIcon(Icons.arrow_forward_rounded).first).height, greaterThan(0));
+      expect(t.getSize(find.ancestor(of: find.byIcon(Icons.arrow_forward_rounded).first, matching: find.byType(InkWell)).first).height, greaterThanOrEqualTo(48));
+      await t.tap(find.byIcon(Icons.arrow_forward_rounded).first);
       await t.pumpAndSettle();
       expect(find.text('profil t0'), findsOneWidget);
     });

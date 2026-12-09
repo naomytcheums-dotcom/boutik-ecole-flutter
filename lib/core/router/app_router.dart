@@ -38,6 +38,7 @@ import '../../figma/live/direction.dart' show DirectionPartnershipsScreen, Direc
 import '../../figma/live/dept_space.dart';
 import '../../figma/live/universite_space.dart';
 import '../../figma/live/dept_publications.dart';
+import '../../figma/live/teacher_workspace.dart';
 import '../../figma/live/communities.dart' show CommunityScreen;
 import '../../figma/live/community_explore.dart';
 import '../../figma/live/concours_screens.dart';
@@ -260,6 +261,7 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/abonnes/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.followers)),
     GoRoute(path: '/abonnements/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.following)),
     GoRoute(path: '/enseignant', builder: (_, _) => const LoginGuard(child: TeacherSpaceScreen())),
+    GoRoute(path: '/enseignant/travail', builder: (_, _) => const LoginGuard(child: TeacherWorkspaceScreen())),
     GoRoute(path: '/enseignant/evenements', builder: (_, _) => const LoginGuard(child: EventsManageScreen(teacher: true))),
     GoRoute(path: '/enseignants', builder: (_, _) => const LoginGuard(child: TeacherDirectoryScreen())),
     GoRoute(path: '/enseignants/validation', builder: (_, _) => const RouteGuard(name: '/enseignants/validation', roles: {'dept', 'direction', 'admin'}, child: TeacherReviewScreen())),

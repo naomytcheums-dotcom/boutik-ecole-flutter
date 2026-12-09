@@ -165,6 +165,7 @@ class _TeacherSpaceScreenState extends ConsumerState<TeacherSpaceScreen> {
               mButton('Voir ma page publique', () => context.push('/etudiant/${Backend.userId}?apercu=1'), dark: false, icon: Icons.visibility_outlined),
               if (status == 'approved') ...[
                 const SizedBox(height: 8),
+                mButton('Mon espace de travail (sujets, ressources, encadrements)', () => context.push('/enseignant/travail'), icon: Icons.work_outline_rounded),
                 mButton('Mes ateliers et conférences', () => context.push('/enseignant/evenements'), dark: false, icon: Icons.event_outlined),
               ],
             ],

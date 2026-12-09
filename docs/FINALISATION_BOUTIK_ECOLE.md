@@ -251,6 +251,16 @@ Règle de la mission : rien n'est déployé, poussé ni appliqué en production 
 - Écrans : `lib/figma/live/universite_space.dart` (espace privé, annuaire public, page publique, demandes à valider). Statut : code écrit, pas encore branché aux routes ni analysé.
 - Limites connues : l'attribution d'un rôle à une personne précise n'a pas encore d'écran de recherche de compte (la fonction serveur existe) ; justificatifs (pièces jointes) à relier au stockage ; rattachement automatique des enseignants, étudiants et départements existants non fait.
 
+### Département (cahier des charges) : état au 09/12/2026
+- **En ligne (base)** : migration `20261209120000_departement_page_publique.sql` appliquée : page officielle (`departments.public_page`, présentation, mission, contacts), publications `dept_posts` (brouillon, en attente, publiée, refusée, archivée), contributeurs, journal. Droits côté serveur : seul le responsable rattaché à CE département agit ; un contributeur propose, le responsable valide ; un contenu « officiel » ne se valide que par un responsable de l'université ; une publication en attente n'est jamais publique.
+- **Écrans** : `/departement/page` (gestion), `/departements/:id` (page publique), entrée « Page officielle et publications » dans l'espace département. Profil du chef de département distinct du profil étudiant. Page « En attente de rattachement » avec la procédure.
+- Non fait : événements et projets propres au département (les écrans existants restent), statistiques de publications, notification à l'administrateur au changement de rattachement.
+
+### Enseignant (cahier des charges) : état au 09/12/2026
+- **En ligne (base)** : migration `20261209130000_enseignant_espace_travail.sql` appliquée : sujets proposés, ressources (privée / étudiants encadrés / publique), projets de recherche, réunions d'encadrement (proposition puis confirmation par l'autre partie), documents versionnés avec commentaires. Accès aux encadrements réservé à l'enseignant et à l'étudiant concernés (encadrement accepté).
+- **Écran** : `/enseignant/travail`, bouton « Mon espace de travail » dans l'espace enseignant (profil validé).
+- Non fait : dépôt de fichiers (les documents sont des liens), mentorat entrepreneurial, prestations d'expertise, formations/masterclass, relations investisseurs, carnet d'invention, assistant IA, notifications par e-mail.
+
 ### Corrections d'interface de la session
 - Fait dans le code (non vérifié dans un navigateur) : chargement retiré, moitié image / moitié formulaire sur ordinateur, hamburger retiré, pastille de profil, message de bienvenue d'une ligne, bouton « Publier un besoin », cartes talents, palette (#F7F5FB, #6D4AFF, #6B7280, #E5E7EB, #111827).
 - Non fait : pages Propositions et Devis (maquettes), cahiers des charges département et enseignant (intégration complète), flèches de retour dessinées dans les images des écrans d'inscription.

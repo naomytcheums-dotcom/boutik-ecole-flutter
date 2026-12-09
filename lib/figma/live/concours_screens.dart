@@ -368,23 +368,34 @@ class _AnnsState extends ConsumerState<ContestAnnouncementsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Column(children: [
-            Row(children: [
-              Expanded(child: MDropdown(label: 'Type', value: _query.kind, items: annKinds, onChanged: (v) => _set(_query.copy(kind: v)))),
-              const SizedBox(width: 10),
-              Expanded(child: MDropdown(label: 'Domaine', value: _query.domain, items: annDomains, onChanged: (v) => _set(_query.copy(domain: v)))),
-            ]),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: MDropdown(label: 'Coût', value: _query.cost, items: annCosts, onChanged: (v) => _set(_query.copy(cost: v)))),
-              const SizedBox(width: 10),
-              Expanded(child: MDropdown(label: 'Lieu', value: _query.place, items: oppModes, onChanged: (v) => _set(_query.copy(place: v)))),
-            ]),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: MDropdown(label: 'Date limite', value: _query.within, items: annWithin, onChanged: (v) => _set(_query.copy(within: v)))),
-              const SizedBox(width: 10),
-              Expanded(child: TextField(controller: _country, onSubmitted: (v) => _set(_query.copy(country: v)), decoration: InputDecoration(hintText: 'Pays (Cameroun, Canada…)', isDense: true, filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: const BorderSide(color: kLine)), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14)))),
-            ]),
+            SizedBox(
+              height: 44,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                for (final e in annKinds.entries) ...[
+                  MChip(e.value, selected: _query.kind == e.key, onTap: () => _set(_query.copy(kind: e.key))),
+                  const SizedBox(width: 6),
+                ],
+              ]),
+            ),
+            Theme(
+              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.zero,
+                title: Text('Plus de filtres : domaine, coût, lieu, date, pays', style: mst(13, w: FontWeight.w700, c: kGrey)),
+                children: [
+                  MDropdown(label: 'Domaine', value: _query.domain, items: annDomains, onChanged: (v) => _set(_query.copy(domain: v))),
+                  const SizedBox(height: 10),
+                  MDropdown(label: 'Coût', value: _query.cost, items: annCosts, onChanged: (v) => _set(_query.copy(cost: v))),
+                  const SizedBox(height: 10),
+                  MDropdown(label: 'Lieu', value: _query.place, items: oppModes, onChanged: (v) => _set(_query.copy(place: v))),
+                  const SizedBox(height: 10),
+                  MDropdown(label: 'Date limite', value: _query.within, items: annWithin, onChanged: (v) => _set(_query.copy(within: v))),
+                  const SizedBox(height: 10),
+                  TextField(controller: _country, onSubmitted: (v) => _set(_query.copy(country: v)), decoration: InputDecoration(hintText: 'Pays (Cameroun, Canada…)', isDense: true, filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(4), borderSide: const BorderSide(color: kLine)), contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14))),
+                ],
+              ),
+            ),
           ]),
         ),
         Padding(

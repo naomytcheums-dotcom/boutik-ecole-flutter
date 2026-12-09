@@ -254,7 +254,8 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
         mButton('Compléter la fiche d’organisation', () => context.push('/entreprise/profil'), icon: Icons.business_outlined),
       ]);
     }
-    final rows = inList ? _shownMembers : _items;
+    // seuls les profils certifiés sont proposés aux entreprises
+    final rows = inList ? _shownMembers : [for (final x in _items) if (x['certified'] == true) x];
     if (rows.isEmpty) {
       return ListView(children: [
         Padding(

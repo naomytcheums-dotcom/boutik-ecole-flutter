@@ -1,7 +1,8 @@
 # Mettre à jour le site existant (à faire seulement avec votre accord explicite)
 
 Aucun nouveau projet, site ou serveur : même base Supabase, même site `boutik-ecole.vercel.app`.
-Rien de ce qui suit n'a été fait.
+**Exécutée le 09/12/2026 avec l'accord du propriétaire** : sauvegarde (hors dépôt, `%USERPROFILE%outik_backupsvant_maj_20261209`),
+13 migrations, fonctions `pay` (v25) et `tara-webhook` (v10), puis site. Voir le compte rendu de fin de session.
 
 ## Avant
 1. Faire une sauvegarde de la base (et conserver la sauvegarde existante).
@@ -34,7 +35,8 @@ Les fichiers `20261207…` sont déjà appliqués : ne pas les rejouer.
 3. Comparer le SHA-256 de `main.dart.js` local et servi.
 
 Deux fonctions serveur (Edge Functions) ont été modifiées et sont à redéployer après les migrations : `pay` et `tara-webhook`
-(`supabase functions deploy pay` ; `supabase functions deploy tara-webhook --no-verify-jwt`).
+(`supabase functions deploy pay --no-verify-jwt` ; `supabase functions deploy tara-webhook --no-verify-jwt` : les deux sont déployées sans
+vérification JWT en production, ce réglage doit être conservé).
 
 ## Étape 3 : essais sur le vrai service, avec vos comptes
 Dans l'ordre : visiteur (boutique, établissements) ; organisation (publier un besoin avec image, une annonce) ;

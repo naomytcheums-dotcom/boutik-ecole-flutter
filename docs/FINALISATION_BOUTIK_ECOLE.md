@@ -233,6 +233,15 @@ Limites connues, dites telles quelles :
 - La suite complète dure environ 2 h 20 : des tests ciblés sont lancés après chaque groupe de corrections,
   la suite complète à la fin de chaque lot.
 
+## Mise à jour du site existant (09/12/2026, avec l'accord du propriétaire)
+- Sauvegarde avant : `%USERPROFILE%outik_backupsvant_maj_20261209` (hors dépôt ; 367 tables, 26 comptes, 40 fichiers de stockage, empreintes SHA-256).
+- 13 migrations appliquées (essai préalable dans une transaction annulée sur les vraies données) ; aucune ligne existante modifiée.
+- Fonctions `pay` (v25) et `tara-webhook` (v10) redéployées, vérification JWT inchangée (désactivée).
+- Site déployé sur https://boutik-ecole.vercel.app (empreinte de `main.dart.js` identique au fichier construit).
+- Retour arrière du site : déploiement précédent `boutik-ecole-d35w6hj0n` dans Vercel.
+- Correctif des départements actif en production (5 fonctions contrôlées) ; nouvelles tables et fonctions d'administration refusées à un visiteur.
+- Non joué sur le vrai service : inscription et connexion par moi (saisie de mots de passe interdite), paiements, SMS et e-mails.
+
 ## Prochaine tâche
 Le développement et les vérifications possibles sans le vrai service sont terminés. La suite dépend du ou de la propriétaire :
 1. Autoriser la mise à jour du site existant (`docs/MISE_A_JOUR_DU_SITE.md`) : elle comprend le correctif de sécurité.

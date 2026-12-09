@@ -269,6 +269,7 @@ List<Widget> deptHubChildren(BuildContext context, DeptCtx c, {bool console = tr
                 _stat('À valider', '$pending', color: pending > 0 ? tpRed : tpGreen, onTap: () => _go(context, '/departement/validations')),
               ]),
               tpSection('Gérer le département'),
+              _tile(Icons.public_outlined, 'Page officielle et publications', 'Page publique, publications à valider, contributeurs', () => _go(context, '/departement/page')),
               _tile(Icons.badge_outlined, 'Identité du département', 'Présentation, filières, contacts publiés', () => _go(context, '/departement/identite')),
               _tile(Icons.groups_outlined, 'Étudiants', 'Suivi des étudiants et de leurs activités', () => _go(context, '/departement/etudiants')),
               _tile(Icons.lightbulb_outline_rounded, 'Projets et innovations', 'Productions, innovations, mise en avant', () => _go(context, '/departement/projets')),

@@ -37,6 +37,7 @@ import '../../figma/live/premium_pub.dart';
 import '../../figma/live/direction.dart' show DirectionPartnershipsScreen, DirectionValidationsScreen;
 import '../../figma/live/dept_space.dart';
 import '../../figma/live/universite_space.dart';
+import '../../figma/live/dept_publications.dart';
 import '../../figma/live/communities.dart' show CommunityScreen;
 import '../../figma/live/community_explore.dart';
 import '../../figma/live/concours_screens.dart';
@@ -129,6 +130,8 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/direction/partenariats', builder: (_, _) => const RouteGuard(name: '/direction/partenariats', roles: {'direction', 'dept', 'admin'}, child: DirectionPartnershipsScreen())),
     GoRoute(path: '/direction/validations', builder: (_, _) => const RouteGuard(name: '/direction/validations', roles: {'direction', 'dept', 'admin'}, child: DirectionValidationsScreen())),
     GoRoute(path: '/communaute', builder: (_, _) => const CommunityScreen()),
+    GoRoute(path: '/departement/page', builder: (_, _) => const RouteGuard(name: '/departement/page', roles: {'dept', 'direction', 'admin'}, child: DepartmentPageScreen())),
+    GoRoute(path: '/departements/:id', builder: (_, state) => DepartmentPublicScreen(id: state.pathParameters['id'] ?? '')),
     GoRoute(path: '/departement', builder: (_, _) => const RouteGuard(name: '/departement', roles: {'dept', 'direction', 'admin'}, child: DepartmentHubScreen())),
     GoRoute(path: '/departement/identite', builder: (_, _) => const RouteGuard(name: '/departement/identite', roles: {'dept', 'direction', 'admin'}, child: DepartmentIdentityScreen())),
     GoRoute(path: '/departement/etudiants', builder: (_, _) => const RouteGuard(name: '/departement/etudiants', roles: {'dept', 'direction', 'admin'}, child: DepartmentStudentsScreen())),

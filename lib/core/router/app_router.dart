@@ -262,6 +262,7 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/abonnements/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.following)),
     GoRoute(path: '/enseignant', builder: (_, _) => const LoginGuard(child: TeacherSpaceScreen())),
     GoRoute(path: '/enseignant/travail', builder: (_, _) => const LoginGuard(child: TeacherWorkspaceScreen())),
+    GoRoute(path: '/enseignants/offres', builder: (_, _) => const LoginGuard(child: TeacherOffersPublicScreen())),
     GoRoute(path: '/enseignant/evenements', builder: (_, _) => const LoginGuard(child: EventsManageScreen(teacher: true))),
     GoRoute(path: '/enseignants', builder: (_, _) => const LoginGuard(child: TeacherDirectoryScreen())),
     GoRoute(path: '/enseignants/validation', builder: (_, _) => const RouteGuard(name: '/enseignants/validation', roles: {'dept', 'direction', 'admin'}, child: TeacherReviewScreen())),

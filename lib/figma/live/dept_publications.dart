@@ -108,6 +108,26 @@ class _Content extends ConsumerWidget {
               ],
             ]),
           ),
+          tpSection('Statistiques des publications'),
+          DeptData(DeptCall('dept_posts_stats', {'p_dept': dept}), (d) {
+            final st = deptMap(d);
+            final byKind = st['by_kind'] is Map ? Map<String, dynamic>.from(st['by_kind'] as Map) : <String, dynamic>{};
+            return TpCard(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  _chip('${st['total'] ?? 0} au total'),
+                  _chip('${st['published'] ?? 0} publiées', c: const Color(0xFF1B8A5A)),
+                  _chip('${st['pending'] ?? 0} en attente'),
+                  _chip('${st['refused'] ?? 0} refusées', c: tpRed),
+                  if (st['contributors'] != null) _chip('${st['contributors']} contributeurs', c: tpGrey),
+                ]),
+                if (byKind.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text('Par type : ${byKind.entries.map((e) => '${_kinds[e.key] ?? e.key} (${e.value})').join(', ')}', style: tpSt(12.5, c: tpGrey)),
+                ],
+              ]),
+            );
+          }),
           tpSection('Publications', hint: 'Une publication en attente n’est jamais visible du public.'),
           TpButton('Nouvelle publication', () => _edit(context, ref), compact: true),
           const SizedBox(height: 10),

@@ -489,6 +489,8 @@ class SupervisionsScreen extends StatelessWidget {
         maxWidth: 760,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 60), children: [
           mButton('Trouver un enseignant', () => context.push('/enseignants'), icon: Icons.search),
+          const SizedBox(height: 8),
+          mButton('Offres des enseignants (mentorat, expertise, formations)', () => context.push('/enseignants/offres'), dark: false, icon: Icons.workspace_premium_outlined),
           const SizedBox(height: 12),
           const SupervisionList(),
         ]),

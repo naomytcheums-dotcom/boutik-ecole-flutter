@@ -48,6 +48,8 @@ class TeacherWorkspaceScreen extends StatelessWidget {
         _Topics(),
         _Resources(),
         _Research(),
+        _Offers(),
+        _Notebook(),
         _Supervisions(),
       ]);
 }
@@ -257,4 +259,161 @@ class _Supervision extends ConsumerWidget {
       ),
     );
   }
+}
+
+const _offerKinds = {'mentoring': 'Mentorat entrepreneurial', 'expertise': 'Prestation d’expertise', 'training': 'Formation ou masterclass'};
+const _offerModes = {'online': 'En ligne', 'onsite': 'Sur place', 'both': 'En ligne ou sur place'};
+
+String _price(Object? v) => v == null ? 'Prix à discuter' : '$v FCFA';
+
+/// Offres de l'enseignant : mentorat, expertise, formations. Les demandes arrivent par notification et se traitent ici.
+class _Offers extends ConsumerWidget {
+  const _Offers();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        tpSection('Mes offres', hint: 'Mentorat entrepreneurial, prestations d’expertise, formations. Elles sont visibles des comptes connectés.'),
+        TpButton('Publier une offre', () async {
+          final v = await _ask(context, 'Nouvelle offre', [
+            ('kind', 'Type (mentoring, expertise, training)', lines: 1, initial: 'mentoring'),
+            ('title', 'Titre *', lines: 1, initial: ''),
+            ('description', 'Description', lines: 4, initial: ''),
+            ('price_fcfa', 'Prix en FCFA (vide = à discuter)', lines: 1, initial: ''),
+            ('mode', 'Mode (online, onsite, both)', lines: 1, initial: 'online'),
+          ]);
+          if (v == null || !context.mounted) return;
+          await _call(context, ref, 'teacher_offer_save', {'p_id': null, 'p': v}, ok: 'Offre publiée');
+        }, compact: true),
+        const SizedBox(height: 8),
+        DeptData(const DeptCall('teacher_offers_mine'), (d) {
+          final rows = deptList(d);
+          if (rows.isEmpty) return tpNote('Aucune offre pour le moment.');
+          return Column(children: [
+            for (final o in rows)
+              TpCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${o['title']}', style: tpSt(14.5, w: FontWeight.w700)),
+                  Text('${_offerKinds['${o['kind']}'] ?? o['kind']} · ${_offerModes['${o['mode']}'] ?? o['mode']} · ${_price(o['price_fcfa'])} · ${o['status'] == 'published' ? 'Publiée' : 'Fermée'}', style: tpSt(12, c: tpGrey)),
+                  Wrap(spacing: 8, children: [
+                    TextButton(onPressed: () => _requests(context, ref, '${o['id']}'), child: Text('Demandes (${o['requests']})')),
+                    if (o['status'] == 'published') TextButton(onPressed: () => _call(context, ref, 'teacher_offer_close', {'p_id': o['id']}, ok: 'Offre fermée'), child: const Text('Fermer')),
+                  ]),
+                ]),
+              ),
+          ]);
+        }),
+      ]);
+
+  Future<void> _requests(BuildContext context, WidgetRef ref, String offer) async {
+    final r = await Backend.rpc('teacher_offer_requests_list', {'p_offer': offer});
+    if (!context.mounted) return;
+    if (r.error != null) {
+      await gAlert(context, 'Action refusée', deptErrorText(r.error!));
+      return;
+    }
+    final rows = deptList(r.data);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Demandes reçues'),
+        content: SizedBox(
+          width: 420,
+          child: rows.isEmpty
+              ? const Text('Aucune demande pour le moment.')
+              : SingleChildScrollView(
+                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    for (final q in rows)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('${q['requester']}', style: tpSt(14, w: FontWeight.w700)),
+                          if ('${q['message']}'.isNotEmpty) Text('${q['message']}', style: tpSt(13, c: tpGrey)),
+                          if (q['status'] == 'pending')
+                            Wrap(spacing: 8, children: [
+                              TextButton(onPressed: () async { Navigator.pop(ctx); await _call(context, ref, 'teacher_offer_request_decide', {'p_request': q['id'], 'p_accept': true}, ok: 'Demande acceptée'); }, child: const Text('Accepter')),
+                              TextButton(onPressed: () async { Navigator.pop(ctx); await _call(context, ref, 'teacher_offer_request_decide', {'p_request': q['id'], 'p_accept': false}, ok: 'Demande refusée'); }, child: const Text('Refuser')),
+                            ])
+                          else
+                            Text(q['status'] == 'accepted' ? 'Acceptée' : 'Refusée', style: tpSt(12, c: tpGrey)),
+                        ]),
+                      ),
+                  ]),
+                ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
+      ),
+    );
+  }
+}
+
+/// Carnet privé d'idées et d'inventions : jamais visible des autres.
+class _Notebook extends ConsumerWidget {
+  const _Notebook();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        tpSection('Carnet d’idées et d’inventions', hint: 'Privé : vous seul pouvez lire ces notes.'),
+        TpButton('Nouvelle note', () async {
+          final v = await _ask(context, 'Nouvelle note', [
+            ('kind', 'Type (idea, invention)', lines: 1, initial: 'idea'),
+            ('title', 'Titre *', lines: 1, initial: ''),
+            ('body', 'Contenu', lines: 6, initial: ''),
+          ]);
+          if (v == null || !context.mounted) return;
+          await _call(context, ref, 'teacher_note_save', {'p_id': null, 'p': v}, ok: 'Note enregistrée');
+        }, compact: true),
+        const SizedBox(height: 8),
+        DeptData(const DeptCall('teacher_notes_mine'), (d) {
+          final rows = deptList(d);
+          if (rows.isEmpty) return tpNote('Aucune note pour le moment.');
+          return Column(children: [
+            for (final n in rows)
+              TpCard(child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${n['title']}', style: tpSt(14.5, w: FontWeight.w700)),
+                  Text(n['kind'] == 'invention' ? 'Invention' : 'Idée', style: tpSt(12, c: tpGrey)),
+                  if ('${n['body']}'.isNotEmpty) Text('${n['body']}', maxLines: 3, overflow: TextOverflow.ellipsis, style: tpSt(13, c: tpGrey)),
+                ])),
+                IconButton(
+                  tooltip: 'Supprimer',
+                  icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                  onPressed: () async {
+                    if (!await gConfirm(context, 'Supprimer cette note ?', 'Cette action est définitive.')) return;
+                    if (!context.mounted) return;
+                    await _call(context, ref, 'teacher_note_delete', {'p_id': n['id']}, ok: 'Note supprimée');
+                  },
+                ),
+              ])),
+          ]);
+        }),
+      ]);
+}
+
+/// Route /enseignants/offres : offres des enseignants validés (mentorat, expertise, formations), avec envoi d'une demande.
+class TeacherOffersPublicScreen extends ConsumerWidget {
+  const TeacherOffersPublicScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => TpPage(title: 'Offres des enseignants', subtitle: 'Mentorat, expertise, formations', children: [
+        DeptData(const DeptCall('teacher_offers_public', {'p_teacher': null, 'p_kind': ''}), (d) {
+          final rows = deptList(d);
+          if (rows.isEmpty) return tpNote('Aucune offre publiée pour le moment.');
+          return Column(children: [
+            for (final o in rows)
+              TpCard(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${o['title']}', style: tpSt(15, w: FontWeight.w800)),
+                  Text('${o['teacher']} · ${_offerKinds['${o['kind']}'] ?? o['kind']} · ${_offerModes['${o['mode']}'] ?? o['mode']} · ${_price(o['price_fcfa'])}', style: tpSt(12, c: tpGrey)),
+                  if ('${o['description']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${o['description']}', style: tpSt(13))),
+                  const SizedBox(height: 8),
+                  if (o['requested'] == true)
+                    Text('Demande envoyée', style: tpSt(12.5, w: FontWeight.w700, c: tpGrey))
+                  else
+                    TpButton('Envoyer une demande', () async {
+                      final v = await _ask(context, 'Votre demande', [('message', 'Message (facultatif)', lines: 3, initial: '')], ok: 'Envoyer');
+                      if (v == null || !context.mounted) return;
+                      await _call(context, ref, 'teacher_offer_request', {'p_offer': o['id'], 'p_message': v['message']}, ok: 'Demande envoyée');
+                    }, compact: true),
+                ]),
+              ),
+          ]);
+        }),
+      ]);
 }

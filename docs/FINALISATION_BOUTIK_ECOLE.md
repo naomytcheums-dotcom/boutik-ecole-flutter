@@ -273,6 +273,15 @@ Règle de la mission : rien n'est déployé, poussé ni appliqué en production 
 ### Page « En attente de rattachement »
 - Comportement actuel (lu dans le code) : tout compte Département sans rattachement voit cette page sur tous ses onglets. À reprendre : lecture partielle avant rattachement, explication de la procédure, notification à l'administrateur.
 
+## Lot complémentaire : offres de l'enseignant, carnet, statistiques du département
+
+- Migration `20261209150000_enseignant_offres_departement_stats.sql` (appliquée) : `dept_posts_stats`, offres de l'enseignant (mentorat entrepreneurial, prestations d'expertise, formations) avec demandes acceptées ou refusées, carnet privé d'idées et d'inventions.
+- Écrans : « Mes offres » et « Carnet » dans `/enseignant/travail`, page `/enseignants/offres` (liste et envoi de demande), carte de statistiques dans `/departement/page`.
+- Essai de sécurité `supabase/tests_securite/enseignant_offres_droits_refuses.sql` : 14 contrôles sur 14 réussis (autre enseignant, étudiant simple, lecture directe des tables, double demande).
+- Tests : suite complète relancée ; tests anciens alignés sur le nouveau design, images de référence régénérées.
+- Les événements et projets du département passent par les types « Événement » et « Projet étudiant » des publications.
+- Non fait : assistant IA de l'enseignant, relations investisseurs côté enseignant, dépôt de fichiers pour les documents d'encadrement (liens seulement), flèches de retour dessinées dans les images d'inscription sur ordinateur, parcours avec de vrais comptes (à tester par le propriétaire).
+
 ## Prochaine tâche
 Le développement et les vérifications possibles sans le vrai service sont terminés. La suite dépend du ou de la propriétaire :
 1. Autoriser la mise à jour du site existant (`docs/MISE_A_JOUR_DU_SITE.md`) : elle comprend le correctif de sécurité.

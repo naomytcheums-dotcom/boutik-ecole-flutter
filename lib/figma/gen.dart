@@ -1377,6 +1377,15 @@ Widget gRich(List<(String, double, int, Color)> runs,
   return IgnorePointer(child: OverflowBox(alignment: Alignment.topLeft, minWidth: 0, maxWidth: double.infinity, child: t));
 }
 
+/// Vrai sur ordinateur (largeur de la fenêtre d'au moins 900) : les pages d'accès y sont au premier niveau, sans flèche de retour.
+bool gEcranLarge(BuildContext c) {
+  final v = View.of(c);
+  return v.physicalSize.width / v.devicePixelRatio >= 900;
+}
+
+/// Affiche l'élément seulement sur téléphone et tablette.
+Widget gSurPetit(Widget child) => Builder(builder: (c) => gEcranLarge(c) ? const SizedBox.shrink() : child);
+
 Widget gImg(String raw, {BoxFit fit = BoxFit.fill}) => _commeDecor(_gImg(_selfPhoto(raw), fit));
 
 /// Pictogramme vectoriel recoloré (ex. coches blanches sur un bandeau sombre).

@@ -275,7 +275,21 @@ class _Structure extends ConsumerWidget {
                 if (v == null || !context.mounted) return;
                 await _call(context, ref, 'inst_department_add', {'p_inst': id, 'p_name': v['name']}, ok: 'Département ajouté');
               }, dark: false, compact: true),
+            if (canAdd)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: TpButton('Ajouter une faculté, école ou institut', () async {
+                  final v = await _ask(context, 'Nouvelle structure', [('name', 'Nom *', lines: 1, initial: ''), ('level', 'Niveau (faculte, ecole, institut)', lines: 1, initial: 'faculte')], ok: 'Ajouter');
+                  if (v == null || !context.mounted) return;
+                  await _call(context, ref, 'inst_unit_add', {'p_inst': id, 'p_name': v['name'], 'p_level': v['level']}, ok: 'Structure ajoutée');
+                }, dark: false, compact: true),
+              ),
+            if (canAdd) ...[
+              const SizedBox(height: 8),
+              TpButton('Attribuer un rôle', () => _grant(context, ref, deps), dark: false, compact: true),
+            ],
             const SizedBox(height: 8),
+            for (final u in deptList(m['units'])) TpCard(child: Row(children: [Expanded(child: Text('${u['name']}', style: tpSt(14, w: FontWeight.w700))), _chip(_label(_levels, u['level']), c: tpGrey)])),
             if (deps.isEmpty) tpNote('Aucun département configuré.'),
             for (final x in deps) TpCard(child: Text('${x['name']}', style: tpSt(14, w: FontWeight.w700))),
             if (members.isNotEmpty) tpSection('Responsables et contributeurs'),
@@ -297,6 +311,61 @@ class _Structure extends ConsumerWidget {
           ]);
         }),
       ]);
+}
+
+extension on _Structure {
+  /// Recherche un compte (nom ou e-mail exact), puis lui attribue un rôle ; le serveur refuse tout rôle égal ou supérieur au sien.
+  Future<void> _grant(BuildContext context, WidgetRef ref, List<Json> deps) async {
+    final q = await _ask(context, 'Trouver le compte', [('q', 'Nom ou e-mail exact (3 caractères au moins)', lines: 1, initial: '')], ok: 'Chercher');
+    if (q == null || !context.mounted) return;
+    final r = await Backend.rpc('inst_user_find', {'p_inst': id, 'p_query': q['q']});
+    if (!context.mounted) return;
+    if (r.error != null) {
+      await gAlert(context, 'Recherche refusée', deptErrorText(r.error!));
+      return;
+    }
+    final found = deptList(r.data);
+    if (found.isEmpty) {
+      await gAlert(context, 'Aucun compte', 'Aucun compte ne correspond à cette recherche.');
+      return;
+    }
+    String? user = '${found.first['id']}';
+    String pick = role == 'admin' ? 'head' : 'manager';
+    String? scope;
+    final roles = _roles.keys.where((k) => role == 'admin' || k != 'admin').toList();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => AlertDialog(
+          title: const Text('Attribuer un rôle'),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                for (final f in found)
+                  RadioListTile<String>(value: '${f['id']}', groupValue: user, onChanged: (v) => set(() => user = v), title: Text('${f['name']}'), subtitle: Text('${f['hint']}')),
+                const SizedBox(height: 8),
+                DropdownButton<String>(isExpanded: true, value: pick, items: [for (final k in roles) DropdownMenuItem(value: k, child: Text(_label(_roles, k)))], onChanged: (v) => set(() => pick = v ?? pick)),
+                DropdownButton<String?>(
+                  isExpanded: true,
+                  value: scope,
+                  hint: const Text('Tout l’établissement'),
+                  items: [const DropdownMenuItem<String?>(value: null, child: Text('Tout l’établissement')), for (final d in deps) DropdownMenuItem<String?>(value: '${d['id']}', child: Text('${d['name']}'))],
+                  onChanged: (v) => set(() => scope = v),
+                ),
+              ]),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Attribuer')),
+          ],
+        ),
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await _call(context, ref, 'inst_member_set', {'p_inst': id, 'p_user': user, 'p_role': pick, 'p_scope': scope, 'p_grant': true}, ok: 'Rôle attribué');
+  }
 }
 
 class _Partnerships extends ConsumerWidget {

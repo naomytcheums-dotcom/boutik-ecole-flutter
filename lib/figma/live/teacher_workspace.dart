@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../gen.dart' show gAlert, gConfirm, gToast;
 import 'backend.dart';
 import 'dept_space.dart' show DeptCall, DeptData, Json, deptCallProvider, deptErrorText, deptList;
+import 'share.dart' show openUrl;
 import 'tp_ui.dart';
 
 /// Espace de travail de l'enseignant (route /enseignant/travail) : sujets proposés, ressources, projets de recherche,
@@ -229,6 +231,20 @@ class _Supervision extends ConsumerWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${x['title']} · version ${x['version']} · ${x['author']}', style: tpSt(13, w: FontWeight.w600)),
                     if ('${x['url']}'.isNotEmpty) Text('${x['url']}', style: tpSt(12, c: tpViolet)),
+                    if ('${x['file_path'] ?? ''}'.isNotEmpty)
+                      TextButton.icon(
+                        onPressed: () async {
+                          final u = await Backend.signedFileUrl('supervision-files', '${x['file_path']}');
+                          if (!context.mounted) return;
+                          if (u == null) {
+                            gToast(context, 'Fichier indisponible pour le moment.');
+                            return;
+                          }
+                          await openUrl(context, u);
+                        },
+                        icon: const Icon(Icons.attach_file_rounded, size: 18),
+                        label: Text('${x['file_name'] ?? 'Fichier joint'}'),
+                      ),
                     if ('${x['note']}'.isNotEmpty) Text('${x['note']}', style: tpSt(12.5, c: tpGrey)),
                     for (final c in deptList(x['comments'])) Padding(padding: const EdgeInsets.only(left: 12, top: 2), child: Text('${c['author']} : ${c['body']}', style: tpSt(12.5))),
                     TextButton(
@@ -252,6 +268,11 @@ class _Supervision extends ConsumerWidget {
                   await _call(context, ref, 'supervision_document_add', {'p_sup': id, 'p_title': v['title'], 'p_url': v['url'], 'p_note': v['note']}, ok: 'Document ajouté');
                 },
                 child: const Text('Ajouter un document'),
+              ),
+              TextButton.icon(
+                onPressed: () => _uploadDocument(context, ref, id),
+                icon: const Icon(Icons.upload_file_rounded, size: 18),
+                label: const Text('Envoyer un fichier'),
               ),
             ]);
           }),
@@ -416,4 +437,53 @@ class TeacherOffersPublicScreen extends ConsumerWidget {
           ]);
         }),
       ]);
+}
+
+const _docMimes = {
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'png': 'image/png',
+  'webp': 'image/webp',
+  'pdf': 'application/pdf',
+  'doc': 'application/msword',
+  'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'txt': 'text/plain',
+};
+
+/// Choix du fichier (remplacé dans les tests).
+Future<PlatformFile?> Function() teacherPickFile = () async {
+  final r = await FilePicker.pickFiles();
+  return r.isEmpty ? null : r.first;
+};
+
+/// Dépose un fichier dans le dossier de l'encadrement puis l'enregistre comme nouveau document (ou nouvelle version).
+Future<void> _uploadDocument(BuildContext context, WidgetRef ref, String sup) async {
+  final f = await teacherPickFile();
+  if (f == null || !context.mounted) return;
+  final dot = f.name.lastIndexOf('.');
+  final ext = dot < 0 ? '' : f.name.substring(dot + 1).toLowerCase();
+  final mime = _docMimes[ext];
+  if (mime == null) {
+    gToast(context, 'Format non accepté : PDF, Word, texte ou image.');
+    return;
+  }
+  final v = await _ask(context, 'Document à envoyer', [
+    ('title', 'Titre * (même titre = nouvelle version)', lines: 1, initial: dot > 0 ? f.name.substring(0, dot) : f.name),
+    ('note', 'Note', lines: 2, initial: ''),
+  ], ok: 'Envoyer');
+  if (v == null || !context.mounted) return;
+  final bytes = await f.readAsBytes();
+  if (bytes.length > 15 * 1024 * 1024) {
+    if (context.mounted) gToast(context, 'Fichier trop lourd : 15 Mo au plus.');
+    return;
+  }
+  final safe = f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+  final path = '$sup/${DateTime.now().millisecondsSinceEpoch}-$safe';
+  final err = await Backend.uploadFile('supervision-files', path, bytes, mime);
+  if (!context.mounted) return;
+  if (err != null) {
+    await gAlert(context, 'Envoi impossible', err);
+    return;
+  }
+  await _call(context, ref, 'supervision_document_add', {'p_sup': sup, 'p_title': v['title'], 'p_url': '', 'p_note': v['note'], 'p_path': path, 'p_file_name': f.name}, ok: 'Document envoyé');
 }

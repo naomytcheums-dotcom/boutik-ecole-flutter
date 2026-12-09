@@ -280,7 +280,9 @@ Règle de la mission : rien n'est déployé, poussé ni appliqué en production 
 - Essai de sécurité `supabase/tests_securite/enseignant_offres_droits_refuses.sql` : 14 contrôles sur 14 réussis (autre enseignant, étudiant simple, lecture directe des tables, double demande).
 - Tests : suite complète relancée ; tests anciens alignés sur le nouveau design, images de référence régénérées.
 - Les événements et projets du département passent par les types « Événement » et « Projet étudiant » des publications.
-- Non fait : assistant IA de l'enseignant, relations investisseurs côté enseignant, dépôt de fichiers pour les documents d'encadrement (liens seulement), flèches de retour dessinées dans les images d'inscription sur ordinateur, parcours avec de vrais comptes (à tester par le propriétaire).
+- Suite (migrations 160000, 170000, 180000, appliquées) : notifications quand un département est vérifié ou qu'un rattachement est retiré ; université : recherche d'un compte (3 caractères, e-mail masqué) et attribution de rôle par écran, facultés/écoles/instituts rattachés ; encadrement : envoi de fichiers (PDF, Word, texte, image, 15 Mo) dans un compartiment privé réservé aux deux personnes de l'encadrement ; flèches de retour dessinées retirées sur ordinateur dans les pages 12 à 18c.
+- Essais de sécurité : `universite_recherche_structure_refuses.sql` (6 contrôles réussis).
+- Non fait : assistant IA de l'enseignant (le propriétaire règle le fournisseur plus tard), relations investisseurs côté enseignant, parcours avec de vrais comptes (à tester par le propriétaire), dépôt du logo et du justificatif d'université.
 
 ## Prochaine tâche
 Le développement et les vérifications possibles sans le vrai service sont terminés. La suite dépend du ou de la propriétaire :

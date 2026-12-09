@@ -93,6 +93,7 @@ void main() {
     srv.rpc['teacher_work_delete'] = (_) => true;
     srv.rpc['supervision_respond'] = (_) => 'accepted';
     await ouvrir(t, const TeacherSpaceScreen());
+    await settleReal(t);
     expect(find.text('Tableau de bord'), findsOneWidget);
     expect(find.text('Demandes à traiter'), findsOneWidget);
     await settleReal(t); // la liste des travaux et des encadrements se charge après le profil

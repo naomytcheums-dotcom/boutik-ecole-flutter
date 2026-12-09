@@ -1,5 +1,5 @@
 import 'package:boutik_ecole/app.dart';
-import 'package:boutik_ecole/figma/gen.dart' show GScreen;
+import 'package:boutik_ecole/figma/gen.dart' show GGlassCircle, GScreen;
 import 'package:boutik_ecole/figma/gsound.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +44,21 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 60));
   });
+
+  for (final id in ['12', '13', '14', '15', '16', '17', '18', '18b', '18c']) {
+    testWidgets('ordinateur : la page $id n’a pas de flèche de retour dessinée', (t) async {
+      await pumpScreen(t, id, size: const Size(1536, 864));
+      expect(find.byType(GGlassCircle), findsNothing);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 60));
+    });
+    testWidgets('téléphone : la page $id garde sa flèche de retour', (t) async {
+      await pumpScreen(t, id, size: const Size(390, 844));
+      if (id != '18c') expect(find.byType(GGlassCircle), findsWidgets);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 60));
+    });
+  }
 
   for (final id in ['11', '12', '13']) {
     testWidgets('ordinateur : la page d’accès $id a un panneau uni à côté, sans photo', (t) async {

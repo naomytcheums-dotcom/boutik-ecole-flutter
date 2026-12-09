@@ -242,6 +242,22 @@ Limites connues, dites telles quelles :
 - Correctif des départements actif en production (5 fonctions contrôlées) ; nouvelles tables et fonctions d'administration refusées à un visiteur.
 - Non joué sur le vrai service : inscription et connexion par moi (saisie de mots de passe interdite), paiements, SMS et e-mails.
 
+## Mission de finalisation institutionnelle (09/12/2026) : état réel
+Règle de la mission : rien n'est déployé, poussé ni appliqué en production sans accord explicite.
+
+### Acteur « Université » (nouveau cahier des charges)
+- **Développé, pas encore en ligne** : migration `20261209110000_universites_comptes_institutionnels.sql` (colonnes ajoutées à `institutions`, tables `inst_requests`, `inst_members`, `inst_posts`, `inst_partnerships`, `inst_audit`, 19 fonctions serveur). Essai à blanc dans une transaction annulée : 19 fonctions créées, rien conservé.
+- Droits vérifiés côté serveur (jamais seulement par l'interface) : une université n'est « vérifiée » que par décision de l'équipe d'administration ; rôles `admin`, `head`, `manager`, `faculty_head`, `dept_head`, `program_head`, `teacher` ; on n'accorde pas un rôle égal ou supérieur au sien ; un chef de département ne publie que pour son département ; une publication « officielle » exige un responsable ; une publication en attente n'est jamais publique ; journal des actions réservé aux administrateurs.
+- Écrans : `lib/figma/live/universite_space.dart` (espace privé, annuaire public, page publique, demandes à valider). Statut : code écrit, pas encore branché aux routes ni analysé.
+- Limites connues : l'attribution d'un rôle à une personne précise n'a pas encore d'écran de recherche de compte (la fonction serveur existe) ; justificatifs (pièces jointes) à relier au stockage ; rattachement automatique des enseignants, étudiants et départements existants non fait.
+
+### Corrections d'interface de la session
+- Fait dans le code (non vérifié dans un navigateur) : chargement retiré, moitié image / moitié formulaire sur ordinateur, hamburger retiré, pastille de profil, message de bienvenue d'une ligne, bouton « Publier un besoin », cartes talents, palette (#F7F5FB, #6D4AFF, #6B7280, #E5E7EB, #111827).
+- Non fait : pages Propositions et Devis (maquettes), cahiers des charges département et enseignant (intégration complète), flèches de retour dessinées dans les images des écrans d'inscription.
+
+### Page « En attente de rattachement »
+- Comportement actuel (lu dans le code) : tout compte Département sans rattachement voit cette page sur tous ses onglets. À reprendre : lecture partielle avant rattachement, explication de la procédure, notification à l'administrateur.
+
 ## Prochaine tâche
 Le développement et les vérifications possibles sans le vrai service sont terminés. La suite dépend du ou de la propriétaire :
 1. Autoriser la mise à jour du site existant (`docs/MISE_A_JOUR_DU_SITE.md`) : elle comprend le correctif de sécurité.

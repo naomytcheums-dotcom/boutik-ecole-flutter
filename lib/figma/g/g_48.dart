@@ -31,7 +31,7 @@ class G_48 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -53,7 +53,7 @@ class G_48 extends ConsumerWidget {
       gP(98, 132, 191, 17, Consumer(builder: (context, ref, _) => gText('Commande ' + ref.watch(viewedOrderProvider).id, 13.5, Color(0xFF111015), weight: 600))),
       gP(98, 154, 143, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(viewedOrderProvider).date + ' · ' + fcfa(ref.watch(viewedOrderProvider).total), 11.5, Color(0xFF57545F)))),
       gP(280.8, 142, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(293.9, 146, 45, 14, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(293.9, 146, 45, 14, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(24, 200, 149, 19, gText('Motif de la demande', 15, Color(0xFF111015), weight: 700)),
       gP(24, 238, 20, 20, reasonBox(claimReasonProvider, 0)),
       gP(54, 239, 315, 18, gText(gm('Article non reçu', ''), 12.5, Color(0xFF4A4854), lh: 18, wrap: true)),

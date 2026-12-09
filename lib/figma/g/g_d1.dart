@@ -37,7 +37,7 @@ class G_D1 extends ConsumerWidget {
       gP(1154, 66, 276, 36, gText('TABLEAU DE BORD', 30, Color(0xFF1B1B1B), weight: 500, inter: true, align: TextAlign.right)),
       gP(1089, 110, 341, 31, gText('Performance de mon studio', 26, Color(0xFF7B7468), inter: true, align: TextAlign.right)),
       gP(96, 330, 1308, 820, gBox(color: Color(0xFF0B0B0D), radii: [46, 46, 46, 46])),
-      gP(114, 348, 1272, 760, gBox(color: Color(0xFFF7F6F4), radii: [30, 30, 30, 30])),
+      gP(114, 348, 1272, 760, gBox(color: Color(0xFFF7F5FB), radii: [30, 30, 30, 30])),
       gP(114, 348, 1272, 56, gBox(color: Color(0xFFFFFFFF))),
       gP(134, 358, 36, 34, gBox(image: 'assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', fit: BoxFit.contain)),
       gP(176, 365, 107, 21, gText('Boutik-École', 17, Color(0xFF18181B), weight: 700, inter: true)),

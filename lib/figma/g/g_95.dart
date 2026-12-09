@@ -31,7 +31,7 @@ class G_95 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700), show: demoContent),
@@ -69,7 +69,7 @@ class G_95 extends ConsumerWidget {
       gP(88, 252, 196, 17, gText(gm('DEV-2026-012 · Application…', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 274, 134, 14, gText(gm('Mariam E. · 80 000 FCFA', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(274.4, 262, 77.6, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(290.2, 266, 46, 14, gText('À valider', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(290.2, 266, 46, 14, gText('À valider', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(88, 306, 266, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 319, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(46.333, 327.667, 19.333, 22.667, gImg('assets/figma/v/6b7ab80aa88481.svg'), show: demoContent),

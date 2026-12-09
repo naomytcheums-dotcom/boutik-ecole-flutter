@@ -56,7 +56,7 @@ class G_03 extends ConsumerWidget {
     // connecté : la page s'allonge pour recevoir la liste réelle des talents ; le menu reste au bas de la page
     final dr = demoContent ? 0.0 : 285.0; // bloc « Recommandé pour vous » inséré entre les produits et les talents
     final dy = demoContent ? 0.0 : 191.0 + dr;
-    return GScreen(w: 390, h: demoContent ? 939 : 1130 + dr, radius: 43.333, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: demoContent ? 939 : 1130 + dr, radius: 43.333, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 139.08, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 666.36, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(37.014, 20.792, 29, 18, gText('9:41', 14.444, Color(0xFF1B2430), weight: 600)),
@@ -139,7 +139,7 @@ class G_03 extends ConsumerWidget {
       gP(350.278, 486.597, 5.417, 5.417, heroSlot((_, i) => gBox(color: Color(i == 1 ? 0xF2FFFFFF : 0x8CFFFFFF), radii: [2.708, 2.708, 2.708, 2.708]))),
       gP(360.208, 486.597, 5.417, 5.417, heroSlot((_, i) => gBox(color: Color(i == 2 ? 0xF2FFFFFF : 0x8CFFFFFF), radii: [2.708, 2.708, 2.708, 2.708]))),
             heroSwipe(14.444, 322.292, 372.847, 185.069), gTap(37.917, 463.125, 30.694, 30.694, () { if (demoContent) return HomeHero.next(); gOpen(context, HomeHero.destination); }),      gP(17.153, 529.056, 134, 18, gText('Produits en vedette', 13.993, Color(0xFF111015), weight: 700)),
-      gP(308.986, 531.958, 44, 14, gText('Voir tout', 10.833, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right)),
+      gP(308.986, 531.958, 44, 14, gText('Voir tout', 10.833, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right)),
       gP(369.133, 535.958, 12.846, 6, gImg('assets/figma/v/92b236aeae97cb.svg')),
       gP(372.556, 532.535, 9.423, 12.846, gImg('assets/figma/v/337e7bc848e314.svg')),
       gP(14.444, 558.819, 177.847, 229.111, const SizedBox.expand(), tap: () => gOpen(context, '05'), show: demoContent),
@@ -189,7 +189,7 @@ class G_03 extends ConsumerWidget {
       gTap(303, 797 + dr, 56, 32, () { gOpen(context, '70'); }), // audit 01/11 : « Voir tout » n'avait aucun effet
       if (!demoContent) gP(14.444, 558.819, 368.333, 229, const HomeProducts(width: 368.333, height: 229)),
       if (!demoContent) gP(17.153, 803.306, 200, 18, Consumer(builder: (context, ref, _) => gText(ref.watch(authProvider.select((a) => a.current != null)) ? 'Recommandé pour vous' : 'Offres populaires', 13.993, Color(0xFF111015), weight: 700))),
-      if (!demoContent) gP(308.986, 806.208, 44, 14, gText('Voir tout', 10.833, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right)),
+      if (!demoContent) gP(308.986, 806.208, 44, 14, gText('Voir tout', 10.833, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right)),
       if (!demoContent) gP(14.444, 836, 368.333, 229, const HomeRecommendations(width: 368.333, height: 229)),
       if (!demoContent) gTap(303, 797, 56, 32, () { gOpen(context, ref.read(authProvider).current != null ? '22d' : '22'); }),
       if (!demoContent) gP(14.444, 836 + dr, 368.333, 270, const HomeTalents(width: 368.333, height: 270)),

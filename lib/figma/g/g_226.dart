@@ -67,7 +67,7 @@ gP(7, 37, 376, 181, gImg('assets/figma/v/c901e6036f3570.svg'))
       gP(16, 664, 358, 164, gBox(color: Color(0xB8FFFFFF), border: Color(0xFFFFFFFF), bw: 1, backBlur: 30, radii: [36, 36, 36, 36]), show: demoContent),
       gP(30, 678, 56, 56, gBox(image: 'assets/figma/img/3772da6500f3556774cbcb6de8b57dfe17455f32.png', fit: BoxFit.cover, radii: [18, 18, 18, 18]), show: demoContent),
       gP(98, 682, 151, 18, gText(gm('Lampe en bois recyclé', ''), 14, Color(0xFF111015), weight: 600), show: demoContent),
-      gP(98, 704, 79, 16, gText(demoContent ? '25 000 FCFA' : '', 12.5, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(98, 704, 79, 16, gText(demoContent ? '25 000 FCFA' : '', 12.5, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(30, 748, 27, 14, gText('Taille', 11, Color(0xFF57545F), weight: 500), show: demoContent),
       gP(74, 753, 200, 4, gBox(color: Color(0xFFDAD7E0), radii: [2, 2, 2, 2]), show: demoContent),
       gP(74, 753, 120, 4, gBox(color: Color(0xFF6A4DFF), radii: [2, 2, 2, 2]), show: demoContent),
@@ -78,7 +78,7 @@ gP(7, 37, 376, 181, gImg('assets/figma/v/c901e6036f3570.svg'))
       gP(30, 772, 224, 44, gBox(color: Color(0xFF111015), radii: [100, 100, 100, 100]), show: demoContent),
       gP(91, 786, 102, 16, gText('Ajouter au panier', 12.5, Color(0xFFFFFFFF), weight: 600), show: demoContent),
       gP(262, 772, 96, 44, gBox(color: Color(0xFFF1EEFB), radii: [100, 100, 100, 100]), show: demoContent),
-      gP(279.5, 787, 61, 14, gText('Réinitialiser', 11, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(279.5, 787, 61, 14, gText('Réinitialiser', 11, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       if (demoContent) gTap(30, 772, 224, 44, () { gOpen(context, '05'); }), // audit 01/11 : « Ajouter au panier » n'avait aucun effet
       if (!demoContent) gP(24, 125, 342, 620, const ProductNoModel(width: 342)),
     ]);

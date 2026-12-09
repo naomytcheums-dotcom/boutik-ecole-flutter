@@ -34,7 +34,7 @@ class G_143 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 238.5, 92, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26])),
       gP(282, 146, 65, 14, gText('Versé (30 j)', 11.5, Color(0xFF57545F), weight: 500, inter: true), show: demoContent),
       gP(282, 166, 174, 24, gText(demoContent ? '44 590 000 FCFA' : '', 20, Color(0xFF111015), weight: 700, inter: true), show: demoContent),
@@ -91,7 +91,7 @@ class G_143 extends ConsumerWidget {
       gP(798.08, 382, 84, 15, gText('Orange Money', 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(950.4, 382, 38, 15, gText(gm('21 oct.', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(1083.68, 379, 77.6, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1090.98, 383, 62, 13, gText('Programmé', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1090.98, 383, 62, 13, gText('Programmé', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(280, 412, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(284, 426, 49, 15, gText(gm('RV-1201', ''), 12, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(417.28, 426, 88, 15, gText(gm('Brice Ndoumbe', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),

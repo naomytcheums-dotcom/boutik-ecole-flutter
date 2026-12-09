@@ -34,7 +34,7 @@ class G_278 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const ProjectLinksPage();
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -50,16 +50,16 @@ class G_278 extends ConsumerWidget {
       gP(44, 242, 99, 18, gText('Liens du projet', 14, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 272, 45, 16, gText('GitHub', 13, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 288, 206, 14, gText('github.com/mariam-essono/lampe-iot', 11, Color(0xFF57545F)), show: demoContent),
-      gP(340, 276, 10, 18, gText('↗', 14, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(340, 276, 10, 18, gText('↗', 14, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(44, 308, 89, 16, gText('Démo en ligne', 13, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 324, 162, 14, gText('lampe-demo.boutik-ecole.cm', 11, Color(0xFF57545F)), show: demoContent),
-      gP(340, 312, 10, 18, gText('↗', 14, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(340, 312, 10, 18, gText('↗', 14, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(44, 344, 99, 16, gText('Documentation', 13, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 360, 157, 14, gText('docs.boutik-ecole.cm/lampe', 11, Color(0xFF57545F)), show: demoContent),
-      gP(340, 348, 10, 18, gText('↗', 14, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(340, 348, 10, 18, gText('↗', 14, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(44, 380, 140, 16, gText('Vidéo de présentation', 13, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 396, 133, 14, gText('youtube.com/watch?v=…', 11, Color(0xFF57545F)), show: demoContent),
-      gP(340, 384, 10, 18, gText('↗', 14, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(340, 384, 10, 18, gText('↗', 14, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(44, 454, 154, 18, gText('Propriété intellectuelle', 14, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 484, 44, 15, gText('Auteurs', 12, Color(0xFF57545F)), show: demoContent),
       gP(219, 484, 127, 15, gText(gm('Mariam E. · Yannick M.', ''), 12, Color(0xFF111015), weight: 600), show: demoContent),

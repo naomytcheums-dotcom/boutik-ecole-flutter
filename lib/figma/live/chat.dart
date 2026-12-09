@@ -138,7 +138,7 @@ class _ChatPanelState extends ConsumerState<_ChatPanel> {
   void _attachMenu() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [

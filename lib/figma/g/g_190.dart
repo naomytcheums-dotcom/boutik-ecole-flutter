@@ -63,7 +63,7 @@ class G_190 extends ConsumerWidget {
       gP(760, 276, 41, 15, gText(demoContent ? '80 000' : '', 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(931.36, 276, 24, 15, gText('Hier', 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(1064.64, 273, 77.6, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1080.44, 277, 47, 13, gText('À valider', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1080.44, 277, 47, 13, gText('À valider', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(280, 306, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(284, 320, 184, 15, gText(gm('DEV-2026-009 · Logo et charte', ''), 12, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(550.56, 320, 61, 15, gText(gm('Aminata B.', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),
@@ -139,7 +139,7 @@ class G_190 extends ConsumerWidget {
       gTap(1080, 78, 160, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
     ];
     // Production : toile débarrassée des éléments de maquette (cadres vides, avatars, faux boutons, menu sans lien), contenu réel.
-    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F6F4), children: demoContent ? canvas : [
+    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F5FB), children: demoContent ? canvas : [
       ...b2bProdCanvas(canvas, content: Rect.fromLTWH(250, 126, 1030, 754), sideWidth: 240, drop: [Rect.fromLTWH(930, 0, 140, 56), Rect.fromLTWH(1075, 70, 205, 50), Rect.fromLTWH(260, 106, 420, 24), Rect.fromLTWH(60, 810, 170, 40)]),
       gP(268, 110, 500, 15, gText('Vos demandes de devis aux prestataires et leurs réponses.', 12, Color(0xFF6D6A64), inter: true)),
       ...b2bSideTaps(context, 240, [(107, '187'), (147, '99'), (187, '188'), (227, '189'), (299, '190'), (339, '98'), (379, '96'), (419, '97')]),

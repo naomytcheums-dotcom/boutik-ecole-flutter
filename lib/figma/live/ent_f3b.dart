@@ -27,7 +27,7 @@ import 'store.dart' show fcfa;
 
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
-const _violet = Color(0xFF5A3FE0);
+const _violet = Color(0xFF6D4AFF);
 const _green = Color(0xFF0F7A52);
 const _red = Color(0xFFC0261B);
 TextStyle _st(double size, {FontWeight w = FontWeight.w500, Color c = _ink, double? h}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c, height: h);
@@ -926,11 +926,11 @@ class _HistoryPanelState extends ConsumerState<HistoryPanel> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: switch (chip) {
+            child: IntrinsicWidth(child: switch (chip) {
               1 => EntButton('Demander un devis', () => GoRouter.of(context).push('/marche/services'), icon: Icons.request_quote_outlined),
               3 => EntButton('Publier une offre', () => GoRouter.of(context).push('/opportunites/publier'), icon: Icons.add_rounded),
               _ => EntButton(chip == 2 ? 'Publier un besoin pour lancer une mission' : 'Publier un besoin', () => gOpen(context, '90'), icon: Icons.add_rounded),
-            },
+            }),
           ),
         ),
         summary,

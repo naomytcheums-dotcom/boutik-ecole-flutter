@@ -84,7 +84,7 @@ class DossierPanel extends ConsumerWidget {
       return Container(width: width, height: 190, alignment: Alignment.center, padding: const EdgeInsets.symmetric(horizontal: 24), child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text('Votre dossier n’a pas pu être chargé. Vérifiez votre connexion puis réessayez.', textAlign: TextAlign.center, style: _st(13, c: _grey)),
         const SizedBox(height: 10),
-        TextButton(onPressed: () => ref.read(myDocsProvider.notifier).refresh(), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))),
+        TextButton(onPressed: () => ref.read(myDocsProvider.notifier).refresh(), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))),
       ]));
     }
     final items = dossierItems(docs, a);
@@ -124,7 +124,7 @@ class DossierPanel extends ConsumerWidget {
                   const SizedBox(height: 2),
                   Text(i.detail, maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(11.5, c: _grey)),
                 ])),
-                Text(i.stateLabel, style: _st(11, w: FontWeight.w600, c: i.done ? const Color(0xFF0F7A52) : (i.rejected ? const Color(0xFFE5484D) : (i.waiting ? const Color(0xFF8F5400) : const Color(0xFF5A3FE0))))),
+                Text(i.stateLabel, style: _st(11, w: FontWeight.w600, c: i.done ? const Color(0xFF0F7A52) : (i.rejected ? const Color(0xFFE5484D) : (i.waiting ? const Color(0xFF8F5400) : const Color(0xFF6D4AFF))))),
               ]),
             ),
         ]),

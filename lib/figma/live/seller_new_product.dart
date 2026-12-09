@@ -389,7 +389,7 @@ Future<void> managePhotos(BuildContext context, WidgetRef ref) async {
                   ),
                 ]),
               if (photos.length < maxListingPhotos)
-                Semantics(button: true, label: 'Ajouter des photos', child: GestureDetector(onTap: add, child: Container(width: 72, height: 72, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.add_a_photo_outlined, color: Color(0xFF5A3FE0))))),
+                Semantics(button: true, label: 'Ajouter des photos', child: GestureDetector(onTap: add, child: Container(width: 72, height: 72, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.add_a_photo_outlined, color: Color(0xFF6D4AFF))))),
             ]),
             if (error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(error!, style: st.copyWith(color: const Color(0xFFD64545), fontSize: 12.5, fontWeight: FontWeight.w600))),
           ]),

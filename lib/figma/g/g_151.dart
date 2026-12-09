@@ -31,7 +31,7 @@ class G_151 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const OpportunitiesScreen();
-    return GScreen(w: 390, h: 870, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 870, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 137.1, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 598.2, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -57,7 +57,7 @@ class G_151 extends ConsumerWidget {
       gP(70, 228, 283, 15, gText(gm('2 dossiers à compléter', ''), 12, Color(0xFFFFFFFF), weight: 500, wrap: true)),
       Positioned.fill(child: GChoiceGroup(chips: [GChip(24, 278, 55.6, 34, 'Tout', 12.5, 600), GChip(87.6, 278, 70.4, 34, 'Stages', 12.5, 500), GChip(166, 278, 77.8, 34, 'Emplois', 12.5, 500), GChip(251.8, 278, 77.8, 34, 'Projets', 12.5, 500), GChip(337.6, 278, 63, 34, 'Défis', 12.5, 500), GChip(408.6, 278, 100, 34, 'Hackathons', 12.5, 500)], selected: 0, selFill: Color(0xFF111015), unselFill: Color(0xFFF2EFF6), selText: Color(0xFFFFFFFF), unselText: Color(0xFF57545F), radius: 17, onChanged: (i) { ref.read(oppHubTabProvider.notifier).set(i); })),
       gP(24, 326, 72, 19, gText('Pour vous', 15, Color(0xFF111015), weight: 700)),
-      gP(301, 328, 49, 15, gText('Voir tout', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right)),
+      gP(301, 328, 49, 15, gText('Voir tout', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right)),
       gP(352.5, 333, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg')),
       gP(356, 329.5, 9.5, 13, gImg('assets/figma/v/a365eb17b7a19f.svg')),
       gP(36, 377, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
@@ -76,7 +76,7 @@ class G_151 extends ConsumerWidget {
       gP(88, 442, 199, 17, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleOpportunities151).length > 1 ? ref.watch(visibleOpportunities151)[1].title : '', 13.5, Color(0xFF111015), weight: 600)), show: (ref.watch(visibleOpportunities151).length > 1)),
       gP(88, 464, 154, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleOpportunities151).length > 1 ? ref.watch(visibleOpportunities151)[1].org : '', 11.5, Color(0xFF57545F))), show: (ref.watch(visibleOpportunities151).length > 1)),
       gP(287.2, 452, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: (ref.watch(visibleOpportunities151).length > 1)),
-      gP(295.6, 456, 48, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleOpportunities151).length > 1 ? (ref.watch(visibleOpportunities151)[1].kind == 'Stage' || ref.watch(visibleOpportunities151)[1].kind == 'Emploi' ? '${ref.watch(visibleOpportunities151)[1].score} %' : ref.watch(visibleOpportunities151)[1].kind) : '', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)), show: (ref.watch(visibleOpportunities151).length > 1)),
+      gP(295.6, 456, 48, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleOpportunities151).length > 1 ? (ref.watch(visibleOpportunities151)[1].kind == 'Stage' || ref.watch(visibleOpportunities151)[1].kind == 'Emploi' ? '${ref.watch(visibleOpportunities151)[1].score} %' : ref.watch(visibleOpportunities151)[1].kind) : '', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)), show: (ref.watch(visibleOpportunities151).length > 1)),
       gP(88, 496, 266, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(36, 509, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
       gP(48, 517.667, 16, 16, gImg('assets/figma/v/f44e883cdba29a.svg')),

@@ -29,7 +29,7 @@ class G_14 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -61,7 +61,7 @@ class G_14 extends ConsumerWidget {
       gP(256, 410, 50, 64, gBox(color: Color(0xFFF4F1F8), border: Color(0xFFECE8F2), bw: 1.5, radii: [16, 16, 16, 16]), show: demoContent),
       gP(314, 410, 50, 64, gBox(color: Color(0xFFF4F1F8), border: Color(0xFFECE8F2), bw: 1.5, radii: [16, 16, 16, 16]), show: demoContent),
       gP(103, 512, 184, 16, gText(demoContent ? 'Vous n’avez pas reçu le code ?' : 'Vous n’avez pas reçu l’e-mail ?', 13, Color(0xFF57545F), align: TextAlign.center)),
-      gP(125.5, 537.5, 139, 17, gText(demoContent ? 'Renvoyer dans 00:45' : 'Renvoyer le lien', 13.5, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(125.5, 537.5, 139, 17, gText(demoContent ? 'Renvoyer dans 00:45' : 'Renvoyer le lien', 13.5, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(24, 598, 342, 54, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x29122640), offset: Offset(0, 5), blurRadius: 12, spreadRadius: 0)], radii: [27, 27, 27, 27])),
       gP(153, 615, 56, 20, gText('Vérifier', 16, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(24, 615, 342, 20, gText('Se connecter', 16, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center), show: !demoContent),

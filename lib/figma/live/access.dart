@@ -324,7 +324,7 @@ class LoginGuard extends ConsumerWidget {
     const f = 'PlusJakartaSans';
     TextStyle st(double s, FontWeight w, Color c) => TextStyle(inherit: false, fontFamily: f, fontSize: s, fontWeight: w, color: c, textBaseline: TextBaseline.alphabetic);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -391,7 +391,7 @@ class NotFoundView extends StatelessWidget {
     const f = 'PlusJakartaSans';
     TextStyle st(double s, FontWeight w, Color c) => TextStyle(inherit: false, fontFamily: f, fontSize: s, fontWeight: w, color: c, textBaseline: TextBaseline.alphabetic);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

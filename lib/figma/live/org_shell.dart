@@ -20,7 +20,7 @@ import 'responsive.dart' show sidebarCollapsed, tabletFrom;
 /// Tableau de bord de l'organisation (maquette Figma 187) : sa barre du haut et son menu latéral sont la structure
 /// principale de l'espace organisation sur tablette et ordinateur. Toutes les rubriques s'ouvrent dans la zone de travail.
 
-const orgFond = Color(0xFFF7F6F4);
+const orgFond = Color(0xFFF7F5FB);
 const _menuFond = Color(0xFFF1EFEC);
 const _encre = Color(0xFF111015);
 const _gris = Color(0xFF55524C);
@@ -177,6 +177,13 @@ class _OrgTopBarState extends ConsumerState<OrgTopBar> {
     super.dispose();
   }
 
+  /// Logo de l'organisation, sinon photo du compte : même choix que dans le menu.
+  String _photoCompte(WidgetRef ref) {
+    final staff = ref.watch(authProvider.select((a) => a.current?.staff ?? ''));
+    final logo = menuEquipe(staff) ? '' : '${ref.watch(companyProvider).asData?.value?['logo_path'] ?? ''}';
+    return logo.isNotEmpty ? Backend.postMediaUrl(logo) : ref.watch(profileAccountProvider.select((a) => a.avatarUrl));
+  }
+
   /// Contexte placé sous le navigateur : les boîtes de dialogue et les messages en ont besoin.
   BuildContext? get _dessous => widget.router.routerDelegate.navigatorKey.currentContext;
 
@@ -196,26 +203,18 @@ class _OrgTopBarState extends ConsumerState<OrgTopBar> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(children: [
-          if (repliable)
-            // sans infobulle : cette barre est posée au-dessus du navigateur, qui seul sait les afficher
-            Semantics(
-              button: true,
-              label: etroit ? 'Déplier le menu' : 'Replier le menu',
-              child: InkResponse(
-                key: const ValueKey('menu-org-bascule'),
-                onTap: () => sidebarCollapsed.value = !sidebarCollapsed.value,
-                child: const SizedBox(width: 44, height: 44, child: Icon(Icons.menu_rounded, color: _encre)),
-              ),
-            ),
           SizedBox(
             width: etroit ? 170 : math.max(170, widget.menuWidth - 54),
             child: InkWell(
+              key: const ValueKey('menu-org-bascule'),
+              // le logo replie (ou déplie) le menu sur grand écran ; sur petit écran il ramène à l'accueil
               onTap: () {
-
+                if (repliable) {
+                  sidebarCollapsed.value = !sidebarCollapsed.value;
+                  return;
+                }
                 final staff = ref.read(authProvider).current?.staff ?? '';
-
                 widget.router.go(screenPath(menuEquipe(staff) ? _menusEquipe[staff]!.first.$2.first.$2 : '187'));
-
               },
               child: Row(children: [
                 const SizedBox(width: 4),
@@ -282,7 +281,7 @@ class _OrgTopBarState extends ConsumerState<OrgTopBar> {
                 final c = _dessous;
                 if (c != null) accountMenu(c, ref);
               },
-              child: const SizedBox(width: 44, height: 44, child: Icon(Icons.more_vert_rounded, color: _encre)),
+              child: SizedBox(width: 44, height: 44, child: Center(child: _Rond(photo: _photoCompte(ref), rayon: 17))),
             ),
           ),
         ]),
@@ -298,7 +297,7 @@ class _Rond extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const vide = ColoredBox(color: Color(0xFFEDE9F6), child: Icon(Icons.business_rounded, size: 16, color: Color(0xFF5A3FE0)));
+    const vide = ColoredBox(color: Color(0xFFEDE9F6), child: Icon(Icons.business_rounded, size: 16, color: Color(0xFF6D4AFF)));
     return ClipOval(child: SizedBox(width: rayon * 2, height: rayon * 2, child: photo.isEmpty ? vide : gNetImage(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => vide)));
   }
 }

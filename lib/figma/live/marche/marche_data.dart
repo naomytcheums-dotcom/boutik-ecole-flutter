@@ -9,10 +9,10 @@ import 'decouverte.dart';
 /// Données de la marketplace multi-boutiques (migration 20261107000000). Tout vient du serveur : hors connexion, ou si la fonction
 /// serveur n'est pas encore installée, les écrans l'indiquent et n'affichent aucun produit ni boutique inventés.
 
-const kInk = Color(0xFF111015);
-const kGrey = Color(0xFF57545F);
-const kLine = Color(0xFFECE8F2);
-const kViolet = Color(0xFF5A3FE0);
+const kInk = Color(0xFF111827);
+const kGrey = Color(0xFF6B7280);
+const kLine = Color(0xFFE5E7EB);
+const kViolet = Color(0xFF6D4AFF);
 const kRed = Color(0xFFE5484D);
 const kGreen = Color(0xFF0F7A52);
 

@@ -32,7 +32,7 @@ class G_116 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 318.667, 66, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(280, 147, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(290.333, 155.667, 19.333, 22.667, gImg('assets/figma/v/8a418070bfb100.svg'), show: demoContent),
@@ -40,7 +40,7 @@ class G_116 extends ConsumerWidget {
       gP(332, 146, 112, 16, gText('Rapport mensuel', 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(332, 168, 108, 14, gText(gm('PDF · Octobre 2026', ''), 11.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(501.467, 156, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(513.567, 160, 47, 13, gText('Exporter', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(513.567, 160, 47, 13, gText('Exporter', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(600.667, 134, 318.667, 66, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(612.667, 147, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(623, 155.667, 19.333, 22.667, gImg('assets/figma/v/8a418070bfb100.svg'), show: demoContent),
@@ -48,7 +48,7 @@ class G_116 extends ConsumerWidget {
       gP(664.667, 146, 128, 16, gText('Ventes par vendeur', 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(664.667, 168, 83, 14, gText(gm('Excel · 30 jours', ''), 11.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(834.133, 156, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(846.233, 160, 47, 13, gText('Exporter', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(846.233, 160, 47, 13, gText('Exporter', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(933.333, 134, 318.667, 66, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(945.333, 147, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(955.667, 155.667, 19.333, 22.667, gImg('assets/figma/v/8a418070bfb100.svg'), show: demoContent),
@@ -56,7 +56,7 @@ class G_116 extends ConsumerWidget {
       gP(997.333, 146, 73, 16, gText('Validations', 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(997.333, 168, 75, 14, gText(gm('CSV · 12 mois', ''), 11.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(1166.8, 156, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1178.9, 160, 47, 13, gText('Exporter', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1178.9, 160, 47, 13, gText('Exporter', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(268, 214, 182, 18, gText('Historique des décisions', 15, Color(0xFF111015), weight: 700, inter: true), show: demoContent),
       gP(268, 252, 984, 216, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(269, 253, 982, 39, gBox(color: Color(0xFFF4F1F8), radii: [15, 15, 15, 15]), show: demoContent),

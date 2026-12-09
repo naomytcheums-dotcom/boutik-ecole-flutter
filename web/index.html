@@ -123,12 +123,8 @@
     <p>La marketplace des créations, services et talents des étudiants de l’IUT de Douala.
       Activez JavaScript pour utiliser l’application.</p>
   </noscript>
-  <!-- indicateur pendant le chargement du moteur et de l'application (retiré à la première image) -->
-  <div id="chargement" role="status" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F4EFE6;color:#111015;font:600 15px system-ui,sans-serif">
-    <div style="width:34px;height:34px;border:4px solid #E3DFEC;border-top-color:#111015;border-radius:50%;animation:tourne .8s linear infinite"></div>
-    <div>Boutik-École · Chargement…</div>
-  </div>
-  <style>@keyframes tourne{to{transform:rotate(360deg)}}</style>
+  <!-- simple fond de la couleur de l'application pendant le chargement (aucun texte ni roue) : retiré à la première image -->
+  <div id="chargement" aria-hidden="true" style="position:fixed;inset:0;background:#F7F5FB"></div>
   <script>
     window.addEventListener('flutter-first-frame', function () { var e = document.getElementById('chargement'); if (e) e.remove(); });
   </script>

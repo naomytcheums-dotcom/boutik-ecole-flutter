@@ -30,7 +30,7 @@ class G_215 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 938, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 938, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 159.54, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 656.68, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -88,13 +88,13 @@ class G_215 extends ConsumerWidget {
       gP(98, 694, 98, 17, gText(gSelf(ref, 'Mariam Essono'), 13.5, Color(0xFF111015), weight: 600)),
       gP(98, 716, 131, 14, gText(gm('React, Python · score 88', ''), 11.5, Color(0xFF57545F))),
       gP(306.4, 704, 45.6, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(318.7, 708, 21, 14, gText('Voir', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(318.7, 708, 21, 14, gText('Voir', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(98, 748, 256, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(36, 756, 50, 50, gBox(image: 'assets/figma/img/182e32fd66d212ef3f18ac6a5a7fb09c404b45a7.png', fit: BoxFit.cover, radii: [25, 25, 25, 25])),
       gP(98, 760, 96, 17, gText(gm('Carine Mbarga', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 782, 93, 14, gText(gm('IA, data · score 81', ''), 11.5, Color(0xFF57545F))),
       gP(306.4, 770, 45.6, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(318.7, 774, 21, 14, gText('Voir', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(318.7, 774, 21, 14, gText('Voir', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(0, 838, 390, 100, gBox(color: Color(0x00FFFFFF))),
       gP(24, 854, 342, 54, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x24122640), offset: Offset(0, 4), blurRadius: 10, spreadRadius: 0)], radii: [27, 27, 27, 27]), tap: () => gOpen(context, '90')),
       gP(79.5, 872, 231, 18, gText('Déposer un brief au département', 14.5, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center)),

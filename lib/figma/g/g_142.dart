@@ -32,7 +32,7 @@ class G_142 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       Positioned.fill(child: GChoiceGroup(chips: [GChip(268, 134, 55.6, 34, 'Mois', 12.5, 600), GChip(331.6, 134, 92.6, 34, 'Trimestre', 12.5, 500), GChip(432.2, 134, 63, 34, 'Année', 12.5, 500)], selected: 0, selFill: Color(0xFF111015), unselFill: Color(0xFFF2EFF6), selText: Color(0xFFFFFFFF), unselText: Color(0xFF57545F), radius: 17, inter: true)),
       gP(268, 182, 485, 210, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(284, 196, 290, 17, gText('Encaissements par département (M FCFA)', 14, Color(0xFF111015), weight: 700, inter: true), show: demoContent),

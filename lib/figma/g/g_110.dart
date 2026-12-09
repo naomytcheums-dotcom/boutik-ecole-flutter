@@ -32,7 +32,7 @@ class G_110 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 160, 984, 1, gBox(color: Color(0xFFECE8F2))),
       gP(349, 134, 85, 16, Consumer(builder: (context, ref, _) => gText('À valider (${ref.watch(pendingReviewsProvider).length})', 13, Color(0xFF111015), weight: 700, inter: true, align: TextAlign.center))),
       gP(304.9, 158, 172.2, 3, gBox(color: Color(0xFF6A4DFF), radii: [2, 2, 2, 2])),
@@ -53,7 +53,7 @@ class G_110 extends ConsumerWidget {
       gP(883.76, 232, 41, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 0 ? fcfa(ref.watch(visibleReviewsProvider)[0].price).replaceAll(' FCFA', '') : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 0)),
       gP(1007.52, 232, 24, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 0 ? ref.watch(visibleReviewsProvider)[0].submitted : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 0)),
       gP(1121.76, 229, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: (ref.watch(visibleReviewsProvider).length > 0)),
-      gP(1131.86, 233, 50, 13, gText('Examiner', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 0)),
+      gP(1131.86, 233, 50, 13, gText('Examiner', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 0)),
       gP(280, 262, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: (ref.watch(visibleReviewsProvider).length > 1)),
       gP(284, 276, 120, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 1 ? ref.watch(visibleReviewsProvider)[1].title : '', 12, Color(0xFF111015), weight: 600, inter: true)), show: (ref.watch(visibleReviewsProvider).length > 1)),
       gP(550.56, 276, 87, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 1 ? ref.watch(visibleReviewsProvider)[1].seller : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 1)),
@@ -61,7 +61,7 @@ class G_110 extends ConsumerWidget {
       gP(883.76, 276, 42, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 1 ? fcfa(ref.watch(visibleReviewsProvider)[1].price).replaceAll(' FCFA', '') : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 1)),
       gP(1007.52, 276, 24, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 1 ? ref.watch(visibleReviewsProvider)[1].submitted : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 1)),
       gP(1121.76, 273, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: (ref.watch(visibleReviewsProvider).length > 1)),
-      gP(1131.86, 277, 50, 13, gText('Examiner', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 1)),
+      gP(1131.86, 277, 50, 13, gText('Examiner', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 1)),
       gP(280, 306, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: (ref.watch(visibleReviewsProvider).length > 2)),
       gP(284, 320, 99, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 2 ? ref.watch(visibleReviewsProvider)[2].title : '', 12, Color(0xFF111015), weight: 600, inter: true)), show: (ref.watch(visibleReviewsProvider).length > 2)),
       gP(550.56, 320, 78, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 2 ? ref.watch(visibleReviewsProvider)[2].seller : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 2)),
@@ -69,7 +69,7 @@ class G_110 extends ConsumerWidget {
       gP(883.76, 320, 41, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 2 ? fcfa(ref.watch(visibleReviewsProvider)[2].price).replaceAll(' FCFA', '') : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 2)),
       gP(1007.52, 320, 44, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 2 ? ref.watch(visibleReviewsProvider)[2].submitted : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 2)),
       gP(1121.76, 317, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: (ref.watch(visibleReviewsProvider).length > 2)),
-      gP(1131.86, 321, 50, 13, gText('Examiner', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 2)),
+      gP(1131.86, 321, 50, 13, gText('Examiner', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 2)),
       gP(280, 350, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: (ref.watch(visibleReviewsProvider).length > 3)),
       gP(284, 364, 91, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 3 ? ref.watch(visibleReviewsProvider)[3].title : '', 12, Color(0xFF111015), weight: 600, inter: true)), show: (ref.watch(visibleReviewsProvider).length > 3)),
       gP(550.56, 364, 88, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 3 ? ref.watch(visibleReviewsProvider)[3].seller : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 3)),
@@ -77,7 +77,7 @@ class G_110 extends ConsumerWidget {
       gP(883.76, 364, 39, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 3 ? fcfa(ref.watch(visibleReviewsProvider)[3].price).replaceAll(' FCFA', '') : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 3)),
       gP(1007.52, 364, 44, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 3 ? ref.watch(visibleReviewsProvider)[3].submitted : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 3)),
       gP(1121.76, 361, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: (ref.watch(visibleReviewsProvider).length > 3)),
-      gP(1131.86, 365, 50, 13, gText('Examiner', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 3)),
+      gP(1131.86, 365, 50, 13, gText('Examiner', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 3)),
       gP(280, 394, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: (ref.watch(visibleReviewsProvider).length > 4)),
       gP(284, 408, 91, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 4 ? ref.watch(visibleReviewsProvider)[4].title : '', 12, Color(0xFF111015), weight: 600, inter: true)), show: (ref.watch(visibleReviewsProvider).length > 4)),
       gP(550.56, 408, 78, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 4 ? ref.watch(visibleReviewsProvider)[4].seller : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 4)),
@@ -85,7 +85,7 @@ class G_110 extends ConsumerWidget {
       gP(883.76, 408, 39, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 4 ? fcfa(ref.watch(visibleReviewsProvider)[4].price).replaceAll(' FCFA', '') : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 4)),
       gP(1007.52, 408, 44, 15, Consumer(builder: (context, ref, _) => gText(ref.watch(visibleReviewsProvider).length > 4 ? ref.watch(visibleReviewsProvider)[4].submitted : '', 12, Color(0xFF4A4854), inter: true)), show: (ref.watch(visibleReviewsProvider).length > 4)),
       gP(1121.76, 405, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: (ref.watch(visibleReviewsProvider).length > 4)),
-      gP(1131.86, 409, 50, 13, gText('Examiner', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 4)),
+      gP(1131.86, 409, 50, 13, gText('Examiner', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: (ref.watch(visibleReviewsProvider).length > 4)),
       gP(268, 452, 485, 154, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26])),
       gP(284, 466, 169, 17, gText('Indicateurs de validation', 14, Color(0xFF111015), weight: 700, inter: true)),
       gP(284, 500, 152, 15, gText('Délai moyen de validation', 12.5, Color(0xFF57545F), inter: true)),

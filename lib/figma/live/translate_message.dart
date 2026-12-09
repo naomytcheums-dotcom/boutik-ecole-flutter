@@ -73,7 +73,7 @@ class _TranslateMessageButtonState extends State<TranslateMessageButton> {
     });
   }
 
-  Widget _link(String label, VoidCallback? onTap, {Color color = const Color(0xFF5A3FE0)}) => Semantics(
+  Widget _link(String label, VoidCallback? onTap, {Color color = const Color(0xFF6D4AFF)}) => Semantics(
         button: onTap != null,
         label: label,
         child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Padding(padding: const EdgeInsets.symmetric(vertical: 2), child: Text(label, style: _st(10.5, color, w: FontWeight.w600)))),

@@ -33,7 +33,7 @@ class G_213 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 234, 92, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(284, 148, 28, 15, gText('Émis', 12, Color(0xFF57545F), weight: 500, inter: true), show: demoContent),
       gP(284, 170, 51, 34, gText(demoContent ? '412' : '', 28, Color(0xFF111015), weight: 700, inter: true), show: demoContent),

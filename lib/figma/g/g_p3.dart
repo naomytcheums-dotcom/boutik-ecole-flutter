@@ -152,7 +152,7 @@ class G_P3 extends ConsumerWidget {
       gP(40, 1086, 28, 28, gBox(color: Color(0xFFEEE9FF), oval: true)),
       gP(46.917, 1097, 14.167, 6, gImg('assets/figma/v/d43e826d7d299b.svg')),
       gP(51, 1092.917, 6, 14.167, gImg('assets/figma/v/154dcd36f060f8.svg')),
-      gP(82, 1082, 151, 16, gText('Connecter un autre outil', 13, Color(0xFF5A3FE0), weight: 600)),
+      gP(82, 1082, 151, 16, gText('Connecter un autre outil', 13, Color(0xFF6D4AFF), weight: 600)),
       gP(82, 1102, 241, 13, gText('Réseaux, portfolio, gestion de projet, paiement…', 10.5, Color(0xFF57545F))),
       gP(328.333, 89, 19.333, 14.333, gImg('assets/figma/v/9c92298f9fd6b2.svg')),
       gP(331.667, 80.667, 12.667, 9.333, gImg('assets/figma/v/bb8ad3c4792df6.svg')),

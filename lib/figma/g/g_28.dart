@@ -32,7 +32,7 @@ class G_28 extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Connecté : même liste complète (recherche, filtres, tri) que « Mes commandes » (45) ; la variante figée ne sert qu'à la démonstration.
     if (!demoContent) return const G_45();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -60,22 +60,22 @@ class G_28 extends ConsumerWidget {
       gP(295.11, 141.921, 55, 16, gText('Annulées', 12.426, Color(0xFF57545F), weight: 500, align: TextAlign.center)),
       gP(23.419, 227.663, 60.699, 60.699, gBox(image: 'assets/figma/img/34e8344812f71c763e7e4b52e1acffce9319e372.png', fit: BoxFit.cover, radii: [9.559, 9.559, 9.559, 9.559])),
       gP(98.456, 226.691, 108, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 0 ? ref.watch(ordersAllProvider)[0].id : '', 12.904, Color(0xFF111015), weight: 700))),
-      gP(98.456, 259.526, 149, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 0 ? '${ref.watch(ordersAllProvider)[0].date}  •  ${fcfa(ref.watch(ordersAllProvider)[0].total)}' : '', 10.993, Color(0xFF5A3FE0), weight: 500))),
+      gP(98.456, 259.526, 149, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 0 ? '${ref.watch(ordersAllProvider)[0].date}  •  ${fcfa(ref.watch(ordersAllProvider)[0].total)}' : '', 10.993, Color(0xFF6D4AFF), weight: 500))),
       gP(316.397, 226.547, 46.36, 32.575, gBox(color: (badgeFill((ref.watch(ordersAllProvider).length > 0 ? ref.watch(ordersAllProvider)[0].badge : 'En cours'))), radii: [10.515, 10.515, 10.515, 10.515])),
       gP(322.577, 235.835, 34, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 0 ? ref.watch(ordersAllProvider)[0].badge : '', 11.471, (badgeInk((ref.watch(ordersAllProvider).length > 0 ? ref.watch(ordersAllProvider)[0].badge : 'En cours'))), weight: 600, align: TextAlign.center))),
       gP(23.419, 357.224, 60.699, 60.699, gBox(image: 'assets/figma/img/9e2ce90f4496911ea5fab01d09cc48a0c7a22b47.png', fit: BoxFit.cover, radii: [9.559, 9.559, 9.559, 9.559])),
       gP(98.456, 356.253, 108, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 1 ? ref.watch(ordersAllProvider)[1].id : '', 12.904, Color(0xFF111015), weight: 700))),
-      gP(98.456, 389.088, 145, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 1 ? '${ref.watch(ordersAllProvider)[1].date}  •  ${fcfa(ref.watch(ordersAllProvider)[1].total)}' : '', 10.993, Color(0xFF5A3FE0), weight: 500))),
+      gP(98.456, 389.088, 145, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 1 ? '${ref.watch(ordersAllProvider)[1].date}  •  ${fcfa(ref.watch(ordersAllProvider)[1].total)}' : '', 10.993, Color(0xFF6D4AFF), weight: 500))),
       gP(302.537, 356.109, 60.221, 32.575, gBox(color: (badgeFill((ref.watch(ordersAllProvider).length > 1 ? ref.watch(ordersAllProvider)[1].badge : 'En cours'))), radii: [10.515, 10.515, 10.515, 10.515])),
       gP(309.147, 365.396, 47, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 1 ? ref.watch(ordersAllProvider)[1].badge : '', 11.471, (badgeInk((ref.watch(ordersAllProvider).length > 1 ? ref.watch(ordersAllProvider)[1].badge : 'En cours'))), weight: 600, align: TextAlign.center))),
       gP(23.419, 486.786, 60.699, 60.699, gBox(image: 'assets/figma/img/55fe764cd9b0e1fc03c630662e027fb0f9f7ade4.png', fit: BoxFit.cover, radii: [9.559, 9.559, 9.559, 9.559])),
       gP(98.456, 485.814, 107, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 2 ? ref.watch(ordersAllProvider)[2].id : '', 12.904, Color(0xFF111015), weight: 700))),
-      gP(98.456, 518.649, 148, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 2 ? '${ref.watch(ordersAllProvider)[2].date}  •  ${fcfa(ref.watch(ordersAllProvider)[2].total)}' : '', 10.993, Color(0xFF5A3FE0), weight: 500))),
+      gP(98.456, 518.649, 148, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 2 ? '${ref.watch(ordersAllProvider)[2].date}  •  ${fcfa(ref.watch(ordersAllProvider)[2].total)}' : '', 10.993, Color(0xFF6D4AFF), weight: 500))),
       gP(316.397, 485.67, 46.36, 32.575, gBox(color: (badgeFill((ref.watch(ordersAllProvider).length > 2 ? ref.watch(ordersAllProvider)[2].badge : 'En cours'))), radii: [10.515, 10.515, 10.515, 10.515])),
       gP(322.577, 494.958, 34, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 2 ? ref.watch(ordersAllProvider)[2].badge : '', 11.471, (badgeInk((ref.watch(ordersAllProvider).length > 2 ? ref.watch(ordersAllProvider)[2].badge : 'En cours'))), weight: 600, align: TextAlign.center))),
       gP(23.419, 616.347, 60.699, 60.699, gBox(image: 'assets/figma/img/9803b1792923bb371cffd2d64272ebebf74ea2d4.png', fit: BoxFit.cover, radii: [9.559, 9.559, 9.559, 9.559])),
       gP(98.456, 615.375, 105, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 3 ? ref.watch(ordersAllProvider)[3].id : '', 12.904, Color(0xFF111015), weight: 700))),
-      gP(98.456, 648.211, 152, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 3 ? '${ref.watch(ordersAllProvider)[3].date}  •  ${fcfa(ref.watch(ordersAllProvider)[3].total)}' : '', 10.993, Color(0xFF5A3FE0), weight: 500))),
+      gP(98.456, 648.211, 152, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 3 ? '${ref.watch(ordersAllProvider)[3].date}  •  ${fcfa(ref.watch(ordersAllProvider)[3].total)}' : '', 10.993, Color(0xFF6D4AFF), weight: 500))),
       gP(304.449, 615.232, 58.309, 32.575, gBox(color: (badgeFill((ref.watch(ordersAllProvider).length > 3 ? ref.watch(ordersAllProvider)[3].badge : 'En cours'))), radii: [10.515, 10.515, 10.515, 10.515])),
       gP(311.103, 624.519, 45, 14, Consumer(builder: (context, ref, _) => gText(ref.watch(ordersAllProvider).length > 3 ? ref.watch(ordersAllProvider)[3].badge : '', 11.471, (badgeInk((ref.watch(ordersAllProvider).length > 3 ? ref.watch(ordersAllProvider)[3].badge : 'En cours'))), weight: 600, align: TextAlign.center))),
       gP(125, 832, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),

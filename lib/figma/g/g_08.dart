@@ -38,7 +38,7 @@ class G_08 extends ConsumerWidget {
       ref.read(payPhoneProvider.notifier).setDefault(d.phone);
     });
     ref.watch(defaultPaymentProvider);
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(42.73, 19.315, 30, 18, gText('9:41', 14.243, Color(0xFF111015), weight: 700)),
@@ -59,7 +59,7 @@ class G_08 extends ConsumerWidget {
       gP(25.096, 129.376, 144, 19, gText('Moyen de paiement', 14.922, Color(0xFF111015), weight: 700)),
       gP(88.174, 182.697, 50.87, 53.258, gBox(image: 'assets/figma/img/c7764301f1686610d42f1dec67db0ef7e710852f.png', fit: BoxFit.cover, radii: [9.496, 9.496, 9.496, 9.496])),
       gP(153.287, 188.18, 92, 16, gText('Orange Money', 12.887, Color(0xFF111015), weight: 500)),
-      gP(153.287, 214.124, 80, 14, gText(demoContent ? 'Compte IUT DFI' : 'Paiement Mobile Money', 10.852, Color(0xFF5A3FE0))),
+      gP(153.287, 214.124, 80, 14, gText(demoContent ? 'Compte IUT DFI' : 'Paiement Mobile Money', 10.852, Color(0xFF6D4AFF))),
       gP(334.383, 201.524, 16.278, 16.278, gBox(border: ref.watch(payMethodProvider) == 0 ? Color(0xFF6A4DFF) : Color(0xFF57545F), bw: 1.696, oval: true)),
       gP(338.113, 205.254, 8.817, 8.817, gBox(color: Color(0xFF6A4DFF), oval: true), show: ref.watch(payMethodProvider) == 0),
       gP(88.174, 282.472, 50.87, 53.258, gBox(image: 'assets/figma/img/c64e9a62ce99f11990178c5744b4f94fa121876a.png', fit: BoxFit.cover, radii: [9.496, 9.496, 9.496, 9.496])),
@@ -68,19 +68,19 @@ class G_08 extends ConsumerWidget {
       gP(334.383, 301.299, 16.278, 16.278, gBox(border: ref.watch(payMethodProvider) == 1 ? Color(0xFF6A4DFF) : Color(0xFF57545F), bw: 1.696, oval: true)),
       gP(338.113, 305.029, 8.817, 8.817, gBox(color: Color(0xFF6A4DFF), oval: true), show: ref.watch(payMethodProvider) == 1),
       gP(88.174, 358, 50.87, 46, gBox(color: Color(0xFFEFEBFA), radii: [9.496, 9.496, 9.496, 9.496])),
-      gP(100, 367, 28, 28, const Icon(Icons.payments_outlined, size: 26, color: Color(0xFF5A3FE0))),
+      gP(100, 367, 28, 28, const Icon(Icons.payments_outlined, size: 26, color: Color(0xFF6D4AFF))),
       gP(153.287, 360, 180, 16, gText('Paiement à la livraison', 12.887, Color(0xFF111015), weight: 500)),
       gP(153.287, 383, 180, 14, gText('Espèces remises à la livraison', 10.852, Color(0xFF57545F))),
       gP(334.383, 372, 16.278, 16.278, gBox(border: ref.watch(payMethodProvider) == 2 ? Color(0xFF6A4DFF) : Color(0xFF57545F), bw: 1.696, oval: true)),
       gP(338.113, 375.73, 8.817, 8.817, gBox(color: Color(0xFF6A4DFF), oval: true), show: ref.watch(payMethodProvider) == 2),
       gP(43, 412, 70, 20, gText('Numéro :', 12, Color(0xFF57545F), weight: 500), show: ref.watch(payMethodProvider) != 2), gP(100, 406, 240, 30, Consumer(builder: (context, ref, _) => ref.watch(payMethodProvider) == 2 ? const SizedBox.shrink() : GField(hint: '6XX XX XX XX', initial: ref.read(payPhoneProvider), size: 13, hintColor: Color(0xFF8C8A93), weight: 600, padL: 0, numeric: true, maxLength: 12, onChanged: (v) { ref.read(payPhoneProvider.notifier).type(v); }))), gP(43.409, 449.039, 94, 19, gText('Récapitulatif', 14.922, Color(0xFF111015), weight: 700)),
       gP(43.409, 492.163, 61, 15, Consumer(builder: (context, ref, _) => gText('Articles (${ref.watch(totalsProvider).count})${ref.watch(totalsProvider).discount > 0 ? ' · promo' : ''}', 12.209, Color(0xFF57545F)))),
-      gP(131.339, 492.163, 220, 15, Consumer(builder: (context, ref, _) => gText(fcfa(ref.watch(totalsProvider).subtotal), 11.53, Color(0xFF5A3FE0), weight: 600, wrap: true, align: TextAlign.right))),
+      gP(131.339, 492.163, 220, 15, Consumer(builder: (context, ref, _) => gText(fcfa(ref.watch(totalsProvider).subtotal), 11.53, Color(0xFF6D4AFF), weight: 600, wrap: true, align: TextAlign.right))),
       gP(43.409, 525.197, 51, 15, gText('Livraison', 12.209, Color(0xFF57545F))),
-      gP(145.339, 525.197, 206, 15, Consumer(builder: (context, ref, _) { final t = ref.watch(totalsProvider); return gText(t.feePending ? 'À calculer' : fcfa(t.fee), 11.53, Color(0xFF5A3FE0), weight: 600, wrap: true, align: TextAlign.right); })),
+      gP(145.339, 525.197, 206, 15, Consumer(builder: (context, ref, _) { final t = ref.watch(totalsProvider); return gText(t.feePending ? 'À calculer' : fcfa(t.fee), 11.53, Color(0xFF6D4AFF), weight: 600, wrap: true, align: TextAlign.right); })),
       gP(42.052, 561.011, 309.287, 0.674, gBox(color: Color(0xFFECE8F2))),
       gP(43.409, 577.803, 36, 19, gText('Total', 14.922, Color(0xFF111015), weight: 700)),
-      gP(77.339, 573.955, 274, 24, Consumer(builder: (context, ref, _) => gText(fcfa(ref.watch(totalsProvider).total), 18.991, Color(0xFF5A3FE0), weight: 700, wrap: true, align: TextAlign.right))),
+      gP(77.339, 573.955, 274, 24, Consumer(builder: (context, ref, _) => gText(fcfa(ref.watch(totalsProvider).total), 18.991, Color(0xFF6D4AFF), weight: 700, wrap: true, align: TextAlign.right))),
       gP(44.817, 661.714, 20.243, 14.704, gImg('assets/figma/v/81b4d0fd4381d5.svg')),
       gP(47.983, 654.593, 13.913, 13.122, gImg('assets/figma/v/de25b67eb8d42d.svg')),
       gP(82.07, 652.938, 91, 13, gText('Paiement sécurisé', 10.174, Color(0xFF111015), weight: 700)),
@@ -113,7 +113,7 @@ class G_08 extends ConsumerWidget {
       gTap(22, 165, 345, 88, () { ref.read(payMethodProvider.notifier).choose(0); gToast(context, 'Orange Money sélectionné'); }),
       gTap(24, 264, 343, 91, () { ref.read(payMethodProvider.notifier).choose(1); gToast(context, 'Mobile Money sélectionné'); }),
       gTap(24, 352, 343, 56, () { ref.read(payMethodProvider.notifier).choose(2); gToast(context, 'Paiement à la livraison sélectionné'); }),
-      if (!demoContent) gP(24, 776, 342, 32, gText('Payer par messagerie (paiement manuel, vérifié par l’équipe)', 11.5, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center, wrap: true), tap: () => gOpen(context, '43')),
+      if (!demoContent) gP(24, 776, 342, 32, gText('Payer par messagerie (paiement manuel, vérifié par l’équipe)', 11.5, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center, wrap: true), tap: () => gOpen(context, '43')),
     ]);
   }
 }

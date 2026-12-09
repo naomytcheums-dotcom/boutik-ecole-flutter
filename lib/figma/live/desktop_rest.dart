@@ -6,7 +6,8 @@ import 'contests.dart' show myContestTeamsProvider;
 import 'hackathons.dart' show currentEventProvider, placesKnown, placesLeft, prizeShort, registrationsProvider, shareEventLink;
 import 'l10_hackathons.dart' show ContestInfoPanel;
 import 'l8_opportunites.dart' show RecommendedOpportunities;
-import 'ent_f3b.dart' show DefisPanel, ProposalsPanel, RecruitPanel, openOfferForm, peutOrganiser;
+import 'proposals_board.dart' show ProposalsBoard;
+import 'ent_f3b.dart' show DefisPanel, RecruitPanel, openOfferForm, peutOrganiser;
 import 'vendeur_public.dart' show SellerProfileBlock;
 import 'decisions.dart' show CmsPageOverlay, cmsPagesProvider;
 import '../gen.dart' show GScreen, gToast;
@@ -157,7 +158,7 @@ class WideShowroom extends ConsumerWidget {
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('${x['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: wideStyle(context, 14, w: FontWeight.w700)),
-                    Text(x['is_mine'] == true ? '${x['institution']} · Votre annonce' : '${x['institution']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 12, color: const Color(0xFF5A3FE0))),
+                    Text(x['is_mine'] == true ? '${x['institution']} · Votre annonce' : '${x['institution']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 12, color: const Color(0xFF6D4AFF))),
                     Text(mFcfa(((x['price'] as num?) ?? 0).toInt()), style: wideStyle(context, 13, w: FontWeight.w700)),
                   ]),
                 ),
@@ -460,7 +461,7 @@ class WideProposals extends StatelessWidget {
   const WideProposals({super.key});
 
   @override
-  Widget build(BuildContext context) => WidePage(title: 'Propositions reçues', children: [_narrow(_block(context, (w, h) => ProposalsPanel(width: w, height: h)), 1000)]);
+  Widget build(BuildContext context) => WidePage(title: 'Propositions reçues', children: [_narrow(const ProposalsBoard(), 1000)]);
 }
 
 /// Écran 96 : hackathons et défis, sur toute la largeur.

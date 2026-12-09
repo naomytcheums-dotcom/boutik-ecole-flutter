@@ -158,7 +158,7 @@ class ModerationQueue extends ConsumerWidget {
       onTap: (i) => reviewDialog(context, ref, list[i]),
       cells: (i) {
         final r = list[i];
-        return [_Cell(16, 270, r.title, bold: true), _Cell(301, 190, r.seller), _Cell(492, 200, 'À valider · ${r.category}'), _Cell(701, 120, r.submitted), _Cell(815, 100, 'Examiner', bold: true, color: const Color(0xFF5A3FE0))];
+        return [_Cell(16, 270, r.title, bold: true), _Cell(301, 190, r.seller), _Cell(492, 200, 'À valider · ${r.category}'), _Cell(701, 120, r.submitted), _Cell(815, 100, 'Examiner', bold: true, color: const Color(0xFF6D4AFF))];
       },
     );
   }
@@ -224,7 +224,7 @@ class AdminOrdersTable extends ConsumerWidget {
           _Cell(187, 190, '${o['buyer'] ?? ''}'),
           _Cell(378, 190, '${o['sellers'] ?? ''}'),
           _Cell(568, 130, fcfa(((o['total'] as num?) ?? 0).toInt()).replaceAll(' FCFA', '')),
-          _Cell(720, 200, st, bold: true, color: st == 'Annulée' ? _grey : const Color(0xFF5A3FE0)),
+          _Cell(720, 200, st, bold: true, color: st == 'Annulée' ? _grey : const Color(0xFF6D4AFF)),
         ];
       },
     );

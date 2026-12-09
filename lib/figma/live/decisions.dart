@@ -155,7 +155,7 @@ class _KelaBriefState extends ConsumerState<KelaBrief> {
                     }
                     if (_busy && i == _msgs.length) return Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.all(8), child: Text('Kéla réfléchit…', style: _st(12, c: _grey))));
                     final b = _brief!;
-                    return Container(margin: const EdgeInsets.symmetric(vertical: 8), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(18)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Brief proposé', style: _st(12, w: FontWeight.w800, c: const Color(0xFF5A3FE0))), const SizedBox(height: 4), Text('${b['title']}', style: _st(14, w: FontWeight.w700)), Text('${b['description']}${b['budget'] == null || num.tryParse('${b['budget']}') == null ? '' : '\nBudget : ${fcfa(num.parse('${b['budget']}'))}'}', style: _st(12.5, c: _grey)), const SizedBox(height: 10), _btn('Créer le brouillon de besoin', _createDraft)]));
+                    return Container(margin: const EdgeInsets.symmetric(vertical: 8), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(18)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Brief proposé', style: _st(12, w: FontWeight.w800, c: const Color(0xFF6D4AFF))), const SizedBox(height: 4), Text('${b['title']}', style: _st(14, w: FontWeight.w700)), Text('${b['description']}${b['budget'] == null || num.tryParse('${b['budget']}') == null ? '' : '\nBudget : ${fcfa(num.parse('${b['budget']}'))}'}', style: _st(12.5, c: _grey)), const SizedBox(height: 10), _btn('Créer le brouillon de besoin', _createDraft)]));
                   },
                 ),
         ),
@@ -201,7 +201,7 @@ class KelaRecent extends ConsumerWidget {
               separatorBuilder: (_, _) => const Divider(height: 20, color: Color(0xFFF2EFF6)),
               itemBuilder: (_, i) => Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${mine[i]['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(13.5, w: FontWeight.w700)), const SizedBox(height: 2), Text('Créé le ${dateCourte(mine[i]['created_at'])}', style: _st(11.5, c: _grey))])),
-                Text(missionStatus(mine[i]['status']), style: _st(11.5, w: FontWeight.w700, c: const Color(0xFF5A3FE0))),
+                Text(missionStatus(mine[i]['status']), style: _st(11.5, w: FontWeight.w700, c: const Color(0xFF6D4AFF))),
               ]),
             ),
           ),
@@ -695,7 +695,7 @@ class CmsPageOverlay extends ConsumerWidget {
     return Container(
       width: width,
       height: height,
-      color: const Color(0xFFF7F6F4),
+      color: const Color(0xFFF7F5FB),
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${r['title']}', style: _st(20, w: FontWeight.w800)), const SizedBox(height: 4), Text('Mis à jour le ${dateCourte(r['updated_at'])}', style: _st(11.5, c: _grey)), const SizedBox(height: 16), Text('${r['body']}', style: _st(14).copyWith(height: 1.6))])),
     );

@@ -37,7 +37,7 @@ class G_250 extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // En service réel : vrai formulaire dans le même décor (les exemples figés de la maquette ne servent qu'à la démonstration).
     if (!demoContent) return const PublishPage();
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -95,18 +95,18 @@ class G_250 extends ConsumerWidget {
       gP(78, 736, 51, 16, gText('LinkedIn', 12.5, Color(0xFF111015), weight: 600)),
       gP(78, 754, 105, 13, gText('Connecter ce compte', 10, Color(0xFF57545F))),
       gP(274, 739, 76, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100])),
-      gP(286, 745, 52, 13, gText('Connecter', 10, Color(0xFF5A3FE0), weight: 600)),
+      gP(286, 745, 52, 13, gText('Connecter', 10, Color(0xFF6D4AFF), weight: 600)),
       gP(24, 790, 166, 40, gBox(color: Color(0xFFFFFFFF), radii: [20, 20, 20, 20])),
       gP(40.333, 800.333, 19.333, 19.333, gImg('assets/figma/v/94aebfd05b72e8.svg')),
       gP(47, 803, 8.667, 11.333, gImg('assets/figma/v/92fb5f1c9637a7.svg')),
       gP(68, 802, 48, 16, gText('Planifier', 12.5, Color(0xFF111015), weight: 500)),
       gP(200, 790, 166, 40, gBox(color: Color(0xFFEEE9FF), radii: [20, 20, 20, 20]), tap: () => unavailableAction(context, 'Option payante', 'La mise en avant d’une publication est payante : elle sera proposée avec l’activation des paiements Mobile Money.')),
       gP(217.75, 801.167, 16.5, 17.667, gImg('assets/figma/v/0a4ae151139fec.svg')),
-      gP(246, 802, 59, 16, gText('Propulser', 12.5, Color(0xFF5A3FE0), weight: 600)),
+      gP(246, 802, 59, 16, gText('Propulser', 12.5, Color(0xFF6D4AFF), weight: 600)),
       gP(296, 386, 26, 26, gBox(color: Color(0xFFEDE7FF), oval: true)),
-      gP(304, 390, 13, 18, gText('#', 14, Color(0xFF5A3FE0), weight: 700)),
+      gP(304, 390, 13, 18, gText('#', 14, Color(0xFF6D4AFF), weight: 700)),
       gP(326, 386, 26, 26, gBox(color: Color(0xFFEDE7FF), oval: true)),
-      gP(332, 390, 13, 18, gText('@', 14, Color(0xFF5A3FE0), weight: 700)),
+      gP(332, 390, 13, 18, gText('@', 14, Color(0xFF6D4AFF), weight: 700)),
       gTap(301, 78, 65, 27, () => demoContent ? gOpen(context, '244') : publishPost(context, ref)),
       gTap(40, 144, 67, 25, () { uploadMedia(context, ref); }), // audit 01/11 : « Modifier » n'avait aucun effet
     ]);

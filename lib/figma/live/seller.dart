@@ -497,7 +497,7 @@ Color sellerPillFill(String l) => switch (l) {
 Color sellerPillInk(String l) => switch (l) {
       'À préparer' => const Color(0xFF8F5400),
       'Prête' || 'Livrée' => const Color(0xFF0F7A52),
-      _ => const Color(0xFF5A3FE0),
+      _ => const Color(0xFF6D4AFF),
     };
 
 Color listingPillFill(String l) => switch (l) {

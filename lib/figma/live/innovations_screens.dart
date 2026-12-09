@@ -16,7 +16,7 @@ import 'share.dart' show openUrl;
 /// communautés éphémères. Tout est lu et écrit par des fonctions serveur (migration 20261114001200).
 
 const levelLabels = {'none': 'Pas encore de niveau', 'bronze': 'Aidant Bronze', 'silver': 'Aidant Argent', 'gold': 'Aidant Or', 'legend': 'Légende IUT'};
-const levelColors = {'none': Color(0xFF57545F), 'bronze': Color(0xFFB4713B), 'silver': Color(0xFF7A8794), 'gold': Color(0xFFD99A00), 'legend': Color(0xFF5A3FE0)};
+const levelColors = {'none': Color(0xFF57545F), 'bronze': Color(0xFFB4713B), 'silver': Color(0xFF7A8794), 'gold': Color(0xFFD99A00), 'legend': Color(0xFF6D4AFF)};
 
 Future<List<Map<String, dynamic>>> _list(String fn, Map<String, dynamic> p) async {
   final r = await marcheCall(fn, p);

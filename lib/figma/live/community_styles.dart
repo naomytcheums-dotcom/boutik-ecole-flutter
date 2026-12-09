@@ -23,7 +23,7 @@ const postStyles = [
   PostStyle('candy', 'Bonbon', [Color(0xFFFF8AD8), Color(0xFFFFC38A)]),
   PostStyle('iut', 'IUT', [Color(0xFF0F2E4E), Color(0xFF1E4A80)], dark: true),
   PostStyle('fun', 'Fun', [Color(0xFFFFC72C), Color(0xFFFF8A3D)]),
-  PostStyle('paper', 'Papier', [Color(0xFFF4EFE6), Color(0xFFEEE8F3)]),
+  PostStyle('paper', 'Papier', [Color(0xFFF7F5FB), Color(0xFFEEE8F3)]),
   PostStyle('sober', 'Sobre', [Color(0xFFE6E1EE), Color(0xFFE6E1EE)]),
 ];
 

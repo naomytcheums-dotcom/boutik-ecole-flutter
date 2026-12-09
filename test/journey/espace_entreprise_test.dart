@@ -112,7 +112,7 @@ void main() {
   testWidgets('91 connecté : talents réels', (t) async {
     await monter(t, const G_91(), connecte: true, overrides: [
       f4RpcProvider.overrideWithValue((fn, p) async => fn == 'talents_search'
-          ? (data: {'total': 1, 'items': [{'id': 'u1', 'name': 'Alice Test', 'department': 'Informatique', 'skills': 'Flutter', 'avatar_url': null, 'certified': false}], 'locked': false, 'limit': 20, 'offset': 0}, error: null)
+          ? (data: {'total': 1, 'items': [{'id': 'u1', 'name': 'Alice Test', 'department': 'Informatique', 'skills': 'Flutter', 'avatar_url': null, 'certified': true}], 'locked': false, 'limit': 20, 'offset': 0}, error: null)
           : (data: null, error: 'Fonction non prévue'))
     ]);
     expect(find.text('Alice Test'), findsOneWidget);

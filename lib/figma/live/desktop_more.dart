@@ -200,7 +200,7 @@ class WideReferral extends ConsumerWidget {
       const SizedBox(height: 18),
       wideCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Ton lien d’invitation', style: wideStyle(context, 15, w: FontWeight.w800, color: const Color(0xFF5A3FE0))),
+          Text('Ton lien d’invitation', style: wideStyle(context, 15, w: FontWeight.w800, color: const Color(0xFF6D4AFF))),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(child: SelectableText(invitationText(code, signedOut: signedOut), style: wideStyle(context, 13.5, w: FontWeight.w600))),

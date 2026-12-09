@@ -217,7 +217,7 @@ class RadarPanel extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 5),
               child: Row(children: [
                 SizedBox(width: 180, child: Text('${s['skill']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(12.5))),
-                Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(minHeight: 8, value: (s['count'] as num) / maxC, backgroundColor: const Color(0xFFF2EFF6), color: const Color(0xFF5A3FE0)))),
+                Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: LinearProgressIndicator(minHeight: 8, value: (s['count'] as num) / maxC, backgroundColor: const Color(0xFFF2EFF6), color: const Color(0xFF6D4AFF)))),
                 SizedBox(width: 36, child: Text('${s['count']}', textAlign: TextAlign.right, style: _st(12, c: _grey))),
               ]),
             ),
@@ -252,7 +252,7 @@ class ReferralKit extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
         Text('Votre code de parrainage', textAlign: TextAlign.center, style: _st(15, w: FontWeight.w700)),
         const SizedBox(height: 10),
-        Container(width: width, padding: const EdgeInsets.all(18), alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(18)), child: SelectableText(c, style: _st(26, w: FontWeight.w800, c: const Color(0xFF5A3FE0)))),
+        Container(width: width, padding: const EdgeInsets.all(18), alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(18)), child: SelectableText(c, style: _st(26, w: FontWeight.w800, c: const Color(0xFF6D4AFF)))),
         const SizedBox(height: 16),
         Text('Message à partager', textAlign: TextAlign.center, style: _st(13, w: FontWeight.w700)),
         const SizedBox(height: 6),
@@ -331,7 +331,7 @@ class _DuelsBase extends ConsumerWidget {
                         if ('${e['link'] ?? ''}'.isNotEmpty)
                           GestureDetector(
                             onTap: () => openUrl(context, '${e['link']}'),
-                            child: Padding(padding: const EdgeInsets.only(top: 2), child: Text('Voir le visuel ou le dossier joint', style: _st(11.5, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))),
+                            child: Padding(padding: const EdgeInsets.only(top: 2), child: Text('Voir le visuel ou le dossier joint', style: _st(11.5, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))),
                           ),
                       ]),
                     ),

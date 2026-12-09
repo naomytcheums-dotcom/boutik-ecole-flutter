@@ -31,7 +31,7 @@ class G_144 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 485, 264, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(280, 147, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(289.5, 156.5, 21.833, 16.833, gImg('assets/figma/v/92f350858b638e.svg'), show: demoContent),

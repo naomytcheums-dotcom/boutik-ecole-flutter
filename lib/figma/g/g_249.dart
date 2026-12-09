@@ -38,7 +38,7 @@ class G_249 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -80,7 +80,7 @@ class G_249 extends ConsumerWidget {
       gP(82, 676, 120, 16, gText(demoContent ? 'Brouillons' : 'Mes publications', 13, Color(0xFF111015), weight: 600)),
       gP(82, 696, 190, 13, gText(demoContent ? '2 publications non terminées' : 'Suivre l’état de mes publications', 10.5, Color(0xFF57545F))),
       gP(272, 682, 78, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100])),
-      gP(284, 688, 54, 13, gText(demoContent ? 'Reprendre' : 'Ouvrir', 10.5, Color(0xFF5A3FE0), weight: 600)),
+      gP(284, 688, 54, 13, gText(demoContent ? 'Reprendre' : 'Ouvrir', 10.5, Color(0xFF6D4AFF), weight: 600)),
       gP(22, 756, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
       gP(47.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gOpen(context, '251')),
       gP(47.125, 777.125, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg')),

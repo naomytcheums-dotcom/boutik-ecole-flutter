@@ -34,7 +34,7 @@ class G_228 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const L10Screen(title: 'Partager mon CV', child: CvSharePanel());
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -319,7 +319,7 @@ class G_228 extends ConsumerWidget {
       gP(45.083, 440.534, 15.583, 16.383, gImg('assets/figma/v/1252412bd3fc14.svg')),
       gP(88, 437, 84, 17, gText('Copier le lien', 13.5, Color(0xFF111015), weight: 600)),
       gP(293.6, 435, 58.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(304.3, 439, 37, 14, gText('Copier', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(304.3, 439, 37, 14, gText('Copier', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(88, 472, 266, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(36, 478, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
       gP(88, 489, 149, 17, gText('Envoyer par WhatsApp', 13.5, Color(0xFF111015), weight: 600)),

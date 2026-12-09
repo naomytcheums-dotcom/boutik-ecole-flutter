@@ -347,7 +347,7 @@ gP(-13, 165.451, 296, 34.583, gImg('assets/figma/v/5ffec176ca9577.svg'))
     ];
     // Production : toile débarrassée des éléments de maquette (bandeau « données en direct », cadres vides, badge « 2 » figé, pastilles
     // « +3 » / « Exporter » sans effet, avatars, carte utilisateur en double) ; indicateurs et listes réels, menu latéral relié.
-    return GScreen(w: 1272, h: 760, radius: 30, color: Color(0xFFF7F6F4), children: demoContent ? canvas : [
+    return GScreen(w: 1272, h: 760, radius: 30, color: Color(0xFFF7F5FB), children: demoContent ? canvas : [
       ...b2bProdCanvas(canvas, content: Rect.fromLTWH(210, 126, 1062, 634), sideWidth: 200, drop: [Rect.fromLTWH(900, 0, 160, 56), Rect.fromLTWH(975, 70, 297, 50), Rect.fromLTWH(150, 408, 40, 30), Rect.fromLTWH(60, 700, 130, 40)]),
       ...b2bSideTaps(context, 200, [(107, '187'), (147, '99'), (187, '188'), (259, '189'), (299, '190'), (339, '98'), (413, '96'), (453, '97'), (527, '148_1'), (567, '49')]),
       b2bSideUser(66, 707),

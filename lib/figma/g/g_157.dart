@@ -32,7 +32,7 @@ class G_157 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -83,7 +83,7 @@ class G_157 extends ConsumerWidget {
       gP(330.75, 420.75, 18.5, 18.5, gImg('assets/figma/v/273a872595c6ee.svg'), show: demoContent),
       gP(337, 423.25, 8.5, 11, gImg('assets/figma/v/6dc3ac1ada1685.svg'), show: demoContent),
       gP(24, 510, 158, 19, gText('À examiner en priorité', 15, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(301, 512, 49, 15, gText('Voir tout', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right), show: demoContent),
+      gP(301, 512, 49, 15, gText('Voir tout', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right), show: demoContent),
       gP(352.5, 517, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg'), show: demoContent),
       gP(356, 513.5, 9.5, 13, gImg('assets/figma/v/a365eb17b7a19f.svg'), show: demoContent),
       gP(36, 556, 50, 50, gBox(image: 'assets/figma/img/d902a4aabb7fd7d1d301a3bebd0f8ff54ecefb47.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),

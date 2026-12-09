@@ -6,7 +6,7 @@ import '../i18n.dart' show Text;
 
 const l8Ink = Color(0xFF111015);
 const l8Grey = Color(0xFF57545F);
-const l8Violet = Color(0xFF5A3FE0);
+const l8Violet = Color(0xFF6D4AFF);
 
 TextStyle l8St(double size, {FontWeight w = FontWeight.w500, Color c = l8Ink}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c);
 

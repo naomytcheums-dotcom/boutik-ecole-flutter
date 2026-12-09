@@ -23,7 +23,7 @@ import '../gsound.dart' show GVie;
 
 const tpInk = Color(0xFF111015);
 const tpGrey = Color(0xFF57545F);
-const tpViolet = Color(0xFF5A3FE0);
+const tpViolet = Color(0xFF6D4AFF);
 const tpLine = Color(0xFFE4E0EC);
 const tpRed = Color(0xFFC0261B);
 const tpGreen = Color(0xFF0F7A52);
@@ -32,7 +32,7 @@ TextStyle tpSt(double size, {FontWeight w = FontWeight.w500, Color c = tpInk, do
     TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c, height: h, textBaseline: TextBaseline.alphabetic);
 
 const tpBackground = BoxDecoration(
-  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, .5, 1]),
+  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, .5, 1]),
 );
 
 /// Cadre commun des pages « réelles » : la page est composée à la largeur d'un téléphone (390) puis mise à l'échelle comme les autres
@@ -48,7 +48,7 @@ class TpFrame extends StatelessWidget {
         if (!c.hasBoundedWidth || !c.hasBoundedHeight || c.maxWidth <= 0 || c.maxHeight <= 0) return child;
         if (OrgShellScope.of(context)) {
           // tableau de bord de l'organisation : la rubrique occupe la zone de travail, sur le fond du tableau de bord
-          return ColoredBox(color: const Color(0xFFF7F6F4), child: Align(alignment: Alignment.topLeft, child: SizedBox(width: math.min(c.maxWidth, large ? 1200 : 900), height: c.maxHeight, child: child)));
+          return ColoredBox(color: const Color(0xFFF7F5FB), child: Align(alignment: Alignment.topLeft, child: SizedBox(width: math.min(c.maxWidth, large ? 1200 : 900), height: c.maxHeight, child: child)));
         }
         if (c.maxWidth >= tabletFrom) {
           // tablette et ordinateur : pas d'agrandissement, le contenu prend une largeur confortable et centrée
@@ -118,7 +118,7 @@ class TpPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       resizeToAvoidBottomInset: true,
       body: DecoratedBox(
         decoration: tpBackground,

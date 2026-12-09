@@ -46,7 +46,7 @@ Widget _bars(List<Map<String, dynamic>> rows, String key, String Function(String
           child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
             Text(fcfa(_i(r['amount'])), maxLines: 1, style: _st(9, c: _grey)),
             const SizedBox(height: 3),
-            Container(height: 110 * (_i(r['amount']) / maxA) + 2, margin: const EdgeInsets.symmetric(horizontal: 8), decoration: BoxDecoration(color: const Color(0xFF5A3FE0), borderRadius: BorderRadius.circular(6))),
+            Container(height: 110 * (_i(r['amount']) / maxA) + 2, margin: const EdgeInsets.symmetric(horizontal: 8), decoration: BoxDecoration(color: const Color(0xFF6D4AFF), borderRadius: BorderRadius.circular(6))),
             const SizedBox(height: 4),
             Text(label('${r[key]}'), style: _st(10.5, c: _grey)),
           ]),
@@ -153,7 +153,7 @@ class ValidationsPanel extends ConsumerWidget {
     if (ref.watch(docsErrorProvider) && docs.isEmpty) {
       return SizedBox(width: width, child: Column(mainAxisSize: MainAxisSize.min, children: [
         _note(width, 'Vos pièces ne peuvent pas être lues pour le moment : leur état n’est pas affiché pour ne pas vous faire croire qu’elles manquent.', h: 110),
-        TextButton(onPressed: () => ref.read(myDocsProvider.notifier).refresh(), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))),
+        TextButton(onPressed: () => ref.read(myDocsProvider.notifier).refresh(), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))),
       ]));
     }
     const kinds = [('student_card', 'Carte d’étudiant'), ('enrollment_certificate', 'Certificat de scolarité'), ('diploma', 'Diplôme')];
@@ -189,7 +189,7 @@ class ValidationsPanel extends ConsumerWidget {
             Text('Certification du compte', style: _st(14, w: FontWeight.w800, c: certOk ? const Color(0xFF0F7A52) : const Color(0xFF8F5400))),
             const SizedBox(height: 4),
             Text(certLabels[a.certification] ?? certLabels['none']!, style: _st(12.5).copyWith(height: 1.4)),
-            if (canAsk) Padding(padding: const EdgeInsets.only(top: 8), child: GestureDetector(onTap: () => requestCertificationFlow(ref, context), child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, child: Text('Demander la certification', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0))))))),
+            if (canAsk) Padding(padding: const EdgeInsets.only(top: 8), child: GestureDetector(onTap: () => requestCertificationFlow(ref, context), child: SizedBox(height: 48, child: Align(alignment: Alignment.centerLeft, child: Text('Demander la certification', style: _st(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF))))))),
             Text('Le badge « Identité vérifiée » affiché aux acheteurs vient de cette certification, décidée par le département après examen de vos pièces.', style: _st(11.5, c: _grey).copyWith(height: 1.4)),
           ]),
         ),
@@ -283,7 +283,7 @@ class MyProfileCard extends ConsumerWidget {
         const SizedBox(height: 18),
         Text('Compétences', style: _st(15, w: FontWeight.w700)),
         const SizedBox(height: 8),
-        if (skills.isEmpty) Text('Aucune compétence renseignée.', style: _st(13, c: _grey)) else Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(14)), child: Text(s, style: _st(12, w: FontWeight.w600, c: const Color(0xFF5A3FE0))))]),
+        if (skills.isEmpty) Text('Aucune compétence renseignée.', style: _st(13, c: _grey)) else Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(14)), child: Text(s, style: _st(12, w: FontWeight.w600, c: const Color(0xFF6D4AFF))))]),
         ],
         if (passport) ...[
           const SizedBox(height: 18),

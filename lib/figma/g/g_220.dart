@@ -31,7 +31,7 @@ class G_220 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -53,7 +53,7 @@ class G_220 extends ConsumerWidget {
       gP(36, 456, 32, 32, gBox(image: 'assets/figma/img/d902a4aabb7fd7d1d301a3bebd0f8ff54ecefb47.png', fit: BoxFit.cover, radii: [16, 16, 16, 16]), show: demoContent),
       gP(76, 456, 89, 14, gText(gm('Lampe recyclée', ''), 11.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(76, 474, 99, 12, gText(gm('Yannick M. · Génie civil', ''), 9.5, Color(0xFF57545F)), show: demoContent),
-      gP(38, 498, 50, 25, gText(demoContent ? '58 %' : '', 20, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(38, 498, 50, 25, gText(demoContent ? '58 %' : '', 20, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(122, 506, 54, 13, gText(gm('1 240 votes', ''), 10, Color(0xFF57545F), weight: 500), show: demoContent),
       gP(212, 456, 32, 32, gBox(image: 'assets/figma/img/ebf23a969ca7b1083d1dcab994c4899c0b4db38b.png', fit: BoxFit.cover, radii: [16, 16, 16, 16]), show: demoContent),
       gP(252, 456, 73, 14, gText(gm('Jus de bissap', ''), 11.5, Color(0xFF111015), weight: 600), show: demoContent),
@@ -70,17 +70,17 @@ class G_220 extends ConsumerWidget {
       gP(24, 652, 175, 18, gText('Classement de la semaine', 14, Color(0xFF111015), weight: 600), show: demoContent),
       gP(24, 678, 110, 68, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0D403366), offset: Offset(0, 4), blurRadius: 12, spreadRadius: 0)], radii: [24, 24, 24, 24]), show: demoContent),
       gP(34, 690, 30, 30, gBox(image: 'assets/figma/img/d902a4aabb7fd7d1d301a3bebd0f8ff54ecefb47.png', fit: BoxFit.cover, radii: [15, 15, 15, 15]), show: demoContent),
-      gP(110, 688, 6, 16, gText('1', 13, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(110, 688, 6, 16, gText('1', 13, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(34, 722, 40, 13, gText(gm('Yannick', ''), 10.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(34, 734, 41, 12, gText(demoContent ? '1 240 pts' : '', 9.5, Color(0xFF57545F)), show: demoContent),
       gP(140, 678, 110, 68, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0D403366), offset: Offset(0, 4), blurRadius: 12, spreadRadius: 0)], radii: [24, 24, 24, 24]), show: demoContent),
       gP(150, 690, 30, 30, gBox(image: 'assets/figma/img/c15478a4e0a5cc1be462d8179ed1a24390853242.png', fit: BoxFit.cover, radii: [15, 15, 15, 15]), show: demoContent),
-      gP(224, 688, 8, 16, gText('2', 13, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(224, 688, 8, 16, gText('2', 13, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(150, 722, 42, 13, gText(gm('Aminata', ''), 10.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(150, 734, 38, 12, gText(demoContent ? '1 105 pts' : '', 9.5, Color(0xFF57545F)), show: demoContent),
       gP(256, 678, 110, 68, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0D403366), offset: Offset(0, 4), blurRadius: 12, spreadRadius: 0)], radii: [24, 24, 24, 24]), show: demoContent),
       gP(266, 690, 30, 30, gBox(image: 'assets/figma/img/ebf23a969ca7b1083d1dcab994c4899c0b4db38b.png', fit: BoxFit.cover, radii: [15, 15, 15, 15]), show: demoContent),
-      gP(340, 688, 8, 16, gText('3', 13, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(340, 688, 8, 16, gText('3', 13, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(266, 722, 27, 13, gText(gm('Brice', ''), 10.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(266, 734, 35, 12, gText(demoContent ? '980 pts' : '', 9.5, Color(0xFF57545F)), show: demoContent),
       gP(22, 770, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),

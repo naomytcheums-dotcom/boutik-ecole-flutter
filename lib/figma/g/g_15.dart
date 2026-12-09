@@ -35,7 +35,7 @@ class G_15 extends ConsumerWidget {
     final avail = ref.watch(recoveryChannelsProvider).maybeWhen(data: (m) => m, orElse: () => const {'email': true, 'sms': false, 'whatsapp': false});
     final keys = [for (final k in const ['email', 'sms', 'whatsapp']) if (avail[k] == true) k];
     const names = {'email': 'E-mail', 'sms': 'SMS', 'whatsapp': 'WhatsApp'};
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -67,7 +67,7 @@ class G_15 extends ConsumerWidget {
       gP(119.5, 673, 123, 20, gText(byMail ? 'Envoyer le lien' : 'Envoyer le code', 16, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center)),
       gP(253.25, 680, 16.5, 6, gImg('assets/figma/v/2d30ecf6147fbb.svg')),
       gP(258.5, 674.75, 11.25, 16.5, gImg('assets/figma/v/996965d4e56708.svg')),
-      gP(123, 747, 144, 18, gText('Retour à la connexion', 14, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(123, 747, 144, 18, gText('Retour à la connexion', 14, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(125, 884, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       gP(156.417, 190.75, 51.666, 51.666, gImg('assets/figma/r/178_28.png')),
       gP(188.5, 155.333, 55, 55, gImg('assets/figma/r/178_29.png')),

@@ -270,7 +270,7 @@ class SocialProfilePanel extends ConsumerWidget {
                     const Key('social-own-badge'),
                     'Votre profil',
                     const Color(0xFFEEE9FF),
-                    const Color(0xFF5A3FE0),
+                    const Color(0xFF6D4AFF),
                   ),
                   const SizedBox(height: 12),
                   Row(

@@ -36,7 +36,7 @@ class G_18b extends ConsumerWidget {
     // Une organisation n'a ni établissement, ni département, ni date de naissance à indiquer : son nom, son type et ses pièces vont dans la fiche d'organisation.
     final acc = ref.watch(profileAccountProvider);
     final co = !demoContent && acc.staff.isEmpty && acc.role == 2;
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -55,7 +55,7 @@ class G_18b extends ConsumerWidget {
       gP(32.583, 81, 18.833, 6, gImg('assets/figma/v/cfefc4b0da4201.svg')),
       gP(76, 71, 218, 26, gText('Compléter mon profil', 21, Color(0xFF111015), weight: 700)),
       gP(24, 130, 120, 16, gText(demoContent || ref.watch(profileAccountProvider).role == 1 ? 'Étape 1 sur 2' : 'Dernière étape', 12.5, Color(0xFF57545F), weight: 600)),
-      gP(334, 130, 32, 16, gText(demoContent ? '50 %' : '', 12.5, Color(0xFF5A3FE0), weight: 700, align: TextAlign.right)),
+      gP(334, 130, 32, 16, gText(demoContent ? '50 %' : '', 12.5, Color(0xFF6D4AFF), weight: 700, align: TextAlign.right)),
       gP(24, 152, 342, 6, gBox(color: Color(0xFFE4E8EE), radii: [3, 3, 3, 3])),
       gP(24, 152, 171, 6, gBox(color: Color(0xFF6A4DFF), radii: [3, 3, 3, 3])),
       gP(181.175, 196.075, 40.25, 40.25, gImg('assets/figma/r/173_49.png')),
@@ -76,7 +76,7 @@ class G_18b extends ConsumerWidget {
       gP(220.042, 357.875, 13.917, 13.917, gImg('assets/figma/v/15e6e73e8eaf8c.svg')),
       gP(217.667, 365.792, 18.667, 12.333, gImg('assets/figma/v/179cc05e604d6c.svg')),
       gP(24, 402, 27, 16, gText('Ville', 13, Color(0xFF111015), weight: 600)),
-      gP(226, 399, 140, 22, gText('Détecter ma ville', 12.5, Color(0xFF5A3FE0), weight: 600, align: TextAlign.right), tap: () => detectMyCity(context, ref), show: !demoContent),
+      gP(226, 399, 140, 22, gText('Détecter ma ville', 12.5, Color(0xFF6D4AFF), weight: 600, align: TextAlign.right), tap: () => detectMyCity(context, ref), show: !demoContent),
       gP(24, 426, 342, 52, GField(key: ValueKey('pf_city${ref.watch(cityDetectProvider)}'), hint: 'Votre ville', initial: ref.read(formProvider)['pf_city'] ?? ref.read(profileAccountProvider).city, size: 14.5, hintColor: Color(0xFF111015), weight: 500, padL: 52, onChanged: (v) { ref.read(formProvider.notifier).put('pf_city', v); })),
       gP(40.667, 441.083, 18.667, 21.833, gImg('assets/figma/v/ca6f47051d57ee.svg')),
       gP(44.625, 445.042, 10.75, 10.75, gImg('assets/figma/v/e4edba8fd4f28c.svg')),

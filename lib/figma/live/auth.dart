@@ -586,7 +586,7 @@ Future<bool> requireLogin(
             'Se connecter',
             style: st.copyWith(
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF5A3FE0),
+              color: const Color(0xFF6D4AFF),
             ),
           ),
         ),
@@ -653,7 +653,7 @@ Future<void> pickOrgType(BuildContext context, WidgetRef ref) async {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(cur == t.code ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: cur == t.code ? const Color(0xFF5A3FE0) : const Color(0xFF57545F)),
+                    Icon(cur == t.code ? Icons.radio_button_checked : Icons.radio_button_unchecked, color: cur == t.code ? const Color(0xFF6D4AFF) : const Color(0xFF57545F)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1779,7 +1779,7 @@ Widget profileSkillsOrCert(double y, {bool allowAsk = true}) => gP(
             label,
             style: _pt(
               12,
-              canAsk ? const Color(0xFF5A3FE0) : const Color(0xFF57545F),
+              canAsk ? const Color(0xFF6D4AFF) : const Color(0xFF57545F),
               canAsk ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
@@ -2057,8 +2057,8 @@ Future<void> editProfileDialog(BuildContext context, WidgetRef ref) async {
               Center(
                 child: TextButton.icon(
                   onPressed: () => changeProfilePhoto(ctx, ref),
-                  icon: const Icon(Icons.photo_camera_outlined, size: 18, color: Color(0xFF5A3FE0)),
-                  label: Text('Changer ma photo', style: st.copyWith(fontWeight: FontWeight.w600, color: const Color(0xFF5A3FE0))),
+                  icon: const Icon(Icons.photo_camera_outlined, size: 18, color: Color(0xFF6D4AFF)),
+                  label: Text('Changer ma photo', style: st.copyWith(fontWeight: FontWeight.w600, color: const Color(0xFF6D4AFF))),
                 ),
               ),
               Text('Nom', style: st.copyWith(fontWeight: FontWeight.w600)),
@@ -2171,7 +2171,7 @@ Future<void> editProfileDialog(BuildContext context, WidgetRef ref) async {
             'Enregistrer',
             style: st.copyWith(
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF5A3FE0),
+              color: const Color(0xFF6D4AFF),
             ),
           ),
         ),

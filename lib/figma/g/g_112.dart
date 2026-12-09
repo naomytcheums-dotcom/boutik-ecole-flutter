@@ -32,7 +32,7 @@ class G_112 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       Positioned.fill(child: GChoiceGroup(chips: [GChip(268, 134, 77.8, 34, '7 jours', 12.5, 500), GChip(353.8, 134, 85.2, 34, '30 jours', 12.5, 600), GChip(447, 134, 77.8, 34, '12 mois', 12.5, 500)], selected: 1, selFill: Color(0xFF111015), unselFill: Color(0xFFF2EFF6), selText: Color(0xFFFFFFFF), unselText: Color(0xFF57545F), radius: 17, inter: true)),
       gP(268, 182, 238.5, 92, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(282, 194, 91, 14, gText('Chiffre d’affaires', 11.5, Color(0xFF57545F), weight: 500, inter: true), show: demoContent),

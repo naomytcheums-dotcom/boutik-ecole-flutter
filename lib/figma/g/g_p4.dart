@@ -60,7 +60,7 @@ class G_P4 extends ConsumerWidget {
       gP(282, 280.583, 6, 18.833, gImg('assets/figma/v/87cbf4a9a18b64.svg')),
       gP(243.5, 320, 83, 14, gText('Photo ou vidéo', 11.5, Color(0xFF57545F), weight: 500, align: TextAlign.center)),
       gP(40, 386, 313, 38, gText(gm('Spot promo pour le parfum Mbella : tournage, montage et étalonnage.', ''), 13, Color(0xFF111015), lh: 19, wrap: true), show: demoContent),
-      gP(40, 432, 131, 15, gText('#vidéo #MMI #Douala', 12, Color(0xFF5A3FE0), weight: 500)),
+      gP(40, 432, 131, 15, gText('#vidéo #MMI #Douala', 12, Color(0xFF6D4AFF), weight: 500)),
       gP(24, 482, 207, 19, gText('Publier aussi sur mes réseaux', 15, Color(0xFF111015), weight: 600)),
       gP(24, 514, 342, 46, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0A403366), offset: Offset(0, 3), blurRadius: 10, spreadRadius: 0)], radii: [23, 23, 23, 23])),
       gP(33, 520, 34, 34, gImg('assets/figma/v/b90f0e51d2a522.svg')),

@@ -31,7 +31,7 @@ class G_210 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 720, h: 1280, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 720, h: 1280, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-120, 780, 440, 440, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(48, 44, 64, 58, gBox(color: Color(0xFFFFFFFF), radii: [20, 20, 20, 20])),
       gP(55, 49, 50, 48, gBox(image: 'assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', fit: BoxFit.contain)),
@@ -48,7 +48,7 @@ class G_210 extends ConsumerWidget {
       if (!demoContent) gP(146, 546, 108, 108, Consumer(builder: (context, ref, _) => gBox(image: kioskView(ref).image, fit: BoxFit.cover, radii: [30, 30, 30, 30]))),
       gP(274, 556, 313, 35, Consumer(builder: (context, ref, _) => gText(kioskView(ref).title, 28, Color(0xFF111015), weight: 600, wrap: true))),
       gP(274, 612, 313, 23, Consumer(builder: (context, ref, _) => gText('${kioskView(ref).department}${demoContent ? " · IUT de Douala" : ""}', 18, Color(0xFF57545F), wrap: true))),
-      gP(274, 646, 164, 33, Consumer(builder: (context, ref, _) => gText(kioskView(ref).title == 'Aucun article disponible' ? '' : fcfa(kioskView(ref).price), 26, Color(0xFF5A3FE0), weight: 700))),
+      gP(274, 646, 164, 33, Consumer(builder: (context, ref, _) => gText(kioskView(ref).title == 'Aucun article disponible' ? '' : fcfa(kioskView(ref).price), 26, Color(0xFF6D4AFF), weight: 700))),
       gP(146, 696, 35, 19, gText('Date', 15, Color(0xFF57545F))),
       gP(146, 720, 115, 24, Consumer(builder: (context, ref, _) => gText('${ref.watch(nowProvider).day} ${const ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][ref.watch(nowProvider).month - 1]} ${ref.watch(nowProvider).year}', 19, Color(0xFF111015), weight: 600))),
       gP(298, 696, 44, 19, gText('Heure', 15, Color(0xFF57545F))),
@@ -119,7 +119,7 @@ class G_210 extends ConsumerWidget {
         if (ref.watch(kioskSessionProvider)?.used ?? false) return SizedBox.shrink();
         return GestureDetector(
           onTap: () => gOpen(context, '206'),
-          child: Container(color: Color(0xFFF4EFE6), alignment: Alignment.center, padding: EdgeInsets.all(60), child: gText('Aucun transfert en cours. Choisissez un produit à la borne, puis scannez son code avec votre téléphone.', 30, Color(0xFF111015), weight: 600, align: TextAlign.center, wrap: true)),
+          child: Container(color: Color(0xFFF7F5FB), alignment: Alignment.center, padding: EdgeInsets.all(60), child: gText('Aucun transfert en cours. Choisissez un produit à la borne, puis scannez son code avec votre téléphone.', 30, Color(0xFF111015), weight: 600, align: TextAlign.center, wrap: true)),
         );
       })),
       gP(0, 0, 1, 1, const KioskIdleGuard(screenLevel: true)),

@@ -626,7 +626,7 @@ class _StickerPanelState extends ConsumerState<_StickerPanel> {
               ),
             )
         else if (widget.mine)
-          GestureDetector(onTap: _showAnswers, child: Text('Voir les réponses', style: sty(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0))))
+          GestureDetector(onTap: _showAnswers, child: Text('Voir les réponses', style: sty(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF))))
         else if (_sent)
           Text('Réponse envoyée. Merci !', style: sty(13, c: kGrey))
         else

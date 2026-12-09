@@ -30,7 +30,7 @@ class G_208 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 720, h: 1280, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 720, h: 1280, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-120, 80, 440, 440, gBox(color: Color(0x73FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(48, 44, 64, 58, gBox(color: Color(0xFFFFFFFF), radii: [20, 20, 20, 20])),
       gP(55, 49, 50, 48, gBox(image: 'assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', fit: BoxFit.contain)),
@@ -53,7 +53,7 @@ class G_208 extends ConsumerWidget {
       gP(161, 807, 26, 25, gImg('assets/figma/v/56eb5ae66b4825.svg'), show: demoContent),
       gP(189, 807, 26, 25, gImg('assets/figma/v/56eb5ae66b4825.svg'), show: demoContent),
       gP(240, 810, 103, 25, gText(gm('4,8 · 12 avis', ''), 20, Color(0xFF57545F))),
-      gP(286, 792, 354, 43, Consumer(builder: (context, ref, _) => gText(kioskPrice(ref.watch(kioskCurrentProvider)), 34, Color(0xFF5A3FE0), weight: 700, wrap: true, align: TextAlign.right))),
+      gP(286, 792, 354, 43, Consumer(builder: (context, ref, _) => gText(kioskPrice(ref.watch(kioskCurrentProvider)), 34, Color(0xFF6D4AFF), weight: 700, wrap: true, align: TextAlign.right))),
       gP(80, 866, 560, 90, gBox(color: Color(0xFFF6F3FA), radii: [34, 34, 34, 34])),
       gP(92, 876, 70, 70, gBox(image: 'assets/figma/img/d902a4aabb7fd7d1d301a3bebd0f8ff54ecefb47.png', fit: BoxFit.cover, radii: [35, 35, 35, 35])),
       gP(180, 884, 124, 30, Consumer(builder: (context, ref, _) => gText(ref.watch(kioskCurrentProvider).seller, 24, Color(0xFF111015), weight: 600))),
@@ -63,7 +63,7 @@ class G_208 extends ConsumerWidget {
       gP(125.75, 1025.5, 8.5, 6, gImg('assets/figma/v/9950f56d62ea5b.svg')),
       gP(168, 1003, 218, 30, gText('Sur mon téléphone', 24, Color(0xFFFFFFFF), weight: 600)),
       gP(452, 980, 188, 82, gBox(color: Color(0xFFF1EEFB), radii: [41, 41, 41, 41])),
-      gP(479, 1003, 134, 28, gText('Commander', 22, Color(0xFF5A3FE0), weight: 600)),
+      gP(479, 1003, 134, 28, gText('Commander', 22, Color(0xFF6D4AFF), weight: 600)),
       gP(48, 1112, 624, 124, gBox(color: Color(0x8CFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x0F403366), offset: Offset(0, 8), blurRadius: 24, spreadRadius: 0)], backBlur: 28, radii: [62, 62, 62, 62])),
       gP(108, 1142, 36, 36, const SizedBox.expand(), tap: () => gTab(context, '206')),
       gP(109.5, 1142.03, 33, 34.47, gImg('assets/figma/v/591e7e13beabb7.svg')),

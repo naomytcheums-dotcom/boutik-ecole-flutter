@@ -16,7 +16,7 @@ import 'store.dart';
 /// Les coordonnées reprennent exactement celles de la maquette Figma (nœud 14:2).
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
-const _violet = Color(0xFF5A3FE0);
+const _violet = Color(0xFF6D4AFF);
 const _v = 'assets/figma/v';
 const _rowH = 165.56;
 const _top = 129.0;

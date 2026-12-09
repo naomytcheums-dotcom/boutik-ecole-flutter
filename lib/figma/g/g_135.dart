@@ -30,7 +30,7 @@ class G_135 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 485, 222, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26])),
       gP(284, 148, 208, 17, gText('Règles actuelles (modifiables)', 14, Color(0xFF111015), weight: 700, inter: true)),
       gP(284, 182, 167, 15, gText('Commission sur les produits', 12.5, Color(0xFF57545F), inter: true)),
@@ -55,7 +55,7 @@ class G_135 extends ConsumerWidget {
       gP(831, 146, 167, 16, gText('Modifier les commissions', 13.5, Color(0xFF111015), weight: 600, inter: true)),
       gP(831, 168, 330, 14, gText(demoContent ? 'Effet à la prochaine période' : 'Seuil appliqué · taux journalisés, non appliqués', 11.5, Color(0xFF57545F), inter: true)),
       gP(1166.8, 156, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(1179.9, 160, 45, 13, gText('Modifier', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center)),
+      gP(1179.9, 160, 45, 13, gText('Modifier', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center)),
       gP(831, 200, 409, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(779, 213, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
       gP(788.5, 222.507, 21, 21, gImg('assets/figma/v/d19162b8025859.svg')),

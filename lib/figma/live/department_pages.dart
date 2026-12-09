@@ -136,7 +136,7 @@ Widget departmentSheet({double width = 342, double height = 700}) => Consumer(bu
                             Text('${s['skills']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(11.5, c: _grey)),
                           ]),
                         ),
-                        Text('Voir', style: _st(12, w: FontWeight.w600, c: const Color(0xFF5A3FE0))),
+                        Text('Voir', style: _st(12, w: FontWeight.w600, c: const Color(0xFF6D4AFF))),
                       ]),
                     ),
                   ),

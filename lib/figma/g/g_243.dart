@@ -31,7 +31,7 @@ class G_243 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -79,7 +79,7 @@ class G_243 extends ConsumerWidget {
       gP(40, 497, 40, 40, gBox(image: 'assets/figma/img/c15478a4e0a5cc1be462d8179ed1a24390853242.png', fit: BoxFit.cover, radii: [20, 20, 20, 20]), show: demoContent),
       gP(92, 500, 92, 16, gText(gm('Carine Mbarga', ''), 13, Color(0xFF111015), weight: 600), show: demoContent),
       gP(92, 519, 59, 24, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100]), show: demoContent),
-      gP(104, 525, 35, 12, gText('Inscrite', 9.5, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(104, 525, 35, 12, gText('Inscrite', 9.5, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(300, 508, 46, 16, gText(gm('+ 750 F', ''), 13, Color(0xFF111015), weight: 700), show: demoContent),
       gP(92, 545, 254, 1, gBox(color: Color(0xFFF0EDF4)), show: demoContent),
       gP(40, 553, 40, 40, gBox(image: 'assets/figma/img/8d2db59994dcfe0c5b9851845e0b9f6aec49d36d.png', fit: BoxFit.cover, radii: [20, 20, 20, 20]), show: demoContent),

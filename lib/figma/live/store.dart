@@ -462,7 +462,7 @@ Color badgeInk(String b) => switch (b) {
       'Livrée' => const Color(0xFF0F7A52),
       'Annulée' => const Color(0xFFE5484D),
       'En attente de paiement' => const Color(0xFF9A5B00),
-      _ => const Color(0xFF5A3FE0),
+      _ => const Color(0xFF6D4AFF),
     };
 
 // ------------------------------------------------------------------ recherche et favoris

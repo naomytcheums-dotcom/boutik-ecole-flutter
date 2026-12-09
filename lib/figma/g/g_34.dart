@@ -32,7 +32,7 @@ class G_34 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const ProductRedirect();
-    return GScreen(w: 390, h: 950, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 950, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 163.5, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 667, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -59,7 +59,7 @@ class G_34 extends ConsumerWidget {
       gP(199, 384, 79.5, 70, gBox(image: 'assets/figma/img/787285568a50b7daa40a12adc3c3145d4743215c.png', fit: BoxFit.cover, radii: [16, 16, 16, 16])),
       gP(286.5, 384, 79.5, 70, gBox(image: 'assets/figma/img/752f5c71aed593a51d18b9662015d455f75b411b.png', fit: BoxFit.cover, radii: [16, 16, 16, 16])),
       gP(24, 468, 81, 19, gText(gm('Photos (12)', ''), 15, Color(0xFF111015), weight: 700)),
-      gP(301, 470, 49, 15, gText('Tout voir', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right)),
+      gP(301, 470, 49, 15, gText('Tout voir', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right)),
       gP(352.5, 475, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg')),
       gP(356, 471.5, 9.5, 13, gImg('assets/figma/v/a365eb17b7a19f.svg')),
       gP(24, 506, 108.667, 92, gBox(image: 'assets/figma/img/a76e4a9cacb04ffda33cfd8133809ed5cc5c402c.png', fit: BoxFit.cover, radii: [16, 16, 16, 16])),

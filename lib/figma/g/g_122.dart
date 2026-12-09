@@ -32,7 +32,7 @@ class G_122 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 160, 984, 1, gBox(color: Color(0xFFECE8F2)), show: demoContent),
       gP(330, 134, 122, 16, gText('Annonces produits', 13, Color(0xFF111015), weight: 700, inter: true, align: TextAlign.center), show: demoContent),
       gP(304.9, 158, 172.2, 3, gBox(color: Color(0xFF6A4DFF), radii: [2, 2, 2, 2]), show: demoContent),
@@ -151,7 +151,7 @@ class G_122 extends ConsumerWidget {
       gTap(12, 488, 216, 36, () => gOpen(context, '126')),
       gTap(954, 78, 110, 34, () { uiRefresh(context, ref); }), // audit 01/11 : « Actualiser » n'avait aucun effet
       gTap(1080, 78, 160, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
-      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F6F4), child: InstitutionalValidationsPanel(width: 984, height: 690))),
+      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F5FB), child: InstitutionalValidationsPanel(width: 984, height: 690))),
     ]);
   }
 }

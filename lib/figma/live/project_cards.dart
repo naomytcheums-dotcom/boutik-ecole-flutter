@@ -269,7 +269,7 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(11)),
-        child: Text(label, style: _st(10.5, w: FontWeight.w600, c: const Color(0xFF5A3FE0))),
+        child: Text(label, style: _st(10.5, w: FontWeight.w600, c: const Color(0xFF6D4AFF))),
       );
 }
 
@@ -278,7 +278,7 @@ class _NoMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const DecoratedBox(
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFEDE3F6), Color(0xFFF7E6D6)])),
-        child: Center(child: Icon(Icons.lightbulb_outline_rounded, size: 40, color: Color(0xFF5A3FE0))),
+        child: Center(child: Icon(Icons.lightbulb_outline_rounded, size: 40, color: Color(0xFF6D4AFF))),
       );
 }
 
@@ -449,7 +449,7 @@ class _InnovationRegistryState extends ConsumerState<InnovationRegistry> {
                       Text('${r['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(13.5, w: FontWeight.w600)),
                       const SizedBox(height: 3),
                       Text([if (dept.isNotEmpty) dept, dateCourte(r['created_at'])].join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(11.5, c: _grey)),
-                      if (_ipSummary(r).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(_ipSummary(r), maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(11, c: const Color(0xFF5A3FE0)))),
+                      if (_ipSummary(r).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(_ipSummary(r), maxLines: 2, overflow: TextOverflow.ellipsis, style: _st(11, c: const Color(0xFF6D4AFF)))),
                     ]),
                   ),
                   const SizedBox(width: 10),
@@ -575,7 +575,7 @@ class _ProjectDetailState extends ConsumerState<ProjectDetailPage> {
         ? const SizedBox.shrink()
         : Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: GestureDetector(onTap: () => tpOpenUrl(context, url), child: Text(label, style: _st(13, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+            child: GestureDetector(onTap: () => tpOpenUrl(context, url), child: Text(label, style: _st(13, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
           );
     final votes = (cur['votes'] as num?)?.toInt();
     final campaign = cur['campaign_id'] == null ? null : '${cur['campaign_id']}';
@@ -600,7 +600,7 @@ class _ProjectDetailState extends ConsumerState<ProjectDetailPage> {
           if (projectProgress[s('progress')] != null) _Chip(projectProgress[s('progress')]!),
         ]),
         if ('${cur['owner'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Porté par ${cur['owner']}', style: _st(12.5, c: _grey))),
-        if (votes != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text('$votes soutien${votes > 1 ? 's' : ''}', style: _st(12.5, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+        if (votes != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text('$votes soutien${votes > 1 ? 's' : ''}', style: _st(12.5, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
         block('Description', '${cur['summary'] ?? ''}'.trim()),
         block('Problème résolu', s('problem')),
         block('Solution', s('solution')),

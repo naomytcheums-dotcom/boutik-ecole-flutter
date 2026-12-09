@@ -101,7 +101,7 @@ class MyListings extends ConsumerWidget {
                       Text('${r['category'] ?? ''} · ${((r['price'] as num?) ?? 0) == 0 ? 'Sur devis' : fcfa(((r['price'] as num?) ?? 0).toInt())}', style: _st(11.5, c: _grey)),
                       if (rejected) Padding(padding: const EdgeInsets.only(top: 3), child: Text('Motif du refus : ${r['review_note']}', style: _st(11.5, w: FontWeight.w600, c: const Color(0xFFD64545)).copyWith(height: 1.35))),
                     ])),
-                    Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(11)), child: Text(_status(r['status']), style: _st(11, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(11)), child: Text(_status(r['status']), style: _st(11, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
                   ]),
                 );
               },

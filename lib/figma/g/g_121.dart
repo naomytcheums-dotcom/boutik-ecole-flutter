@@ -32,7 +32,7 @@ class G_121 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 238.5, 92, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26])),
       gP(282, 146, 77, 14, gText('Responsables', 11.5, Color(0xFF57545F), weight: 500, inter: true)),
       gP(282, 166, 14, 24, gText(gm('8', ''), 20, Color(0xFF111015), weight: 700, inter: true)),
@@ -175,7 +175,7 @@ class G_121 extends ConsumerWidget {
       gTap(12, 488, 216, 36, () => gOpen(context, '126')),
       gTap(954, 78, 110, 34, () { uiRefresh(context, ref); }), // audit 01/11 : « Actualiser » n'avait aucun effet
       gTap(1080, 78, 160, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
-      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F6F4), child: DirectionPeoplePanel(kinds: const ['responsables', 'mentors'], width: 984, height: 690))),
+      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F5FB), child: DirectionPeoplePanel(kinds: const ['responsables', 'mentors'], width: 984, height: 690))),
     ]);
   }
 }

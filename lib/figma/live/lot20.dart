@@ -162,7 +162,7 @@ Widget notificationsListing({double width = 342, double height = 600}) => SizedB
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => ref.read(notifsProvider.notifier).markAllRead(),
-                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12), child: Text('Tout marquer comme lu', style: _st(12, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12), child: Text('Tout marquer comme lu', style: _st(12, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
               ),
             ),
           Expanded(
@@ -286,7 +286,7 @@ class MyOrdersList extends ConsumerWidget {
           final o = orders[i];
           return Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('#${o.id}', style: _st(13.5, w: FontWeight.w700)), const SizedBox(height: 3), Text('${o.date} · ${fcfa(o.total)}', style: _st(11.5, c: _grey))])),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(11)), child: Text(o.badge, style: _st(11, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(11)), child: Text(o.badge, style: _st(11, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
           ]);
         },
       ),

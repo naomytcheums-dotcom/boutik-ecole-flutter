@@ -35,7 +35,7 @@ class G_150_2 extends ConsumerWidget {
     if (!demoContent && MediaQuery.sizeOf(context).width >= tabletFrom) {
       final perdue = Backend.sessionWasLost;
       return Material(
-        color: const Color(0xFFF4EFE6),
+        color: const Color(0xFFF7F5FB),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 380),

@@ -33,7 +33,7 @@ class G_252 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -50,9 +50,9 @@ class G_252 extends ConsumerWidget {
       gP(334.065, 88.065, 7.87, 7.87, gImg('assets/figma/v/e40a15d66d7ea5.svg'), show: demoContent),
       gP(334.065, 93.519, 7.87, 7.87, gImg('assets/figma/v/007a7dbd4c5258.svg'), show: demoContent),
       gP(24, 128, 64, 64, gBox(image: 'assets/figma/img/3772da6500f3556774cbcb6de8b57dfe17455f32.png', fit: BoxFit.cover, radii: [20, 20, 20, 20]), show: demoContent),
-      gP(100, 134, 89, 18, gText(gm('25 000 FCFA', ''), 14, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(100, 134, 89, 18, gText(gm('25 000 FCFA', ''), 14, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(100, 160, 130, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100]), show: demoContent),
-      gP(112, 166, 106, 13, gText('Voir dans la boutique', 10.5, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(112, 166, 106, 13, gText('Voir dans la boutique', 10.5, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(24, 206, 342, 40, gBox(color: Color(0xB2FFFFFF), radii: [20, 20, 20, 20]), show: demoContent),
       if (demoContent) Positioned.fill(child: GChoiceGroup(chips: [GChip(28, 210, 166, 32, 'Commentaires (31)', 11.5, 600), GChip(198, 210, 166, 32, 'Avis (12)', 11.5, 500)], selected: 0, selFill: Color(0xFF111015), unselFill: Color(0x00FFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 16)),
       gP(24, 262, 50, 38, gText(gm('4,8', ''), 30, Color(0xFF111015), weight: 700), show: demoContent),
@@ -103,7 +103,7 @@ class G_252 extends ConsumerWidget {
       gP(329.458, 771.417, 17.083, 12.333, gImg('assets/figma/v/590a1cb98d88e9.svg'), show: demoContent),
       gP(335, 777.75, 6, 9.167, gImg('assets/figma/v/6c8704a6160690.svg'), show: demoContent),
       gP(276, 752, 34, 34, gBox(color: Color(0xFFEDE7FF), oval: true), show: demoContent),
-      gP(286, 758, 16, 21, gText('@', 17, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(286, 758, 16, 21, gText('@', 17, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       if (!demoContent) gP(0, 0, 390, 844, const CommentsHost()),
       if (demoContent) gTap(74, 752, 198, 48, () { demoContent ? uiSoon(context, 'Commenter', 'Vous pouvez noter une commande reçue depuis « Mon espace ».') : addReelComment(context, ref); }), // audit 01/11 : « Ajouter un commentaire… (@ pour citer) » n'avait aucun effet
     ]);

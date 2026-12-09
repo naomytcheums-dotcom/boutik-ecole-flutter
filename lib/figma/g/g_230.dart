@@ -50,7 +50,7 @@ class G_230 extends ConsumerWidget {
       gP(121, 98, 148, 16, kelaStatusText()),
       gP(316, 70, 44, 44, gBox(color: Color(0x8CFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x24403366), offset: Offset(0, 4), blurRadius: 10, spreadRadius: 0)], backBlur: 20, oval: true), tap: () => gBack(context)),
       gP(328.767, 83, 18.467, 18.233, gImg('assets/figma/v/menu3.svg')), gTap(316, 70, 44, 44, () => gOpen(context, '231')),
-      gP(95, 132, 200, 28, Align(alignment: Alignment.center, child: gText('Ou écrire à Kéla', 13, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)), tap: () => gOpen(context, '232')),
+      gP(95, 132, 200, 28, Align(alignment: Alignment.center, child: gText('Ou écrire à Kéla', 13, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)), tap: () => gOpen(context, '232')),
       gP(95, 240, 200, 200, gBox(color: Color(0x59FFB36B), layerBlur: 90, oval: true), fx: 'halo'),
       gP(70, 205, 250, 250, kelaOrb(image: 'assets/figma/img/2b51b5d6469cca917952ac344a2ddf9cc1440830.png', fit: BoxFit.contain, shadows: [BoxShadow(color: Color(0x47FF731A), offset: Offset(0, 18), blurRadius: 28, spreadRadius: 0)])),
       gP(34, 484, 329, 150, Consumer(builder: (context, ref, _) => gText(ref.watch(kelaTextProvider).isEmpty ? 'Touche le micro et parle…' : ref.watch(kelaTextProvider), 26, Color(0xFF111015), weight: 500, lh: 34, wrap: true, maxLines: 4))),

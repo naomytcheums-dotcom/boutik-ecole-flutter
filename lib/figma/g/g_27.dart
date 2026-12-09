@@ -31,7 +31,7 @@ class G_27 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -61,22 +61,22 @@ class G_27 extends ConsumerWidget {
       gP(302.276, 176.908, 58.13, 35.382, gBox(color: Color(0xFFF2EFF6), radii: [12.683, 12.683, 12.683, 12.683]), show: demoContent),
       gP(307.841, 187.099, 47, 15, gText('Modifier', 11.626, Color(0xFF111015), weight: 600, align: TextAlign.center), show: demoContent),
       gP(30.65, 291.981, 98, 19, gText('Mes adresses', 14.797, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(298.252, 296.193, 50, 15, gText('Voir tout', 12.154, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right), show: demoContent),
+      gP(298.252, 296.193, 50, 15, gText('Voir tout', 12.154, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right), show: demoContent),
       gP(352.43, 300.693, 12.782, 6, gImg('assets/figma/v/855926f1899ef7.svg'), show: demoContent),
       gP(355.821, 297.302, 9.391, 12.782, gImg('assets/figma/v/aa2eaaf31287b4.svg'), show: demoContent),
       gP(41.39, 359.259, 20.797, 24.496, gImg('assets/figma/v/4530e4fe2e7100.svg'), show: demoContent),
       gP(46.014, 363.883, 11.549, 11.549, gImg('assets/figma/v/dbd70a6e45bc06.svg'), show: demoContent),
       gP(79.797, 356.136, 45, 16, gText('Maison', 12.683, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(79.797, 383.91, 101, 15, gText(gm('Bonapriso, Douala', ''), 11.626, Color(0xFF5A3FE0)), show: demoContent),
-      gP(79.797, 408.972, 59, 15, gText('Cameroun', 11.626, Color(0xFF5A3FE0)), show: demoContent),
+      gP(79.797, 383.91, 101, 15, gText(gm('Bonapriso, Douala', ''), 11.626, Color(0xFF6D4AFF)), show: demoContent),
+      gP(79.797, 408.972, 59, 15, gText('Cameroun', 11.626, Color(0xFF6D4AFF)), show: demoContent),
       gP(305.976, 358.976, 54.431, 28.748, gBox(color: Color(0xFFFDF0D5), radii: [10.041, 10.041, 10.041, 10.041]), show: demoContent),
       gP(308.955, 366.482, 49, 13, gText('Principale', 10.041, Color(0xFF8F5400), weight: 600, align: TextAlign.center), show: demoContent),
       gP(42.315, 492.128, 18.947, 22.646, gImg('assets/figma/v/0670fa9a3ceee9.svg'), show: demoContent),
       gP(46.014, 492.128, 11.549, 9.699, gImg('assets/figma/v/75655af53eeb33.svg'), show: demoContent),
       gP(46.939, 500.452, 10.624, 9.699, gImg('assets/figma/v/65db527a4e9160.svg'), show: demoContent),
       gP(79.797, 490.292, 44, 16, gText('Bureau', 12.683, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(79.797, 516.591, 74, 15, gText(gm('Akwa, Douala', ''), 11.626, Color(0xFF5A3FE0)), show: demoContent),
-      gP(79.797, 541.653, 59, 15, gText('Cameroun', 11.626, Color(0xFF5A3FE0)), show: demoContent),
+      gP(79.797, 516.591, 74, 15, gText(gm('Akwa, Douala', ''), 11.626, Color(0xFF6D4AFF)), show: demoContent),
+      gP(79.797, 541.653, 59, 15, gText('Cameroun', 11.626, Color(0xFF6D4AFF)), show: demoContent),
       gP(346.309, 500.966, 9.171, 12.341, gImg('assets/figma/v/36e35652505fba.svg'), show: demoContent),
       gP(129.378, 642.715, 17.098, 6, gImg('assets/figma/v/8c26a4a28a3a65.svg'), show: demoContent),
       gP(134.927, 637.166, 6, 17.098, gImg('assets/figma/v/88280087bf7b2f.svg'), show: demoContent),

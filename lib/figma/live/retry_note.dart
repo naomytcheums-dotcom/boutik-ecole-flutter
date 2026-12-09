@@ -25,7 +25,7 @@ class RetryNote extends StatelessWidget {
                 onTap: onRetry,
                 child: const SizedBox(
                   height: 48,
-                  child: Center(child: Text('Réessayer', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF5A3FE0), decoration: TextDecoration.underline))),
+                  child: Center(child: Text('Réessayer', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF6D4AFF), decoration: TextDecoration.underline))),
                 ),
               ),
             ),

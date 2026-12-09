@@ -30,7 +30,7 @@ class G_221 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -71,13 +71,13 @@ class G_221 extends ConsumerWidget {
       gP(98, 598, 108, 17, gText(gm('2. Kouassi Tagne', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 620, 83, 14, gText(gm('34 % des votes', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(300, 608, 52, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(310.5, 612, 31, 14, gText('Prime', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(310.5, 612, 31, 14, gText('Prime', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 652, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 660, 50, 50, gBox(image: 'assets/figma/img/ebf23a969ca7b1083d1dcab994c4899c0b4db38b.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),
       gP(98, 664, 90, 17, gText(gm('3. Rose Etoga', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 686, 80, 14, gText(gm('21 % des votes', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(300, 674, 52, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(310.5, 678, 31, 14, gText('Prime', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(310.5, 678, 31, 14, gText('Prime', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(0, 744, 390, 100, gBox(color: Color(0x00FFFFFF)), show: demoContent),
       gP(24, 760, 342, 54, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x24122640), offset: Offset(0, 4), blurRadius: 10, spreadRadius: 0)], radii: [27, 27, 27, 27]), tap: () => gOpen(context, 'p3'), show: demoContent),
       gP(105.5, 778, 179, 18, gText('Voir le dossier du gagnant', 14.5, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center), show: demoContent),

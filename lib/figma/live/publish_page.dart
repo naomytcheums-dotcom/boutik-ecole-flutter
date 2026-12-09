@@ -65,7 +65,7 @@ class _PublishPageState extends ConsumerState<PublishPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFEEE8F3),
       body: Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1])),
+        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1])),
         child: SafeArea(
           child: Column(children: [
             Padding(

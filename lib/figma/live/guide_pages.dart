@@ -352,7 +352,7 @@ class _GuideBrowserState extends ConsumerState<GuideBrowser> {
               Material(type: MaterialType.transparency, child: ListTile(
                 key: ValueKey('guide-sujet-${rows[i].id}'),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.menu_book_outlined, size: 20, color: Color(0xFF5A3FE0))),
+                leading: Container(width: 40, height: 40, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.menu_book_outlined, size: 20, color: Color(0xFF6D4AFF))),
                 title: Text(rows[i].title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF111015))),
                 subtitle: const Text('Voir comment faire', style: TextStyle(fontSize: 11.5, color: Color(0xFF57545F))),
                 trailing: const Icon(Icons.chevron_right, color: Color(0xFF57545F)),

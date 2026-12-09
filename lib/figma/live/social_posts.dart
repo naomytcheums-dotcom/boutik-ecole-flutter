@@ -30,9 +30,9 @@ import 'talents.dart' show askText;
 /// Réseau social : briques communes (badge certifié, photo de profil, cœur animé, commentaires en feuille inférieure, menu à trois
 /// points, partage, republication, publication complète, carrousel de médias). Écrans 244, 244b, 245, 247, 250, 252.
 
-const kInk = Color(0xFF111015);
-const kGrey = Color(0xFF57545F);
-const kLine = Color(0xFFECE8F2);
+const kInk = Color(0xFF111827);
+const kGrey = Color(0xFF6B7280);
+const kLine = Color(0xFFE5E7EB);
 const kLike = Color(0xFFE5484D);
 TextStyle sty(double size, {FontWeight w = FontWeight.w500, Color c = kInk, double? h}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c, height: h);
 
@@ -1081,7 +1081,7 @@ class _PostCardState extends ConsumerState<PostCard> {
     var last = 0;
     for (final m in RegExp(r'#[\p{L}\p{N}_-]{2,30}', unicode: true).allMatches(text)) {
       if (m.start > last) spans.add(TextSpan(text: text.substring(last, m.start), style: base));
-      spans.add(TextSpan(text: m.group(0), style: sty(13, c: const Color(0xFF5A3FE0), w: FontWeight.w600, h: 1.45)));
+      spans.add(TextSpan(text: m.group(0), style: sty(13, c: const Color(0xFF6D4AFF), w: FontWeight.w600, h: 1.45)));
       last = m.end;
     }
     if (last < text.length || spans.isEmpty) spans.add(TextSpan(text: text.substring(last), style: base));
@@ -1132,9 +1132,9 @@ class _PostCardState extends ConsumerState<PostCard> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: const Color(0xFFF6F4FA), border: Border.all(color: kLine)),
                 child: Row(children: [
-                  const Icon(Icons.link, size: 18, color: Color(0xFF5A3FE0)),
+                  const Icon(Icons.link, size: 18, color: Color(0xFF6D4AFF)),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(post.linkUrl, maxLines: 1, overflow: TextOverflow.ellipsis, style: sty(12.5, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+                  Expanded(child: Text(post.linkUrl, maxLines: 1, overflow: TextOverflow.ellipsis, style: sty(12.5, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
                   const Icon(Icons.open_in_new, size: 15, color: kGrey),
                 ]),
               ),
@@ -1164,7 +1164,7 @@ class _PostCardState extends ConsumerState<PostCard> {
             return Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (rx != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(rx.kind == 'duet' ? 'Duo${orig == null || orig.author.isEmpty ? '' : ' avec ${orig.author}'}' : 'Remix${orig == null || orig.author.isEmpty ? '' : ' de ${orig.author}'}', style: sty(12, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))),
+                if (rx != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(rx.kind == 'duet' ? 'Duo${orig == null || orig.author.isEmpty ? '' : ' avec ${orig.author}'}' : 'Remix${orig == null || orig.author.isEmpty ? '' : ' de ${orig.author}'}', style: sty(12, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))),
                 if (rx != null && rx.kind == 'duet' && post.allMedia.first.video) DuetView(originalId: rx.of, url: post.allMedia.first.url) else MediaCarousel(media: post.allMedia),
               ]),
             );

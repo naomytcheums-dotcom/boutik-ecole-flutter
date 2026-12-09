@@ -7,7 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 const kInk = Color(0xFF111015);
 const kMuted = Color(0xFF57545F);
 const kLine = Color(0xFFEEECE8);
-const kAccent = Color(0xFF5A3FE0);
+const kAccent = Color(0xFF6D4AFF);
 const kOk = Color(0xFF0F7A52);
 const kWarn = Color(0xFF93370D);
 const kBad = Color(0xFFB42318);
@@ -23,7 +23,7 @@ class IntBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]),
         ),
         child: child,
       );

@@ -20,7 +20,7 @@ import 'community_moderation.dart' show communityActionLink, communityRemoveCont
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
 const _line = Color(0xFFECE8F2);
-const _violet = Color(0xFF5A3FE0);
+const _violet = Color(0xFF6D4AFF);
 TextStyle _st(double size, {FontWeight w = FontWeight.w500, Color c = _ink}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c);
 
 Widget _note(String t) => Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(t, textAlign: TextAlign.center, style: _st(13.5, c: _grey).copyWith(height: 1.5))));

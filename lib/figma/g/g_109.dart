@@ -32,7 +32,7 @@ class G_109 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 646.667, 48, GField(hint: 'Rechercher un étudiant ou un vendeur…', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, inter: true)),
       gP(284.5, 148.5, 19, 19, const SizedBox.expand(), tap: () => gTab(context, '19')),
       gP(283.875, 147.875, 18.667, 18.667, gImg('assets/figma/v/50f467eb8a9b46.svg')),

@@ -35,7 +35,7 @@ class G_222 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context) && liveIdOf(context) == null) return const WideLiveNow();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -79,7 +79,7 @@ class G_222 extends ConsumerWidget {
       gP(168.417, 611.417, 15.167, 14.708, gImg('assets/figma/v/98397937042751.svg'), show: demoContent),
       gP(182.417, 611.417, 15.167, 14.708, gImg('assets/figma/v/98397937042751.svg'), show: demoContent),
       gP(204, 613, 18, 14, gText(demoContent ? '4,8' : '', 11, Color(0xFF57545F), weight: 500), show: demoContent),
-      gP(128, 636, 89, 18, gText(demoContent ? '25 000 FCFA' : '', 14, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(128, 636, 89, 18, gText(demoContent ? '25 000 FCFA' : '', 14, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(258, 628, 94, 26, gBox(color: Color(0xFF111015), radii: [100, 100, 100, 100]), show: demoContent),
       gP(270, 634, 70, 14, gText('Commander', 11.5, Color(0xFFFFFFFF), weight: 600), show: demoContent),
       gP(234, 610, 82, 25, gBox(color: Color(0xFFFFF1D6), radii: [100, 100, 100, 100]), show: demoContent),

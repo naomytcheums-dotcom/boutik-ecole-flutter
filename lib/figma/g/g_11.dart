@@ -31,8 +31,12 @@ class G_11 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final modeMail = ref.watch(loginModeProvider) == 1; // onglet « E-mail » : champ d'adresse, sans préfixe +237
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
-      gP(16, 52, 44, 44, GlassBack(onTap: () => gBack(context))),
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+      gP(16, 52, 44, 44, Builder(builder: (context) {
+        // sur ordinateur, la page est déjà au premier niveau : pas de flèche de retour
+        final v = View.of(context);
+        return v.physicalSize.width / v.devicePixelRatio >= 900 ? const SizedBox.shrink() : GlassBack(onTap: () => gBack(context));
+      })),
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -65,7 +69,7 @@ class G_11 extends ConsumerWidget {
       gP(43.042, 467.083, 13.917, 13.125, gImg('assets/figma/v/1fb86fed903268.svg')),
       gP(327.083, 469.458, 21.833, 17.083, gImg('assets/figma/v/abcfc4162eb13b.svg')),
       gP(332.625, 472.625, 10.75, 10.75, gImg('assets/figma/v/e4edba8fd4f28c.svg')),
-      gP(231, 520, 135, 16, gText('Mot de passe oublié ?', 13, Color(0xFF5A3FE0), weight: 600, align: TextAlign.right)),
+      gP(231, 520, 135, 16, gText('Mot de passe oublié ?', 13, Color(0xFF6D4AFF), weight: 600, align: TextAlign.right)),
       gP(24, 556, 342, 54, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x29122640), offset: Offset(0, 5), blurRadius: 12, spreadRadius: 0)], radii: [27, 27, 27, 27])),
       gP(129, 573, 104, 20, gText('Se connecter', 16, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center)),
       gP(243.75, 580, 16.5, 6, gImg('assets/figma/v/2d30ecf6147fbb.svg')),

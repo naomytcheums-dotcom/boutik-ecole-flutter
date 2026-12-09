@@ -31,7 +31,7 @@ class G_88 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 846, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 846, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 129.18, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 577.56, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700), show: demoContent),
@@ -93,7 +93,7 @@ class G_88 extends ConsumerWidget {
       gP(306.992, 382, 27.683, 122, gBox(color: Color(0xFF111015), radii: [6, 6, 6, 6]), show: demoContent),
       gP(310.833, 512, 20, 13, gText('Oct', 10.5, Color(0xFF57545F), weight: 500, align: TextAlign.center), show: demoContent),
       gP(24, 552, 186, 19, gText('Opportunités du moment', 15, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(301, 554, 49, 15, gText('Voir tout', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right), show: demoContent),
+      gP(301, 554, 49, 15, gText('Voir tout', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right), show: demoContent),
       gP(352.5, 559, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg'), show: demoContent),
       gP(356, 555.5, 9.5, 13, gImg('assets/figma/v/a365eb17b7a19f.svg'), show: demoContent),
       gP(36, 603, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
@@ -111,7 +111,7 @@ class G_88 extends ConsumerWidget {
       gP(88, 668, 157, 17, gText(gm('Stage développeur web', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 690, 82, 14, gText(gm('8 candidatures', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(300, 678, 52, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(313, 682, 26, 14, gText('Actif', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(313, 682, 26, 14, gText('Actif', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(125, 834, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       gP(22, 758, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
       gP(47.5, 779.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),

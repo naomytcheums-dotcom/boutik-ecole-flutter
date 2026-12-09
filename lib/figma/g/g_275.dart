@@ -35,7 +35,7 @@ class G_275 extends ConsumerWidget {
     final f = ref.watch(formProvider);
     final real = newProductErrorKeys.any(errs.containsKey);
     if (!demoContent && !real) return const GRedirect('/s/58'); // sans erreur réelle, l'écran n'a rien à montrer : le formulaire réel
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -68,7 +68,7 @@ class G_275 extends ConsumerWidget {
       if (!demoContent && !real)
         gP(0, 0, 390, 844, GestureDetector(
           onTap: () => gBack(context),
-          child: Container(color: Color(0xFFF4EFE6), alignment: Alignment.center, padding: EdgeInsets.all(40), child: gText('Aucune erreur à corriger. Cet écran apparaît lorsqu’un formulaire de produit contient des erreurs. Touchez pour revenir.', 15, Color(0xFF111015), weight: 600, align: TextAlign.center, wrap: true)),
+          child: Container(color: Color(0xFFF7F5FB), alignment: Alignment.center, padding: EdgeInsets.all(40), child: gText('Aucune erreur à corriger. Cet écran apparaît lorsqu’un formulaire de produit contient des erreurs. Touchez pour revenir.', 15, Color(0xFF111015), weight: 600, align: TextAlign.center, wrap: true)),
         )),
     ]);
   }

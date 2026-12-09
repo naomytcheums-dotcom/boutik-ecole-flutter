@@ -376,7 +376,7 @@ class _MatesState extends ConsumerState<TeammatesScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: done ? const Color(0xFFDDF5EC) : const Color(0xFFEFEBFA), borderRadius: BorderRadius.circular(18)),
-            child: Text(mateInviteLabel(st), style: mst(12, w: FontWeight.w700, c: done ? const Color(0xFF0F7A52) : const Color(0xFF5A3FE0))),
+            child: Text(mateInviteLabel(st), style: mst(12, w: FontWeight.w700, c: done ? const Color(0xFF0F7A52) : const Color(0xFF6D4AFF))),
           ),
         ),
       ]),

@@ -31,7 +31,7 @@ class G_81 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const ProjectTeamPage();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -61,7 +61,7 @@ class G_81 extends ConsumerWidget {
       gP(98, 198, 90, 17, gText(gm('Aminata Bello', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 220, 96, 14, gText('MMI · Conception', 11.5, Color(0xFF57545F))),
       gP(293.6, 208, 58.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(304.3, 212, 37, 14, gText('Design', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(304.3, 212, 37, 14, gText('Design', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(98, 252, 256, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(36, 260, 50, 50, gBox(image: 'assets/figma/img/ebf23a969ca7b1083d1dcab994c4899c0b4db38b.png', fit: BoxFit.cover, radii: [25, 25, 25, 25])),
       gP(98, 264, 114, 17, gText(gm('Yannick Mouanga', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),

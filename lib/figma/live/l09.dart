@@ -53,7 +53,7 @@ List<Widget> liveTimeline(WidgetRef ref) => [
                 gP(ic.$1, ic.$2, ic.$3, ic.$4,
                     ColorFiltered(colorFilter: ColorFilter.mode(i <= s ? Colors.white : const Color(0xFF57545F), BlendMode.srcIn), child: gImg('$_v/${ic.$5}.svg'))),
               gP(_labelX[i], 256.643, _labelW[i], 14,
-                  gText(labels[i], 11.223, i < s ? const Color(0xFF5A3FE0) : (i == s ? const Color(0xFF111015) : const Color(0xFF57545F)),
+                  gText(labels[i], 11.223, i < s ? const Color(0xFF6D4AFF) : (i == s ? const Color(0xFF111015) : const Color(0xFF57545F)),
                       weight: i == s ? 700 : 500, align: TextAlign.center, wrap: true, maxLines: i == 2 ? 2 : null)),
             ],
           ]);

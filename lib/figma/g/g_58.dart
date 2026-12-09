@@ -34,7 +34,7 @@ class G_58 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const NewProductForm();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -110,7 +110,7 @@ class G_58 extends ConsumerWidget {
       gP(37.5, 468.5, 21, 15, gImg('assets/figma/v/24162e31d4b858.svg')),
       gP(43.125, 471.125, 9.75, 9.75, gImg('assets/figma/v/b916ebbd5954b5.svg')),
       gP(40.5, 473, 15.007, 6, gImg('assets/figma/v/bc5c9bd2e55ecc.svg')),
-      gP(316, 468, 34, 16, gText('FCFA', 13, Color(0xFF5A3FE0), weight: 600)),
+      gP(316, 468, 34, 16, gText('FCFA', 13, Color(0xFF6D4AFF), weight: 600)),
       gTap(24, 760, 163, 54, () { submitListing(ref, context, publish: false); }),
       gTap(203, 760, 163, 54, () { submitListing(ref, context, publish: true); }),
       if (demoContent) gTap(80, 214, 166, 32, () { gOpen(context, '279'); }), // lien métier 58 -> 279

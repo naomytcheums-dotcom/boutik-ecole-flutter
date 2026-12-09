@@ -175,7 +175,7 @@ class _ContestsListState extends ConsumerState<ContestsListScreen> {
   (Color, Color) _pill(String status) => switch (status) {
         'Ouvert' => (const Color(0xFFDDF5EC), const Color(0xFF0F7A52)),
         'Jury' => (const Color(0xFFFFF1D6), const Color(0xFF8F5400)),
-        'Résultats' => (const Color(0xFFEEE9FF), const Color(0xFF5A3FE0)),
+        'Résultats' => (const Color(0xFFEEE9FF), const Color(0xFF6D4AFF)),
         'Annulé' => (const Color(0xFFFDE4E4), const Color(0xFFB02A2A)),
         _ => (const Color(0xFFF2EFF6), const Color(0xFF57545F)),
       };

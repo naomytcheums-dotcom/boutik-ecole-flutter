@@ -32,7 +32,7 @@ class G_117 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1272, h: 760, radius: 30, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1272, h: 760, radius: 30, color: Color(0xFFF7F5FB), children: [
       gP(0, 0, 1272, 56, gBox(color: Color(0xFFFFFFFF))),
       gP(20, 10, 36, 34, gBox(image: 'assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', fit: BoxFit.contain)),
       gP(62, 17, 107, 21, gText('Boutik-École', 17, Color(0xFF18181B), weight: 700, inter: true)),
@@ -342,7 +342,7 @@ gP(-13, 165.451, 296, 34.583, gImg('assets/figma/v/5ffec176ca9577.svg'))
       gTap(980, 78, 142, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
       if (demoContent) gTap(1150, 148, 80, 26, () { uiFilters(context); }), // audit 01/11 : « Filtrer » n'avait aucun effet
       if (demoContent) gTap(760, 408, 80, 26, () { uiFilters(context); }), // audit 01/11 : « Filtrer » n'avait aucun effet
-      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F6F4), child: DirectionDashboardPanel(width: 984, height: 690))),
+      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F5FB), child: DirectionDashboardPanel(width: 984, height: 690))),
     ]);
   }
 }

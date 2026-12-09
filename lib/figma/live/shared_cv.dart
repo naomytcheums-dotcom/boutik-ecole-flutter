@@ -42,7 +42,7 @@ class _SharedCvScreenState extends State<SharedCvScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -54,14 +54,14 @@ class _SharedCvScreenState extends State<SharedCvScreen> {
                 final d = snap.data!.data is Map ? Map<String, dynamic>.from(snap.data!.data as Map) : null;
                 final failed = d == null && snap.data!.error != null;
                 return ListView(padding: const EdgeInsets.all(28), children: [
-                  Text('Boutik-École · CV', style: _t(13, FontWeight.w600, const Color(0xFF5A3FE0))),
+                  Text('Boutik-École · CV', style: _t(13, FontWeight.w600, const Color(0xFF6D4AFF))),
                   const SizedBox(height: 10),
                   if (failed) ...[
                     Text('CV momentanément indisponible', style: _t(22, FontWeight.w700, const Color(0xFF111015))),
                     const SizedBox(height: 8),
                     Text('Le CV n’a pas pu être chargé. Vérifiez votre connexion puis réessayez.', style: _t(14, FontWeight.w400, const Color(0xFF4A4854))),
                     const SizedBox(height: 8),
-                    TextButton(onPressed: () => setState(() => _cv = _load()), child: Text('Réessayer', style: _t(14, FontWeight.w700, const Color(0xFF5A3FE0)))),
+                    TextButton(onPressed: () => setState(() => _cv = _load()), child: Text('Réessayer', style: _t(14, FontWeight.w700, const Color(0xFF6D4AFF)))),
                   ] else if (d == null) ...[
                     Text('Lien de CV invalide', style: _t(22, FontWeight.w700, const Color(0xFF111015))),
                     const SizedBox(height: 8),
@@ -83,7 +83,7 @@ class _SharedCvScreenState extends State<SharedCvScreen> {
                           onTap: () => openUrl(context, '${l['url']}'),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 44),
-                            child: Align(alignment: Alignment.centerLeft, child: Text('${l['label'] ?? 'Lien'} : ${l['url']}', style: _t(13, FontWeight.w500, const Color(0xFF5A3FE0)).copyWith(decoration: TextDecoration.underline))),
+                            child: Align(alignment: Alignment.centerLeft, child: Text('${l['label'] ?? 'Lien'} : ${l['url']}', style: _t(13, FontWeight.w500, const Color(0xFF6D4AFF)).copyWith(decoration: TextDecoration.underline))),
                           ),
                         ),
                     CvSections(cv: d, identity: false),

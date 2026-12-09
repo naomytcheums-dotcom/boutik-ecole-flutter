@@ -31,7 +31,7 @@ class G_198 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 234, 92, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(284, 148, 58, 15, gText('Nouveaux', 12, Color(0xFF57545F), weight: 500, inter: true), show: demoContent),
       gP(284, 170, 20, 36, gText(gm('6', ''), 30, Color(0xFF111015), weight: 700, inter: true), show: demoContent),
@@ -56,7 +56,7 @@ class G_198 extends ConsumerWidget {
       gP(442, 340, 160, 16, gText(gm('Identité visuelle complète', ''), 13, Color(0xFF44546A), weight: 500, inter: true), show: demoContent),
       gP(442, 366, 317, 15, gText(gm('Budget 150–300 k FCFA · filières suggérées : MMI · TCO', ''), 12, Color(0xFF57545F), inter: true), show: demoContent),
       gP(1171.2, 312, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1179.6, 316, 48, 13, gText('Nouveau', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1179.6, 316, 48, 13, gText('Nouveau', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(990, 362, 110, 36, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFE6E1EE), bw: 1.5, radii: [18, 18, 18, 18]), tap: () => gOpen(context, '199'), show: demoContent),
       Positioned.fill(child: GChoiceGroup(chips: [GChip(983.5, 362, 124, 36, 'Qualifier', 12, 700), GChip(1112, 362, 124, 36, 'Attribuer', 12, 700)], selected: 1, selFill: Color(0xFF111015), unselFill: Color(0x00FFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 18, inter: true, onChanged: (_) => gOpen(context, '199'))),
       gP(268, 424, 984, 116, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
@@ -65,7 +65,7 @@ class G_198 extends ConsumerWidget {
       gP(442, 468, 162, 16, gText('Emballage et vidéo promo', 13, Color(0xFF44546A), weight: 500, inter: true), show: demoContent),
       gP(442, 494, 316, 15, gText(gm('Budget 200–260 k FCFA · filières suggérées : BTA · TCO', ''), 12, Color(0xFF57545F), inter: true), show: demoContent),
       gP(1171.2, 440, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1179.6, 444, 48, 13, gText('Nouveau', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1179.6, 444, 48, 13, gText('Nouveau', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(990, 490, 110, 36, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFE6E1EE), bw: 1.5, radii: [18, 18, 18, 18]), tap: () => gOpen(context, '199'), show: demoContent),
       Positioned.fill(child: GChoiceGroup(chips: [GChip(983.5, 490, 124, 36, 'Qualifier', 12, 700), GChip(1112, 490, 124, 36, 'Attribuer', 12, 700)], selected: 1, selFill: Color(0xFF111015), unselFill: Color(0x00FFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 18, inter: true, onChanged: (_) => gOpen(context, '199'))),
       gP(268, 552, 984, 116, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
@@ -83,7 +83,7 @@ class G_198 extends ConsumerWidget {
       gP(442, 724, 100, 16, gText(gm('Prototype métal', ''), 13, Color(0xFF44546A), weight: 500, inter: true), show: demoContent),
       gP(442, 750, 308, 15, gText(gm('Budget 90–110 k FCFA · filières suggérées : GMP · GIM', ''), 12, Color(0xFF57545F), inter: true), show: demoContent),
       gP(1171.2, 696, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1179.6, 700, 48, 13, gText('Nouveau', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1179.6, 700, 48, 13, gText('Nouveau', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(990, 746, 110, 36, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFE6E1EE), bw: 1.5, radii: [18, 18, 18, 18]), tap: () => gOpen(context, '199'), show: demoContent),
       Positioned.fill(child: GChoiceGroup(chips: [GChip(983.5, 746, 124, 36, 'Qualifier', 12, 700), GChip(1112, 746, 124, 36, 'Attribuer', 12, 700)], selected: 1, selFill: Color(0xFF111015), unselFill: Color(0x00FFFFFF), selText: Color(0xFFFFFFFF), unselText: Color(0xFF111015), radius: 18, inter: true, onChanged: (_) => gOpen(context, '199'))),
       gP(0, 0, 1280, 56, gBox(color: Color(0xFFFFFFFF))),

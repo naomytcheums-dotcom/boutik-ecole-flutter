@@ -127,7 +127,7 @@ class CommunityCard extends StatelessWidget {
     final t = now ?? DateTime.now();
     final canJoin = c.status == 'active' && !c.isMember && c.myStatus != 'pending' && c.myStatus != 'banned';
     final own = c.isPending || c.isRejected;
-    Widget pill(String s, {Color bg = const Color(0xFFEEE9FF), Color fg = const Color(0xFF5A3FE0)}) => Container(
+    Widget pill(String s, {Color bg = const Color(0xFFEEE9FF), Color fg = const Color(0xFF6D4AFF)}) => Container(
           margin: const EdgeInsets.only(left: 4),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
@@ -142,7 +142,7 @@ class CommunityCard extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(13)),
           alignment: Alignment.center,
-          child: Text(c.name.characters.first.toUpperCase(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF5A3FE0))),
+          child: Text(c.name.characters.first.toUpperCase(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF6D4AFF))),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -165,7 +165,7 @@ class CommunityCard extends StatelessWidget {
             margin: const EdgeInsets.only(top: 6),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(color: canJoin ? const Color(0xFF111015) : const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(100)),
-            child: gText(own ? (c.isPending ? 'En attente' : 'Refusée') : c.actionLabel, 10.5, canJoin ? Colors.white : const Color(0xFF5A3FE0), weight: 600, wrap: true),
+            child: gText(own ? (c.isPending ? 'En attente' : 'Refusée') : c.actionLabel, 10.5, canJoin ? Colors.white : const Color(0xFF6D4AFF), weight: 600, wrap: true),
           ),
         ),
       ]),

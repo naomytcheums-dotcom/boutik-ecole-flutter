@@ -24,7 +24,7 @@ import 'talents.dart' show askText;
 
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
-const _violet = Color(0xFF5A3FE0);
+const _violet = Color(0xFF6D4AFF);
 const _line = Color(0xFFECE8F2);
 
 /// Limite de la description d'une communauté.

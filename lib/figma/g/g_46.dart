@@ -32,7 +32,7 @@ class G_46 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 854, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 854, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 131.82, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 584.44, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -59,7 +59,7 @@ class G_46 extends ConsumerWidget {
       gP(88, 132, 112, 17, gText(demoContent ? '#BE-2026-0142' : ref.watch(viewedOrderProvider).id, 13.5, Color(0xFF111015), weight: 600)),
       gP(88, 154, 190, 14, Consumer(builder: (context, ref, _) => gText('Commande du ${ref.watch(viewedOrderProvider).date}', 11.5, Color(0xFF57545F)))),
       gP(252, 142, 100, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(252, 146, 100, 14, Consumer(builder: (context, ref, _) => gText(orderStatusLabel(ref.watch(viewedOrderProvider)), 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center))),
+      gP(252, 146, 100, 14, Consumer(builder: (context, ref, _) => gText(orderStatusLabel(ref.watch(viewedOrderProvider)), 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center))),
       gP(24, 200, 340, 248, const OrderTimeline()),
       gP(40, 470, 120, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(viewedOrderProvider).home ? 'Livraison à' : 'Point de retrait', 12.5, Color(0xFF57545F)))),
       gP(150, 470, 200, 16, Consumer(builder: (context, ref, _) { final o = ref.watch(viewedOrderProvider); return gText(demoContent ? 'Kiosque IUT – Bloc A' : (o.home ? (o.address.isEmpty ? 'Adresse non disponible' : o.address.replaceAll('\n', ' · ')) : 'Campus : ${gSelfInstitution.trim().isEmpty ? 'votre établissement' : gSelfInstitution.trim()}'), 12.5, Color(0xFF111015), weight: 600, align: TextAlign.right, wrap: true, maxLines: 4); })),
@@ -81,7 +81,7 @@ class G_46 extends ConsumerWidget {
       gP(194, 272, 73, 13, gText('Arrivée prévue', 10.5, Color(0xFF57545F), weight: 500), show: false),
       gP(194, 288, 117, 18, gText('Yaoundé · Centre', 14, Color(0xFF120F14), weight: 600), show: false),
       gP(194, 322, 150, 30, gBox(color: Color(0xFFEDE8FF), radii: [15, 15, 15, 15]), show: false),
-      gP(206, 330, 125, 13, gText(gm('235 km · 4 h 30 restantes', ''), 10.5, Color(0xFF5A3FE0), weight: 600), show: false),
+      gP(206, 330, 125, 13, gText(gm('235 km · 4 h 30 restantes', ''), 10.5, Color(0xFF6D4AFF), weight: 600), show: false),
     ]);
   }
 }

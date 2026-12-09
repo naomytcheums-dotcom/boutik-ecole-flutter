@@ -31,7 +31,7 @@ class G_247 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -61,7 +61,7 @@ class G_247 extends ConsumerWidget {
       gP(224, 206, 33, 14, gText('Écrire', 11.5, Color(0xFF111015), weight: 600)),
       gP(280, 200, 76, 26, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100])),
       gP(280, 200, 76, 26, const SizedBox.expand(), tap: () => gOpen(context, '248'), show: demoContent),
-      gP(292, 206, 52, 14, gText('Boutique', 11.5, Color(0xFF5A3FE0), weight: 600)),
+      gP(292, 206, 52, 14, gText('Boutique', 11.5, Color(0xFF6D4AFF), weight: 600)),
       gP(24, 246, 345, 34, gText(gm('Je crée des identités visuelles et des vidéos pour des marques locales, du logo à la campagne.', ''), 12, Color(0xFF5B5963), lh: 17, wrap: true)),
       gP(53, 302, 28, 21, gText(demoContent ? '124' : '', 17, Color(0xFF111015), weight: 700)),
       gP(39, 328, 56, 12, gText('Publications', 9.5, Color(0xFF57545F))),
@@ -138,7 +138,7 @@ class G_247 extends ConsumerWidget {
       if (demoContent) gTap(228, 412, 20, 20, () => gOpen(context, '248')),
       if (demoContent) gTap(313, 412, 20, 20, () => gOpen(context, '252')),
       if (demoContent) gTap(126, 200, 82, 26, () { uiFollow(context, ref, gProfileUserId(context)); }),
-      if (!demoContent) gP(0, 0, 390, 756, DecoratedBox(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1])), child: SocialProfilePanel(userId: gProfileUserId(context)))),
+      if (!demoContent) gP(0, 0, 390, 756, DecoratedBox(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1])), child: SocialProfilePanel(userId: gProfileUserId(context)))),
     ]);
   }
 }

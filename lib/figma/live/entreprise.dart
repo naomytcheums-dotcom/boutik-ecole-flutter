@@ -280,7 +280,7 @@ class MobileList extends ConsumerWidget {
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(t, textAlign: TextAlign.center, style: _st(13, c: _grey).copyWith(height: 1.5)),
-              if (retry) TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => ref.invalidate(provider), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))),
+              if (retry) TextButton(style: TextButton.styleFrom(minimumSize: const Size(48, 48)), onPressed: () => ref.invalidate(provider), child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))),
             ]),
           ),
         );
@@ -323,7 +323,7 @@ class MobileList extends ConsumerWidget {
                   const SizedBox(width: 10),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 120),
-                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(11)), child: Text(trailing!(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(11, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+                    child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(11)), child: Text(trailing!(r), maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(11, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
                   ),
                 ],
                 if (onRow != null) const Icon(Icons.chevron_right, size: 20, color: _grey),

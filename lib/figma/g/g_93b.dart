@@ -34,7 +34,7 @@ class G_93b extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final canDecide = demoContent || openedProposalIsOpen(ref);
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700), show: demoContent),
@@ -56,7 +56,7 @@ class G_93b extends ConsumerWidget {
       gP(98, 132, 98, 17, gText(gSelf(ref, 'Mariam Essono'), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 154, 142, 14, gText('Génie informatique · 4.9 ★', 11.5, Color(0xFF57545F)), show: demoContent),
       gP(261.6, 142, 90.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(281.3, 146, 51, 14, gText('Voir profil', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(281.3, 146, 51, 14, gText('Voir profil', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(40, 214, 38, 18, gText('Offre', 14, Color(0xFF111015), weight: 700), show: demoContent),
       gP(40, 248, 50, 16, gText('Montant', 12.5, Color(0xFF57545F)), show: demoContent),
       gP(269, 248, 81, 16, gText(demoContent ? '80 000 FCFA' : '', 12.5, Color(0xFF111015), weight: 700, align: TextAlign.right), show: demoContent),

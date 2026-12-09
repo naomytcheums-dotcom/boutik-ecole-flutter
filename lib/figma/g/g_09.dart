@@ -33,7 +33,7 @@ class G_09 extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // connecté : la page s’allonge pour le bouton « Suivi et actions » sous « Contacter le vendeur »
     final bas = demoContent ? 0.0 : 62.0;
-    return GScreen(w: 390, h: 900 + bas, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900 + bas, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(37.176, 18.604, 31, 19, gText('9:41', 14.73, Color(0xFF111015), weight: 700)),
@@ -76,7 +76,7 @@ class G_09 extends ConsumerWidget {
       gP(335.094, 222.865, 9.04, 6, gImg('assets/figma/v/f4da83d6b6a8db.svg'), show: (false)),
       gP(332.054, 219.065, 6.008, 6, gImg('assets/figma/v/f5ee10b4cf6bcd.svg'), show: (false)),
       gP(332.054, 222.865, 6.008, 6, gImg('assets/figma/v/f5ee10b4cf6bcd.svg'), show: (false)),
-      gP(32.727, 256.643, 58, 14, gText('Confirmée', 11.223, Color(0xFF5A3FE0), weight: 500, align: TextAlign.center), show: (false)),
+      gP(32.727, 256.643, 58, 14, gText('Confirmée', 11.223, Color(0xFF6D4AFF), weight: 500, align: TextAlign.center), show: (false)),
       gP(114.518, 256.643, 81, 14, gText('En préparation', 11.223, Color(0xFF111015), weight: 700, align: TextAlign.center), show: (false)),
       gP(226.317, 256.643, 51, 14, gText('Expédiée', 11.223, Color(0xFF57545F), weight: 500, align: TextAlign.center), show: (false)),
       gP(320.191, 256.643, 33, 14, gText('Livrée', 11.223, Color(0xFF57545F), weight: 500, align: TextAlign.center), show: (false)),

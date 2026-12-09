@@ -145,7 +145,7 @@ Color reportFill(String s) => switch (s) {
 Color reportInk(String s) => switch (s) {
       'Urgent' => const Color(0xFFE5484D),
       'Résolu' => const Color(0xFF0F7A52),
-      'En traitement' => const Color(0xFF5A3FE0),
+      'En traitement' => const Color(0xFF6D4AFF),
       _ => const Color(0xFF8F5400),
     };
 
@@ -264,7 +264,7 @@ Future<void> reportDialog(BuildContext context, WidgetRef ref, Report r) {
               Navigator.of(ctx).pop();
               gToast(context, remove ? 'Signalement mis à jour, annonce retirée' : 'Signalement mis à jour');
             },
-            child: Text('Enregistrer', style: _st.copyWith(color: const Color(0xFF5A3FE0), fontWeight: FontWeight.w700)),
+            child: Text('Enregistrer', style: _st.copyWith(color: const Color(0xFF6D4AFF), fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -393,7 +393,7 @@ Future<void> commissionDialog(BuildContext context, WidgetRef ref) {
                     Navigator.of(ctx).pop();
                     gToast(context, 'Règles enregistrées : effet immédiat sur les nouvelles factures');
                   },
-            child: Text('Enregistrer', style: _st.copyWith(color: const Color(0xFF5A3FE0), fontWeight: FontWeight.w700)),
+            child: Text('Enregistrer', style: _st.copyWith(color: const Color(0xFF6D4AFF), fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -439,7 +439,7 @@ Color orderRowInk(String s) => switch (s) {
       'Annulée' => const Color(0xFF57545F),
       'Incident' => const Color(0xFFE5484D),
       'En retard' => const Color(0xFF8F5400),
-      _ => const Color(0xFF5A3FE0),
+      _ => const Color(0xFF6D4AFF),
     };
 
 // ------------------------------------------------------------------ validation des projets (111)

@@ -168,7 +168,7 @@ class ReferralTiers extends ConsumerWidget {
                       Text(r.tier, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF111015))),
                       if (here) ...[
                         const SizedBox(width: 8),
-                        const Text('Votre niveau', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF5A3FE0))),
+                        const Text('Votre niveau', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFF6D4AFF))),
                       ],
                     ]),
                     const SizedBox(height: 2),
@@ -425,7 +425,7 @@ Widget refereeList(ReferralSummary? s, {bool signedOut = false}) {
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: [
           Expanded(child: Text(r.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF111015)))),
-          Text(refereeStatus(r.status), style: const TextStyle(fontSize: 11, color: Color(0xFF5A3FE0))),
+          Text(refereeStatus(r.status), style: const TextStyle(fontSize: 11, color: Color(0xFF6D4AFF))),
           const SizedBox(width: 16),
           Text(r.earned > 0 ? '+ ${fcfa(r.earned)}' : '—', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF111015))),
         ]),
@@ -475,7 +475,7 @@ class ReferralShareKit extends ConsumerWidget {
       child: ListView(padding: EdgeInsets.zero, children: [
         const Text('Votre lien d’invitation', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink)),
         const SizedBox(height: 8),
-        Container(width: width, padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(16)), child: SelectableText(invitationLink(c), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF5A3FE0)))),
+        Container(width: width, padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(16)), child: SelectableText(invitationLink(c), style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF6D4AFF)))),
         const SizedBox(height: 6),
         const Text('Le filleul qui ouvre ce lien et crée son compte vous est rattaché automatiquement.', style: TextStyle(fontSize: 11.5, color: grey, height: 1.4)),
         for (final (title, text) in messages(c)) ...[

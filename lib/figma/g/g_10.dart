@@ -77,7 +77,7 @@ class G_10 extends ConsumerWidget {
     // le portfolio et le CV s'affichent sous les boutons (étudiant, le mien ou celui consulté) : la page défile, le menu reste en bas
     final dossier = !demoContent && !isCo && !isClient && (isView ? viewProfile!.role == 'student' : me?.role == 1 && (me?.staff.isEmpty ?? false));
     final dy = dossier ? ProfileDossier.compactHeight + 16 : 0.0;
-    return GScreen(w: 390, h: 844 + dy, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844 + dy, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(18, 92, 114, 244, gBox(image: 'assets/figma/img/768cf16e6d8103ad4296d6cc0fdf1af309f03817.png', fit: BoxFit.cover, radii: [26, 26, 26, 26]), show: demoContent),
@@ -108,7 +108,7 @@ class G_10 extends ConsumerWidget {
       // badge bleu : voir profileNameBadge (certification approuvée uniquement)
 
       if (co != null) companyLineLayer([co.sector, co.city].where((e) => e.isNotEmpty).join(' · '), 426) else profileSubline(426),
-      if (co != null) companyLineLayer(co.tags.join(' '), 446, color: const Color(0xFF5A3FE0), h: 16) else profileSkillsOrCert(446, allowAsk: !isClient && (demoContent || (me?.staff.isEmpty ?? true))),
+      if (co != null) companyLineLayer(co.tags.join(' '), 446, color: const Color(0xFF6D4AFF), h: 16) else profileSkillsOrCert(446, allowAsk: !isClient && (demoContent || (me?.staff.isEmpty ?? true))),
       if (co != null) companyBioLayer(co, 470) else profileBio(470),
       gP(34, 512, 104, 30, gBox(color: Color(0xFFF4F3F6), radii: [15, 15, 15, 15])),
       if (isView) companyStatLayer(34, 'Publications', viewProfile!.postsCount) else if (co != null) companyStatLayer(34, 'Offres', co.offers) else if (isClient) profileStat(34, 'Commandes', (ref) { final n = ref.watch(ordersProvider).length; return ref.watch(ordersLoadedProvider) ? n : null; }) else profileStat(34, 'Produits', (ref) { final n = ref.watch(listingsProvider).where((l) => l.published).length; return ref.watch(listingsLoadProvider) == 'ok' ? n : null; }),
@@ -161,7 +161,7 @@ class G_10 extends ConsumerWidget {
       gP(37, 600, 10, 10, gImg('assets/figma/r/213_260.png'), show: !hidePassport),
       gP(37.667, 607.334, 8.666, 7.333, gImg('assets/figma/r/213_261.png'), show: !hidePassport),
       if (co != null) gP(60, 600, 270, 15, Text(companyPassportLabel(co), style: const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF111015)))) else if (!hidePassport) (isView ? gP(60, 600, 270, 15, gText(viewProfile!.certified ? 'Talent Passport · Certifié' : 'Talent Passport · Non certifié', 12, Color(0xFF111015), weight: 600)) : profilePassport(60, 600)),
-      gP(344, 598, 6, 19, gText('›', 15, Color(0xFF5A3FE0), weight: 700), show: !hidePassport),
+      gP(344, 598, 6, 19, gText('›', 15, Color(0xFF6D4AFF), weight: 700), show: !hidePassport),
       if (!isView) gTap(326, 556, 26, 26, () => isCo ? goTo('/entreprise/profil') : (demoContent ? gOpen(context, '271') : addNetworkLink(context, ref))), if (!hideLinks) gTap(89, 553, 32, 32, () => openUrl(context, 'https://www.instagram.com/')), if (!hideLinks) gTap(123, 553, 32, 32, () => openUrl(context, 'https://www.linkedin.com/')), if (!hideLinks) gTap(160, 556, 26, 26, () => openUrl(context, 'https://www.tiktok.com/')), if (!hideLinks) gTap(194, 556, 26, 26, () => openUrl(context, 'https://github.com/')), gTap(232, 556, 82, 26, () => isCo ? ((co?.website ?? '').isEmpty ? goTo('/entreprise/profil') : openUrl(context, co!.website)) : openUrl(context, 'https://boutik-ecole.vercel.app/#/s/10')),
       if (demoContent) gTap(24, 596, 342, 92, () => gOpen(context, '40')),
       gTap(35, 513, 100, 28, () { if (isView) return; isCo ? goTo('/opportunites/mes') : (isClient ? gOpen(context, '45') : gOpen(context, canOpen(ref.read(authProvider).current, '58') ? '58' : '22')); }),

@@ -9,7 +9,7 @@ import '../i18n.dart' show Text;
 
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
-const _accent = Color(0xFF5A3FE0);
+const _accent = Color(0xFF6D4AFF);
 const _red = Color(0xFFB3261E);
 const _line = Color(0xFFE6E1EE);
 TextStyle _st(double size, {FontWeight w = FontWeight.w500, Color c = _ink}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c);

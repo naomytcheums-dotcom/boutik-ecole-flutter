@@ -33,7 +33,7 @@ class G_22b extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideServices();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -57,7 +57,7 @@ class G_22b extends ConsumerWidget {
       gP(353.308, 83.308, 9.942, 9.942, gImg('assets/figma/v/34172806399cca.svg')),
       Positioned.fill(child: GChoiceGroup(chips: [GChip(24, 120, 55.6, 34, 'Tous', 12.5, 600), GChip(87.6, 120, 70.4, 34, 'Design', 12.5, 500), GChip(166, 120, 122.2, 34, 'Développement', 12.5, 500), GChip(296.2, 120, 77.8, 34, 'Tutorat', 12.5, 500), GChip(382, 120, 107.4, 34, 'Audiovisuel', 12.5, 500)], selected: ref.watch(serviceFilterProvider), selFill: Color(0xFF111015), unselFill: Color(0xFFF2EFF6), selText: Color(0xFFFFFFFF), unselText: Color(0xFF57545F), radius: 17, onChanged: (i) { ref.read(serviceFilterProvider.notifier).set(i); })),
       gP(24, 168, 83, 19, gText(gm('46 services', ''), 15, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(325, 170, 25, 15, gText('Trier', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right), show: demoContent),
+      gP(325, 170, 25, 15, gText('Trier', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right), show: demoContent),
       gP(352.5, 175, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg'), show: demoContent),
       gP(356, 171.5, 9.5, 13, gImg('assets/figma/v/a365eb17b7a19f.svg'), show: demoContent),
       gP(36, 214, 50, 50, gBox(image: 'assets/figma/img/9803b1792923bb371cffd2d64272ebebf74ea2d4.png', fit: BoxFit.cover, radii: [12, 12, 12, 12]), show: demoContent),
@@ -94,7 +94,7 @@ class G_22b extends ConsumerWidget {
       gP(63.5, 710, 106, 14, gText('Demander un devis', 11.5, Color(0xFF120F14), weight: 600, align: TextAlign.center)),
       gP(24, 168, 200, 19, Consumer(builder: (context, ref, _) { final n = ref.watch(filteredServicesProvider).length; if (n == 0 && ref.watch(servicesProvider).isEmpty && ref.watch(servicesReadProvider).asData?.value != 0) return const SizedBox.shrink(); return gText('$n service${n > 1 ? 's' : ''}', 15, Color(0xFF111015), weight: 700); }), show: !demoContent),
       gP(24, 204, 342, 396, const ServicesList(width: 342, height: 396), show: !demoContent),
-      gP(300, 170, 66, 15, gText('Mes devis', 12, Color(0xFF5A3FE0), weight: 600, align: TextAlign.right), show: !demoContent),
+      gP(300, 170, 66, 15, gText('Mes devis', 12, Color(0xFF6D4AFF), weight: 600, align: TextAlign.right), show: !demoContent),
       gTap(290, 164, 80, 28, () { quotesDialog(context, ref); }),
       gP(125, 832, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       gP(22, 756, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),

@@ -152,7 +152,7 @@ class _GPressState extends State<GPress> {
               child: focus
                   ? DecoratedBox(
                       position: DecorationPosition.foreground,
-                      decoration: BoxDecoration(border: Border.all(color: const Color(0xFF5A3FE0), width: 2.5), borderRadius: BorderRadius.circular(10)),
+                      decoration: BoxDecoration(border: Border.all(color: const Color(0xFF6D4AFF), width: 2.5), borderRadius: BorderRadius.circular(10)),
                       child: child,
                     )
                   : child,

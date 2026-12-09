@@ -39,7 +39,7 @@ class G_244 extends ConsumerWidget {
     if (wideLayout(context)) return WideSocial(focusPostId: _focusPost(context));
     // l'ancienne présentation (fil et histoires de la maquette) reste affichée tant qu'aucune publication réelle n'existe
     final demoFeed = demoContent; // connecté : jamais de publication de maquette ; sans publication réelle, l'état vide du fil s'affiche
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo', show: demoFeed),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoFeed),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -119,7 +119,7 @@ class G_244 extends ConsumerWidget {
       gP(292, 680, 19, 14, gText(demoContent ? '4,8' : '', 11.5, Color(0xFF111015), weight: 500), show: demoFeed),
       gP(231, 674, 137, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100]), show: demoFeed),
       gP(231, 674, 137, 25, const SizedBox.expand(), tap: () => gOpen(context, '248'), show: demoFeed),
-      gP(243, 680, 113, 13, gText(gm('Voir l’article · 25 000 F', ''), 10.5, Color(0xFF5A3FE0), weight: 600), show: demoFeed),
+      gP(243, 680, 113, 13, gText(gm('Voir l’article · 25 000 F', ''), 10.5, Color(0xFF6D4AFF), weight: 600), show: demoFeed),
       gP(22, 756, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
       gP(47.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '251')),
       gP(47.125, 777.125, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg')),

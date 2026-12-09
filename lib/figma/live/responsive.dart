@@ -171,6 +171,8 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
     final equipe = menuEquipe(staff);
     final org = (company || equipe) && !GScreen.mockupFrame && mq.size.width >= tabletFrom && orgShellFor(path, equipe: equipe);
     final wide = !org && !GScreen.mockupFrame && mq.size.width >= desktopFrom && sidebarFor(path);
+    // démarrage, connexion, inscription : sur grand écran, moitié image et texte, moitié formulaire (plus de grand vide)
+    final scinde = !org && !wide && !GScreen.mockupFrame && mq.size.width >= 900 && _pagesScindees(path);
     final repliee = sidebarCollapsed.value;
     final cible = wide ? (repliee ? sidebarCollapsedWidth : sidebarWidth(mq.size.width)) : (org ? orgMenuWidth(mq.size.width) : 0.0);
     final barre = org ? orgBarHeight + mq.padding.top : 0.0;
@@ -184,9 +186,15 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
         // tableau de bord sur tablette : la zone de travail garde la composition tablette même un peu sous 768 px
         final largeur = org ? math.max(tabletFrom, mq.size.width - side) : mq.size.width - side;
         final content = MediaQuery(
-          data: mq.copyWith(size: Size(largeur, mq.size.height - barre), padding: org ? mq.padding.copyWith(top: 0) : mq.padding),
+          data: mq.copyWith(size: Size(scinde ? largeur / 2 : largeur, mq.size.height - barre), padding: org ? mq.padding.copyWith(top: 0) : mq.padding),
           child: widget.child,
         );
+        if (scinde) {
+          return Row(textDirection: TextDirection.ltr, children: [
+            const Expanded(child: _PanneauAccueil()),
+            Expanded(child: content),
+          ]);
+        }
         final deploiement = wide && repliee && _survol;
         final pile = Column(textDirection: TextDirection.ltr, children: [
           if (org) SizedBox(height: barre, child: Padding(padding: EdgeInsets.only(top: mq.padding.top), child: OrgTopBar(router: widget.router, path: path, menuWidth: cible))),
@@ -230,6 +238,41 @@ class _ResponsiveShellState extends ConsumerState<ResponsiveShell> {
       },
     );
   }
+}
+
+const _idsScindes = {'S1', '01', '02', '11', '12', '13', '14', '15', '16', '17', '18', '18b', '18c'};
+
+bool _pagesScindees(String path) => path == '/' || (path.startsWith('/s/') && _idsScindes.contains(path.substring(3)));
+
+/// Moitié « image et texte » des pages d'accueil, de connexion et d'inscription sur grand écran.
+class _PanneauAccueil extends StatelessWidget {
+  const _PanneauAccueil();
+
+  Widget _point(IconData icone, String texte) => Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Row(children: [
+          Icon(icone, color: Colors.white, size: 22),
+          const SizedBox(width: 12),
+          Expanded(child: Text(texte, style: const TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white, textBaseline: TextBaseline.alphabetic))),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: const Color(0xFF6D4AFF),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(64, 48, 64, 64),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Text('Boutik-École', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 38, fontWeight: FontWeight.w800, color: Colors.white, textBaseline: TextBaseline.alphabetic)),
+            const SizedBox(height: 12),
+            const Text('Les créations, services et talents des étudiants de l’IUT de Douala.', style: TextStyle(inherit: false, fontFamily: 'PlusJakartaSans', fontSize: 18, height: 1.45, color: Color(0xFFEDE9FF), textBaseline: TextBaseline.alphabetic)),
+            const SizedBox(height: 12),
+            _point(Icons.storefront_outlined, 'Vendez et achetez'),
+            _point(Icons.work_outline_rounded, 'Stages, missions et talents'),
+            _point(Icons.verified_outlined, 'Profils vérifiés'),
+          ]),
+        ),
+      );
 }
 
 class _Sidebar extends StatefulWidget {

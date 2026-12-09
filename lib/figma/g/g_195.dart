@@ -32,7 +32,7 @@ class G_195 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -56,7 +56,7 @@ class G_195 extends ConsumerWidget {
       gP(88, 132, 135, 17, gText('Propositions de logo', 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 154, 166, 14, gText(gm('Jalon 2 · Identité visuelle Mbel…', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(280.8, 142, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(293.9, 146, 45, 14, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(293.9, 146, 45, 14, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(24, 200, 187, 19, gText('Photos ou vidéo du travail', 15, Color(0xFF111015), weight: 700), show: demoContent),
       gP(24, 238, 108.667, 92, gBox(image: 'assets/figma/img/4b7b6cea2f4622846841cd8342842e81fa1ed891.png', fit: BoxFit.cover, radii: [16, 16, 16, 16]), show: demoContent),
       gP(140.667, 238, 108.667, 92, gBox(image: 'assets/figma/img/1574e42a325d3a4ac509841e7a5eb5a285a3d991.png', fit: BoxFit.cover, radii: [16, 16, 16, 16]), show: demoContent),

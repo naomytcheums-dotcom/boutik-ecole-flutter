@@ -36,7 +36,7 @@ class G_240 extends ConsumerWidget {
     // connecté : la page s’allonge pour les trois niveaux, présentés en lignes
     const extra = 130.0;
     final bas = demoContent ? 0.0 : extra;
-    return GScreen(w: 390, h: demoContent ? 844 : 844 + extra, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: demoContent ? 844 : 844 + extra, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -56,7 +56,7 @@ class G_240 extends ConsumerWidget {
       gP(44, 266, 170, 32, gBox(color: Color(0x29FFFFFF), radii: [16, 16, 16, 16])),
       gP(66, 274, 140, 14, gText(demoContent ? 'Mes gains · 12 500 FCFA' : referralGainsText(ref), 11, Color(0xFFFFFFFF), weight: 600)),
       if (!demoContent) gP(24, 328, 342, 94, gBox(color: Color(0xFFFFFFFF), border: Color(0xFF6A4DFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x336A4DFF), offset: Offset(0, 8), blurRadius: 18, spreadRadius: 0)], radii: [24, 24, 24, 24])),
-      gP(44, 344, demoContent ? 109 : 160, 15, gText('Ton lien d’invitation', demoContent ? 12 : 13, demoContent ? Color(0xFF57545F) : Color(0xFF5A3FE0), weight: demoContent ? 500 : 700)),
+      gP(44, 344, demoContent ? 109 : 160, 15, gText('Ton lien d’invitation', demoContent ? 12 : 13, demoContent ? Color(0xFF57545F) : Color(0xFF6D4AFF), weight: demoContent ? 500 : 700)),
       gP(44, 366, 222, 40, (demoContent ? GField(hint: '', initial: 'boutik-ecole.cm/r/mariam24', size: 12, hintColor: Color(0xFF111015), weight: 500, padL: 14) : Padding(padding: const EdgeInsets.only(left: 14, right: 6), child: Align(alignment: Alignment.centerLeft, child: SelectableText(invitationText(ref.watch(referralCodeProvider), signedOut: referralSignedOut(ref)), maxLines: 2, style: TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 11.5, height: 1.25, fontWeight: FontWeight.w500, color: Color(0xFF111015))))))),
       gP(274, 366, 74, 40, gBox(color: Color(0xFF111015), radii: [20, 20, 20, 20])),
       gP(287.375, 381.375, 13.042, 13.042, gImg('assets/figma/v/a5ad75fcb14e8a.svg')),
@@ -90,7 +90,7 @@ class G_240 extends ConsumerWidget {
       gP(317.5, 514, 43, 12, gText('Contacts', 9.5, Color(0xFF111015), weight: 500)),
       gP(44, 558, 102, 19, gText(demoContent ? 'Niveau Argent' : referralTierText(ref), 15, Color(0xFF111015), weight: 600)),
       gP(280, 554, 66, 26, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100])),
-      gP(292, 560, 42, 14, gText(demoContent ? '7 filleuls' : refStat(ref.watch(referralProvider), (s) => s.active, ' actifs'), 11, Color(0xFF5A3FE0), weight: 600)),
+      gP(292, 560, 42, 14, gText(demoContent ? '7 filleuls' : refStat(ref.watch(referralProvider), (s) => s.active, ' actifs'), 11, Color(0xFF6D4AFF), weight: 600)),
       gP(44, 584, 178, 14, gText(demoContent ? 'Plus que 13 filleuls pour passer Or' : referralNextText(ref), 11.5, Color(0xFF57545F))),
       gP(24, 608, 342, 236, const ReferralTiers(), show: !demoContent),
       gP(44, 606, 302, 10, gBox(color: Color(0xFFECE8F6), radii: [5, 5, 5, 5]), show: demoContent),
@@ -101,7 +101,7 @@ class G_240 extends ConsumerWidget {
       gP(77, 682, 30, 13, gText(gm('500 F', ''), 10.5, Color(0xFF111015), weight: 700), show: demoContent),
       gP(71, 698, 42, 11, gText('par inscrit', 9, Color(0xFF57545F)), show: demoContent),
       gP(148, 636, 96, 88, gBox(color: Color(0xFFEEE9FF), radii: [22, 22, 22, 22]), show: demoContent),
-      gP(176, 646, 40, 15, gText('Argent', 12, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(176, 646, 40, 15, gText('Argent', 12, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(172.5, 664, 47, 12, gText('5 à 19 amis', 9.5, Color(0xFF57545F)), show: demoContent),
       gP(167, 682, 58, 13, gText(gm('750 F + 2 %', ''), 10.5, Color(0xFF111015), weight: 700), show: demoContent),
       gP(172.5, 698, 47, 11, gText('des ventes', 9, Color(0xFF57545F)), show: demoContent),

@@ -10,7 +10,7 @@ const _grey = Color(0xFF4A4854);
 const _green = Color(0xFF0F7A52);
 const _red = Color(0xFFC0392B);
 const _amber = Color(0xFF9A5B00);
-const _violet = Color(0xFF5A3FE0);
+const _violet = Color(0xFF6D4AFF);
 TextStyle _t(double s, FontWeight w, Color c) => TextStyle(inherit: false, fontFamily: _f, fontSize: s, fontWeight: w, color: c, height: 1.45, textBaseline: TextBaseline.alphabetic);
 
 const proofDisclaimer = 'Cet horodatage prouve l’existence du document à une date donnée ; ce n’est pas un brevet ni un titre de propriété intellectuelle.';
@@ -185,7 +185,7 @@ class _VerifyPublicScreenState extends State<VerifyPublicScreen> {
       VerifyKind.projet => 'Lien ou identifiant du projet',
     };
     return Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

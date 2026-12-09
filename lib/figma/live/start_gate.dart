@@ -95,7 +95,7 @@ class _SecondFactorGateState extends State<SecondFactorGate> {
     debugShowCheckedModeBanner: false,
     title: 'Boutik-École',
     home: Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

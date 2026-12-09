@@ -10,7 +10,7 @@ import '../nav.dart';
 
 const l10Ink = Color(0xFF111015);
 const l10Grey = Color(0xFF57545F);
-const l10Violet = Color(0xFF5A3FE0);
+const l10Violet = Color(0xFF6D4AFF);
 
 TextStyle l10St(double size, {FontWeight w = FontWeight.w500, Color c = l10Ink, double? h}) =>
     TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c, height: h);
@@ -97,7 +97,7 @@ class L10Screen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const h = 844.0;
-    return GScreen(w: 390, h: h, radius: 34, bg: const LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: h, radius: 34, bg: const LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 575.84, 300, 300, gBox(color: const Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(31, 71, 22, 22, const SizedBox.expand(), tap: () => gBack(context)),
       gP(21.98, 61.98, 40, 40, const GGlassCircle()),

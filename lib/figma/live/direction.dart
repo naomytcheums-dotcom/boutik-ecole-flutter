@@ -25,7 +25,7 @@ import 'store.dart' show fcfa;
 
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
-const _accent = Color(0xFF5A3FE0);
+const _accent = Color(0xFF6D4AFF);
 const _lineColor = Color(0xFFEEECE8);
 TextStyle _st(double size, {FontWeight w = FontWeight.w500, Color c = _ink}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c);
 
@@ -1241,7 +1241,7 @@ class _DirectionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFF7F6F4),
+        backgroundColor: const Color(0xFFF7F5FB),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),

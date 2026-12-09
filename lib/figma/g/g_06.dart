@@ -31,7 +31,7 @@ class G_06 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideCart();
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       ...liveCart(context, ref),
       gP(35.087, 19.421, 29, 18, gText('9:41', 14.17, Color(0xFF111015), weight: 700)),
       gP(283.336, 27.421, 9, 11, gImg('assets/figma/v/b121442ee3614d.svg')),

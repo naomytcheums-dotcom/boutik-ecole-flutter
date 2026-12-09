@@ -32,7 +32,7 @@ class G_271 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -88,7 +88,7 @@ class G_271 extends ConsumerWidget {
       gP(82, 576, 91, 14, gText('+237 6 •• •• •• 42', 11, Color(0xFF57545F))),
       gP(308, 561, 46, 26, GToggle(on: true, onColor: Color(0xFF111015), offColor: Color(0xFFDAD8DF), knob: 18)),
       gP(24, 608, 342, 46, gBox(border: Color(0xFF6A4DFF), bw: 1.5, radii: [23, 23, 23, 23]), tap: () => addProfileLink(context, ref)),
-      gP(54, 622, 282, 16, gText('+  Ajouter un autre lien (portfolio, site, Drive…)', 13, Color(0xFF5A3FE0), weight: 600)),
+      gP(54, 622, 282, 16, gText('+  Ajouter un autre lien (portfolio, site, Drive…)', 13, Color(0xFF6D4AFF), weight: 600)),
       gP(24, 770, 342, 52, gBox(color: Color(0xFF111015), radii: [26, 26, 26, 26]), tap: () => saveProfileLinks(context, ref)),
       gP(155, 788, 80, 19, gText('Enregistrer', 15, Color(0xFFFFFFFF), weight: 600)),
       gP(24, 668, 260, 14, gText('Aperçu sur mon profil : 5 icônes visibles + Portfolio', 11, Color(0xFF57545F), weight: 500)),

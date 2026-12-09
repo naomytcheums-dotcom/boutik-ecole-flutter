@@ -31,7 +31,7 @@ class G_147_1 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 160, 984, 1, gBox(color: Color(0xFFECE8F2)), show: demoContent),
       gP(351, 134, 81, 16, gText(gm('Ouverts (14)', ''), 13, Color(0xFF111015), weight: 700, inter: true, align: TextAlign.center), show: demoContent),
       gP(304.9, 158, 172.2, 3, gBox(color: Color(0xFF6A4DFF), radii: [2, 2, 2, 2]), show: demoContent),
@@ -57,7 +57,7 @@ class G_147_1 extends ConsumerWidget {
       gP(721.92, 276, 67, 15, gText(gm('Y. Mouanga', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(912.32, 276, 48, 15, gText(gm('Il y a 3 h', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(1045.6, 273, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1057.7, 277, 47, 13, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1057.7, 277, 47, 13, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(280, 306, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(284, 320, 52, 15, gText(gm('#T-2038', ''), 12, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(417.28, 320, 124, 15, gText('Modifier une annonce', 12, Color(0xFF4A4854), inter: true), show: demoContent),

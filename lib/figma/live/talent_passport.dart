@@ -126,7 +126,7 @@ class TalentPassportSection extends ConsumerWidget {
           for (final b in badges)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(color: const Color(0xFFF4EFE6), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: const Color(0xFFF7F5FB), borderRadius: BorderRadius.circular(14)),
               child: Text(b.text, style: tpSt(12, w: FontWeight.w600)),
             ),
         ]),

@@ -31,7 +31,7 @@ class G_168 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 107, 15, gText('Titre du concours', 12.5, Color(0xFF111015), weight: 600, inter: true)),
       gP(268, 154, 485, 48, GField(hint: '', initial: demoContent ? 'Orange Digital Challenge 2026' : '', size: 13.5, hintColor: Color(0xFF111015), weight: 500, padL: 48, inter: true)),
       gP(281.5, 169, 9, 9.75, gImg('assets/figma/v/d3a1b40bd4dbe5.svg')),
@@ -59,7 +59,7 @@ class G_168 extends ConsumerWidget {
       gP(342, 440, 107, 16, gText(gm('Dr Paul Tchoupo', ''), 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(342, 462, 106, 14, gText(gm('Jury · Génie logiciel', ''), 11.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(680.6, 450, 58.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(694.8, 454, 30, 13, gText('Invité', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(694.8, 454, 30, 13, gText('Invité', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(342, 494, 399, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(280, 502, 50, 50, gBox(image: 'assets/figma/img/30bc9584eb2f9c6775e8e9cd07fa63239d9b4cc8.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),
       gP(342, 506, 74, 16, gText(gm('Mme Etoga', ''), 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),

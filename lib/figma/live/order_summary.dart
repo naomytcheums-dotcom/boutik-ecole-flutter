@@ -243,5 +243,5 @@ class OrderTimeline extends ConsumerWidget {
 class _NoImage extends StatelessWidget {
   const _NoImage();
   @override
-  Widget build(BuildContext context) => Container(width: 50, height: 50, color: const Color(0xFFF1EEFB), child: const Icon(Icons.image_outlined, size: 22, color: Color(0xFF5A3FE0)));
+  Widget build(BuildContext context) => Container(width: 50, height: 50, color: const Color(0xFFF1EEFB), child: const Icon(Icons.image_outlined, size: 22, color: Color(0xFF6D4AFF)));
 }

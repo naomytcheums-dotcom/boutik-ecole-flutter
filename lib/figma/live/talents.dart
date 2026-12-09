@@ -44,7 +44,7 @@ Future<String?> askText(BuildContext context, {required String title, required S
               }
               Navigator.of(ctx).pop(c.text.trim());
             },
-            child: Text(ok, style: _st.copyWith(color: const Color(0xFF5A3FE0), fontWeight: FontWeight.w700)),
+            child: Text(ok, style: _st.copyWith(color: const Color(0xFF6D4AFF), fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -281,7 +281,7 @@ Color stageFill(String s) => switch (s) {
     };
 
 Color stageInk(String s) => switch (s) {
-      'En cours' => const Color(0xFF5A3FE0),
+      'En cours' => const Color(0xFF6D4AFF),
       'Financement' => const Color(0xFF8F5400),
       'Terminé' => const Color(0xFF0F7A52),
       _ => const Color(0xFF57545F),
@@ -383,7 +383,7 @@ final visibleOpportunities151 = Provider<List<Opportunity>>((ref) {
 });
 
 Color oppFill(bool applied) => applied ? const Color(0xFFDDF5EC) : const Color(0xFFEFEBFA);
-Color oppInk(bool applied) => applied ? const Color(0xFF0F7A52) : const Color(0xFF5A3FE0);
+Color oppInk(bool applied) => applied ? const Color(0xFF0F7A52) : const Color(0xFF6D4AFF);
 
 Future<void> applyDialog(BuildContext context, WidgetRef ref, Opportunity o) async {
   if (ref.read(applicationsProvider).containsKey(o.title)) {

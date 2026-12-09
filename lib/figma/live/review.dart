@@ -253,6 +253,6 @@ Color flowFill(String s) => switch (s) {
 
 Color flowInk(String s) => switch (s) {
       'Vérifié' => const Color(0xFF0F7A52),
-      'Programmé' => const Color(0xFF5A3FE0),
+      'Programmé' => const Color(0xFF6D4AFF),
       _ => const Color(0xFF8F5400),
     };

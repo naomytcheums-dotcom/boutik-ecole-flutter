@@ -31,7 +31,7 @@ class G_272 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -56,7 +56,7 @@ class G_272 extends ConsumerWidget {
       gP(220, 355, 14, 30, gText(gm('7', ''), 24, Color(0xFF111015), weight: 700), show: demoContent),
       gP(258, 340, 48, 60, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFDAD8DF), bw: 1, radii: [14, 14, 14, 14]), show: demoContent),
       gP(315, 340, 48, 60, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFDAD8DF), bw: 1, radii: [14, 14, 14, 14]), show: demoContent),
-      gP(103.5, 420, 183, 16, gText(gm('Renvoyer le code dans 00:42', ''), 13, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(103.5, 420, 183, 16, gText(gm('Renvoyer le code dans 00:42', ''), 13, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(44, 486, 108, 16, gText('Autres méthodes', 13, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 512, 194, 16, gText('Application d’authentification  ›', 13, Color(0xFF57545F), weight: 500), show: demoContent),
       gP(44, 536, 147, 16, gText(gm('Codes de secours (10)  ›', ''), 13, Color(0xFF57545F), weight: 500), show: demoContent),

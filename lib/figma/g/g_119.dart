@@ -32,7 +32,7 @@ class G_119 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 727.5, 48, GField(hint: 'Rechercher un département, une filière…', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, inter: true)),
       gP(284.5, 148.5, 19, 19, const SizedBox.expand(), tap: () => gTab(context, '19')),
       gP(283.875, 147.875, 18.667, 18.667, gImg('assets/figma/v/50f467eb8a9b46.svg')),
@@ -174,7 +174,7 @@ class G_119 extends ConsumerWidget {
       gTap(1009.5, 134, 242.5, 50, () { uiSoon(context, 'Ajouter un département', 'Pour ouvrir un département, contactez l’équipe Boutik-École.'); }), // audit 01/11 : « Ajouter un département » n'avait aucun effet
       gTap(954, 78, 110, 34, () { uiRefresh(context, ref); }), // audit 01/11 : « Actualiser » n'avait aucun effet
       gTap(1080, 78, 160, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
-      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F6F4), child: DirectionDepartmentsPanel(width: 984, height: 690))),
+      if (!demoContent) gP(268, 130, 984, 690, ColoredBox(color: Color(0xFFF7F5FB), child: DirectionDepartmentsPanel(width: 984, height: 690))),
     ]);
   }
 }

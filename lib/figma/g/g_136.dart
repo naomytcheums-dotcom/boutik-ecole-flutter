@@ -31,7 +31,7 @@ class G_136 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 485, 264, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(284, 146, 227, 16, gText('Double authentification obligatoire', 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(284, 168, 128, 14, gText('Pour les rôles sensibles', 11.5, Color(0xFF57545F), inter: true), show: demoContent),

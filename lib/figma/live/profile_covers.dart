@@ -18,7 +18,7 @@ import 'social_posts.dart' show uploadPostMedia;
 
 const _grey = Color(0xFF57545F);
 const _ink = Color(0xFF111015);
-const _violet = Color(0xFF5A3FE0);
+const _violet = Color(0xFF6D4AFF);
 const _frameRadius = BorderRadius.all(Radius.circular(26));
 
 typedef CoverMap = Map<int, ({String path, String kind})>;

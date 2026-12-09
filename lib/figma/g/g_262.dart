@@ -101,7 +101,7 @@ class G_262 extends ConsumerWidget {
       gP(853, 274, 183, 17, gText('Lancer un défi d’innovation', 14, Color(0xFF18181B), weight: 600, inter: true), show: demoContent),
       gP(853, 298, 227, 14, gText('Plusieurs équipes proposent une solution.', 11.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(1167.6, 318, 60.4, 22, gBox(color: Color(0xFFEEE9FF), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1182.3, 322, 31, 13, gText('Ouvrir', 10.5, Color(0xFF5A3FE0), weight: 500, inter: true), show: demoContent),
+      gP(1182.3, 322, 31, 13, gText('Ouvrir', 10.5, Color(0xFF6D4AFF), weight: 500, inter: true), show: demoContent),
       gP(268, 384, 234, 86, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(284, 398, 101, 13, gText('Organisations inscrites', 10.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(284, 418, 41, 27, gText(demoContent ? '184' : '', 22, Color(0xFF18181B), weight: 700, inter: true), show: demoContent),
@@ -161,7 +161,7 @@ class G_262 extends ConsumerWidget {
       gTap(1080, 78, 160, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
     ];
     // Production : résumé réel et vrais boutons ; plus de titre vide, de mot « Ouvert » isolé, de faux « Exporter », de menu sans lien.
-    return GScreen(w: 1280, h: 890, radius: 24, color: Color(0xFFF7F6F4), children: demoContent ? canvas : [
+    return GScreen(w: 1280, h: 890, radius: 24, color: Color(0xFFF7F5FB), children: demoContent ? canvas : [
       ...b2bProdCanvas(canvas, content: Rect.fromLTWH(250, 126, 1030, 764), sideWidth: 240, drop: [Rect.fromLTWH(930, 0, 140, 56), Rect.fromLTWH(1075, 70, 205, 50), Rect.fromLTWH(60, 820, 170, 40)]),
       gP(268, 76, 300, 29, gText('Accueil B2B', 24, Color(0xFF18181B), weight: 500, inter: true)),
       gP(52, 107, 120, 15, gText('Accueil B2B', 12, Color(0xFF111015), weight: 600, inter: true)),

@@ -69,7 +69,7 @@ String paymentStatusLabel(Object? s) => switch ('$s') { 'pending' => 'En attente
 
 IconData _statusIcon(String s) => switch (s) { 'pending' => Icons.hourglass_top_rounded, 'confirmed' => Icons.check_circle_rounded, 'failed' => Icons.error_outline_rounded, 'cancelled' => Icons.block_rounded, _ => Icons.account_balance_wallet_outlined };
 
-Color _statusColor(String s) => switch (s) { 'confirmed' => const Color(0xFF0F7A52), 'failed' => const Color(0xFFB3261E), 'cancelled' => _grey, _ => const Color(0xFF5A3FE0) };
+Color _statusColor(String s) => switch (s) { 'confirmed' => const Color(0xFF0F7A52), 'failed' => const Color(0xFFB3261E), 'cancelled' => _grey, _ => const Color(0xFF6D4AFF) };
 
 String _day(Object? v) {
   final d = DateTime.tryParse('${v ?? ''}')?.toLocal();

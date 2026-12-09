@@ -45,7 +45,7 @@ class CompanySummary extends ConsumerWidget {
               ref.invalidate(companyProposalsProvider);
               ref.invalidate(companyMissionsProvider);
             },
-            child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0))),
+            child: Text('Réessayer', style: _st(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF))),
           ),
         ]),
       );
@@ -127,7 +127,7 @@ class MySkills extends ConsumerWidget {
         if (skills.isEmpty)
           Text('Aucune compétence renseignée.\nAjoutez-les depuis votre profil pour être mieux repéré.', style: _st(13, c: _grey).copyWith(height: 1.5))
         else
-          Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(16)), child: Text(s, style: _st(12.5, w: FontWeight.w600, c: const Color(0xFF5A3FE0))))]),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: const Color(0xFFEEE9FF), borderRadius: BorderRadius.circular(16)), child: Text(s, style: _st(12.5, w: FontWeight.w600, c: const Color(0xFF6D4AFF))))]),
         const SizedBox(height: 22),
         Text('Le score global, les avis et le respect des délais seront affichés ici quand des missions auront été notées.', style: _st(12, c: _grey).copyWith(height: 1.5)),
       ]),

@@ -34,7 +34,7 @@ class G_246 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideLives();
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -72,7 +72,7 @@ class G_246 extends ConsumerWidget {
       gP(180, 470, 189, 34, gText(gm('Jus de bissap : de la cuisine au kiosque', ''), 12.5, Color(0xFF111015), weight: 600, lh: 17, wrap: true), show: demoContent),
       gP(180, 512, 56, 13, gText(gm('Équipe BTA', ''), 10.5, Color(0xFF57545F)), show: demoContent),
       gP(284, 508, 82, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100]), show: demoContent),
-      gP(296, 514, 58, 13, gText('Me rappeler', 10, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(296, 514, 58, 13, gText('Me rappeler', 10, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(24, 554, 64, 76, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0D403366), offset: Offset(0, 4), blurRadius: 12, spreadRadius: 0)], radii: [22, 22, 22, 22]), show: demoContent),
       gP(42.5, 568, 27, 14, gText('Sam.', 11, Color(0xFF57545F), weight: 500), show: demoContent),
       gP(42.5, 584, 27, 28, gText(gm('25', ''), 22, Color(0xFF111015), weight: 700), show: demoContent),
@@ -81,7 +81,7 @@ class G_246 extends ConsumerWidget {
       gP(180, 562, 189, 34, gText(gm('Montage d’un kit solaire en direct', ''), 12.5, Color(0xFF111015), weight: 600, lh: 17, wrap: true), show: demoContent),
       gP(180, 604, 39, 13, gText(gm('Brice N.', ''), 10.5, Color(0xFF57545F)), show: demoContent),
       gP(284, 600, 82, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100]), show: demoContent),
-      gP(296, 606, 58, 13, gText('Me rappeler', 10, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(296, 606, 58, 13, gText('Me rappeler', 10, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(24, 646, 64, 76, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0D403366), offset: Offset(0, 4), blurRadius: 12, spreadRadius: 0)], radii: [22, 22, 22, 22]), show: demoContent),
       gP(44.5, 660, 23, 14, gText('Lun.', 11, Color(0xFF57545F), weight: 500), show: demoContent),
       gP(43, 676, 26, 28, gText(gm('27', ''), 22, Color(0xFF111015), weight: 700), show: demoContent),
@@ -90,7 +90,7 @@ class G_246 extends ConsumerWidget {
       gP(180, 654, 189, 17, gText(gm('Pitch : applis de suivi clients', ''), 12.5, Color(0xFF111015), weight: 600, lh: 17, wrap: true), show: demoContent),
       gP(180, 696, 48, 13, gText(gSelf(ref, 'Mariam E.'), 10.5, Color(0xFF57545F)), show: demoContent),
       gP(284, 692, 82, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100]), show: demoContent),
-      gP(296, 698, 58, 13, gText('Me rappeler', 10, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(296, 698, 58, 13, gText('Me rappeler', 10, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(22, 756, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32]), show: false),
       gP(47.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '251'), show: false),
       gP(47.125, 777.125, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg'), show: false),

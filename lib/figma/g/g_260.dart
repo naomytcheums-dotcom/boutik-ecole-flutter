@@ -29,7 +29,7 @@ class G_260 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 900, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -85,7 +85,7 @@ class G_260 extends ConsumerWidget {
       if (!demoContent) gP(44, 676, 302, 40, gText(nonFiscalNote(invoice: true), 10.5, Color(0xFF57545F), wrap: true)),
       gP(24, 790, 342, 52, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x38403366), offset: Offset(0, 8), blurRadius: 18, spreadRadius: 0)], radii: [26, 26, 26, 26])),
       gP(108.5, 808, 173, 16, gText('Télécharger la facture (PDF)', 13, Color(0xFFFFFFFF), weight: 600)),
-      gTap(24, 790, 342, 52, () => downloadDocument(context, ref, invoice: true)), gP(108, 856, 174, 16, gText('Voir ma commande', 13, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)), gTap(24, 850, 342, 30, () => gOpen(context, '09')),
+      gTap(24, 790, 342, 52, () => downloadDocument(context, ref, invoice: true)), gP(108, 856, 174, 16, gText('Voir ma commande', 13, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)), gTap(24, 850, 342, 30, () => gOpen(context, '09')),
     ]);
   }
 }

@@ -35,7 +35,7 @@ class G_P2 extends ConsumerWidget {
     if (wideLayout(context)) return WideSocialProfile(userId: gProfileUserId(context));
     // Connecté, la maquette de référence cède la place au vrai profil public (?user=<id>, sinon le sien) : abonnement et message réels.
     if (!demoContent) {
-      return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+      return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
         gP(0, 0, 390, 844, SocialProfilePanel(userId: gProfileUserId(context))),
       ]);
     }
@@ -106,7 +106,7 @@ class G_P2 extends ConsumerWidget {
       gP(229.938, 741.938, 10.125, 10.125, gImg('assets/figma/v/9bdf15055a9571.svg')),
       gP(236.25, 747.625, 16.875, 17.5, gImg('assets/figma/v/499cf4460c1614.svg')),
       gP(34, 716, 98, 13, gText('Réseaux connectés', 10.5, Color(0xFF57545F), weight: 500)),
-      gP(306, 716, 44, 13, gText('Voir tout', 10.5, Color(0xFF5A3FE0), weight: 600, align: TextAlign.right), tap: () => gOpen(context, 'P3')),
+      gP(306, 716, 44, 13, gText('Voir tout', 10.5, Color(0xFF6D4AFF), weight: 600, align: TextAlign.right), tap: () => gOpen(context, 'P3')),
       gP(22, 770, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
       gP(47.5, 791.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),
       gP(47.125, 791.125, 20, 20, gImg('assets/figma/v/96285515fb0e14.svg')),

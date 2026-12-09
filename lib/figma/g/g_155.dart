@@ -31,7 +31,7 @@ class G_155 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -69,7 +69,7 @@ class G_155 extends ConsumerWidget {
       gP(88, 284, 170, 17, gText('Nouvelle offre compatible', 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 306, 166, 14, gText(gm('Stage développeur web · 92 %', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(306.4, 294, 45.6, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(318.7, 298, 21, 14, gText('Voir', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(318.7, 298, 21, 14, gText('Voir', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(88, 338, 266, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 351, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(44.667, 359.667, 22.667, 22.667, gImg('assets/figma/v/fea5b000abca5c.svg'), show: demoContent),
@@ -94,7 +94,7 @@ class G_155 extends ConsumerWidget {
       gP(88, 534, 123, 17, gText('Invitation d’équipe', 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 556, 123, 14, gText(gm('Team Innov’ vous invite', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(280.8, 544, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(289.9, 548, 53, 14, gText('Répondre', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(289.9, 548, 53, 14, gText('Répondre', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(125, 832, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       gP(22, 756, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
       gP(47.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),

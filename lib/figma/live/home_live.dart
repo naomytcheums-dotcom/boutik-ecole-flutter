@@ -449,7 +449,7 @@ class CommunityMembers extends ConsumerWidget {
               ),
               if (trailing != null) trailing!(t),
               const SizedBox(width: 8),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFEFEBFA), borderRadius: BorderRadius.circular(11)), child: Text('Voir le profil', style: _st(11, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+              Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), decoration: BoxDecoration(color: const Color(0xFFEFEBFA), borderRadius: BorderRadius.circular(11)), child: Text('Voir le profil', style: _st(11, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
             ]),
           );
         },

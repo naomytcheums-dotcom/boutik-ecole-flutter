@@ -32,7 +32,7 @@ class G_283 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600), show: demoContent),
@@ -51,7 +51,7 @@ class G_283 extends ConsumerWidget {
       gP(44, 254, 155, 15, gText(gm('Par Dr Ngono · 02/09/2026', ''), 12, Color(0xFF57545F)), show: demoContent),
       gP(44, 274, 201, 14, gText(gm('Journalisé · empreinte SHA-256 ancrée', ''), 11, Color(0xFF57545F)), show: demoContent),
       gP(44, 320, 215, 16, gText(gm('BE-C-0398 · Chaise ergonomique', ''), 13, Color(0xFF111015), weight: 600), show: demoContent),
-      gP(308, 320, 38, 15, gText('Vérifié', 12, Color(0xFF5A3FE0), weight: 700), show: demoContent),
+      gP(308, 320, 38, 15, gText('Vérifié', 12, Color(0xFF6D4AFF), weight: 700), show: demoContent),
       gP(44, 346, 146, 15, gText(gm('Scan public · 29/08/2026', ''), 12, Color(0xFF57545F)), show: demoContent),
       gP(44, 366, 201, 14, gText(gm('Journalisé · empreinte SHA-256 ancrée', ''), 11, Color(0xFF57545F)), show: demoContent),
       gP(44, 412, 197, 16, gText(gm('BE-C-0377 · Panneau solaire V1', ''), 13, Color(0xFF111015), weight: 600), show: demoContent),

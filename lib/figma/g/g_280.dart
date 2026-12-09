@@ -31,7 +31,7 @@ class G_280 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600), show: demoContent),
@@ -51,7 +51,7 @@ class G_280 extends ConsumerWidget {
       gP(44, 294, 35, 15, gText('Limite', 12, Color(0xFF57545F))),
       gP(217, 294, 129, 15, gText('600 requêtes / minute', 12, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 320, 90, 15, gText('Documentation', 12, Color(0xFF57545F))),
-      gP(179, 320, 167, 15, gText('api.boutik-ecole.cm/docs ↗', 12, Color(0xFF5A3FE0), weight: 600)),
+      gP(179, 320, 167, 15, gText('api.boutik-ecole.cm/docs ↗', 12, Color(0xFF6D4AFF), weight: 600)),
       gP(44, 384, 121, 18, gText('Clés d’intégration', 14, Color(0xFF111015), weight: 600)),
       gP(44, 414, 115, 16, gText('Portail entreprises', 13, Color(0xFF111015), weight: 600)),
       gP(44, 431, 183, 14, gText(gm('be_live_••••8F2A · Créée le 04/06', ''), 11, Color(0xFF57545F))),

@@ -32,7 +32,7 @@ class G_276 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -57,7 +57,7 @@ class G_276 extends ConsumerWidget {
       gP(44, 546, 206, 15, gText('Adressez-vous à l’accueil · poste 214', 12, Color(0xFF57545F)), show: demoContent),
       gP(24, 770, 342, 52, gBox(color: Color(0xFF111015), radii: [26, 26, 26, 26]), tap: () => gOpen(context, '207')),
       gP(80, 788, 230, 19, gText(demoContent ? 'Parcourir le catalogue hors ligne' : 'Parcourir le catalogue', 15, Color(0xFFFFFFFF), weight: 600)),
-      gP(114, 736, 162, 15, gText('Reconnexion automatique…', 12, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(114, 736, 162, 15, gText('Reconnexion automatique…', 12, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       if (!demoContent) gP(24, 125, 342, 620, kiosksListing(width: 342, height: 620)),
     ]);
   }

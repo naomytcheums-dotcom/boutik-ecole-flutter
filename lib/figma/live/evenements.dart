@@ -242,7 +242,7 @@ class EventsWeekStrip extends ConsumerWidget {
                   child: Text('${start.add(Duration(days: i)).day}', style: _st(15, w: FontWeight.w700, c: sel == i ? Colors.white : _ink)),
                 ),
                 const SizedBox(height: 3),
-                Container(width: 4, height: 4, decoration: BoxDecoration(shape: BoxShape.circle, color: events.any((e) => DateUtils.isSameDay(e.startsAt, start.add(Duration(days: i)))) ? const Color(0xFF5A3FE0) : Colors.transparent)),
+                Container(width: 4, height: 4, decoration: BoxDecoration(shape: BoxShape.circle, color: events.any((e) => DateUtils.isSameDay(e.startsAt, start.add(Duration(days: i)))) ? const Color(0xFF6D4AFF) : Colors.transparent)),
               ])),
             ),
           ),
@@ -320,14 +320,14 @@ class EventsCalendar extends ConsumerWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isSel ? _ink : Colors.transparent,
-                            border: Border.all(color: has ? const Color(0xFF5A3FE0) : (today ? _ink : Colors.transparent), width: 1.6),
+                            border: Border.all(color: has ? const Color(0xFF6D4AFF) : (today ? _ink : Colors.transparent), width: 1.6),
                           ),
                           child: Text('${d.day}', style: _st(13.5, w: has || today ? FontWeight.w800 : FontWeight.w500, c: isSel ? Colors.white : (inMonth ? _ink : const Color(0xFFB8B4C2)))),
                         ),
                         if (has)
                           Padding(
                             padding: const EdgeInsets.only(top: 1),
-                            child: Text(dayEvents.first.title, maxLines: 1, overflow: TextOverflow.clip, textAlign: TextAlign.center, style: _st(7.5, c: const Color(0xFF5A3FE0))),
+                            child: Text(dayEvents.first.title, maxLines: 1, overflow: TextOverflow.clip, textAlign: TextAlign.center, style: _st(7.5, c: const Color(0xFF6D4AFF))),
                           ),
                       ]),
                     ),
@@ -406,7 +406,7 @@ class EventsList extends ConsumerWidget {
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(color: ended ? const Color(0xFFF2EFF6) : (soft ? const Color(0xFFEEE9FF) : (e.full ? const Color(0xFFF2EFF6) : _ink)), borderRadius: BorderRadius.circular(16)),
-                child: Text(label, style: _st(11.5, w: FontWeight.w600, c: ended ? _grey : (soft ? const Color(0xFF5A3FE0) : (e.full ? _grey : Colors.white)))),
+                child: Text(label, style: _st(11.5, w: FontWeight.w600, c: ended ? _grey : (soft ? const Color(0xFF6D4AFF) : (e.full ? _grey : Colors.white)))),
               ),
             ),
           ]);
@@ -508,7 +508,7 @@ Future<void> eventDetail(BuildContext context, WidgetRef ref, AppEvent e) async 
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       title: Text(e.title, style: _st(17, w: FontWeight.w700)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(kinds[e.kind] ?? e.kind, style: _st(12, w: FontWeight.w600, c: const Color(0xFF5A3FE0))),
+        Text(kinds[e.kind] ?? e.kind, style: _st(12, w: FontWeight.w600, c: const Color(0xFF6D4AFF))),
         const SizedBox(height: 8),
         Text(e.when, style: _st(13.5)),
         const SizedBox(height: 6),

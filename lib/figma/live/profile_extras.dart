@@ -83,7 +83,7 @@ class ProfileExtrasCard extends ConsumerWidget {
                       fillColor: const Color(0xFFF4F2F8),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(28), borderSide: BorderSide.none),
-                      suffixIcon: IconButton(tooltip: 'Enregistrer', icon: const Icon(Icons.send_rounded, color: Color(0xFF5A3FE0)), onPressed: () => Navigator.pop(c, true)),
+                      suffixIcon: IconButton(tooltip: 'Enregistrer', icon: const Icon(Icons.send_rounded, color: Color(0xFF6D4AFF)), onPressed: () => Navigator.pop(c, true)),
                     ),
                   ),
                 ]),

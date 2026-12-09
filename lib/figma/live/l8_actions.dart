@@ -59,5 +59,5 @@ class _MentorEntryRedirectState extends State<MentorEntryRedirect> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(backgroundColor: const Color(0xFFF4EFE6), body: Center(child: Text('Ouverture des mentors…', style: l8St(13, c: l8Grey))));
+  Widget build(BuildContext context) => Scaffold(backgroundColor: const Color(0xFFF7F5FB), body: Center(child: Text('Ouverture des mentors…', style: l8St(13, c: l8Grey))));
 }

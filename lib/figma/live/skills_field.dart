@@ -92,7 +92,7 @@ class _SkillsFieldState extends State<SkillsField> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final m in matches) InkWell(borderRadius: BorderRadius.circular(14), onTap: () => _add(m), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11), child: Text(m, style: style))),
               if (!matches.any((m) => skillKey(m) == skillKey(typed)))
-                InkWell(borderRadius: BorderRadius.circular(14), onTap: () => _add(typed), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11), child: Text('Ajouter « $typed »', style: style.copyWith(color: const Color(0xFF5A3FE0), fontWeight: FontWeight.w600)))),
+                InkWell(borderRadius: BorderRadius.circular(14), onTap: () => _add(typed), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11), child: Text('Ajouter « $typed »', style: style.copyWith(color: const Color(0xFF6D4AFF), fontWeight: FontWeight.w600)))),
             ]),
           ),
         ),

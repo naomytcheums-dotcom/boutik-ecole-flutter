@@ -284,7 +284,7 @@ class _Card extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, 8))]),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Étape ${index + 1} sur $total', style: st(11.5, FontWeight.w600, const Color(0xFF5A3FE0))),
+        Text('Étape ${index + 1} sur $total', style: st(11.5, FontWeight.w600, const Color(0xFF6D4AFF))),
         const SizedBox(height: 4),
         Text(step.title, style: st(17, FontWeight.w800, ink)),
         const SizedBox(height: 6),

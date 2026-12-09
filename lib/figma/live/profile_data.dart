@@ -17,7 +17,7 @@ import 'talents.dart' show askText;
 
 const _ink = Color(0xFF111015);
 const _grey = Color(0xFF57545F);
-const _violet = Color(0xFF5A3FE0);
+const _violet = Color(0xFF6D4AFF);
 TextStyle _st(double size, {FontWeight w = FontWeight.w500, Color c = _ink}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c);
 
 // ------------------------------------------------------------------ référentiel

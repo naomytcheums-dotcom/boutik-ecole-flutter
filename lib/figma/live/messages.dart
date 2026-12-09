@@ -134,7 +134,7 @@ Widget chatOrderLink() => gP(
               gOpen(context, '64');
             }
           },
-          child: Align(alignment: Alignment.centerLeft, child: Text('Voir la commande', style: _t(11.5, FontWeight.w600, const Color(0xFF5A3FE0)))),
+          child: Align(alignment: Alignment.centerLeft, child: Text('Voir la commande', style: _t(11.5, FontWeight.w600, const Color(0xFF6D4AFF)))),
         );
       }),
       show: !demoContent,
@@ -285,7 +285,7 @@ class ConversationsList extends StatelessWidget {
                     if (c.unread > 0)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(color: const Color(0xFF5A3FE0), borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(color: const Color(0xFF6D4AFF), borderRadius: BorderRadius.circular(10)),
                         child: Text('${c.unread}', style: _t(11, FontWeight.w700, Colors.white)),
                       ),
                   ]),

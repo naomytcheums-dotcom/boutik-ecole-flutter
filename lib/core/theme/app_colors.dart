@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 abstract final class AppColors {
   static const ink = Color(0xFF111015);
   static const textSecondary = Color(0xFF66636E);
-  static const accent = Color(0xFF5A3FE0);
+  static const accent = Color(0xFF6D4AFF);
   static const accentSoft = Color(0xFFEDE9FC);
   static const success = Color(0xFF0F7A52);
   static const successSoft = Color(0xFFE3F4EC);
@@ -17,11 +17,11 @@ abstract final class AppColors {
   static const cardBorder = Color(0xFFEEECE8);
   static const field = Color(0xFFF4F2EF);
 
-  static const bgTop = Color(0xFFF4EFE6);
+  static const bgTop = Color(0xFFF7F5FB);
   static const bgMiddle = Color(0xFFEEE8F3);
   static const bgBottom = Color(0xFFF7E6D6);
 
-  static const webBackground = Color(0xFFF7F6F4);
+  static const webBackground = Color(0xFFF7F5FB);
   static const webSidebar = Color(0xFFF1EFEC);
 
   static const backgroundGradient = LinearGradient(

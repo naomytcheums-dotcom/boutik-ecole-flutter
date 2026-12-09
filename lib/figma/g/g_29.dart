@@ -32,7 +32,7 @@ class G_29 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -53,7 +53,7 @@ class G_29 extends ConsumerWidget {
       gP(26.391, 131.868, 163, 25, Consumer(builder: (context, ref, _) => gText(demoContent ? '#BE-2026-0142' : ref.watch(viewedOrderProvider).id, 19.549, Color(0xFF111015), weight: 700))),
       gP(313.759, 128.081, 53.271, 35.537, gBox(color: (demoContent ? Color(0xFFDDF5EC) : badgeFill(ref.watch(viewedOrderProvider).badge)), radii: [11.729, 11.729, 11.729, 11.729])),
       gP(322.65, 138.349, 35, 15, Consumer(builder: (context, ref, _) => gText(demoContent ? 'Livrée' : ref.watch(viewedOrderProvider).badge, 11.729, (demoContent ? Color(0xFF0F7A52) : badgeInk(ref.watch(viewedOrderProvider).badge)), weight: 600, align: TextAlign.center))),
-      gP(26.391, 173.646, 152, 14, Consumer(builder: (context, ref, _) => gText('${ref.watch(viewedOrderProvider).date}  •  ${fcfa(ref.watch(viewedOrderProvider).total)}', 11.241, Color(0xFF5A3FE0), weight: 500))),
+      gP(26.391, 173.646, 152, 14, Consumer(builder: (context, ref, _) => gText('${ref.watch(viewedOrderProvider).date}  •  ${fcfa(ref.watch(viewedOrderProvider).total)}', 11.241, Color(0xFF6D4AFF), weight: 500))),
       gP(54.737, 233.211, 84.549, 2.221, gBox(color: (demoContent || ref.watch(viewedOrderProvider).step >= 1 ? Color(0xFFBFE8D6) : Color(0xFFEEEAF4)), radii: [0.489, 0.489, 0.489, 0.489])),
       gP(37.632, 225.643, 16.617, 16.617, gBox(color: (demoContent || ref.watch(viewedOrderProvider).step >= 0 ? Color(0xFF1F9D6B) : Color(0xFFDAD5E4)), oval: true)),
       gP(39.682, 228.507, 12.516, 10.48, gImg('assets/figma/v/2aa6dab576de7d.svg')),

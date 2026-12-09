@@ -31,7 +31,7 @@ class G_25 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const FavoritesScreen();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -55,28 +55,28 @@ class G_25 extends ConsumerWidget {
       gP(24.834, 179.499, 156, 124.817, gBox(image: (ref.watch(favoriteProductsProvider).length > 0 ? ref.watch(favoriteProductsProvider)[0].image : ''), fit: BoxFit.cover, radii: [26, 26, 26, 26]), show: (ref.watch(favoriteProductsProvider).length > 0)),
       gP(196.834, 194.273, 105, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 0 ? ref.watch(favoriteProductsProvider)[0].title : '', 12.981, Color(0xFF111015), weight: 700)), show: (ref.watch(favoriteProductsProvider).length > 0)),
       gP(196.834, 219.237, 89, 18, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 0 ? fcfa(ref.watch(favoriteProductsProvider)[0].price) : '', 14.11, Color(0xFF111015), weight: 600)), show: (ref.watch(favoriteProductsProvider).length > 0)),
-      gP(196.834, 245.794, 81, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 0 ? ref.watch(favoriteProductsProvider)[0].department : '', 12.981, Color(0xFF5A3FE0))), show: (ref.watch(favoriteProductsProvider).length > 0)),
+      gP(196.834, 245.794, 81, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 0 ? ref.watch(favoriteProductsProvider)[0].department : '', 12.981, Color(0xFF6D4AFF))), show: (ref.watch(favoriteProductsProvider).length > 0)),
       
       gP(136, 183.5, 34.061, 34.061, GHeartLive(title: ref.watch(favoriteProductsProvider).length > 0 ? ref.watch(favoriteProductsProvider)[0].title : ''), show: (ref.watch(favoriteProductsProvider).length > 0)),
       gP(349.326, 242.341, 9.104, 12.208, gImg('assets/figma/v/5375a5aa009d46.svg'), show: (ref.watch(favoriteProductsProvider).length > 0)),
       gP(24.834, 317.986, 156, 126.006, gBox(image: (ref.watch(favoriteProductsProvider).length > 1 ? ref.watch(favoriteProductsProvider)[1].image : ''), fit: BoxFit.cover, radii: [26, 26, 26, 26]), show: (ref.watch(favoriteProductsProvider).length > 1)),
       gP(196.834, 332.761, 147, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 1 ? ref.watch(favoriteProductsProvider)[1].title : '', 12.981, Color(0xFF111015), weight: 700)), show: (ref.watch(favoriteProductsProvider).length > 1)),
       gP(196.834, 357.724, 86, 18, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 1 ? fcfa(ref.watch(favoriteProductsProvider)[1].price) : '', 14.11, Color(0xFF111015), weight: 600)), show: (ref.watch(favoriteProductsProvider).length > 1)),
-      gP(196.834, 384.282, 108, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 1 ? ref.watch(favoriteProductsProvider)[1].department : '', 12.981, Color(0xFF5A3FE0))), show: (ref.watch(favoriteProductsProvider).length > 1)),
+      gP(196.834, 384.282, 108, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 1 ? ref.watch(favoriteProductsProvider)[1].department : '', 12.981, Color(0xFF6D4AFF))), show: (ref.watch(favoriteProductsProvider).length > 1)),
       
       gP(136, 322, 34.061, 34.061, GHeartLive(title: ref.watch(favoriteProductsProvider).length > 1 ? ref.watch(favoriteProductsProvider)[1].title : ''), show: (ref.watch(favoriteProductsProvider).length > 1)),
       gP(349.326, 380.828, 9.104, 12.208, gImg('assets/figma/v/5375a5aa009d46.svg'), show: (ref.watch(favoriteProductsProvider).length > 1)),
       gP(24.834, 457.662, 156, 126.6, gBox(image: (ref.watch(favoriteProductsProvider).length > 2 ? ref.watch(favoriteProductsProvider)[2].image : ''), fit: BoxFit.cover, radii: [26, 26, 26, 26]), show: (ref.watch(favoriteProductsProvider).length > 2)),
       gP(196.834, 472.437, 166, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 2 ? ref.watch(favoriteProductsProvider)[2].title : '', 12.981, Color(0xFF111015), weight: 700)), show: (ref.watch(favoriteProductsProvider).length > 2)),
       gP(196.834, 497.4, 88, 18, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 2 ? fcfa(ref.watch(favoriteProductsProvider)[2].price) : '', 14.11, Color(0xFF111015), weight: 600)), show: (ref.watch(favoriteProductsProvider).length > 2)),
-      gP(196.834, 523.958, 80, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 2 ? ref.watch(favoriteProductsProvider)[2].department : '', 12.981, Color(0xFF5A3FE0))), show: (ref.watch(favoriteProductsProvider).length > 2)),
+      gP(196.834, 523.958, 80, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 2 ? ref.watch(favoriteProductsProvider)[2].department : '', 12.981, Color(0xFF6D4AFF))), show: (ref.watch(favoriteProductsProvider).length > 2)),
       
       gP(136, 461.7, 34.061, 34.061, GHeartLive(title: ref.watch(favoriteProductsProvider).length > 2 ? ref.watch(favoriteProductsProvider)[2].title : ''), show: (ref.watch(favoriteProductsProvider).length > 2)),
       gP(349.326, 520.504, 9.104, 12.208, gImg('assets/figma/v/5375a5aa009d46.svg'), show: (ref.watch(favoriteProductsProvider).length > 2)),
       gP(24.834, 597.338, 156, 126.6, gBox(image: (ref.watch(favoriteProductsProvider).length > 3 ? ref.watch(favoriteProductsProvider)[3].image : ''), fit: BoxFit.cover, radii: [26, 26, 26, 26]), show: (ref.watch(favoriteProductsProvider).length > 3)),
       gP(196.834, 612.113, 95, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 3 ? ref.watch(favoriteProductsProvider)[3].title : '', 12.981, Color(0xFF111015), weight: 700)), show: (ref.watch(favoriteProductsProvider).length > 3)),
       gP(196.834, 637.076, 96, 18, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 3 ? fcfa(ref.watch(favoriteProductsProvider)[3].price) : '', 14.11, Color(0xFF111015), weight: 600)), show: (ref.watch(favoriteProductsProvider).length > 3)),
-      gP(196.834, 663.634, 110, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 3 ? ref.watch(favoriteProductsProvider)[3].department : '', 12.981, Color(0xFF5A3FE0))), show: (ref.watch(favoriteProductsProvider).length > 3)),
+      gP(196.834, 663.634, 110, 16, Consumer(builder: (context, ref, _) => gText(ref.watch(favoriteProductsProvider).length > 3 ? ref.watch(favoriteProductsProvider)[3].department : '', 12.981, Color(0xFF6D4AFF))), show: (ref.watch(favoriteProductsProvider).length > 3)),
       
       gP(136, 601.3, 34.061, 34.061, GHeartLive(title: ref.watch(favoriteProductsProvider).length > 3 ? ref.watch(favoriteProductsProvider)[3].title : ''), show: (ref.watch(favoriteProductsProvider).length > 3)),
       gP(349.326, 660.18, 9.104, 12.208, gImg('assets/figma/v/5375a5aa009d46.svg'), show: (ref.watch(favoriteProductsProvider).length > 3)),

@@ -34,7 +34,7 @@ class G_285 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final action = demoContent ? (label: '', action: () {}) : projectSpaceAction(context, ref);
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600), show: demoContent),
@@ -56,7 +56,7 @@ class G_285 extends ConsumerWidget {
       gP(278, 310, 68, 15, gText(gm('30/11/2026', ''), 12, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 336, 41, 15, gText('Équipe', 12, Color(0xFF57545F)), show: demoContent),
       gP(254, 336, 92, 15, gText(gm('4 étudiants MMI', ''), 12, Color(0xFF111015), weight: 600), show: demoContent),
-      gP(44, 372, 127, 15, gText('Voir le contrat (PDF)  ↗', 12, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(44, 372, 127, 15, gText('Voir le contrat (PDF)  ↗', 12, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(44, 454, 42, 18, gText('Jalons', 14, Color(0xFF111015), weight: 600), show: demoContent),
       gP(44, 489, 10, 10, gBox(color: Color(0xFF0F7A52), oval: true), show: demoContent),
       gP(64, 486, 83, 16, gText(gm('1 · Brief validé', ''), 13, Color(0xFF111015), weight: 500), show: demoContent),

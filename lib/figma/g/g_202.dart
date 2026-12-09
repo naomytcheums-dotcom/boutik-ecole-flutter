@@ -32,7 +32,7 @@ class G_202 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 948, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 948, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 162.84, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 665.28, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -61,7 +61,7 @@ class G_202 extends ConsumerWidget {
       gP(88, 364, 103, 17, gText('Identité visuelle', 13.5, Color(0xFF111015), weight: 600)),
       gP(88, 386, 106, 14, gText('MMI · logo et charte', 11.5, Color(0xFF57545F))),
       gP(312.8, 374, 39.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(320.9, 378, 23, 14, gText('MMI', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(320.9, 378, 23, 14, gText('MMI', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(88, 418, 266, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(36, 431, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
       gP(45.5, 440.5, 21, 20.167, gImg('assets/figma/v/3ce22d6edc53c9.svg')),
@@ -69,7 +69,7 @@ class G_202 extends ConsumerWidget {
       gP(88, 430, 145, 17, gText('Fabrication du produit', 13.5, Color(0xFF111015), weight: 600)),
       gP(88, 452, 134, 14, gText('BTA · formulation et tests', 11.5, Color(0xFF57545F))),
       gP(312.8, 440, 39.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(321.9, 444, 21, 14, gText('BTA', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(321.9, 444, 21, 14, gText('BTA', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(88, 484, 266, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(36, 497, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
       gP(44.667, 507.333, 22.667, 19.333, gImg('assets/figma/v/b357168830edbf.svg')),
@@ -77,14 +77,14 @@ class G_202 extends ConsumerWidget {
       gP(88, 496, 95, 17, gText('Photo et vidéo', 13.5, Color(0xFF111015), weight: 600)),
       gP(88, 518, 135, 14, gText('TCO · spot de lancement', 11.5, Color(0xFF57545F))),
       gP(312.8, 506, 39.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(320.4, 510, 24, 14, gText('TCO', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(320.4, 510, 24, 14, gText('TCO', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(88, 550, 266, 1, gBox(color: Color(0xFFF2EFF6))),
       gP(36, 563, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
       gP(44.667, 571.667, 22.672, 22.672, gImg('assets/figma/v/a73f12f517a069.svg')),
       gP(88, 562, 69, 17, gText('Emballage', 13.5, Color(0xFF111015), weight: 600)),
       gP(88, 584, 145, 14, gText('GMP · prototype et gabarit', 11.5, Color(0xFF57545F))),
       gP(312.8, 572, 39.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(319.4, 576, 26, 14, gText('GMP', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(319.4, 576, 26, 14, gText('GMP', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(40, 642, 71, 16, gText('Prix du pack', 12.5, Color(0xFF57545F))),
       gP(214, 642, 136, 16, gText(demoContent ? '420 000 FCFA' : 'Sur proposition', 12.5, Color(0xFF111015), weight: 700, align: TextAlign.right)),
       gP(40, 667, 310, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),

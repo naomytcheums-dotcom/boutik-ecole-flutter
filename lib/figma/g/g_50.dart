@@ -33,7 +33,7 @@ class G_50 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideNotifications();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -58,7 +58,7 @@ class G_50 extends ConsumerWidget {
       markAllReadLink(),
       gTap(332, 62, 36, 36, () => gOpen(context, '56')),
       gP(24, 168, 85, 19, gText('Aujourd’hui', 15, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(305, 170, 45, 15, gText('Tout lire', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right), show: demoContent),
+      gP(305, 170, 45, 15, gText('Tout lire', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right), show: demoContent),
       gP(352.5, 175, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg'), show: demoContent),
       gP(356, 171.5, 9.5, 13, gImg('assets/figma/v/a365eb17b7a19f.svg'), show: demoContent),
       gP(36, 219, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
@@ -70,7 +70,7 @@ class G_50 extends ConsumerWidget {
       gP(88, 218, 141, 17, gText('Commande expédiée', 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 240, 197, 14, gText(gm('#BE-2026-0142 est en route · 10:24', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(287.2, 228, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(295.6, 232, 48, 14, gText('Nouveau', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(295.6, 232, 48, 14, gText('Nouveau', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(88, 272, 266, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 285, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(46, 295, 20, 20, const SizedBox.expand(), tap: () => gTab(context, '53'), show: demoContent),
@@ -78,7 +78,7 @@ class G_50 extends ConsumerWidget {
       gP(88, 284, 193, 17, gText(gm('Nouveau message de Yannick', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 306, 178, 14, gText(gm('La lampe est prête pour le retrai…', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(287.2, 294, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(295.6, 298, 48, 14, gText('Nouveau', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(295.6, 298, 48, 14, gText('Nouveau', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(88, 338, 266, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 351, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(44.667, 359.667, 22.663, 22.663, gImg('assets/figma/v/813726b6d6804b.svg'), show: demoContent),

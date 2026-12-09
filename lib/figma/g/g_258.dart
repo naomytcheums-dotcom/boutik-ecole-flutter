@@ -29,7 +29,7 @@ class G_258 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -54,17 +54,17 @@ class G_258 extends ConsumerWidget {
       gP(36, 588, 32, 32, gBox(color: Color(0x24FF7900), radii: [10, 10, 10, 10])),
       gP(41, 596, 22, 15, gText('OM', 12, Color(0xFFFF7900), weight: 700)),
       gP(80, 595, 93, 16, gText('Orange Money', 13, Color(0xFF111015), weight: 500)),
-      gP(335, 595, 18, 18, Consumer(builder: (context, ref, _) => gBox(color: ref.watch(payMethodProvider) == 0 ? Color(0xFF5A3FE0) : Color(0xFFE4E1EA), oval: true))),
+      gP(335, 595, 18, 18, Consumer(builder: (context, ref, _) => gBox(color: ref.watch(payMethodProvider) == 0 ? Color(0xFF6D4AFF) : Color(0xFFE4E1EA), oval: true))),
       gP(24, 636, 342, 48, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0F403366), offset: Offset(0, 6), blurRadius: 18, spreadRadius: 0)], radii: [24, 24, 24, 24])),
       gP(36, 644, 32, 32, gBox(color: Color(0x24C99A00), radii: [10, 10, 10, 10])),
       gP(41, 652, 22, 15, gText('MM', 12, Color(0xFFC99A00), weight: 700)),
       gP(80, 651, 70, 16, gText('MTN MoMo', 13, Color(0xFF111015), weight: 500)),
-      gP(335, 651, 18, 18, Consumer(builder: (context, ref, _) => gBox(color: ref.watch(payMethodProvider) == 1 ? Color(0xFF5A3FE0) : Color(0xFFE4E1EA), oval: true))),
+      gP(335, 651, 18, 18, Consumer(builder: (context, ref, _) => gBox(color: ref.watch(payMethodProvider) == 1 ? Color(0xFF6D4AFF) : Color(0xFFE4E1EA), oval: true))),
       gP(24, 692, 342, 48, gBox(color: Color(0xFFFFFFFF), shadows: [BoxShadow(color: Color(0x0F403366), offset: Offset(0, 6), blurRadius: 18, spreadRadius: 0)], radii: [24, 24, 24, 24])),
       gP(36, 700, 32, 32, gBox(color: Color(0x241F9D6B), radii: [10, 10, 10, 10])),
       gP(47, 708, 10, 15, gText('€', 12, Color(0xFF0F7A52), weight: 700)),
       gP(80, 707, 200, 16, gText(demoContent ? 'Espèces au kiosque' : 'Paiement à la livraison', 13, Color(0xFF111015), weight: 500)),
-      gP(335, 707, 18, 18, Consumer(builder: (context, ref, _) => gBox(color: ref.watch(payMethodProvider) == 2 ? Color(0xFF5A3FE0) : Color(0xFFE4E1EA), oval: true))),
+      gP(335, 707, 18, 18, Consumer(builder: (context, ref, _) => gBox(color: ref.watch(payMethodProvider) == 2 ? Color(0xFF6D4AFF) : Color(0xFFE4E1EA), oval: true))),
       gP(24, 580, 342, 48, const SizedBox.expand(), tap: () => ref.read(payMethodProvider.notifier).choose(0), show: !demoContent),
       gP(24, 636, 342, 48, const SizedBox.expand(), tap: () => ref.read(payMethodProvider.notifier).choose(1), show: !demoContent),
       gP(24, 692, 342, 48, const SizedBox.expand(), tap: () => ref.read(payMethodProvider.notifier).choose(2), show: !demoContent),

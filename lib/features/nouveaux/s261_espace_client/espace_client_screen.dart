@@ -40,7 +40,7 @@ class EspaceClientScreen extends ConsumerWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF241C4E), Color(0xFF5A3FE0)],
+              colors: [Color(0xFF241C4E), Color(0xFF6D4AFF)],
             ),
           ),
           child: Column(

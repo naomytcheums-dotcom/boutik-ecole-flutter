@@ -105,7 +105,7 @@ class PlansScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFECE8F2))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Expanded(child: Text('${p['name']}', style: _st(16, w: FontWeight.w800))), Text(p['price_xaf'] == null ? 'Tarif non défini' : (p['price_xaf'] == 0 ? 'Gratuit' : '${fcfa((p['price_xaf'] as num).toInt())} / ${p['period_days']} j'), style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))]),
+              Row(children: [Expanded(child: Text('${p['name']}', style: _st(16, w: FontWeight.w800))), Text(p['price_xaf'] == null ? 'Tarif non défini' : (p['price_xaf'] == 0 ? 'Gratuit' : '${fcfa((p['price_xaf'] as num).toInt())} / ${p['period_days']} j'), style: _st(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))]),
               if ('${p['audience']}'.isNotEmpty) Text('${p['audience']}', style: _st(12, c: _grey)),
               if (admin && p['sellable'] == false) Text('Non vendue : ses fonctions ne sont pas encore livrées.', style: _st(12, c: const Color(0xFFC0392B))),
               const SizedBox(height: 10),
@@ -221,7 +221,7 @@ class AdsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFECE8F2))),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [Expanded(child: Text('${r['title']}', style: _st(14.5, w: FontWeight.w800))), Text(adStatus(r['status']), style: _st(11.5, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))]),
+              Row(children: [Expanded(child: Text('${r['title']}', style: _st(14.5, w: FontWeight.w800))), Text(adStatus(r['status']), style: _st(11.5, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))]),
               const SizedBox(height: 6),
               Text('Budget ${fcfa((r['budget'] as num).toInt())} · dépensé ${fcfa((r['spent'] as num).toInt())}', style: _st(12, c: _grey)),
               Text('${r['impressions']} impressions · ${r['clicks']} clics${r['ctr'] == null ? '' : ' · ${r['ctr']} % de clics'}', style: _st(12, c: _grey)),

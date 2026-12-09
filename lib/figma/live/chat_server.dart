@@ -332,7 +332,7 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
   void _attachMenu() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -450,7 +450,7 @@ class _ServerChatPanelState extends ConsumerState<ServerChatPanel> {
                 ? Center(child: Text('Aucun message pour le moment.', style: _st(13, w: FontWeight.w500, c: const Color(0xFF57545F))))
                 : ListView.builder(controller: scroll, padding: const EdgeInsets.fromLTRB(24, 6, 24, 20), itemCount: all.length + (_hasMore ? 1 : 0), itemBuilder: (_, i) {
                     if (_hasMore && i == 0) {
-                      return Padding(padding: const EdgeInsets.only(bottom: 12), child: Center(child: TextButton(onPressed: _loadOlder, child: Text('Charger les messages précédents', style: _st(12, w: FontWeight.w600, c: const Color(0xFF5A3FE0))))));
+                      return Padding(padding: const EdgeInsets.only(bottom: 12), child: Center(child: TextButton(onPressed: _loadOlder, child: Text('Charger les messages précédents', style: _st(12, w: FontWeight.w600, c: const Color(0xFF6D4AFF))))));
                     }
                     return _bubble(all[_hasMore ? i - 1 : i]);
                   });

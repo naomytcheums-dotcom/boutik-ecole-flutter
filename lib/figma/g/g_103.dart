@@ -34,7 +34,7 @@ class G_103 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -65,13 +65,13 @@ class G_103 extends ConsumerWidget {
       gP(98, 180, 100, 17, gText(gm('Rodrigue Fotso', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 202, 169, 14, gText(gm('Promo 2021 · Orange Camero…', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(255.2, 190, 96.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(267.6, 194, 72, 14, gText('Se connecter', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(267.6, 194, 72, 14, gText('Se connecter', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 234, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 242, 50, 50, gBox(image: 'assets/figma/img/ebf23a969ca7b1083d1dcab994c4899c0b4db38b.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),
       gP(98, 246, 96, 17, gText(gm('Carine Mbarga', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 268, 150, 14, gText(gm('Promo 2022 · Studio Kreatif', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(255.2, 256, 96.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(267.6, 260, 72, 14, gText('Se connecter', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(267.6, 260, 72, 14, gText('Se connecter', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 300, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 308, 50, 50, gBox(image: 'assets/figma/img/182e32fd66d212ef3f18ac6a5a7fb09c404b45a7.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),
       gP(98, 312, 107, 17, gText(gm('Landry Essomba', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),

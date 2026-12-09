@@ -145,7 +145,7 @@ class MissionsInbox extends ConsumerWidget {
                     Text(detail, style: _st(12, c: _grey)),
                   ]),
                 ),
-                Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEFEBFA), borderRadius: BorderRadius.circular(12)), child: Text(missionStatus(r['status']), style: _st(11, w: FontWeight.w600, c: const Color(0xFF5A3FE0)))),
+                Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFEFEBFA), borderRadius: BorderRadius.circular(12)), child: Text(missionStatus(r['status']), style: _st(11, w: FontWeight.w600, c: const Color(0xFF6D4AFF)))),
               ]),
             ),
           );

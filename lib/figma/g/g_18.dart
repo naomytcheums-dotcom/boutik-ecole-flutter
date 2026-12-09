@@ -58,7 +58,7 @@ class G_18 extends ConsumerWidget {
       gP(184.5, 416.5, 21, 21, gImg('assets/figma/v/259dd60b59fe7a.svg'), show: demoContent),
       gP(192, 419.5, 9, 12, gImg('assets/figma/v/0d4116012f1e35.svg'), show: demoContent),
       gP(313, 410, 34, 34, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFE6E1EE), bw: 2, oval: true), show: demoContent),
-      gP(35, 454.5, 50, 15, gText('Envoyée', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.center), show: demoContent),
+      gP(35, 454.5, 50, 15, gText('Envoyée', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.center), show: demoContent),
       gP(153.5, 454.5, 83, 15, gText('En vérification', 12, Color(0xFF111015), weight: 700, align: TextAlign.center), show: demoContent),
       gP(304.5, 454.5, 51, 15, gText('Décision', 12, Color(0xFF57545F), weight: 500, align: TextAlign.center), show: demoContent),
       gP(44, 511, 136, 18, gText('Résultats possibles', 14.5, Color(0xFF111015), weight: 700), show: demoContent),

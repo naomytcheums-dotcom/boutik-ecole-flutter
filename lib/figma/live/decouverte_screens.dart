@@ -120,7 +120,7 @@ class DiscoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFF4EFE6),
+        backgroundColor: const Color(0xFFF7F5FB),
         resizeToAvoidBottomInset: true,
         body: DecoratedBox(
           decoration: tpBackground,

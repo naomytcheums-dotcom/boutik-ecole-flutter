@@ -165,7 +165,7 @@ class G_237 extends ConsumerWidget {
       gP(1032, 584, 208, 194, gBox(color: Color(0x99FFFFFF), border: Color(0xFFFFFFFF), bw: 1, backBlur: 24, radii: [28, 28, 28, 28]), show: demoContent),
       gP(1052, 602, 55, 20, gText('Douala', 16, Color(0xFF111015), weight: 600), show: demoContent),
       gP(1052, 626, 80, 14, gText(gm('Littoral · 1re ville', ''), 11, Color(0xFF57545F)), show: demoContent),
-      gP(1052, 656, 78, 16, gText(gm('142 missions', ''), 13, Color(0xFF5A3FE0), weight: 600), show: demoContent),
+      gP(1052, 656, 78, 16, gText(gm('142 missions', ''), 13, Color(0xFF6D4AFF), weight: 600), show: demoContent),
       gP(1052, 678, 76, 15, gText(demoContent ? '318 étudiants' : '', 12, Color(0xFF111015)), show: demoContent),
       gP(1052, 698, 67, 15, gText(gm('19,4 M FCFA', ''), 12, Color(0xFF111015)), show: demoContent),
       gP(1052, 730, 168, 34, gBox(color: Color(0xFF111015), radii: [17, 17, 17, 17]), show: demoContent),

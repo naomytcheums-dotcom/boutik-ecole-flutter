@@ -44,7 +44,7 @@ class G_236 extends ConsumerWidget {
     final appOn = ch['app']! && hasDevice;
     // Numéro WhatsApp : celui enregistré, sinon le numéro d'inscription (pré-rempli, modifiable).
     final waDefault = demoContent ? '' : whatsappNumberToShow(ref, settings?.whatsappNumber ?? '');
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -119,7 +119,7 @@ class G_236 extends ConsumerWidget {
       gP(24, 436, 115, 16, gText('Numéro WhatsApp', 12.5, Color(0xFF111015), weight: 600)),
       gP(24, 456, 342, 48, GField(key: ValueKey('wa-$waDefault'), initial: waDefault, hint: '+237 6XX XX XX XX', size: 13.5, hintColor: Color(0xFF8A8794), weight: 500, padL: 48, onChanged: (v) { ref.read(formProvider.notifier).put('ch_wa', v); })),
       gP(37.5, 470.244, 20.256, 20.256, gImg('assets/figma/v/8b8b341bbe1515.svg')),
-      gP(24, 508, 342, 18, gText('Autres numéros : à ajouter dans « Informations personnelles »', 11.5, Color(0xFF5A3FE0), weight: 600), tap: () => GoRouter.of(context).push('/parametres/informations'), show: !demoContent),
+      gP(24, 508, 342, 18, gText('Autres numéros : à ajouter dans « Informations personnelles »', 11.5, Color(0xFF6D4AFF), weight: 600), tap: () => GoRouter.of(context).push('/parametres/informations'), show: !demoContent),
       gP(36, 541.5, 32, 32, gBox(color: Color(0xFFFFFFFF), radii: [11, 11, 11, 11])),
       gP(43.333, 547.443, 17.333, 20.173, gImg('assets/figma/v/b35e336eb0a1dc.svg')),
       gP(46.875, 553.083, 10.25, 8.833, gImg('assets/figma/v/2bdcafa88f7a43.svg')),

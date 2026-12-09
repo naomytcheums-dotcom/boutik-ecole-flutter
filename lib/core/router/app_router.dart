@@ -36,6 +36,7 @@ import '../../figma/live/paiement_messagerie.dart';
 import '../../figma/live/premium_pub.dart';
 import '../../figma/live/direction.dart' show DirectionPartnershipsScreen, DirectionValidationsScreen;
 import '../../figma/live/dept_space.dart';
+import '../../figma/live/universite_space.dart';
 import '../../figma/live/communities.dart' show CommunityScreen;
 import '../../figma/live/community_explore.dart';
 import '../../figma/live/concours_screens.dart';
@@ -304,6 +305,10 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/top100/mon-score/rattachement', builder: (_, _) => const LoginGuard(child: MyAffiliationScreen())),
     GoRoute(path: '/top100/mon-score/activites', builder: (_, _) => const LoginGuard(child: MyTalentEventsScreen())),
     GoRoute(path: '/top100/mon-score/contacts', builder: (_, _) => const LoginGuard(child: MyTalentContactsScreen())),
+    GoRoute(path: '/universite', builder: (_, _) => const LoginGuard(child: UniversiteEspaceScreen())),
+    GoRoute(path: '/universites', builder: (_, _) => const UniversiteAnnuaireScreen()),
+    GoRoute(path: '/universites/:id', builder: (_, state) => UniversitePubliqueScreen(id: state.pathParameters['id'] ?? '')),
+    GoRoute(path: '/admin/universites', builder: (_, _) => const RouteGuard(name: '/admin/universites', roles: {'admin'}, child: UniversiteDemandesScreen())),
     GoRoute(path: '/aide/contact', builder: (_, _) => const LoginGuard(child: SupportContactScreen())),
     GoRoute(path: '/aide/demandes', builder: (_, _) => const LoginGuard(child: MyTicketsScreen())),
     GoRoute(path: '/support/boite', builder: (_, _) => const RouteGuard(name: '/support/boite', roles: {'admin', 'support', 'finance'}, perms: {'support.tickets'}, child: SupportInboxScreen())),

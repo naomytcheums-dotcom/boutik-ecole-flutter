@@ -918,7 +918,7 @@ class B2bPhoneShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final inTabs = _tabs.any((t) => t.$1 == current);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       resizeToAvoidBottomInset: true,
       body: DecoratedBox(
         decoration: tpBackground,
@@ -1034,7 +1034,7 @@ Widget b2bWide(double x, double y, double w, double h, Widget content) => gP(x, 
 
 // ------------------------------------------------------------------ tableau de bord de la maquette 187 (tablette et ordinateur)
 
-const _dbFond = Color(0xFFF7F6F4), _dbEncre = Color(0xFF18181B), _dbGris = Color(0xFF57545F), _dbBord = Color(0xFFECE9E4);
+const _dbFond = Color(0xFFF7F5FB), _dbEncre = Color(0xFF18181B), _dbGris = Color(0xFF57545F), _dbBord = Color(0xFFECE9E4);
 
 TextStyle _dbSt(double size, {FontWeight w = FontWeight.w400, Color c = _dbEncre}) => TextStyle(inherit: false, fontFamily: 'Inter', fontSize: size, fontWeight: w, color: c, height: 1.25, textBaseline: TextBaseline.alphabetic);
 

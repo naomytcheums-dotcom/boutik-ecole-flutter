@@ -29,7 +29,7 @@ class G_12 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -87,7 +87,7 @@ class G_12 extends ConsumerWidget {
       gP(264.75, 708, 16.5, 6, gImg('assets/figma/v/2d30ecf6147fbb.svg')),
       gP(270, 702.75, 11.25, 16.5, gImg('assets/figma/v/996965d4e56708.svg')),
       gP(120, 763.5, 110, 17, gText('Déjà un compte ?', 13.5, Color(0xFF57545F), align: TextAlign.center)),
-      gP(236, 763.5, 88, 17, gText('Se connecter', 13.5, Color(0xFF5A3FE0), weight: 700, align: TextAlign.center)),
+      gP(236, 763.5, 88, 17, gText('Se connecter', 13.5, Color(0xFF6D4AFF), weight: 700, align: TextAlign.center)),
       gP(125, 884, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       gTap(24, 622, 34, 34, () { ref.read(termsProvider.notifier).toggle(); }),
       gTap(24, 684, 342, 54, () { submitSignup(ref, context); }),

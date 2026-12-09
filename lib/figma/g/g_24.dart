@@ -35,7 +35,7 @@ class G_24 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideSellerShop();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -67,7 +67,7 @@ class G_24 extends ConsumerWidget {
       gP(131.711, 236.634, 153, 23, gText(gm('Atelier Krea’Tech', ''), 18.474, Color(0xFF111015), weight: 700), show: demoContent),
       gP(289.223, 239.629, 21.209, 21.203, gImg('assets/figma/v/29ca001164ff33.svg'), show: demoContent),
       gP(294.553, 245.708, 10.561, 9.041, gImg('assets/figma/v/3f3aa7e88e58a9.svg'), show: demoContent),
-      gP(131.711, 271.946, 227, 15, gText(gm('Étudiant · Génie informatique · IUT Douala', ''), 11.54, Color(0xFF5A3FE0), weight: 500), show: demoContent),
+      gP(131.711, 271.946, 227, 15, gText(gm('Étudiant · Génie informatique · IUT Douala', ''), 11.54, Color(0xFF6D4AFF), weight: 500), show: demoContent),
       gP(51.219, 321.317, 23, 29, gText(gm('12', ''), 22.807, Color(0xFF111015), weight: 700, align: TextAlign.center), show: demoContent),
       gP(35.219, 353.469, 55, 17, gText('Produits', 13.684, Color(0xFF57545F), align: TextAlign.center), show: demoContent),
       gP(137.254, 321.317, 14, 29, gText(gm('3', ''), 22.807, Color(0xFF111015), weight: 700, align: TextAlign.center), show: demoContent),
@@ -80,7 +80,7 @@ class G_24 extends ConsumerWidget {
       gP(300.36, 337.016, 47, 19, gText('Suivre', 15.395, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center), show: demoContent),
       Positioned.fill(child: GChoiceGroup(chips: [GChip(22.237, 410.707, 75.833, 34.473, 'Produits', 14.825, 600), GChip(108.904, 410.707, 76.974, 34.473, 'Services', 14.825, 500), GChip(196.14, 410.707, 75.263, 34.473, 'Projets', 14.825, 500), GChip(281.667, 410.707, 78.114, 34.473, 'À propos', 14.825, 500)], selected: 0, selFill: Color(0xFF111015), unselFill: Color(0xFFF2EFF6), selText: Color(0xFFFFFFFF), unselText: Color(0xFF57545F), radius: 16.535)),
       gP(23.377, 472.314, 140, 23, gText('Produits phares', 18.246, Color(0xFF111015), weight: 700), show: demoContent),
-      gP(286.667, 476.692, 60, 19, gText('Voir tout', 14.825, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right), show: demoContent),
+      gP(286.667, 476.692, 60, 19, gText('Voir tout', 14.825, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right), show: demoContent),
       gP(352.457, 483.192, 14.648, 6, gImg('assets/figma/v/65359442293145.svg'), show: demoContent),
       gP(356.781, 478.868, 10.324, 14.648, gImg('assets/figma/v/8c6f45ed24c53c.svg'), show: demoContent),
       gP(26.228, 512.938, 167.632, 142.054, gBox(image: 'assets/figma/img/cbf050b9f90ddf4164a56ebd171cee79dfa21141.png', fit: BoxFit.cover, radii: [22, 22, 22, 22]), show: demoContent),

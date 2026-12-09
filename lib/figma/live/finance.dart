@@ -208,7 +208,7 @@ class FinanceOverviewPanel extends ConsumerWidget {
                       child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                         Text(fcfa(_i(m['amount'])), style: _st(10, c: _grey)),
                         const SizedBox(height: 4),
-                        Container(height: 130 * ((m['amount'] as num).toDouble() / maxA) + 2, margin: const EdgeInsets.symmetric(horizontal: 18), decoration: BoxDecoration(color: const Color(0xFF5A3FE0), borderRadius: BorderRadius.circular(6))),
+                        Container(height: 130 * ((m['amount'] as num).toDouble() / maxA) + 2, margin: const EdgeInsets.symmetric(horizontal: 18), decoration: BoxDecoration(color: const Color(0xFF6D4AFF), borderRadius: BorderRadius.circular(6))),
                         const SizedBox(height: 4),
                         Text('${m['month']}'.substring(5), style: _st(10.5, c: _grey)),
                       ]),

@@ -32,7 +32,7 @@ class G_169 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 880, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 160, 984, 1, gBox(color: Color(0xFFECE8F2)), show: demoContent),
       gP(353.5, 134, 75, 14, gText(gm('Concours (4)', ''), 11.5, Color(0xFF111015), weight: 700, inter: true, align: TextAlign.center), show: demoContent),
       gP(304.9, 158, 172.2, 3, gBox(color: Color(0xFF6A4DFF), radii: [2, 2, 2, 2]), show: demoContent),

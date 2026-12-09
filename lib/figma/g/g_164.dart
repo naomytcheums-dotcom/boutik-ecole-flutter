@@ -32,7 +32,7 @@ class G_164 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const TeamSpaceScreen();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -93,7 +93,7 @@ class G_164 extends ConsumerWidget {
       gP(98, 638, 104, 17, gText(gm('Dr Paul Tchoupo', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 660, 121, 14, gText(gm('Mentor · Génie logiciel', ''), 11.5, Color(0xFF57545F))),
       gP(287.2, 648, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11])),
-      gP(295.6, 652, 48, 14, gText('Message', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center)),
+      gP(295.6, 652, 48, 14, gText('Message', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center)),
       gP(0, 744, 390, 100, gBox(color: Color(0x00FFFFFF))),
       gP(24, 760, 163, 54, gBox(color: Color(0x00FFFFFF), border: Color(0xFFD9D3E6), bw: 1.5, radii: [27, 27, 27, 27])),
       gP(34.5, 778, 142, 18, gText('Discussion d’équipe', 14.5, Color(0xFF111015), weight: 600, align: TextAlign.center)),

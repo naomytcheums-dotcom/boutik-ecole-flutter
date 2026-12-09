@@ -444,7 +444,7 @@ Future<void> accountMenu(BuildContext context, WidgetRef ref) async {
           ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            title: Text('Toutes les rubriques', style: _st.copyWith(color: const Color(0xFF5A3FE0), fontWeight: FontWeight.w600)),
+            title: Text('Toutes les rubriques', style: _st.copyWith(color: const Color(0xFF6D4AFF), fontWeight: FontWeight.w600)),
             onTap: () {
               Navigator.pop(ctx);
               gEspace(context);

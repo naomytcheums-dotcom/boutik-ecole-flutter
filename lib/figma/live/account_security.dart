@@ -250,7 +250,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
               alignment: Alignment.centerLeft,
               child: GestureDetector(
                 onTap: _busy ? null : () => setState(() => _show = !_show),
-                child: Text(_show ? 'Masquer les mots de passe' : 'Afficher les mots de passe', style: _st(12.5, w: FontWeight.w600, c: const Color(0xFF5A3FE0))),
+                child: Text(_show ? 'Masquer les mots de passe' : 'Afficher les mots de passe', style: _st(12.5, w: FontWeight.w600, c: const Color(0xFF6D4AFF))),
               ),
             ),
             if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: _st(12.5, w: FontWeight.w600, c: const Color(0xFFC0261B)))),

@@ -31,7 +31,7 @@ class G_253 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -69,7 +69,7 @@ class G_253 extends ConsumerWidget {
       gP(284, 342, 56, 14, gText('Récupérer', 11, Color(0xFFFFFFFF), weight: 600)),
       gP(24, 404, 138, 19, gText('Défis de la semaine', 15, Color(0xFF111015), weight: 600)),
       gP(253, 402, 113, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100])),
-      gP(265, 408, 89, 13, gText(demoContent ? 'Se termine dans 3 j' : (ref.watch(challengesProvider) == null ? '' : 'Se termine dans ${ref.watch(challengesProvider)!.weekEndDays} j'), 10, Color(0xFF5A3FE0), weight: 600)),
+      gP(265, 408, 89, 13, gText(demoContent ? 'Se termine dans 3 j' : (ref.watch(challengesProvider) == null ? '' : 'Se termine dans ${ref.watch(challengesProvider)!.weekEndDays} j'), 10, Color(0xFF6D4AFF), weight: 600)),
       gP(35, 447, 38, 38, gBox(color: Color(0xFFF1EEFB), oval: true)),
       gP(51, 469, 12.75, 6, gImg('assets/figma/v/077154502d192d.svg')),
       gP(44.25, 456.159, 18.841, 18.841, gImg('assets/figma/v/80acba5fb06071.svg')),
@@ -100,7 +100,7 @@ class G_253 extends ConsumerWidget {
       gP(150, 659, 216, 14, gText('Objectifs à débloquer', 11, Color(0xFF57545F), align: TextAlign.right), show: !demoContent),
       gP(47, 676, 40, 40, const Icon(Icons.storefront_rounded, size: 36, color: Color(0xFFE8590C))),
       gP(25, 722, 84, 30, gText('Première vente', 10.5, Color(0xFF111015), weight: 600, align: TextAlign.center, lh: 14, wrap: true)),
-      gP(132.3, 676, 40, 40, const Icon(Icons.groups_rounded, size: 36, color: Color(0xFF5A3FE0))),
+      gP(132.3, 676, 40, 40, const Icon(Icons.groups_rounded, size: 36, color: Color(0xFF6D4AFF))),
       gP(110.30000000000001, 722, 84, 30, gText(gm('100 abonnés', 'Cent abonnés'), 10.5, Color(0xFF111015), weight: 600, align: TextAlign.center, lh: 14, wrap: true)),
       gP(217.6, 676, 40, 40, const Icon(Icons.live_tv_rounded, size: 36, color: Color(0xFFE5365C))),
       gP(195.6, 722, 84, 30, gText('Live star', 10.5, Color(0xFF111015), weight: 600, align: TextAlign.center, lh: 14, wrap: true)),

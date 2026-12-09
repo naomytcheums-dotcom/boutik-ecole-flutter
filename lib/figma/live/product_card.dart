@@ -7,7 +7,7 @@ import '../i18n.dart' show Text;
 
 const kCardInk = Color(0xFF111015);
 const kCardGrey = Color(0xFF57545F);
-const kCardViolet = Color(0xFF5A3FE0);
+const kCardViolet = Color(0xFF6D4AFF);
 
 TextStyle _cs(double size, {FontWeight w = FontWeight.w500, Color c = kCardInk}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: size, fontWeight: w, color: c);
 

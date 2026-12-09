@@ -30,7 +30,7 @@ class G_253b extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const GRedirect('/s/253');
-    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(-110, 580, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(200, 140, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 28, 18, gText('9:41', 14, Color(0xFF111015), weight: 600)),
@@ -67,7 +67,7 @@ class G_253b extends ConsumerWidget {
       gP(284, 342, 70, 14, gText('Récupérée ✓', 11, Color(0xFF126B49), weight: 600)),
       gP(24, 404, 138, 19, gText('Défis de la semaine', 15, Color(0xFF111015), weight: 600)),
       gP(253, 402, 113, 25, gBox(color: Color(0xFFEEE9FF), radii: [100, 100, 100, 100])),
-      gP(265, 408, 89, 13, gText(gm('Se termine dans 3 j', ''), 10, Color(0xFF5A3FE0), weight: 600)),
+      gP(265, 408, 89, 13, gText(gm('Se termine dans 3 j', ''), 10, Color(0xFF6D4AFF), weight: 600)),
       gP(35, 447, 38, 38, gBox(color: Color(0xFFF1EEFB), oval: true)),
       gP(51, 469, 12.75, 6, gImg('assets/figma/v/077154502d192d.svg')),
       gP(44.25, 456.159, 18.841, 18.841, gImg('assets/figma/v/80acba5fb06071.svg')),

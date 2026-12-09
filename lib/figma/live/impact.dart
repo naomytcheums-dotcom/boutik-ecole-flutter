@@ -240,7 +240,7 @@ class MyImpactPanel extends ConsumerWidget {
                 for (final m in months)
                   Expanded(
                     child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      Container(height: 80 * (((m['recycled_kg'] as num?)?.toDouble() ?? 0) / maxKg) + 2, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: const Color(0xFF5A3FE0), borderRadius: BorderRadius.circular(6))),
+                      Container(height: 80 * (((m['recycled_kg'] as num?)?.toDouble() ?? 0) / maxKg) + 2, margin: const EdgeInsets.symmetric(horizontal: 6), decoration: BoxDecoration(color: const Color(0xFF6D4AFF), borderRadius: BorderRadius.circular(6))),
                       const SizedBox(height: 4),
                       Text(_monthLabel('${m['month']}'), style: _st(10.5, c: _grey)),
                     ]),
@@ -341,7 +341,7 @@ class OtherInstitutionsGrid extends ConsumerWidget {
         separatorBuilder: (_, _) => const Divider(height: 18, thickness: 1, color: Color(0xFFF2EFF6)),
         itemBuilder: (_, i) {
           if (i == list.length) {
-            return Center(child: TextButton(onPressed: () => ref.read(provider.notifier).more(), child: Text('Voir plus de créations', style: _st(13, w: FontWeight.w700, c: const Color(0xFF5A3FE0)))));
+            return Center(child: TextButton(onPressed: () => ref.read(provider.notifier).more(), child: Text('Voir plus de créations', style: _st(13, w: FontWeight.w700, c: const Color(0xFF6D4AFF)))));
           }
           final x = list[i];
           final img = mImageUrl(x['image']);
@@ -362,7 +362,7 @@ class OtherInstitutionsGrid extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${x['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(13.5, w: FontWeight.w600)),
                   const SizedBox(height: 2),
-                  Text(x['is_mine'] == true ? '${x['institution']} · Votre annonce' : '${x['institution']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(11.5, c: const Color(0xFF5A3FE0))),
+                  Text(x['is_mine'] == true ? '${x['institution']} · Votre annonce' : '${x['institution']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _st(11.5, c: const Color(0xFF6D4AFF))),
                 ]),
               ),
               Text(fcfa(((x['price'] as num?) ?? 0).toInt()), style: _st(12.5, w: FontWeight.w700)),
@@ -419,7 +419,7 @@ class DeptStatsPanel extends ConsumerWidget {
                     child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
                       Text(fcfa(((w['revenue'] as num?) ?? 0).toInt()), style: _st(10, c: _grey)),
                       const SizedBox(height: 4),
-                      Container(height: 110 * (((w['revenue'] as num?)?.toDouble() ?? 0) / maxRev) + 2, margin: const EdgeInsets.symmetric(horizontal: 14), decoration: BoxDecoration(color: const Color(0xFF5A3FE0), borderRadius: BorderRadius.circular(6))),
+                      Container(height: 110 * (((w['revenue'] as num?)?.toDouble() ?? 0) / maxRev) + 2, margin: const EdgeInsets.symmetric(horizontal: 14), decoration: BoxDecoration(color: const Color(0xFF6D4AFF), borderRadius: BorderRadius.circular(6))),
                       const SizedBox(height: 4),
                       Text('${w['week']}'.substring(5), style: _st(10.5, c: _grey)),
                     ]),

@@ -32,7 +32,7 @@ class G_42 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -66,7 +66,7 @@ class G_42 extends ConsumerWidget {
       gP(310.5, 158, 71, 14, gText('Confirmation', 11, Color(0xFF111015), weight: 700, align: TextAlign.center)),
       gP(36, 190, 322, 204, const OrderLinesList(width: 322, height: 204)),
       gP(36, 413, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),
-      gP(45, 421, 22, 22, const Icon(Icons.home_outlined, size: 21, color: Color(0xFF5A3FE0))),
+      gP(45, 421, 22, 22, const Icon(Icons.home_outlined, size: 21, color: Color(0xFF6D4AFF))),
       
       gP(88, 412, 246, 17, Consumer(builder: (context, ref, _) => gText(deliveryChoice(ref.watch(homeDeliveryProvider)).title, 13.5, Color(0xFF111015), weight: 600))),
       gP(88, 434, 246, 28, Consumer(builder: (context, ref, _) { final home = ref.watch(homeDeliveryProvider); final a = ref.watch(selectedAddressDataProvider); return gText(home && a != null ? addressLine(a) : deliveryChoice(home).detail, 11.5, Color(0xFF57545F), wrap: true, maxLines: 2); })),

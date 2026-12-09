@@ -33,7 +33,7 @@ class G_49 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 854, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 854, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 131.82, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 584.44, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -89,7 +89,7 @@ class G_49 extends ConsumerWidget {
       gP(42, 660, 160.32, 30, gText('Votre demande est transmise à l’équipe.', 11, Color(0xFFE9E4F5), lh: 15, wrap: true)),
       gP(42, 690, 170, 28, gBox(color: Color(0xFF111015), radii: [14, 14, 14, 14]), tap: () => openSupportContact(context, ref)),
       gP(69, 696, 116, 14, gText('Contacter le support', 11.5, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center)),
-      gP(24, 736, 342, 26, gText('Mes demandes d’aide', 12.5, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), tap: () => openMyTickets(context, ref)),
+      gP(24, 736, 342, 26, gText('Mes demandes d’aide', 12.5, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), tap: () => openMyTickets(context, ref)),
       gP(125, 842, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       gP(22, 766, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
       gP(47.5, 787.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),

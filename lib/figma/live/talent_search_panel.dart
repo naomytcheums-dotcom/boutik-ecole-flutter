@@ -159,6 +159,8 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
     final saved = ref.watch(talentSavedIdsProvider).asData?.value ?? const <String>{};
     final inList = _list.isNotEmpty;
     return Column(children: [
+      // les champs gardent une largeur raisonnable : ils ne s'étirent plus sur toute la page
+      Align(alignment: Alignment.centerLeft, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 820), child: Column(children: [
       Row(children: [
         Expanded(
           child: SizedBox(
@@ -239,6 +241,7 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
           ],
         ]),
       ),
+      ]))),
       Expanded(child: _results(saved)),
     ]);
   }
@@ -291,7 +294,7 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
       Expanded(
         child: CustomScrollView(slivers: [
           SliverGrid(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.66),
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 300, mainAxisSpacing: 14, crossAxisSpacing: 14, childAspectRatio: 0.78),
             delegate: SliverChildBuilderDelegate((context, i) {
               final t = rows[i];
               return _TalentCard(t: t, saved: saved.contains('${t['id']}'));
@@ -325,75 +328,70 @@ class _TalentCard extends ConsumerWidget {
       if (projets > 0) '$projets projet${projets > 1 ? 's' : ''}',
       if (quali > 0) '$quali qualification${quali > 1 ? 's' : ''}',
     ].join(' · ');
+    const blanc = Colors.white;
     return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      color: const Color(0xFF111827),
+      borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push('/etudiant/$id'),
-        child: Container(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: kLine)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              flex: 5,
-              child: Stack(fit: StackFit.expand, children: [
-                avatar.isEmpty ? _initials(name) : gNetImage(avatar, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initials(name)),
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Material(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    shape: const CircleBorder(),
-                    child: GestureDetector(
-                      onLongPress: () => showTalentListsSheet(context, ref, studentId: id, studentName: name),
-                      child: SizedBox(
-                        width: 48,
-                        height: 48,
-                        child: IconButton(
-                          tooltip: saved ? 'Retirer des favoris (appui long : classer dans une liste)' : 'Ajouter aux favoris (appui long : classer dans une liste)',
-                          onPressed: () => toggleTalentFavorite(context, ref, studentId: id, studentName: name, saved: saved),
-                          icon: Icon(saved ? Icons.star_rounded : Icons.star_border_rounded, color: saved ? const Color(0xFFF5A623) : kGrey),
-                        ),
-                      ),
-                    ),
+        child: Stack(fit: StackFit.expand, children: [
+          avatar.isEmpty ? _initials(name) : gNetImage(avatar, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initials(name)),
+          // voile sombre en bas pour garder le texte lisible sur n'importe quelle photo
+          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.35, 1], colors: [Color(0x00111827), Color(0xF2111827)]))),
+          Positioned(
+            top: 6,
+            right: 6,
+            child: Material(
+              color: Colors.white.withValues(alpha: 0.92),
+              shape: const CircleBorder(),
+              child: GestureDetector(
+                onLongPress: () => showTalentListsSheet(context, ref, studentId: id, studentName: name),
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: IconButton(
+                    tooltip: saved ? 'Retirer des favoris (appui long : classer dans une liste)' : 'Ajouter aux favoris (appui long : classer dans une liste)',
+                    onPressed: () => toggleTalentFavorite(context, ref, studentId: id, studentName: name, saved: saved),
+                    icon: Icon(saved ? Icons.star_rounded : Icons.star_border_rounded, color: saved ? const Color(0xFFF5A623) : kGrey),
                   ),
                 ),
-              ]),
-            ),
-            Expanded(
-              flex: 4,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(14.5, w: FontWeight.w800))),
-                    if (t['certified'] == true) ...[const SizedBox(width: 4), const Icon(Icons.verified_rounded, size: 16, color: kViolet)],
-                  ]),
-                  if (line.isNotEmpty) Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12, c: kGrey)),
-                  if (info.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(info, maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(11.5, c: const Color(0xFF45424D)))),
-                  const SizedBox(height: 6),
-                  Expanded(
-                    child: ClipRect(
-                      child: Wrap(spacing: 6, runSpacing: 4, children: [
-                        for (final k in skills)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(color: const Color(0xFFEDE9F6), borderRadius: BorderRadius.circular(100)),
-                            child: Text(k, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(11, w: FontWeight.w600, c: const Color(0xFF4A4854))),
-                          ),
-                      ]),
-                    ),
-                  ),
-                  Row(children: [
-                    if (ex['has_portfolio'] == true) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.collections_outlined, size: 17, color: kViolet, semanticLabel: 'Portfolio disponible')),
-                    if (ex['has_cv'] == true) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.description_outlined, size: 17, color: kViolet, semanticLabel: 'CV disponible')),
-                    Text('Voir le profil', style: mst(12.5, w: FontWeight.w700, c: kViolet)),
-                  ]),
-                ]),
               ),
             ),
-          ]),
-        ),
+          ),
+          Positioned(
+            left: 14,
+            right: 14,
+            bottom: 12,
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(17, w: FontWeight.w800, c: blanc))),
+                if (t['certified'] == true) ...[const SizedBox(width: 5), const Icon(Icons.verified_rounded, size: 18, color: Color(0xFF8E7BFF))],
+              ]),
+              if (line.isNotEmpty) Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12.5, c: const Color(0xFFE5E7EB))),
+              if (info.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(info, maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(12, c: const Color(0xFFD1D5DB)))),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                  child: ClipRect(
+                    child: Wrap(spacing: 6, runSpacing: 4, children: [
+                      for (final k in skills)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(100)),
+                          child: Text(k, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(11, w: FontWeight.w600, c: blanc)),
+                        ),
+                    ]),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                if (ex['has_portfolio'] == true) const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.collections_outlined, size: 18, color: blanc, semanticLabel: 'Portfolio disponible')),
+                if (ex['has_cv'] == true) const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.description_outlined, size: 18, color: blanc, semanticLabel: 'CV disponible')),
+                Container(width: 36, height: 36, decoration: const BoxDecoration(color: blanc, shape: BoxShape.circle), child: const Icon(Icons.arrow_forward_rounded, size: 20, color: Color(0xFF111827), semanticLabel: 'Voir le profil')),
+              ]),
+            ]),
+          ),
+        ]),
       ),
     );
   }
@@ -411,7 +409,7 @@ class TalentSearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFF4EFE6),
+        backgroundColor: const Color(0xFFF7F5FB),
         body: SafeArea(
           child: Column(children: [
             Padding(

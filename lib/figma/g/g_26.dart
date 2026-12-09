@@ -31,7 +31,7 @@ class G_26 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const CompareScreen();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -59,10 +59,10 @@ class G_26 extends ConsumerWidget {
       gP(182.425, 253.493, 24, 22, gText('VS', 17.257, Color(0xFF111015), weight: 700, align: TextAlign.center)),
       gP(32.212, 293.438, 112, 17, gText(gm('Sac à dos design', ''), 13.805, Color(0xFF111015), weight: 700), show: demoContent),
       gP(32.212, 315.024, 95, 19, gText(demoContent ? '25 000 FCFA' : '', 14.956, Color(0xFF111015), weight: 600)),
-      gP(32.212, 340.299, 79, 16, gText('Design – MMI', 12.655, Color(0xFF5A3FE0))),
+      gP(32.212, 340.299, 79, 16, gText('Design – MMI', 12.655, Color(0xFF6D4AFF))),
       gP(235.265, 293.438, 71, 17, gText(gm('Sac urbain', ''), 13.805, Color(0xFF111015), weight: 700)),
       gP(235.265, 315.024, 94, 19, gText(demoContent ? '32 000 FCFA' : '', 14.956, Color(0xFF111015), weight: 600)),
-      gP(235.265, 340.299, 79, 16, gText('Design – MMI', 12.655, Color(0xFF5A3FE0))),
+      gP(235.265, 340.299, 79, 16, gText('Design – MMI', 12.655, Color(0xFF6D4AFF))),
       gP(32.212, 418.255, 59, 17, gText('Matériau', 13.805, Color(0xFF111015), weight: 600)),
       gP(146.106, 418.255, 80, 17, gText(gm('Tissu recyclé', ''), 13.23, Color(0xFF4A4854))),
       gP(263.451, 418.255, 103, 17, gText(gm('Cuir synthétique', ''), 13.23, Color(0xFF4A4854))),

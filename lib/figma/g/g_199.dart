@@ -34,7 +34,7 @@ class G_199 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F5FB), children: [
       gP(280, 146, 336, 150, gBox(image: 'assets/figma/img/4b7b6cea2f4622846841cd8342842e81fa1ed891.png', fit: BoxFit.cover, radii: [24, 24, 24, 24]), show: demoContent),
       gP(288, 314, 138, 22, gText(gm('Parfums Mbella', ''), 18, Color(0xFF111015), weight: 700, inter: true), show: demoContent),
       gP(288, 342, 160, 16, gText(gm('Identité visuelle complète', ''), 13, Color(0xFF44546A), weight: 500, inter: true), show: demoContent),

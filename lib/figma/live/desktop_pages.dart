@@ -79,7 +79,7 @@ class WidePage extends ConsumerWidget {
     }
     // fond d'origine des écrans (dégradé crème, lilas, pêche), le même que sur téléphone
     return Stack(fit: StackFit.expand, children: [
-      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]))),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]))),
       Material(
       type: MaterialType.transparency,
       child: SafeArea(
@@ -141,7 +141,7 @@ Widget _section(BuildContext c, String title, {String? action, VoidCallback? onT
       padding: const EdgeInsets.only(top: 28, bottom: 12),
       child: Row(children: [
         Expanded(child: Text(title, style: _st(c, 18, w: FontWeight.w800))),
-        if (action != null) TextButton(onPressed: onTap, child: Text(action, style: _st(c, 13, w: FontWeight.w700, color: const Color(0xFF5A3FE0)))),
+        if (action != null) TextButton(onPressed: onTap, child: Text(action, style: _st(c, 13, w: FontWeight.w700, color: const Color(0xFF6D4AFF)))),
       ]),
     );
 

@@ -35,7 +35,7 @@ class LoadStatePage extends StatelessWidget {
           ),
         );
     return Scaffold(
-      backgroundColor: const Color(0xFFF4EFE6),
+      backgroundColor: const Color(0xFFF7F5FB),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

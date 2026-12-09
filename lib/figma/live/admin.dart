@@ -123,7 +123,7 @@ Future<void> userDialog(BuildContext context, WidgetRef ref, Account a) {
               Navigator.of(ctx).pop();
               gToast(context, 'Compte mis à jour');
             },
-            child: Text('Enregistrer', style: st.copyWith(color: const Color(0xFF5A3FE0), fontWeight: FontWeight.w700)),
+            child: Text('Enregistrer', style: st.copyWith(color: const Color(0xFF6D4AFF), fontWeight: FontWeight.w700)),
           ),
         ],
       ),

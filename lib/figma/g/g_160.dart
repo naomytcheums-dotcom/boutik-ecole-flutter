@@ -33,7 +33,7 @@ class G_160 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const ContestsListScreen();
-    return GScreen(w: 390, h: 858, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 858, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 133.14, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 587.88, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -61,7 +61,7 @@ class G_160 extends ConsumerWidget {
       gP(42, 276, 309, 23, gText(gm('Hackathon Orange Digital Center', ''), 18, Color(0xFFFFFFFF), weight: 700, wrap: true), show: demoContent),
       gP(42, 304, 309, 15, gText(gm('Inscriptions ouvertes · 48 h · Douala', ''), 12, Color(0xFFE3ECF7), wrap: true)),
       gP(24, 352, 144, 19, gText('Prochains concours', 15, Color(0xFF111015), weight: 700)),
-      gP(301, 354, 49, 15, gText('Voir tout', 12, Color(0xFF5A3FE0), weight: 500, align: TextAlign.right)),
+      gP(301, 354, 49, 15, gText('Voir tout', 12, Color(0xFF6D4AFF), weight: 500, align: TextAlign.right)),
       gP(352.5, 359, 13, 6, gImg('assets/figma/v/4159f10924eea0.svg')),
       gP(356, 355.5, 9.5, 13, gImg('assets/figma/v/a365eb17b7a19f.svg')),
       gP(36, 403, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13])),

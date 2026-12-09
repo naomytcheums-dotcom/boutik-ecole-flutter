@@ -35,7 +35,7 @@ class G_223 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideWorkshops();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -60,19 +60,19 @@ class G_223 extends ConsumerWidget {
       gP(98, 402, 179, 17, gText(gm('Fabrication du jus de bissap', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 424, 111, 14, gText(gm('BTA · Aujourd’hui 16 h', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(293.6, 412, 58.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(303.8, 416, 38, 14, gText('Rappel', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(303.8, 416, 38, 14, gText('Rappel', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 456, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 464, 50, 50, gBox(image: 'assets/figma/img/d5a96228e65dc2920e40cfac9b1205c2faee3caf.png', fit: BoxFit.cover, radii: [12, 12, 12, 12]), show: demoContent),
       gP(98, 468, 130, 17, gText(gm('Monter un kit solaire', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 490, 96, 14, gText(gm('ENR · Demain 10 h', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(293.6, 478, 58.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(303.8, 482, 38, 14, gText('Rappel', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(303.8, 482, 38, 14, gText('Rappel', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 522, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 530, 50, 50, gBox(image: 'assets/figma/img/1574e42a325d3a4ac509841e7a5eb5a285a3d991.png', fit: BoxFit.cover, radii: [12, 12, 12, 12]), show: demoContent),
       gP(98, 534, 148, 17, gText('Créer un logo en direct', 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 556, 80, 14, gText(gm('MMI · Jeudi 15 h', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(293.6, 544, 58.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(303.8, 548, 38, 14, gText('Rappel', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(303.8, 548, 38, 14, gText('Rappel', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(125, 832, 140, 5, gBox(color: Color(0xFF111015), radii: [3, 3, 3, 3])),
       gP(22, 756, 346, 64, gBox(color: Color(0x6BFFFFFF), border: Color(0xFFFFFFFF), bw: 1.5, shadows: [BoxShadow(color: Color(0x29403366), offset: Offset(0, 10), blurRadius: 24, spreadRadius: 0)], backBlur: 26, radii: [32, 32, 32, 32])),
       gP(47.5, 777.5, 21, 21, const SizedBox.expand(), tap: () => gTab(context, '19')),

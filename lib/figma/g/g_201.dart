@@ -36,7 +36,7 @@ class G_201 extends ConsumerWidget {
     if (!demoContent && MediaQuery.sizeOf(context).width >= tabletFrom) {
       return const WidePage(title: 'Mes missions', retourToujours: true, children: [ProviderMissionsPanel(wide: true)]);
     }
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -71,7 +71,7 @@ class G_201 extends ConsumerWidget {
       gP(98, 336, 165, 17, gText(gm('Emballage savons Kamga', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 358, 69, 14, gText(gm('Jalon 1 · 25 %', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(280.8, 346, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(293.9, 350, 45, 14, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(293.9, 350, 45, 14, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 390, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 398, 50, 50, gBox(image: 'assets/figma/img/1574e42a325d3a4ac509841e7a5eb5a285a3d991.png', fit: BoxFit.cover, radii: [12, 12, 12, 12]), show: demoContent),
       gP(98, 402, 136, 17, gText(gm('Spot promo parfums', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),

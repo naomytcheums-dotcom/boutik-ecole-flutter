@@ -143,7 +143,7 @@ class _Body extends StatelessWidget {
           child: SizedBox(
             height: 132,
             child: cover.isEmpty
-                ? Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF5A3FE0), Color(0xFF9B7BFF)])))
+                ? Container(decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF6D4AFF), Color(0xFF9B7BFF)])))
                 : gNetImage(Backend.postMediaUrl(cover), fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: const Color(0xFFEFEBFA))),
           ),
         ),

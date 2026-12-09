@@ -31,7 +31,7 @@ class G_147_2 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 238.5, 92, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(282, 146, 96, 14, gText('Incidents ouverts', 11.5, Color(0xFF57545F), weight: 500, inter: true), show: demoContent),
       gP(282, 166, 14, 24, gText(gm('4', ''), 20, Color(0xFF111015), weight: 700, inter: true), show: demoContent),
@@ -70,7 +70,7 @@ class G_147_2 extends ConsumerWidget {
       gP(912.32, 291, 52, 22, gBox(color: Color(0xFFFDE6E7), radii: [11, 11, 11, 11]), show: demoContent),
       gP(922.32, 295, 32, 13, gText('Haute', 11, Color(0xFFE5484D), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(1045.6, 291, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1057.7, 295, 47, 13, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1057.7, 295, 47, 13, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(280, 324, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(284, 338, 98, 15, gText('Écran tactile figé', 12, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(569.6, 338, 71, 15, gText('Bibliothèque', 12, Color(0xFF4A4854), inter: true), show: demoContent),
@@ -78,7 +78,7 @@ class G_147_2 extends ConsumerWidget {
       gP(912.32, 335, 64.8, 22, gBox(color: Color(0xFFEEE9FF), radii: [11, 11, 11, 11]), show: demoContent),
       gP(919.72, 339, 50, 13, gText('Moyenne', 11, Color(0xFF8F5400), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(1045.6, 335, 64.8, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1057, 339, 43, 13, gText('Assigné', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1057, 339, 43, 13, gText('Assigné', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(280, 368, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(284, 382, 120, 15, gText('Imprimante de reçus', 12, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(569.6, 382, 52, 15, gText('Cafétéria', 12, Color(0xFF4A4854), inter: true), show: demoContent),

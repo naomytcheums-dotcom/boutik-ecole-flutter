@@ -34,7 +34,7 @@ class G_52 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (wideLayout(context)) return const WideMessages();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -62,13 +62,13 @@ class G_52 extends ConsumerWidget {
       gP(98, 194, 114, 17, gText(gm('Mouanga Yannick', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 216, 175, 14, gText(gm('La lampe est prête pour le retrait', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(325.6, 204, 26.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(335.3, 208, 7, 14, gText('2', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(335.3, 208, 7, 14, gText('2', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 248, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 256, 50, 50, gBox(image: 'assets/figma/img/8d2db59994dcfe0c5b9851845e0b9f6aec49d36d.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),
       gP(98, 260, 98, 17, gText(gSelf(ref, 'Mariam Essono'), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 282, 183, 14, gText(gm('Je vous envoie la maquette ce soir', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(325.6, 270, 26.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(336.3, 274, 5, 14, gText('1', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(336.3, 274, 5, 14, gText('1', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 314, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 322, 50, 50, gBox(image: 'assets/figma/img/2bbb6fbaae9e6d864765beabd4e677ca34d5a95e.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),
       gP(98, 326, 144, 17, gText('Support Boutik-École', 13.5, Color(0xFF111015), weight: 600), show: demoContent),

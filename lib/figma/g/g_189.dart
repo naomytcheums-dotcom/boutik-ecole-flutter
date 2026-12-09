@@ -152,7 +152,7 @@ class G_189 extends ConsumerWidget {
       gTap(1080, 78, 160, 34, () { uiCustomizeView(context); }), // audit 01/11 : « Personnaliser la vue » n'avait aucun effet
     ];
     // Production : toile débarrassée des éléments de maquette (cadres vides, avatars, faux boutons, menu sans lien), contenu réel.
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: demoContent ? canvas : [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: demoContent ? canvas : [
       ...b2bProdCanvas(canvas, content: Rect.fromLTWH(250, 126, 1030, 764), sideWidth: 240, drop: [Rect.fromLTWH(930, 0, 140, 56), Rect.fromLTWH(1075, 70, 205, 50), Rect.fromLTWH(260, 106, 420, 24), Rect.fromLTWH(60, 820, 170, 40)]),
       gP(268, 110, 500, 15, gText('Propositions reçues sur vos besoins, à accepter ou refuser.', 12, Color(0xFF6D6A64), inter: true)),
       ...b2bSideTaps(context, 240, [(107, '187'), (147, '99'), (187, '188'), (227, '189'), (299, '190'), (339, '98'), (379, '96'), (419, '97')]),

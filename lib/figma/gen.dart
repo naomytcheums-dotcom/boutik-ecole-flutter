@@ -252,7 +252,7 @@ class GScreen extends StatelessWidget {
   }
 
   /// Rubrique ouverte dans le tableau de bord de l'organisation : fond uni du tableau de bord, sans les halos de la version mobile.
-  GScreen _surTableauDeBord() => GScreen(w: w, h: h, radius: 0, color: const Color(0xFFF7F6F4), children: [
+  GScreen _surTableauDeBord() => GScreen(w: w, h: h, radius: 0, color: const Color(0xFFF7F5FB), children: [
         for (final e in _source)
           if (!(e is GPos && !e.tap && e.rect.width >= 250 && e.rect.height >= 250 && (e.rect.left < 0 || e.rect.right > w))) e,
       ]);
@@ -450,7 +450,7 @@ class GScreen extends StatelessWidget {
     final s = math.max(c.maxWidth / mainW, 0.6);
     final canvasW = mainW * s;
     return Scaffold(
-      backgroundColor: color ?? const Color(0xFFF7F6F4),
+      backgroundColor: color ?? const Color(0xFFF7F5FB),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -619,7 +619,7 @@ class GScreen extends StatelessWidget {
         );
     return Scaffold(
       key: const ValueKey('ecran-panneau'),
-      backgroundColor: color ?? const Color(0xFFF4EFE6),
+      backgroundColor: color ?? const Color(0xFFF7F5FB),
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: bg, color: color),
         child: SafeArea(
@@ -753,7 +753,7 @@ class GScreen extends StatelessWidget {
     final navFrom = nav ? pill.top - 8 : 0.0, navTo = nav ? math.min(h, pill.bottom + 8) : 0.0;
     return Scaffold(
       key: const ValueKey('ecran-en-colonnes'),
-      backgroundColor: color ?? const Color(0xFFF4EFE6),
+      backgroundColor: color ?? const Color(0xFFF7F5FB),
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: bg, color: color),
         child: SafeArea(
@@ -829,7 +829,7 @@ class GScreen extends StatelessWidget {
     final used = [...before, ...after].fold<double>(0, (t, g) => t + (g.to - g.from) + 18);
     return Scaffold(
       key: const ValueKey('ecran-large'),
-      backgroundColor: color ?? const Color(0xFFF4EFE6),
+      backgroundColor: color ?? const Color(0xFFF7F5FB),
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: bg, color: color),
         child: SafeArea(
@@ -1462,7 +1462,7 @@ class _GToastViewState extends State<_GToastView> with SingleTickerProviderState
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
               decoration: BoxDecoration(color: const Color(0xFF111015), borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4))]),
-              child: Text(widget.message, textAlign: TextAlign.center, style: const TextStyle(fontFamily: _jakarta, fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white, decoration: TextDecoration.none)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF3DD68C)), const SizedBox(width: 10), Flexible(child: Text(widget.message, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: _jakarta, fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white, decoration: TextDecoration.none)))]),
             ),
           ),
         ),
@@ -1480,10 +1480,15 @@ void gToast(BuildContext context, String message) {
     _gToastOnTop(context, message);
     return;
   }
-  final w = math.min(320.0, MediaQuery.sizeOf(context).width - 32);
+  final w = math.min(520.0, MediaQuery.sizeOf(context).width - 32);
   m?.hideCurrentSnackBar();
   m?.showSnackBar(SnackBar(
-    content: Text(message, textAlign: TextAlign.center, style: const TextStyle(fontFamily: _jakarta, fontSize: 13, fontWeight: FontWeight.w500, color: Colors.white)),
+    // une seule ligne : pictogramme de réussite puis le message
+    content: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+      const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF3DD68C)),
+      const SizedBox(width: 10),
+      Flexible(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: _jakarta, fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white))),
+    ]),
     duration: const Duration(milliseconds: 1800),
     behavior: SnackBarBehavior.floating,
     backgroundColor: const Color(0xFF111015),
@@ -1759,7 +1764,7 @@ class _GFieldState extends State<GField> {
     if (widget.dateMask && Backend.ready) {
       return Stack(children: [
         Positioned.fill(child: field),
-        Positioned(right: 4, top: 0, bottom: 0, width: 48, child: IconButton(tooltip: 'Ouvrir le calendrier', icon: const Icon(Icons.calendar_month_rounded, size: 20, color: Color(0xFF5A3FE0)), onPressed: _openCalendar)),
+        Positioned(right: 4, top: 0, bottom: 0, width: 48, child: IconButton(tooltip: 'Ouvrir le calendrier', icon: const Icon(Icons.calendar_month_rounded, size: 20, color: Color(0xFF6D4AFF)), onPressed: _openCalendar)),
       ]);
     }
     if (!widget.obscure) return field;

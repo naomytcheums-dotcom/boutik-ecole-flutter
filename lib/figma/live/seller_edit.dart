@@ -269,12 +269,12 @@ Future<void> editListingDialog(BuildContext context, WidgetRef ref) async {
                     ]),
                   GestureDetector(
                     onTap: busy ? null : addPhoto,
-                    child: Container(width: 72, height: 72, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(12)), child: Text('+', style: st.copyWith(fontSize: 26, color: const Color(0xFF5A3FE0)))),
+                    child: Container(width: 72, height: 72, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(12)), child: Text('+', style: st.copyWith(fontSize: 26, color: const Color(0xFF6D4AFF)))),
                   ),
                 ]),
                 const SizedBox(height: 12),
                 Text(hasVideo ? 'Vidéo : ajoutée' : 'Vidéo : aucune', style: st.copyWith(fontWeight: FontWeight.w600)),
-                TextButton.icon(onPressed: busy ? null : addVideo, icon: const Icon(Icons.videocam_outlined, size: 18), label: Text(hasVideo ? 'Remplacer la vidéo (3 min max.)' : 'Ajouter la vidéo (3 min max.)', style: st.copyWith(color: const Color(0xFF5A3FE0)))),
+                TextButton.icon(onPressed: busy ? null : addVideo, icon: const Icon(Icons.videocam_outlined, size: 18), label: Text(hasVideo ? 'Remplacer la vidéo (3 min max.)' : 'Ajouter la vidéo (3 min max.)', style: st.copyWith(color: const Color(0xFF6D4AFF)))),
                 if (error != null) ...[const SizedBox(height: 10), Text(error!, style: st.copyWith(color: const Color(0xFFD64545), fontSize: 12.5, fontWeight: FontWeight.w600))],
                 const SizedBox(height: 10),
                 GestureDetector(onTap: busy ? null : remove, child: Text('Supprimer l’annonce', style: st.copyWith(color: const Color(0xFFD64545), fontSize: 12.5, fontWeight: FontWeight.w600))),
@@ -283,7 +283,7 @@ Future<void> editListingDialog(BuildContext context, WidgetRef ref) async {
           ),
           actions: [
             TextButton(onPressed: busy ? null : () => Navigator.of(ctx).pop(), child: Text('Fermer', style: st)),
-            TextButton(onPressed: busy ? null : save, child: Text(busy ? 'Patientez…' : 'Enregistrer', style: st.copyWith(fontWeight: FontWeight.w700, color: const Color(0xFF5A3FE0)))),
+            TextButton(onPressed: busy ? null : save, child: Text(busy ? 'Patientez…' : 'Enregistrer', style: st.copyWith(fontWeight: FontWeight.w700, color: const Color(0xFF6D4AFF)))),
           ],
         );
       },

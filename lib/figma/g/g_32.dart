@@ -32,7 +32,7 @@ class G_32 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const ProductRedirect();
-    return GScreen(w: 390, h: 1016, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 1016, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 185.28, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 723.76, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -83,7 +83,7 @@ class G_32 extends ConsumerWidget {
       gP(98, 838, 114, 17, gText(gm('Mouanga Yannick', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 860, 144, 14, gText('Génie civil · Vendeur vérifié', 11.5, Color(0xFF57545F)), show: demoContent),
       gP(306.4, 848, 45.6, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(318.7, 852, 21, 14, gText('Voir', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(318.7, 852, 21, 14, gText('Voir', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(0, 916, 390, 100, gBox(color: Color(0x00FFFFFF)), show: demoContent),
       gP(24, 932, 342, 54, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x24122640), offset: Offset(0, 4), blurRadius: 10, spreadRadius: 0)], radii: [27, 27, 27, 27]), tap: () { ref.read(cartProvider.notifier).add(ref.read(selectedProductProvider).toLine()); gToast(context, 'Ajouté au panier'); gOpen(context, '06'); }),
       gP(136, 950, 118, 18, gText('Ajouter au panier', 14.5, Color(0xFFFFFFFF), weight: 600, align: TextAlign.center)),

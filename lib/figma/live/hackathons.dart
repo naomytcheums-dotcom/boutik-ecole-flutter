@@ -156,7 +156,7 @@ final visibleMatesProvider = Provider<List<Mate>>((ref) {
 });
 
 Color inviteFill(bool invited) => invited ? const Color(0xFFDDF5EC) : const Color(0xFFEFEBFA);
-Color inviteInk(bool invited) => invited ? const Color(0xFF0F7A52) : const Color(0xFF5A3FE0);
+Color inviteInk(bool invited) => invited ? const Color(0xFF0F7A52) : const Color(0xFF6D4AFF);
 
 void toggleInvite(WidgetRef ref, BuildContext context, Mate m) {
   // connecté : l'invitation réelle vise un compte étudiant (adresse e-mail), jamais un profil d'exemple

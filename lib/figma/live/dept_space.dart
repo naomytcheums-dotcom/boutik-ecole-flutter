@@ -306,7 +306,7 @@ class DeptConsoleOverview extends ConsumerWidget {
     final me = ref.watch(deptCallProvider(const DeptCall('my_department')));
     final target = ref.watch(deptTargetProvider);
     return ColoredBox(
-      color: const Color(0xFFF7F6F4),
+      color: const Color(0xFFF7F5FB),
       child: me.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => TpEmpty(title: 'Lecture impossible', text: deptErrorText(e), icon: Icons.cloud_off_rounded, action: 'Réessayer', onAction: () => ref.invalidate(deptCallProvider)),

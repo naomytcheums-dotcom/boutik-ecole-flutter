@@ -31,7 +31,7 @@ class G_147_3 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(277, 156, 2, 40, gBox(color: Color(0xFFBFE8D6), radii: [1, 1, 1, 1]), show: demoContent),
       gP(268, 135, 20, 20, gBox(color: Color(0xFF1F9D6B), oval: true), show: demoContent),
       gP(271.333, 139.25, 13.333, 11.042, gImg('assets/figma/v/23149818a3337a.svg'), show: demoContent),
@@ -70,7 +70,7 @@ class G_147_3 extends ConsumerWidget {
       gP(940.96, 276, 54, 15, gText(gm('A. Kamga', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(1063.893, 276, 50, 15, gText('En cours', 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(1137.653, 273, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1149.753, 277, 47, 13, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1149.753, 277, 47, 13, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(0, 0, 1280, 56, gBox(color: Color(0xFFFFFFFF))),
       gP(20, 10, 36, 34, gBox(image: 'assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', fit: BoxFit.contain)),
       gP(62, 17, 107, 21, gText('Boutik-École', 17, Color(0xFF18181B), weight: 700, inter: true)),

@@ -32,7 +32,7 @@ class G_76 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 846, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 846, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 129.18, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(-110, 577.56, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -56,7 +56,7 @@ class G_76 extends ConsumerWidget {
       gP(88, 132, 156, 17, gText(gm('Technicien électronique', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(88, 154, 138, 14, gText(gm('Camlight · Douala · 6 mois', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(280.8, 142, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(293.9, 146, 45, 14, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(293.9, 146, 45, 14, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(60, 214, 68.667, 2, gBox(color: Color(0xFF111015), radii: [1, 1, 1, 1]), show: demoContent),
       gP(29, 200, 30, 30, gBox(color: Color(0xFF111015), oval: true), show: demoContent),
       gP(36, 208.25, 16, 12.875, gImg('assets/figma/v/515240907c423e.svg'), show: demoContent),

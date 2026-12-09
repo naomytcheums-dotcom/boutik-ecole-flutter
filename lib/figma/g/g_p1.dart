@@ -35,7 +35,7 @@ class G_P1 extends ConsumerWidget {
     if (wideLayout(context)) return WideSocialProfile(userId: gProfileUserId(context));
     // Connecté, la maquette de référence cède la place au vrai profil public (?user=<id>, sinon le sien).
     if (!demoContent) {
-      return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+      return GScreen(w: 390, h: 844, radius: 46, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
         gP(0, 0, 390, 844, SocialProfilePanel(userId: gProfileUserId(context))),
       ]);
     }

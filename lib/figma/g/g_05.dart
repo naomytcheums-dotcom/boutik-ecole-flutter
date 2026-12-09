@@ -32,7 +32,7 @@ class G_05 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const ProductRedirect();
-    return GScreen(w: 390, h: 1002, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 1002, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 180.66, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 711.72, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(0, 0, 391.434, 342.684, gBox(image: 'assets/figma/img/fbb2092962d6dc7886c56df2e6f5a1cfb07c25bb.png', fit: BoxFit.cover)),
@@ -57,7 +57,7 @@ class G_05 extends ConsumerWidget {
       gP(345.922, 89.482, 19.333, 14.333, gImg('assets/figma/v/w_9c92298f9fd6b2.svg')),
       gP(349.255, 81.148, 12.667, 9.333, gImg('assets/figma/v/w_bb8ad3c4792df6.svg')),
       gP(352.588, 81.148, 6, 16.833, gImg('assets/figma/v/w_5bb53be308dfb1.svg')),
-      gP(0, 337.665, 391.434, 664.577, gBox(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), shadows: [BoxShadow(color: Color(0x14122640), offset: Offset(0, -4), blurRadius: 14, spreadRadius: 0)], radii: [24.375, 24.375, 24.375, 24.375])),
+      gP(0, 337.665, 391.434, 664.577, gBox(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), shadows: [BoxShadow(color: Color(0x14122640), offset: Offset(0, -4), blurRadius: 14, spreadRadius: 0)], radii: [24.375, 24.375, 24.375, 24.375])),
       gP(23.658, 357.022, 84.596, 25.809, gBox(color: Color(0xFFEEF1F6), radii: [12.904, 12.904, 12.904, 12.904])),
       gP(31.89, 362.386, 15.081, 15.081, gImg('assets/figma/v/11598d9e192c7a.svg')),
       gP(35.182, 365.678, 8.497, 8.497, gImg('assets/figma/v/51abe2cfdb0d9e.svg')),
@@ -86,7 +86,7 @@ class G_05 extends ConsumerWidget {
       gP(284.676, 605.96, 73, 14, gText(gm('Éclairage LED', ''), 11.112, Color(0xFF111015), weight: 500, align: TextAlign.center)),
       gP(23.658, 647.371, 346.268, 0.717, gBox(color: Color(0xFFECE8F2))),
       gP(23.658, 663.86, 67.39, 67.39, gBox(image: 'assets/figma/img/182e32fd66d212ef3f18ac6a5a7fb09c404b45a7.png', fit: BoxFit.cover, radii: [33.695, 33.695, 33.695, 33.695])),
-      gP(106.82, 668.331, 55, 14, gText('Créée par', 11.471, Color(0xFF5A3FE0))),
+      gP(106.82, 668.331, 55, 14, gText('Créée par', 11.471, Color(0xFF6D4AFF))),
       gP(106.82, 684.971, 123, 18, Consumer(builder: (context, ref, _) => gText(ref.watch(selectedProductProvider).seller, 14.338, Color(0xFF111015), weight: 700))),
       gP(106.82, 709.195, 136, 14, Consumer(builder: (context, ref, _) => gText('Département : ${ref.watch(selectedProductProvider).department}', 11.471, Color(0xFF57545F)))),
       gP(23.658, 759.926, 344.835, 45.882, gBox(color: Color(0xFF111015), shadows: [BoxShadow(color: Color(0x24122640), offset: Offset(0, 4), blurRadius: 10, spreadRadius: 0)], radii: [22.941, 22.941, 22.941, 22.941]), tap: () => gOpen(context, '06')),

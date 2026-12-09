@@ -32,7 +32,7 @@ class G_19 extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!demoContent) return const SearchHomeScreen();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(0, 0, 390, 520, gBox(image: 'assets/figma/img/11d6f0ec937d2eb34a8412cfbbfaeb4d99772a54.png', fit: BoxFit.cover)),
@@ -54,7 +54,7 @@ class G_19 extends ConsumerWidget {
       gP(350.391, 66.571, 34.023, 33.516, gBox(image: 'assets/figma/img/d902a4aabb7fd7d1d301a3bebd0f8ff54ecefb47.png', fit: BoxFit.cover, radii: [16.758, 16.758, 16.758, 16.758])),
       gP(25.898, 280.03, 216, 78, gRich([('Trouvez ce qui\n', 31.484, 700, Color(0xFFFFFFFF)), ('vous', 31.484, 700, Color(0xFFFFC72C)), (' inspire', 31.484, 700, Color(0xFFFFFFFF))], lh: 38.594)),
       gP(26.914, 370.834, 221, 69, gText('Produits, services, talents,\nprojets... explorez tout l’univers\nétudiant de l’IUT de Douala.', 14.727, Color(0xFFFFFFFF), weight: 500, lh: 22.852)),
-      gP(0, 470.807, 390, 373.193, gBox(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), shadows: [BoxShadow(color: Color(0x14122640), offset: Offset(0, -4), blurRadius: 14, spreadRadius: 0)], radii: [30.469, 30.469, 30.469, 30.469])),
+      gP(0, 470.807, 390, 373.193, gBox(gradient: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), shadows: [BoxShadow(color: Color(0x14122640), offset: Offset(0, -4), blurRadius: 14, spreadRadius: 0)], radii: [30.469, 30.469, 30.469, 30.469])),
       gP(30.977, 480.925, 328.555, 48.212, GField(hint: 'Rechercher un produit, service, talent...', size: 13.711, hintColor: Color(0xFF57545F), weight: 400, padL: 44.18, onChanged: (v) { ref.read(searchQueryProvider.notifier).set(v); }, onSubmitted: (v) { ref.read(searchQueryProvider.notifier).set(v); gOpen(context, '22'); })),
       gP(42.449, 497.878, 18.188, 18.188, gImg('assets/figma/v/9961637ab1d06e.svg')),
       gP(52.885, 508.314, 9.275, 9.275, gImg('assets/figma/v/789bfa36ccd2e1.svg')),

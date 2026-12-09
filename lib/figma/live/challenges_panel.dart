@@ -13,7 +13,7 @@ class ChallengesPanel extends ConsumerWidget {
 
   static const _ink = Color(0xFF111015);
   static const _grey = Color(0xFF57545F);
-  static const _violet = Color(0xFF5A3FE0);
+  static const _violet = Color(0xFF6D4AFF);
 
   static TextStyle _st(double s, {Color c = _ink, FontWeight w = FontWeight.w500}) => TextStyle(fontFamily: 'PlusJakartaSans', fontSize: s, height: 1.35, color: c, fontWeight: w);
 

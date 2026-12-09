@@ -31,7 +31,7 @@ class G_124 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 727.5, 48, GField(hint: 'Rechercher un événement…', size: 13.5, hintColor: Color(0xFF57545F), weight: 400, padL: 46, inter: true)),
       gP(284.5, 148.5, 19, 19, const SizedBox.expand(), tap: () => gTab(context, '19')),
       gP(283.875, 147.875, 18.667, 18.667, gImg('assets/figma/v/50f467eb8a9b46.svg')),
@@ -68,7 +68,7 @@ class G_124 extends ConsumerWidget {
       gP(721.92, 296, 47, 15, gText('Campus', 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(893.28, 296, 49, 15, gText(gm('94 / 300', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(1026.56, 293, 154.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1047.76, 297, 113, 13, gText('Inscriptions ouvertes', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1047.76, 297, 113, 13, gText('Inscriptions ouvertes', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(280, 326, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(284, 340, 165, 15, gText(gm('Campagne « Achetez local »', ''), 12, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(569.6, 340, 59, 15, gText(gm('Nov. 2026', ''), 12, Color(0xFF4A4854), inter: true), show: demoContent),

@@ -609,7 +609,7 @@ Widget _row(BuildContext context, WidgetRef ref, NotificationItem n) => InkWell(
             height: 40,
             decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(13)),
             alignment: Alignment.center,
-            child: Text(_glyph(n.kind), style: _t(16, FontWeight.w600, const Color(0xFF5A3FE0))),
+            child: Text(_glyph(n.kind), style: _t(16, FontWeight.w600, const Color(0xFF6D4AFF))),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -626,7 +626,7 @@ Widget _row(BuildContext context, WidgetRef ref, NotificationItem n) => InkWell(
               margin: const EdgeInsets.only(top: 4, left: 8),
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
               decoration: BoxDecoration(color: const Color(0xFFEFEBFA), borderRadius: BorderRadius.circular(11)),
-              child: Text('Nouveau', style: _t(11, FontWeight.w600, const Color(0xFF5A3FE0))),
+              child: Text('Nouveau', style: _t(11, FontWeight.w600, const Color(0xFF6D4AFF))),
             ),
         ]),
       ),
@@ -670,7 +670,7 @@ Widget markAllReadLink() => gP(
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => ref.read(notifsProvider.notifier).markAllRead(),
-          child: Align(alignment: Alignment.centerRight, child: Text('Tout lire', style: _t(12, FontWeight.w600, const Color(0xFF5A3FE0)))),
+          child: Align(alignment: Alignment.centerRight, child: Text('Tout lire', style: _t(12, FontWeight.w600, const Color(0xFF6D4AFF)))),
         );
       }),
       show: !demoContent,
@@ -749,7 +749,7 @@ class _NotificationDetailState extends ConsumerState<_NotificationDetail> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 8),
       Row(children: [
-        Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(14)), child: Text(_glyph(n.kind), style: _t(18, FontWeight.w600, const Color(0xFF5A3FE0)))),
+        Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFF1EEFB), borderRadius: BorderRadius.circular(14)), child: Text(_glyph(n.kind), style: _t(18, FontWeight.w600, const Color(0xFF6D4AFF)))),
         const SizedBox(width: 12),
         Expanded(child: Text(n.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: _t(16, FontWeight.w700, const Color(0xFF111015)))),
       ]),
@@ -793,7 +793,7 @@ Widget messagesUnreadPill() => Consumer(builder: (context, ref, _) {
         alignment: Alignment.centerLeft,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(color: const Color(0xFF5A3FE0), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: const Color(0xFF6D4AFF), borderRadius: BorderRadius.circular(12)),
           child: Text(n > 99 ? '99+ non lus' : '$n non lu${n > 1 ? 's' : ''}', style: _t(11, FontWeight.w700, Colors.white)),
         ),
       );
@@ -862,6 +862,6 @@ class _NotificationLauncherState extends ConsumerState<NotificationLauncher> {
         break;
       }
     }
-    return const Scaffold(backgroundColor: Color(0xFFF4EFE6), body: Center(child: CircularProgressIndicator()));
+    return const Scaffold(backgroundColor: Color(0xFFF7F5FB), body: Center(child: CircularProgressIndicator()));
   }
 }

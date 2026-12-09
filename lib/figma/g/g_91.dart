@@ -33,7 +33,7 @@ class G_91 extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Connecté : vraie mise en page de recherche (champ, filtres, résultats, vivier) à la place de la toile de maquette.
     if (!demoContent) return const TalentSearchScreen();
-    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 844, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 128.52, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 575.84, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo', show: demoContent),
       gP(30, 14, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700), show: demoContent),
@@ -83,7 +83,7 @@ class G_91 extends ConsumerWidget {
       gP(98, 412, 126, 17, gText(gm('Équipe Team Innov’', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),
       gP(98, 434, 160, 14, gText(gm('Génie électrique · 4 membres', ''), 11.5, Color(0xFF57545F)), show: demoContent),
       gP(293.6, 422, 58.4, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(303.8, 426, 38, 14, gText('Équipe', 11, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: demoContent),
+      gP(303.8, 426, 38, 14, gText('Équipe', 11, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: demoContent),
       gP(98, 466, 256, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(36, 474, 50, 50, gBox(image: 'assets/figma/img/d902a4aabb7fd7d1d301a3bebd0f8ff54ecefb47.png', fit: BoxFit.cover, radii: [25, 25, 25, 25]), show: demoContent),
       gP(98, 478, 93, 17, gText(gm('Kouassi Tagne', ''), 13.5, Color(0xFF111015), weight: 600), show: demoContent),

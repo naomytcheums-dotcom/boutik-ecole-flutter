@@ -32,7 +32,7 @@ class G_239 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 866, radius: 20, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 984, 150, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(292, 154, 198, 16, gText(gm('Orange Cameroun a contribué à', ''), 13, Color(0xFF57545F), weight: 500, inter: true), show: demoContent),
       gP(292, 178, 273, 41, gText(demoContent ? '2 400 000 FCFA' : '', 34, Color(0xFF111015), weight: 700, inter: true), show: demoContent),
@@ -81,7 +81,7 @@ class G_239 extends ConsumerWidget {
       gP(832, 600, 8, 15, gText('5', 12.5, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(942, 600, 52, 15, gText('En cours', 12.5, Color(0xFF4A4854), inter: true), show: demoContent),
       gP(1142, 598, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(1154.1, 602, 47, 13, gText('En cours', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(1154.1, 602, 47, 13, gText('En cours', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(284, 638, 960, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(0, 0, 1280, 56, gBox(color: Color(0xFFFFFFFF))),
       gP(20, 10, 36, 34, gBox(image: 'assets/figma/img/2e8548b8fa2eb7935169a49b6595e1aa760c7c62.png', fit: BoxFit.contain)),

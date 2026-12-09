@@ -32,7 +32,7 @@ class G_118 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F6F4), children: [
+    return GScreen(w: 1280, h: 890, radius: 16, color: Color(0xFFF7F5FB), children: [
       gP(268, 134, 485, 222, gBox(color: Color(0xFFFFFFFF), border: Color(0xFFEEECE8), bw: 1, radii: [26, 26, 26, 26]), show: demoContent),
       gP(284, 148, 216, 17, gText('Informations de l’établissement', 14, Color(0xFF111015), weight: 700, inter: true), show: demoContent),
       gP(284, 182, 28, 15, gText('Nom', 12.5, Color(0xFF57545F), inter: true), show: demoContent),
@@ -68,7 +68,7 @@ class G_118 extends ConsumerWidget {
       gP(332, 382, 154, 16, gText('Logo de l’établissement', 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(332, 404, 131, 14, gText('PNG ou SVG · 2 Mo max', 11.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(667.8, 392, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(680.9, 396, 45, 13, gText('Modifier', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(680.9, 396, 45, 13, gText('Modifier', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(332, 436, 409, 1, gBox(color: Color(0xFFF2EFF6)), show: demoContent),
       gP(280, 449, 40, 40, gBox(color: Color(0xFFF1EEFB), radii: [13, 13, 13, 13]), show: demoContent),
       gP(289.5, 458.5, 21, 21, gImg('assets/figma/v/ffe808ced2c9ec.svg'), show: demoContent),
@@ -77,7 +77,7 @@ class G_118 extends ConsumerWidget {
       gP(332, 448, 119, 16, gText('Bannière d’accueil', 13.5, Color(0xFF111015), weight: 600, inter: true), show: demoContent),
       gP(332, 470, 79, 14, gText('1600 × 600 px', 11.5, Color(0xFF57545F), inter: true), show: demoContent),
       gP(667.8, 458, 71.2, 22, gBox(color: Color(0xFFEFEBFA), radii: [11, 11, 11, 11]), show: demoContent),
-      gP(680.9, 462, 45, 13, gText('Modifier', 11, Color(0xFF5A3FE0), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
+      gP(680.9, 462, 45, 13, gText('Modifier', 11, Color(0xFF6D4AFF), weight: 600, inter: true, align: TextAlign.center), show: demoContent),
       gP(767, 370, 485, 62, gBox(color: Color(0xFFF2EFF6), radii: [20, 20, 20, 20]), show: demoContent),
       gP(779, 385, 32, 32, gBox(color: Color(0xFFFFFFFF), radii: [11, 11, 11, 11]), show: demoContent),
       gP(784.917, 390.917, 20.167, 20.167, gImg('assets/figma/v/48fd286aff90cc.svg'), show: demoContent),

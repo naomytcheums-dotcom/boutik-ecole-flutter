@@ -30,7 +30,7 @@ class G_13 extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF4EFE6), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
+    return GScreen(w: 390, h: 900, radius: 34, bg: LinearGradient(begin: Alignment(0, -1), end: Alignment(0, 1), colors: [Color(0xFFF7F5FB), Color(0xFFEEE8F3), Color(0xFFF7E6D6)], stops: [0, 0.5, 1]), children: [
       gP(200, 147, 300, 300, gBox(color: Color(0x8CCDB2F2), layerBlur: 120, oval: true), fx: 'halo'),
       gP(-110, 624, 300, 300, gBox(color: Color(0x80FFC38A), layerBlur: 120, oval: true), fx: 'halo'),
       gP(30, 19, 30, 18, gText('9:41', 14.5, Color(0xFF111015), weight: 700)),
@@ -63,7 +63,7 @@ class G_13 extends ConsumerWidget {
       gP(118, 284, 192, 36, gText('Achetez des produits et services\nproposés par les étudiants.', 12.5, Color(0xFF57545F), lh: 18)),
       gP(328, 240, 20, 20, gBox(border: Color(0xFF57545F), bw: 1.8, oval: true)),
       gP(172, 252, 86, 22, gBox(color: Color(0xFFF1EEFB), radii: [11.0, 11.0, 11.0, 11.0]), show: !demoContent && ref.watch(signupRoleProvider) != 0),
-      gP(172, 256, 86, 14, gText('Le plus simple', 10, Color(0xFF5A3FE0), weight: 600, align: TextAlign.center), show: !demoContent && ref.watch(signupRoleProvider) != 0),
+      gP(172, 256, 86, 14, gText('Le plus simple', 10, Color(0xFF6D4AFF), weight: 600, align: TextAlign.center), show: !demoContent && ref.watch(signupRoleProvider) != 0),
       gP(24, 356, 342, 118, gBox(color: Color(0xFFFFFFFF), radii: [28.0, 28.0, 28.0, 28.0]), show: ref.watch(signupRoleProvider) != 1),
       gP(44, 387, 56, 56, gBox(color: Color(0xFFFDEFC8), radii: [18, 18, 18, 18])),
       gP(57.333, 403.833, 29.333, 17.667, gImg('assets/figma/v/9334d03309f7e4.svg')),
@@ -87,7 +87,7 @@ class G_13 extends ConsumerWidget {
       gP(328, 500, 20, 20, gBox(border: Color(0xFF57545F), bw: 1.8, oval: true)),
       gP(24, 616, 342, 86, gBox(color: Color(0xFFFFFDF7), border: Color(0xFFF5B730), bw: 2.5, radii: [24.0, 24.0, 24.0, 24.0]), show: ref.watch(signupRoleProvider) == 2),
       gP(44, 630, 300, 18, gText('Type d’organisation', 12, Color(0xFF57545F), weight: 600), show: ref.watch(signupRoleProvider) == 2),
-      gP(44, 652, 270, 40, gText(orgTypeByCode[ref.watch(signupOrgTypeProvider)]?.label ?? 'Choisir le type…', 15.5, orgTypeByCode.containsKey(ref.watch(signupOrgTypeProvider)) ? Color(0xFF111015) : Color(0xFF5A3FE0), weight: 600, wrap: true), show: ref.watch(signupRoleProvider) == 2),
+      gP(44, 652, 270, 40, gText(orgTypeByCode[ref.watch(signupOrgTypeProvider)]?.label ?? 'Choisir le type…', 15.5, orgTypeByCode.containsKey(ref.watch(signupOrgTypeProvider)) ? Color(0xFF111015) : Color(0xFF6D4AFF), weight: 600, wrap: true), show: ref.watch(signupRoleProvider) == 2),
       gP(318, 650, 30, 30, const Icon(Icons.expand_more_rounded, color: Color(0xFF57545F)), show: ref.watch(signupRoleProvider) == 2),
       gP(24, 710, 342, 26, gText('Votre type fixe les pièces justificatives demandées.', 11, Color(0xFF57545F), lh: 13, wrap: true), show: ref.watch(signupRoleProvider) == 2),
       gP(24, 736, 342, 26, gText(switch (ref.watch(signupRoleProvider)) { 2 => 'Publication de besoins, d’offres et de concours : après vérification de la fiche de votre organisation (pièces justificatives selon son type) par l’administrateur.', _ => 'Vente, annuaire des talents et invitations d’organisations : après vérification de votre carte d’étudiant par l’équipe.' }, 11, Color(0xFF57545F), lh: 13, wrap: true), show: !demoContent && ref.watch(signupRoleProvider) != 2),

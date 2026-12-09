@@ -106,7 +106,7 @@ void main() {
     expect(find.text('En attente de rattachement'), findsOneWidget);
     expect(find.textContaining('Aucun département ne vous a encore été attribué'), findsOneWidget);
     expect(find.text('Actualiser'), findsOneWidget);
-    expect(find.text('Contacter l’aide'), findsOneWidget);
+    expect(find.text('Écrire à l’administrateur'), findsOneWidget);
     expect(find.text('Lecture impossible'), findsNothing);
     expect(find.text('42'), findsNothing);
   });

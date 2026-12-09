@@ -148,7 +148,19 @@ class DeptWaitingView extends ConsumerWidget {
           action: 'Actualiser',
           onAction: () => ref.invalidate(deptCallProvider),
         ),
-        _tile(Icons.support_agent_outlined, 'Contacter l’aide', 'Une question sur votre rattachement ?', () => _go(context, '/aide/contact')),
+        tpSection('Comment ça se passe', hint: 'Votre compte n’est pas bloqué : il attend une vérification.'),
+        TpCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final step in const [
+              '1. L’administrateur a été prévenu de votre inscription.',
+              '2. Il vérifie votre fonction et rattache votre compte à votre département.',
+              '3. Vous recevez une notification : tous les onglets de votre espace s’ouvrent alors.',
+              'Si l’attente dure, ou si le département affiché est faux, écrivez-nous depuis le bouton ci-dessous en indiquant votre nom, votre département et votre établissement.',
+            ])
+              Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(step, style: tpSt(13, c: tpGrey, h: 1.4))),
+          ]),
+        ),
+        _tile(Icons.support_agent_outlined, 'Écrire à l’administrateur', 'Demander ou corriger mon rattachement', () => _go(context, '/aide/contact')),
       ]);
 }
 

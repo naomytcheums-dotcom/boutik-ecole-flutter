@@ -201,7 +201,8 @@ class OpportunityCard extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // texte posé sur le fond de la page ; seule l'image ou la vidéo est encadrée
+      child: Container(margin: const EdgeInsets.fromLTRB(16, 0, 16, 18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if ('${o['media_path'] ?? ''}'.isNotEmpty && '${o['media_path']}' != 'null')
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -209,7 +210,7 @@ class OpportunityCard extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: o['media_kind'] == 'video' ? () => openUrl(context, Backend.postMediaUrl('${o['media_path']}')) : onTap,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(14),
                 child: SizedBox(
                   height: 150,
                   width: double.infinity,

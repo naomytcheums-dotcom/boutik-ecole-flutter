@@ -190,9 +190,9 @@ class CompanyHomeScreen extends ConsumerWidget {
               GestureDetector(
                 onTap: () => context.push('/entreprise/profil'),
                 child: Container(
-                  margin: const EdgeInsets.fromLTRB(5, 0, 5, 10),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: companyStatusColor(status).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
+                  // en-tête posé sur le fond de la page, sans bloc coloré
+                  margin: const EdgeInsets.fromLTRB(5, 0, 5, 6),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(children: [
                     Icon(status == 'approved' ? Icons.verified : Icons.info_outline, color: companyStatusColor(status)),
                     const SizedBox(width: 10),
@@ -204,17 +204,16 @@ class CompanyHomeScreen extends ConsumerWidget {
               GestureDetector(
                 onTap: () => showCompanyPlans(context, ref),
                 child: Container(
-                  margin: const EdgeInsets.fromLTRB(5, 0, 5, 10),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(6)),
+                  margin: const EdgeInsets.fromLTRB(5, 0, 5, 14),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(children: [
-                    const Icon(Icons.workspace_premium_outlined, color: Colors.white),
+                    const Icon(Icons.workspace_premium_outlined, color: kInk),
                     const SizedBox(width: 10),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Forfait ${x['plan_name'] ?? 'Découverte'}', style: mst(14, w: FontWeight.w800, c: Colors.white)),
-                      Text(x['plan_ends_at'] == null ? 'Sans date de fin' : 'Actif jusqu’au ${frDate(x['plan_ends_at'])}', style: mst(12, c: const Color(0xFFD9D5E2))),
+                      Text('Forfait ${x['plan_name'] ?? 'Découverte'}', style: mst(14, w: FontWeight.w800)),
+                      Text(x['plan_ends_at'] == null ? 'Sans date de fin' : 'Actif jusqu’au ${frDate(x['plan_ends_at'])}', style: mst(12, c: kGrey)),
                     ])),
-                    Text(roleCanPayHome(myRole) ? 'Changer' : 'Voir', style: mst(12.5, w: FontWeight.w800, c: Colors.white)),
+                    Text(roleCanPayHome(myRole) ? 'Changer' : 'Voir', style: mst(12.5, w: FontWeight.w800, c: kViolet)),
                   ]),
                 ),
               ),

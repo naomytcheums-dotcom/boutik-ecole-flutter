@@ -402,7 +402,7 @@ class _AnnsState extends ConsumerState<ContestAnnouncementsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
           child: Row(children: [
-            Expanded(child: mButton(_query.saved ? 'Toutes les annonces' : 'Mes enregistrés', () => _set(_query.copy(saved: !_query.saved)), dark: false, icon: Icons.bookmark_border)),
+            Expanded(child: mButton(_query.saved ? 'Toutes' : 'Enregistrés', () => _set(_query.copy(saved: !_query.saved)), dark: false, icon: Icons.bookmark_border)),
             if (_canPost(role)) ...[
               const SizedBox(width: 10),
               Expanded(child: mButton('Publier', () => context.push('/concours/publier'), dark: false, icon: Icons.add)),

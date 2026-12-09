@@ -33,7 +33,7 @@ class TalentSearchPanel extends ConsumerStatefulWidget {
 class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
   final _query = TextEditingController(), _skill = TextEditingController();
   Timer? _debounce;
-  String _filiere = '', _list = '';
+  String _filiere = '', _list = '', _level = '';
   final _skills = <String>[];
   List<Map<String, dynamic>> _items = [];
   List<Map<String, dynamic>> _members = [];
@@ -91,6 +91,17 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
       _total = (d['total'] as num?)?.toInt() ?? 0;
       _items = more ? [..._items, ...got] : got;
     });
+    unawaited(_extras(seq));
+  }
+
+  /// Infos complémentaires des cartes (dernier diplôme, projets, niveau…) : si le serveur ne les fournit pas encore, les cartes restent simples.
+  Future<void> _extras(int seq) async {
+    final ids = [for (final x in _items) if (x['extra'] == null) '${x['id']}'];
+    if (ids.isEmpty) return;
+    final r = await ref.read(f4RpcProvider)('talent_cards_extra', {'p_ids': ids});
+    if (!mounted || seq != _seq || r.error != null || r.data is! List) return;
+    final by = {for (final x in r.data as List) if (x is Map) '${x['id']}': Map<String, dynamic>.from(x)};
+    setState(() => _items = [for (final x in _items) by.containsKey('${x['id']}') ? {...x, 'extra': by['${x['id']}']} : x]);
   }
 
   /// Mode « liste du vivier » : tous les membres de la liste (le serveur ne renvoie que les étudiants encore visibles), filtrés par le texte saisi.
@@ -181,12 +192,14 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Filtrer par filière et compétences', style: mst(12.5, w: FontWeight.w700, c: kGrey)),
-            const SizedBox(height: 6),
-            MDropdown(label: 'Filière', value: _filiere, items: _talentFilieres, onChanged: (v) {
+            Row(children: [
+              Expanded(child: MDropdown(label: 'Filière', value: _filiere, items: _talentFilieres, onChanged: (v) {
               setState(() => _filiere = v);
               _run();
-            }),
+            })),
+              const SizedBox(width: 8),
+              Expanded(child: MDropdown(label: 'Niveau d’études', value: _level, items: const {'': 'Tous les niveaux', 'Licence 1': 'Licence 1', 'Licence 2': 'Licence 2', 'Licence 3': 'Licence 3', 'Master 1': 'Master 1', 'Master 2': 'Master 2', 'BTS': 'BTS', 'DUT': 'DUT', 'Cycle ingénieur': 'Cycle ingénieur', 'Doctorat': 'Doctorat'}, onChanged: (v) => setState(() => _level = v))),
+            ]),
             const SizedBox(height: 8),
             Row(children: [
               Expanded(
@@ -255,7 +268,7 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
       ]);
     }
     // seuls les profils certifiés sont proposés aux entreprises
-    final rows = inList ? _shownMembers : [for (final x in _items) if (x['certified'] == true) x];
+    final rows = inList ? _shownMembers : [for (final x in _items) if (x['certified'] == true && (_level.isEmpty || '${(x['extra'] as Map?)?['level'] ?? ''}' == _level)) x];
     if (rows.isEmpty) {
       return ListView(children: [
         Padding(
@@ -276,18 +289,18 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
         child: Align(alignment: Alignment.centerLeft, child: Text(inList ? '${rows.length} talent${rows.length > 1 ? 's' : ''} dans cette liste' : '$_total talent${_total > 1 ? 's' : ''} correspondent', style: mst(13, c: kGrey))),
       ),
       Expanded(
-        child: GridView.builder(
-          padding: const EdgeInsets.only(bottom: 16),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.74),
-          itemCount: rows.length + (canMore ? 1 : 0),
-          itemBuilder: (context, i) {
-            if (i >= rows.length) {
-              return Center(child: mButton('Voir plus (${_total - _items.length})', _more ? null : () => _run(more: true), dark: false, busy: _more));
-            }
-            final t = rows[i];
-            return _TalentCard(t: t, saved: saved.contains('${t['id']}'));
-          },
-        ),
+        child: CustomScrollView(slivers: [
+          SliverGrid(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.66),
+            delegate: SliverChildBuilderDelegate((context, i) {
+              final t = rows[i];
+              return _TalentCard(t: t, saved: saved.contains('${t['id']}'));
+            }, childCount: rows.length),
+          ),
+          if (canMore)
+            SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: mButton('Voir plus (${_total - _items.length} restants)', _more ? null : () => _run(more: true), dark: false, busy: _more))),
+          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        ]),
       ),
     ]);
   }
@@ -304,6 +317,14 @@ class _TalentCard extends ConsumerWidget {
     final avatar = '${t['avatar_url'] ?? ''}';
     final line = [for (final k in ['department', 'institution']) if ('${t[k] ?? ''}'.trim().isNotEmpty) '${t[k]}'.trim()].join(' · ');
     final skills = [for (final x in '${t['skills'] ?? ''}'.split(RegExp(r'[,;•\n]'))) if (x.trim().isNotEmpty) x.trim()].take(3).toList();
+    final ex = t['extra'] is Map ? t['extra'] as Map : const {};
+    final projets = (ex['projects'] as num?)?.toInt() ?? 0, quali = (ex['qualifications'] as num?)?.toInt() ?? 0;
+    final diplome = '${ex['last_diploma'] ?? ''}'.trim();
+    final info = [
+      if (diplome.isNotEmpty) 'Dernier diplôme : $diplome',
+      if (projets > 0) '$projets projet${projets > 1 ? 's' : ''}',
+      if (quali > 0) '$quali qualification${quali > 1 ? 's' : ''}',
+    ].join(' · ');
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
@@ -349,6 +370,7 @@ class _TalentCard extends ConsumerWidget {
                     if (t['certified'] == true) ...[const SizedBox(width: 4), const Icon(Icons.verified_rounded, size: 16, color: kViolet)],
                   ]),
                   if (line.isNotEmpty) Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12, c: kGrey)),
+                  if (info.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(info, maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(11.5, c: const Color(0xFF45424D)))),
                   const SizedBox(height: 6),
                   Expanded(
                     child: ClipRect(
@@ -362,7 +384,11 @@ class _TalentCard extends ConsumerWidget {
                       ]),
                     ),
                   ),
-                  Text('Voir le profil', style: mst(12.5, w: FontWeight.w700, c: kViolet)),
+                  Row(children: [
+                    if (ex['has_portfolio'] == true) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.collections_outlined, size: 17, color: kViolet, semanticLabel: 'Portfolio disponible')),
+                    if (ex['has_cv'] == true) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.description_outlined, size: 17, color: kViolet, semanticLabel: 'CV disponible')),
+                    Text('Voir le profil', style: mst(12.5, w: FontWeight.w700, c: kViolet)),
+                  ]),
                 ]),
               ),
             ),

@@ -203,7 +203,7 @@ class AnnMedia extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(14),
         child: AspectRatio(aspectRatio: 16 / 9, child: CoverMedia(key: ValueKey('ann-media-$id'), url: Backend.postMediaUrl('${m['path']}'), video: m['kind'] == 'video')),
       ),
     );
@@ -261,7 +261,8 @@ class AnnouncementCard extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: _box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // le texte est posé sur le fond de la page ; seule l'image ou la vidéo est encadrée
+      child: Container(margin: const EdgeInsets.fromLTRB(16, 0, 16, 18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         AnnMedia('${a['id']}', ids: ids),
         Row(children: [
           Expanded(child: Text('${a['organizer']} · ${annOrganizers['${a['organizer_kind']}'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12, w: FontWeight.w700, c: kGrey))),

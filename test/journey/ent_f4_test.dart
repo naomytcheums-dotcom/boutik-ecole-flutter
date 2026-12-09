@@ -332,7 +332,7 @@ void main() {
       expect(srv.of('talents_search').first['p_limit'], 20);
       expect(find.text('45 talents correspondent'), findsOneWidget);
       expect(find.text('Étudiant 0.'), findsOneWidget);
-      await t.scrollUntilVisible(find.textContaining('Voir plus'), 300, scrollable: find.byType(Scrollable).last);
+      await t.scrollUntilVisible(find.textContaining('Voir plus'), 300, scrollable: find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first);
       await t.tap(find.textContaining('Voir plus'));
       await t.pumpAndSettle();
       expect(srv.of('talents_search').last['p_offset'], 20);

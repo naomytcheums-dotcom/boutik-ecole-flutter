@@ -2,6 +2,8 @@ import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:go_router/go_router.dart';
+
 import 'auth.dart';
 import 'backend.dart';
 import 'innovations_screens.dart' show levelColors, levelLabels;
@@ -128,6 +130,10 @@ class TalentPassportSection extends ConsumerWidget {
               child: Text(b.text, style: tpSt(12, w: FontWeight.w600)),
             ),
         ]),
+      if (own && (skills.isEmpty || badges.isEmpty)) ...[
+        const SizedBox(height: 12),
+        Builder(builder: (context) => TpButton('Déposer un diplôme ou une pièce', () => GoRouter.of(context).push('/diplomes'), icon: Icons.upload_file_outlined)),
+      ],
       if (own) ...[
         const SizedBox(height: 10),
         Text('Le niveau, les années d’expérience et l’état du justificatif de vos compétences sont visibles de ceux qui peuvent voir votre profil ; la description et le fichier du justificatif restent privés.', style: tpSt(11.5, c: tpGrey, h: 1.45)),

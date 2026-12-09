@@ -114,7 +114,7 @@ void main() {
           ]))
     ]);
     expect(find.text('Affiche Fermée'), findsOneWidget);
-    expect(find.textContaining('🏆'), findsOneWidget);
+    expect(find.textContaining('Gagnant'), findsOneWidget);
     expect(find.text('Voter'), findsNothing);
   });
 
@@ -125,7 +125,7 @@ void main() {
           ]))
     ]);
     expect(find.text('Logo Fermé'), findsOneWidget);
-    expect(find.textContaining('🏆'), findsNothing);
+    expect(find.textContaining('Gagnant'), findsNothing);
     expect(find.textContaining('Aucun gagnant'), findsOneWidget);
   });
 

@@ -18,6 +18,7 @@ import 'tara_payment.dart';
 import 'access.dart' show roleKey;
 import 'company_screens.dart' show companyProvider;
 import 'media_access.dart';
+import 'media_pick_box.dart';
 import 'profile_covers.dart' show CoverMedia;
 import 'date_pick.dart' show pickDateInto;
 import 'talents.dart' show askText;
@@ -210,10 +211,7 @@ class AnnMedia extends ConsumerWidget {
 }
 
 /// Choix du fichier d'une annonce (remplaçable dans les tests).
-Future<PlatformFile?> Function(bool video) annPickMedia = (video) async {
-  final p = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: video ? const ['mp4', 'mov'] : const ['jpg', 'jpeg', 'png', 'webp']);
-  return p.isEmpty ? null : p.first;
-};
+Future<PlatformFile?> Function(bool video) annPickMedia = (video) => pickImageOrVideo();
 
 final annWinsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => _list('ann_wins_list', const {'p_limit': 10}));
 final annPostedProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) => _list('ann_my_posted', const {}));
@@ -892,22 +890,7 @@ class _AnnEditState extends ConsumerState<AnnouncementEditScreen> {
 
   Widget _visuel() => Padding(
         padding: const EdgeInsets.only(bottom: 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Image ou vidéo (obligatoire)', style: mst(12.5, w: FontWeight.w700)),
-          const SizedBox(height: 6),
-          if (_media == null)
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              OutlinedButton.icon(onPressed: () => _choisir(false), icon: const Icon(Icons.photo_outlined, size: 18), label: const Text('Ajouter une image')),
-              OutlinedButton.icon(onPressed: () => _choisir(true), icon: const Icon(Icons.videocam_outlined, size: 18), label: const Text('Ajouter une vidéo')),
-            ])
-          else
-            Row(children: [
-              const Icon(Icons.check_circle, size: 18, color: kGreen),
-              const SizedBox(width: 8),
-              Expanded(child: Text(_media!.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(13))),
-              TextButton(onPressed: () => setState(() => _media = null), child: const Text('Retirer')),
-            ]),
-        ]),
+        child: MediaPickBox(file: _media, uploading: _busy, onPick: () => _choisir(false), onClear: () => setState(() => _media = null)),
       );
 
   InputDecoration _deco(String l, {String? hint}) => InputDecoration(labelText: l, hintText: hint, border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)), filled: true, fillColor: Colors.white);

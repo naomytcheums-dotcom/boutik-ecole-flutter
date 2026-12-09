@@ -327,7 +327,7 @@ class _DuelsBase extends ConsumerWidget {
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${e['author']}${e['mine'] == true ? ' (vous)' : ''} · ${e['title']}${!open && winnerEntry.isNotEmpty && '${e['id']}' == winnerEntry ? '  🏆' : ''}', style: _st(13, w: FontWeight.w600)),
+                        Text('${e['author']}${e['mine'] == true ? ' (vous)' : ''} · ${e['title']}${!open && winnerEntry.isNotEmpty && '${e['id']}' == winnerEntry ? '  · Gagnant' : ''}', style: _st(13, w: FontWeight.w600)),
                         if ('${e['link'] ?? ''}'.isNotEmpty)
                           GestureDetector(
                             onTap: () => openUrl(context, '${e['link']}'),

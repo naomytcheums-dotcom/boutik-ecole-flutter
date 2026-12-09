@@ -811,10 +811,22 @@ class _CollabPanelState extends ConsumerState<CollabPanel> {
       height: widget.height,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         EntChips(labels: known ? ['En cours (${n(0)})', 'Livrées (${n(1)})', 'Terminées'] : const ['En cours', 'Livrées', 'Terminées'], selected: chip, onChanged: (i) => setState(() => chip = i), width: widget.width),
+        // une collaboration naît d'une proposition acceptée sur un besoin : deux actions claires pour la lancer
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: SizedBox(
+            height: 48,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              EntButton('Publier un besoin', () => gOpen(context, '90'), icon: Icons.add_rounded),
+              const SizedBox(width: 10),
+              EntButton('Voir les propositions reçues', () => gOpen(context, '189'), dark: false, icon: Icons.inbox_outlined),
+            ]),
+          ),
+        ),
         MobileList(
           provider: companyMissionsProvider,
           width: widget.width,
-          height: widget.height - 52,
+          height: widget.height - 52 - 64,
           where: (r) => _match(chip, r),
           onRow: openMissionSpace,
           title: (r) => '${r['title']}',
@@ -855,7 +867,7 @@ class _HistoryPanelState extends ConsumerState<HistoryPanel> {
       1 => MobileList(
           provider: quotesListProvider,
           width: w,
-          height: widget.height - 48 - 28,
+          height: widget.height - 48 - 28 - 60,
           onRow: (context, ref, r) => openQuoteNegotiation(context, ref, r),
           title: (r) => '${r['brief']}',
           subtitle: (r) => r['quote_amount'] == null ? 'En attente de devis' : '${_money(r['quote_amount'])} · ${daysLabel(r['quote_delay_days'])}',
@@ -865,7 +877,7 @@ class _HistoryPanelState extends ConsumerState<HistoryPanel> {
       2 => MobileList(
           provider: companyMissionsProvider,
           width: w,
-          height: widget.height - 48 - 28,
+          height: widget.height - 48 - 28 - 60,
           where: (r) => dossier.contains('${r['status']}'),
           onRow: openMissionSpace,
           title: (r) => '${r['title']}',
@@ -879,7 +891,7 @@ class _HistoryPanelState extends ConsumerState<HistoryPanel> {
             data: (all) => EntRows(
               rows: all,
               width: w,
-              height: widget.height - 48 - 28,
+              height: widget.height - 48 - 28 - 60,
               emptyText: 'Vous n’avez publié aucune offre.',
               title: (r) => '${r['title']}',
               subtitle: (r) {
@@ -893,7 +905,7 @@ class _HistoryPanelState extends ConsumerState<HistoryPanel> {
       _ => MobileList(
           provider: companyMissionsProvider,
           width: w,
-          height: widget.height - 48 - 28,
+          height: widget.height - 48 - 28 - 60,
           onRow: (context, ref, r) {
             if (dossier.contains('${r['status']}')) return openMissionSpace(context, ref, r);
             Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const MyNeedsPage()));
@@ -909,6 +921,18 @@ class _HistoryPanelState extends ConsumerState<HistoryPanel> {
       height: widget.height,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         EntChips(labels: const ['Besoins', 'Devis', 'Missions', 'Offres'], selected: chip, onChanged: (i) => setState(() => chip = i), width: w),
+        // une action claire selon l'onglet : l'historique n'est plus une impasse
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: switch (chip) {
+              1 => EntButton('Demander un devis', () => GoRouter.of(context).push('/marche/services'), icon: Icons.request_quote_outlined),
+              3 => EntButton('Publier une offre', () => GoRouter.of(context).push('/opportunites/publier'), icon: Icons.add_rounded),
+              _ => EntButton(chip == 2 ? 'Publier un besoin pour lancer une mission' : 'Publier un besoin', () => gOpen(context, '90'), icon: Icons.add_rounded),
+            },
+          ),
+        ),
         summary,
         list,
       ]),

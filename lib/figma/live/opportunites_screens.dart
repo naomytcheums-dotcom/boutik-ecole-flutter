@@ -20,6 +20,7 @@ import 'marche/marche_appels.dart' show marcheLoginRequired;
 import 'marche/marche_widgets.dart';
 import 'share.dart' show openUrl, shareText, siteUrl;
 import 'social_posts.dart' show uploadPostMedia;
+import 'media_pick_box.dart';
 import '../gdata.dart' show gNetImage;
 import 'avatars.dart';
 
@@ -982,9 +983,9 @@ class _EditState extends ConsumerState<OpportunityEditScreen> {
   List<String> _split(String s, Pattern sep) => [for (final x in s.split(sep)) if (x.trim().isNotEmpty) x.trim()];
 
   Future<void> _pickMedia() async {
-    final p = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov']);
-    if (p.isEmpty || !mounted) return;
-    setState(() => _media = p.first);
+    final f = await pickImageOrVideo(onRefuse: (m) => gToast(context, m));
+    if (f == null || !mounted) return;
+    setState(() => _media = f);
   }
 
   Future<void> _send() async {
@@ -1057,11 +1058,8 @@ class _EditState extends ConsumerState<OpportunityEditScreen> {
         Text('Réservé aux organisations et à l’équipe de l’IUT. Votre offre est relue avant d’être publiée.', style: mst(13, c: kGrey).copyWith(height: 1.5)),
         const SizedBox(height: 12),
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Row(children: [
-            Expanded(child: mButton(_media == null ? 'Ajouter une image ou une vidéo' : _media!.name, _busy ? null : _pickMedia, dark: false, icon: Icons.add_photo_alternate_outlined)),
-            if (_media != null) IconButton(tooltip: 'Retirer', onPressed: () => setState(() => _media = null), icon: const Icon(Icons.close, size: 18)),
-          ]),
+          padding: const EdgeInsets.only(bottom: 12),
+          child: MediaPickBox(file: _media, uploading: _busy, label: 'Image ou vidéo (facultatif)', onPick: _busy ? () {} : _pickMedia, onClear: () => setState(() => _media = null)),
         ),
         _f('org', 'Organisation', hint: 'Ex. ONG, startup, entreprise…'),
         MDropdown(label: 'Type', value: _kind, items: {for (final e in oppKinds.entries) if (e.key.isNotEmpty) e.key: e.value}, onChanged: (v) => setState(() => _kind = v)),

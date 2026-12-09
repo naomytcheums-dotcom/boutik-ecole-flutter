@@ -645,7 +645,7 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
     return TpPage(
       title: 'Mes besoins',
       large: true,
-      bottom: TpButton('Publier un besoin', () => _open(), icon: Icons.add_rounded),
+      bottom: archivedTab ? null : TpButton('Publier un besoin', () => _open(), icon: Icons.add_rounded),
       children: [
         if (l == null) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
         else ...[
@@ -680,8 +680,12 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
     final jalons = [for (final j in (m['milestones'] as List? ?? const [])) if (j is Map) Map<String, dynamic>.from(j)];
     final deadline = '${m['deadline'] ?? ''}';
     final active = const {'draft', 'published'}.contains(status);
-    return TpCard(
+    // le texte est posé directement sur le fond de la page ; seule l'image (ou la vidéo) est encadrée
+    return InkWell(
       onTap: active && canDecide ? () => _open(m) : null,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+      padding: const EdgeInsets.only(bottom: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _couverture(media, category),
         Padding(padding: const EdgeInsets.only(top: 10, bottom: 8), child: _badge(needStateLabel(m), status == 'published' ? tpGreen : (archived ? tpGrey : tpViolet))),
@@ -707,6 +711,7 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
         ..._milestoneRows(m, jalons),
         Padding(padding: const EdgeInsets.only(top: 8), child: Wrap(spacing: 8, runSpacing: 8, children: _needActions(m, status, reached))),
       ]),
+      ),
     );
   }
 
@@ -720,14 +725,17 @@ class _MyNeedsPageState extends ConsumerState<MyNeedsPage> {
       decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFFEDE9F6), Color(0xFFF7E6D6)])),
       child: Center(child: Icon(Icons.assignment_outlined, size: 34, color: tpViolet)),
     );
-    if (image == null) return const SizedBox(height: 84, width: double.infinity, child: fond);
+    if (image == null) return ClipRRect(borderRadius: BorderRadius.circular(14), child: const SizedBox(height: 84, width: double.infinity, child: fond));
     final path = '${image['path']}';
-    return SizedBox(
-      height: 150,
-      width: double.infinity,
-      child: FutureBuilder<String?>(
-        future: _images[path] ??= Backend.signedFileUrl('need-media', path),
-        builder: (_, s) => s.data == null ? fond : gNetImage(s.data!, fit: BoxFit.cover, errorBuilder: (_, _, _) => fond),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: SizedBox(
+        height: 150,
+        width: double.infinity,
+        child: FutureBuilder<String?>(
+          future: _images[path] ??= Backend.signedFileUrl('need-media', path),
+          builder: (_, s) => s.data == null ? fond : gNetImage(s.data!, fit: BoxFit.cover, errorBuilder: (_, _, _) => fond),
+        ),
       ),
     );
   }

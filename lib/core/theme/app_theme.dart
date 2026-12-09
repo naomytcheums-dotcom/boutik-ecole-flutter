@@ -91,6 +91,8 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.card,
+        hoverColor: Colors.transparent, // pas de voile au survol ni au clic derrière les champs : seule la bordure change
+        focusColor: Colors.transparent,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: AppText.secondary,
         border: OutlineInputBorder(

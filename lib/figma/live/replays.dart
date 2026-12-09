@@ -422,7 +422,7 @@ class _ReplayCard extends StatelessWidget {
               Text(rate == null ? 'Complétion non mesurée' : 'Complétion ${'$rate'.replaceAll('.', ',')} %', style: mst(12, c: kGrey)),
               Text(avg == null ? 'Pas encore noté' : '★ ${'$avg'.replaceAll('.', ',')} (${mInt(r['rating_count'])})', style: mst(12, c: kGrey)),
             ]),
-            if (locked) Padding(padding: const EdgeInsets.only(top: 8), child: Text('🔒 ${r['message']}', style: mst(12.5, w: FontWeight.w700, c: kViolet))),
+            if (locked) Padding(padding: const EdgeInsets.only(top: 8), child: Text('${r['message']}', style: mst(12.5, w: FontWeight.w700, c: kViolet))),
           ]),
         ),
       ),
@@ -755,7 +755,7 @@ class _ReplayPlayerState extends ConsumerState<ReplayPlayerScreen> with WidgetsB
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: kLine)),
         child: Column(children: [
-          Text('🔒 ${d['message']}', textAlign: TextAlign.center, style: mst(14, w: FontWeight.w700)),
+          Text('${d['message']}', textAlign: TextAlign.center, style: mst(14, w: FontWeight.w700)),
           if (d['access'] == 'connexion') ...[const SizedBox(height: 12), mButton('Se connecter', () => _login('regarder ce replay'))],
         ]),
       );
@@ -844,7 +844,7 @@ class _ReplayPlayerState extends ConsumerState<ReplayPlayerScreen> with WidgetsB
       LinearProgressIndicator(value: cov.clamp(0, 1).toDouble(), minHeight: 8, borderRadius: BorderRadius.circular(8)),
       const SizedBox(height: 6),
       Text('${replayPercent(cov)} réellement lu · seuil de complétion ${replayPercent(thr)}', style: mst(13, c: kGrey)),
-      if (done) Text('✔ Replay terminé', style: mst(13.5, w: FontWeight.w800, c: kGreen)),
+      if (done) Text('Replay terminé', style: mst(13.5, w: FontWeight.w800, c: kGreen)),
       if (p['badge'] == true) Text('Badge « J’ai suivi » obtenu', style: mst(13, w: FontWeight.w700)),
       if (done && p['badge'] != true && p['quiz_defined'] == true && p['quiz_passed'] != true) Text('Badge « J’ai suivi » : réussissez le quiz pour l’obtenir.', style: mst(12.5, c: kGrey)),
       if (p['certificate'] != null) Text('Certificat de suivi ${p['certificate']} (non diplômant)', style: mst(13, w: FontWeight.w700)),

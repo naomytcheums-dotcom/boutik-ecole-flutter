@@ -214,7 +214,8 @@ void main() {
       await settleReal(t);
       expect(find.text('Complétez votre profil'), findsOneWidget);
       expect(find.text('ville'), findsOneWidget);
-      expect(find.text('📍'), findsOneWidget, reason: 'un repère visuel devant l’élément manquant');
+      expect(find.byIcon(Icons.location_on_outlined), findsOneWidget, reason: 'une icône (pas un emoji) devant l’élément manquant');
+      expect(find.text('📍'), findsNothing);
       await t.tap(find.text('Plus tard'));
       await settleReal(t);
       expect(await first, isTrue);

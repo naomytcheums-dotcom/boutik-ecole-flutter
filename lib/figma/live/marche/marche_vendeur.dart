@@ -46,9 +46,9 @@ Future<String?> kelaSuggest(String prompt) async {
     if (d is Map && d['reply'] is String) return (d['reply'] as String).split('\n').where((l) => !l.trimLeft().startsWith('BRIEF=')).join('\n').trim();
   } on FunctionException catch (e) {
     final d = e.details;
-    return d is Map && d['message'] is String ? '⚠ ${d['message']}' : '⚠ Kéla est momentanément indisponible.';
+    return d is Map && d['message'] is String ? '§ ${d['message']}' : '§ Kéla est momentanément indisponible.';
   } catch (_) {}
-  return '⚠ Kéla est momentanément indisponible. Vérifiez votre connexion.';
+  return '§ Kéla est momentanément indisponible. Vérifiez votre connexion.';
 }
 
 /// Bouton « Suggérer avec Kéla » : affiche la proposition ; elle ne remplit le champ que si le vendeur l'accepte.
@@ -56,7 +56,7 @@ Widget kelaButton(BuildContext context, {required String prompt, required TextEd
       final text = await kelaSuggest(prompt);
       if (!context.mounted) return;
       if (text == null) return gToast(context, 'Kéla n’est disponible qu’une fois connecté au serveur.');
-      if (text.startsWith('⚠')) return gToast(context, text.substring(2));
+      if (text.startsWith('§')) return gToast(context, text.substring(2));
       final useIt = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(

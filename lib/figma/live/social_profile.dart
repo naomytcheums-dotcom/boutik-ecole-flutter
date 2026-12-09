@@ -205,10 +205,10 @@ class SocialProfilePanel extends ConsumerWidget {
     bool own,
   ) {
     final followed = following?.contains(p.id) ?? false;
-    return Column(
+    return SingleChildScrollView(
+      child: Column(
       children: [
-        Expanded(
-          child: SingleChildScrollView(
+        Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +239,6 @@ class SocialProfilePanel extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          if (p.certified) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('Badge bleu : compte vérifié par l’établissement.', style: _t(11, FontWeight.w500, const Color(0xFF2F7DF6)))),
                           UserLevelBadge(userId: p.id),
                           Text(
                             profileSubtitle(p),
@@ -399,21 +398,23 @@ class SocialProfilePanel extends ConsumerWidget {
                 Text('Publications', style: _t(13, FontWeight.w700)),
               ],
             ),
-          ),
         ),
-        Expanded(
-          flex: 2,
-          child: posts.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+        posts.when(
+            loading: () => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
             error: (e, _) => _postsError(context, ref, p.id, e),
             data: (list) => list.isEmpty
-                ? Center(
-                    child: Text(
-                      'Aucune publication pour le moment.',
-                      style: _t(12, FontWeight.w400, const Color(0xFF57545F)),
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+                    child: Center(
+                      child: Text(
+                        'Aucune publication pour le moment.',
+                        style: _t(12, FontWeight.w400, const Color(0xFF57545F)),
+                      ),
                     ),
                   )
                 : GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -424,9 +425,9 @@ class SocialProfilePanel extends ConsumerWidget {
                     itemCount: list.length,
                     itemBuilder: (_, i) => _tile(context, ref, list[i]),
                   ),
-          ),
         ),
       ],
+      ),
     );
   }
 

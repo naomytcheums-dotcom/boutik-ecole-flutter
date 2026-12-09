@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../gen.dart' show gAlert;
+import '../gen.dart' show gAlert, gToast;
 import '../i18n.dart' show Text;
 import 'auth.dart';
 import 'backend.dart';
@@ -53,6 +53,44 @@ void refreshTalentPool(WidgetRef ref) {
   ref.invalidate(talentListsProvider);
   ref.invalidate(talentListMembersProvider);
   ref.invalidate(talentSavedIdsProvider);
+}
+
+/// Étoile : ajoute (ou retire) directement l'étudiant de la liste « Favoris » de l'organisation, sans fenêtre. Le compteur « Favoris » se met à jour tout de suite.
+/// Renvoie vrai si l'étudiant est maintenant dans les favoris.
+Future<bool?> toggleTalentFavorite(BuildContext context, WidgetRef ref, {required String studentId, required String studentName, required bool saved}) async {
+  final org = ref.read(companyContextProvider);
+  try {
+    final lists = await ref.read(talentListsProvider.future);
+    if (lists.isEmpty) {
+      final c = await marcheCall('pool_list_create', poolArgs(org, {'p_name': 'Favoris'}));
+      if (c.error != null) throw MarcheException(c.error);
+      final a = await marcheCall('pool_list_add', poolArgs(org, {'p_list': '${c.data}', 'p_student': studentId, 'p_note': ''}));
+      if (a.error != null) throw MarcheException(a.error);
+      refreshTalentPool(ref);
+      if (context.mounted) gToast(context, '$studentName ajouté(e) aux favoris.');
+      return true;
+    }
+    final fav = lists.firstWhere((l) => '${l['name']}'.toLowerCase() == 'favoris', orElse: () => lists.first);
+    if (saved) {
+      // retiré de TOUTES les listes où il figure : l'étoile s'éteint vraiment
+      for (final l in lists) {
+        if (mInt(l['count']) == 0) continue;
+        final members = await ref.read(talentListMembersProvider('${l['id']}').future);
+        if (!members.contains(studentId)) continue;
+        final r = await marcheCall('pool_list_remove', poolArgs(org, {'p_list': l['id'], 'p_student': studentId}));
+        if (r.error != null) throw MarcheException(r.error);
+      }
+    } else {
+      final r = await marcheCall('pool_list_add', poolArgs(org, {'p_list': fav['id'], 'p_student': studentId, 'p_note': ''}));
+      if (r.error != null) throw MarcheException(r.error);
+    }
+    refreshTalentPool(ref);
+    if (context.mounted) gToast(context, saved ? '$studentName retiré(e) des favoris.' : '$studentName ajouté(e) aux favoris.');
+    return !saved;
+  } catch (e) {
+    if (context.mounted) await gAlert(context, 'Favoris non modifiés', poolErrorText(e is MarcheException ? e.code : e));
+    return null;
+  }
 }
 
 /// Fenêtre « Enregistrer dans… » : une case par liste, une note privée, et la création d'une nouvelle liste.
@@ -145,10 +183,17 @@ class _TalentListsSheetState extends ConsumerState<_TalentListsSheet> {
       padding: EdgeInsets.fromLTRB(20, 18, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Enregistrer ${widget.studentName}', style: mst(17, w: FontWeight.w800)),
-          Text('Les listes sont privées à votre organisation : l’étudiant n’est pas prévenu.', style: mst(12, c: kGrey)),
-          const SizedBox(height: 10),
-          TextField(controller: _note, maxLength: 200, decoration: const InputDecoration(labelText: 'Note interne (facultative)', hintText: 'Pourquoi ce talent ?', counterText: '')),
+          Text('Classer ${widget.studentName}', style: mst(17, w: FontWeight.w800)),
+          Text('Listes privées : l’étudiant n’est pas prévenu.', style: mst(12, c: kGrey)),
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: EdgeInsets.zero,
+              title: Text('Ajouter une note (facultatif)', style: mst(13, w: FontWeight.w600, c: kGrey)),
+              children: [TextField(controller: _note, maxLength: 200, decoration: const InputDecoration(hintText: 'Pourquoi ce talent ?', counterText: ''))],
+            ),
+          ),
           if (lists == null && _loadError != null)
             Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Column(children: [Text(_loadError!, style: mst(13, c: kGrey)), TextButton(onPressed: _load, child: const Text('Réessayer'))])),
           if (lists == null && _loadError == null) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),

@@ -38,7 +38,7 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
   List<Map<String, dynamic>> _items = [];
   List<Map<String, dynamic>> _members = [];
   int _total = 0, _seq = 0;
-  bool _loading = true, _more = false, _locked = false, _filters = false;
+  bool _loading = true, _more = false, _locked = false;
   String? _error, _reason;
 
   @override
@@ -106,6 +106,18 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
       }
       _members = [for (final x in (r.data as List? ?? const [])) Map<String, dynamic>.from(x as Map)];
     });
+    // la liste du vivier ne renvoie ni photo ni compétences : on les relit sur le profil public de chaque talent
+    final base = List<Map<String, dynamic>>.of(_members);
+    final enriched = await Future.wait([
+      for (final m in base)
+        Backend.rpc('public_profile', {'p_user': m['id']}).then<Map<String, dynamic>>((p) {
+          final d = p.data;
+          if (d is! Map) return m;
+          return {...m, 'avatar_url': d['avatar_url'] ?? '', 'skills': d['skills'] ?? '', 'institution': d['institution'] ?? '', 'certified': d['certified'] == true};
+        }, onError: (_) => m),
+    ]);
+    if (!mounted || seq != _seq) return;
+    setState(() => _members = enriched);
   }
 
   List<Map<String, dynamic>> get _shownMembers {
@@ -164,21 +176,13 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
             ),
           ),
         ),
-        if (!inList)
-          SizedBox(
-            width: 52,
-            height: 52,
-            child: IconButton(
-              tooltip: 'Filtres : filière et compétences',
-              onPressed: () => setState(() => _filters = !_filters),
-              icon: Icon(Icons.tune_rounded, color: _filiere.isNotEmpty || _skills.isNotEmpty ? kViolet : kInk),
-            ),
-          ),
       ]),
-      if (_filters && !inList)
+      if (!inList)
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Filtrer par filière et compétences', style: mst(12.5, w: FontWeight.w700, c: kGrey)),
+            const SizedBox(height: 6),
             MDropdown(label: 'Filière', value: _filiere, items: _talentFilieres, onChanged: (v) {
               setState(() => _filiere = v);
               _run();
@@ -265,16 +269,26 @@ class _TalentSearchPanelState extends ConsumerState<TalentSearchPanel> {
       ]);
     }
     final canMore = !inList && _items.length < _total;
-    return ListView.builder(
-      padding: const EdgeInsets.only(top: 4, bottom: 16),
-      itemCount: rows.length + 1 + (canMore ? 1 : 0),
-      itemBuilder: (context, i) {
-        if (i == 0) return Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(inList ? '${rows.length} talent${rows.length > 1 ? 's' : ''} dans cette liste' : '$_total talent${_total > 1 ? 's' : ''} correspondent', style: mst(13, w: FontWeight.w700, c: kGrey)));
-        if (i > rows.length) return mButton('Voir plus (${_total - _items.length} restants)', _more ? null : () => _run(more: true), dark: false, busy: _more);
-        final t = rows[i - 1];
-        return _TalentCard(t: t, saved: saved.contains('${t['id']}'));
-      },
-    );
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Align(alignment: Alignment.centerLeft, child: Text(inList ? '${rows.length} talent${rows.length > 1 ? 's' : ''} dans cette liste' : '$_total talent${_total > 1 ? 's' : ''} correspondent', style: mst(13, c: kGrey))),
+      ),
+      Expanded(
+        child: GridView.builder(
+          padding: const EdgeInsets.only(bottom: 16),
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 240, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.74),
+          itemCount: rows.length + (canMore ? 1 : 0),
+          itemBuilder: (context, i) {
+            if (i >= rows.length) {
+              return Center(child: mButton('Voir plus (${_total - _items.length})', _more ? null : () => _run(more: true), dark: false, busy: _more));
+            }
+            final t = rows[i];
+            return _TalentCard(t: t, saved: saved.contains('${t['id']}'));
+          },
+        ),
+      ),
+    ]);
   }
 }
 
@@ -288,50 +302,72 @@ class _TalentCard extends ConsumerWidget {
     final id = '${t['id']}', name = '${t['name'] ?? ''}'.trim().isEmpty ? 'Étudiant' : '${t['name']}'.trim();
     final avatar = '${t['avatar_url'] ?? ''}';
     final line = [for (final k in ['department', 'institution']) if ('${t[k] ?? ''}'.trim().isNotEmpty) '${t[k]}'.trim()].join(' · ');
-    final skills = '${t['skills'] ?? ''}'.trim();
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6), border: Border.all(color: kLine)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClipOval(
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: avatar.isEmpty ? _initials(name) : gNetImage(avatar, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initials(name)),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(14.5, w: FontWeight.w800))),
-                if (t['certified'] == true) ...[const SizedBox(width: 4), const Icon(Icons.verified_rounded, size: 16, color: kViolet)],
+    final skills = [for (final x in '${t['skills'] ?? ''}'.split(RegExp(r'[,;•\n]'))) if (x.trim().isNotEmpty) x.trim()].take(3).toList();
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/etudiant/$id'),
+        child: Container(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: kLine)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              flex: 5,
+              child: Stack(fit: StackFit.expand, children: [
+                avatar.isEmpty ? _initials(name) : gNetImage(avatar, fit: BoxFit.cover, errorBuilder: (_, _, _) => _initials(name)),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Material(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    shape: const CircleBorder(),
+                    child: GestureDetector(
+                      onLongPress: () => showTalentListsSheet(context, ref, studentId: id, studentName: name),
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
+                        child: IconButton(
+                          tooltip: saved ? 'Retirer des favoris (appui long : classer dans une liste)' : 'Ajouter aux favoris (appui long : classer dans une liste)',
+                          onPressed: () => toggleTalentFavorite(context, ref, studentId: id, studentName: name, saved: saved),
+                          icon: Icon(saved ? Icons.star_rounded : Icons.star_border_rounded, color: saved ? const Color(0xFFF5A623) : kGrey),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ]),
-              if (line.isNotEmpty) Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12, c: kGrey)),
-              if (skills.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(skills, maxLines: 2, overflow: TextOverflow.ellipsis, style: mst(12, c: kViolet, w: FontWeight.w600))),
-            ]),
-          ),
-          SizedBox(
-            width: 48,
-            height: 48,
-            child: IconButton(
-              tooltip: saved ? 'Dans mes listes du vivier' : 'Enregistrer dans une liste du vivier',
-              onPressed: () => showTalentListsSheet(context, ref, studentId: id, studentName: name),
-              icon: Icon(saved ? Icons.star_rounded : Icons.star_border_rounded, color: saved ? const Color(0xFFF5A623) : kGrey),
             ),
-          ),
-        ]),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: const EdgeInsets.symmetric(horizontal: 8)),
-            onPressed: () => context.push('/etudiant/$id'),
-            child: Text('Voir le profil', style: mst(13, w: FontWeight.w700, c: kViolet)),
-          ),
+            Expanded(
+              flex: 4,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(14.5, w: FontWeight.w800))),
+                    if (t['certified'] == true) ...[const SizedBox(width: 4), const Icon(Icons.verified_rounded, size: 16, color: kViolet)],
+                  ]),
+                  if (line.isNotEmpty) Text(line, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(12, c: kGrey)),
+                  const SizedBox(height: 6),
+                  Expanded(
+                    child: ClipRect(
+                      child: Wrap(spacing: 6, runSpacing: 4, children: [
+                        for (final k in skills)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(color: const Color(0xFFEDE9F6), borderRadius: BorderRadius.circular(100)),
+                            child: Text(k, maxLines: 1, overflow: TextOverflow.ellipsis, style: mst(11, w: FontWeight.w600, c: const Color(0xFF4A4854))),
+                          ),
+                      ]),
+                    ),
+                  ),
+                  Text('Voir le profil', style: mst(12.5, w: FontWeight.w700, c: kViolet)),
+                ]),
+              ),
+            ),
+          ]),
         ),
-      ]),
+      ),
     );
   }
 

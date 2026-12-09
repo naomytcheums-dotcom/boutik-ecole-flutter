@@ -292,7 +292,7 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
       ]),
       const SizedBox(height: 4),
       Text([profileSubtitle(p), p.city.trim()].where((e) => e.isNotEmpty).join(' · '), textAlign: TextAlign.center, style: mst(12.5, c: kGrey)),
-      if (p.certified) Text('Badge bleu : compte vérifié par l’établissement.', textAlign: TextAlign.center, style: mst(11, c: const Color(0xFF2F7DF6))),
+      if (p.bio.trim().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(p.bio.trim(), textAlign: TextAlign.center, style: mst(13.5, c: const Color(0xFF45424D)).copyWith(height: 1.5))),
     ]);
   }
 
@@ -313,7 +313,6 @@ class _PublicProfileViewState extends ConsumerState<PublicProfileView> {
   Widget _about(bool student, {bool teacher = false /* page à rubrique propre : pas de « aucune présentation » */}) {
     final skills = [for (final s in p.skills.split(RegExp(r'[,;•\n]'))) if (s.trim().isNotEmpty) s.trim()];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (p.bio.trim().isNotEmpty) Text(p.bio.trim(), style: mst(14).copyWith(height: 1.5)),
       if (skills.isNotEmpty) ...[
         mSectionTitle('Compétences', h: 0),
         Wrap(spacing: 8, runSpacing: 8, children: [for (final s in skills) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))]),

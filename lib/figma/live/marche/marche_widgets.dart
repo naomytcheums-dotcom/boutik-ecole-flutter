@@ -457,6 +457,7 @@ class MDropdown extends StatelessWidget {
               isExpanded: true,
               value: items.containsKey(value) ? value : items.keys.first,
               icon: const Icon(Icons.keyboard_arrow_down_rounded, color: kInk),
+              focusColor: Colors.transparent, // un seul survol (celui de la souris), pas de second repère fixe
               borderRadius: BorderRadius.circular(4),
               dropdownColor: Colors.white,
               style: mst(13, w: FontWeight.w600),

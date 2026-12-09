@@ -189,7 +189,7 @@ class _SkillFormPageState extends ConsumerState<SkillFormPage> {
 
   Future<void> _proof() async {
     final docs = ref.read(myDocsProvider) ?? const <UserDoc>[];
-    const addNew = '➕ Envoyer un nouveau fichier';
+    const addNew = 'Envoyer un nouveau fichier';
     final names = [for (final d in docs) d.name];
     final v = await tpPick(context, 'Justificatif', [addNew, ...names], allowCustom: false, current: proofName ?? '');
     if (v == null || !mounted) return;

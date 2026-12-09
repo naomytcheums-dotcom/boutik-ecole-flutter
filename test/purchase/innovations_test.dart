@@ -102,7 +102,7 @@ void main() {
           ]),
     ]);
     expect(find.text('Défi Design'), findsOneWidget);
-    expect(find.text('🏆 Logo orange'), findsOneWidget);
+    expect(find.text('Gagnant · Logo orange'), findsOneWidget);
     expect(find.text('2 votes'), findsOneWidget);
     expect(find.text('Participer'), findsNothing, reason: 'défi terminé');
   });

@@ -165,7 +165,9 @@ void main() {
       await host(t, Consumer(builder: (c, ref, _) => TextButton(onPressed: () => showTalentListsSheet(c, ref, studentId: _st1, studentName: 'Alice N.'), child: const Text('ouvrir'))));
       await t.tap(find.text('ouvrir'));
       await attendre(t, find.text('Favoris'));
-      await t.enterText(find.widgetWithText(TextField, 'Note interne (facultative)'), 'Très bon profil mobile');
+      await t.tap(find.text('Ajouter une note (facultatif)'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField).first, 'Très bon profil mobile');
       await t.tap(find.byType(CheckboxListTile));
       await settleReal(t, rounds: 6, ms: 60);
       final call = srv.callsOf('pool_list_add').single;

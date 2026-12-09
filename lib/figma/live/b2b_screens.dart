@@ -693,6 +693,8 @@ class _B2bQuotesContentState extends ConsumerState<B2bQuotesContent> {
     int n(bool Function(String s) t) => all.where((r) => t('${r['status']}')).length;
     final shown = [for (final r in all) if (_match(r)) r];
     return _Scroll(children: [
+      Align(alignment: Alignment.centerLeft, child: TpButton('Demander un devis', () => GoRouter.of(context).push('/marche/services'), icon: Icons.add_rounded)),
+      const SizedBox(height: 12),
       _Chips(
         selected: _filter,
         onSelect: (v) => setState(() => _filter = v),
@@ -706,7 +708,7 @@ class _B2bQuotesContentState extends ConsumerState<B2bQuotesContent> {
       ),
       const SizedBox(height: 12),
       if (all.isEmpty)
-        const TpEmpty(title: 'Aucune demande de devis', text: 'Vos demandes de devis aux prestataires de services, et leurs réponses, apparaissent ici.', icon: Icons.request_quote_outlined)
+        TpEmpty(title: 'Aucune demande de devis', text: 'Vos demandes de devis aux prestataires de services, et leurs réponses, apparaissent ici.', icon: Icons.request_quote_outlined, action: 'Demander un devis', onAction: () => GoRouter.of(context).push('/marche/services'))
       else if (shown.isEmpty)
         const _Note('Aucun devis dans cette catégorie.')
       else

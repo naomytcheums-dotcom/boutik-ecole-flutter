@@ -208,13 +208,17 @@ String whatsappNumberToShow(WidgetRef ref, String stored) {
   return reg.isEmpty ? '' : formatPhone(reg);
 }
 
-/// Petit repère visuel devant chaque élément manquant du profil.
-String _symbole(String element) {
+/// Petite icône devant chaque élément manquant du profil (icônes de l'application, pas d'emoji).
+IconData _icone(String element) {
   final e = element.toLowerCase();
-  for (final (mot, s) in const [('photo', '📷'), ('ville', '📍'), ('bio', '✍️'), ('téléphone', '📞'), ('compétence', '⭐'), ('filière', '🎓'), ('niveau', '🎓'), ('mail', '✉️'), ('lien', '🔗')]) {
-    if (e.contains(mot)) return s;
+  for (final (mot, ic) in const [
+    ('photo', Icons.photo_camera_outlined), ('ville', Icons.location_on_outlined), ('présentation', Icons.edit_note_rounded), ('bio', Icons.edit_note_rounded),
+    ('téléphone', Icons.phone_iphone_rounded), ('compétence', Icons.workspace_premium_outlined), ('filière', Icons.school_outlined), ('niveau', Icons.school_outlined),
+    ('mail', Icons.mail_outline_rounded), ('lien', Icons.link_rounded),
+  ]) {
+    if (e.contains(mot)) return ic;
   }
-  return '✅';
+  return Icons.check_circle_outline_rounded;
 }
 
 String _day(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -251,7 +255,7 @@ Future<bool> remindIncompleteProfile(BuildContext context, WidgetRef ref, {DateT
           duration: const Duration(milliseconds: 520),
           curve: Curves.easeOutBack,
           builder: (_, v, child) => Transform.scale(scale: 0.5 + 0.5 * v, child: child),
-          child: const CircleAvatar(radius: 32, backgroundColor: Color(0xFFEDE9F6), child: Text('✨', style: TextStyle(fontSize: 30))),
+          child: Image.asset('assets/images/icone3d_fleur.png', width: 76, height: 76, filterQuality: FilterQuality.medium),
         ),
         const SizedBox(height: 12),
         Text('Complétez votre profil', textAlign: TextAlign.center, style: tpSt(18, w: FontWeight.w800)),
@@ -264,7 +268,7 @@ Future<bool> remindIncompleteProfile(BuildContext context, WidgetRef ref, {DateT
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(color: const Color(0xFFF6F3FA), borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
-              Text(_symbole(m), style: const TextStyle(fontSize: 18)),
+              Icon(_icone(m), size: 22, color: const Color(0xFF5B3FD0)),
               const SizedBox(width: 10),
               Expanded(child: Text(m, style: tpSt(13.5, w: FontWeight.w600))),
             ]),

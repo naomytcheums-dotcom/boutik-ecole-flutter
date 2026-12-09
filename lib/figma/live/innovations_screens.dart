@@ -379,7 +379,7 @@ class ChallengesScreen extends ConsumerWidget {
                               child: GestureDetector(
                                 onTap: '${e['url']}'.isEmpty ? null : () => openUrl(context, '${e['url']}'),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('${e['winner'] == true ? '🏆 ' : ''}${e['title']}', style: mst(13.5, w: FontWeight.w800)),
+                                  Text('${e['winner'] == true ? 'Gagnant · ' : ''}${e['title']}', style: mst(13.5, w: FontWeight.w800)),
                                   Text('${e['author']}${'${e['url']}'.isEmpty ? '' : ' · lien'}', style: mst(11.5, c: kGrey)),
                                 ]),
                               ),

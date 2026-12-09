@@ -70,7 +70,7 @@ void main() {
     await settleReal(t);
     expect(find.text('Vérifiez avant d’envoyer'), findsNothing);
     await t.pump(const Duration(seconds: 10));
-    await t.tap(find.text('Ajouter une image'));
+    await t.tap(find.text('Choisir une image ou une vidéo'));
     await settleReal(t);
     expect(find.text('affiche.png'), findsOneWidget);
 

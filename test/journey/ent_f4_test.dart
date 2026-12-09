@@ -360,8 +360,7 @@ void main() {
     testWidgets('filtres réels : filière et compétences envoyées au serveur', (t) async {
       serveur();
       await panneau(t);
-      await t.tap(find.byTooltip('Filtres : filière et compétences'));
-      await t.pumpAndSettle();
+      // les filtres sont visibles en permanence : plus de bouton à ouvrir
       await t.enterText(find.widgetWithText(TextField, 'Ajouter une compétence (Flutter, Figma…)'), 'Flutter');
       await t.tap(find.byTooltip('Ajouter la compétence'));
       await t.pumpAndSettle();
@@ -372,11 +371,11 @@ void main() {
     testWidgets('profil et vivier : « Voir le profil » ouvre /etudiant/<id> ; étoile et cibles d\'au moins 48 dp', (t) async {
       serveur();
       await panneau(t);
-      final etoile = find.byTooltip('Enregistrer dans une liste du vivier').first;
+      final etoile = find.byTooltip('Ajouter aux favoris (appui long : classer dans une liste)').first;
       expect(t.getSize(etoile).width, greaterThanOrEqualTo(48));
       expect(t.getSize(etoile).height, greaterThanOrEqualTo(48));
       expect(t.getSize(find.text('Voir le profil').first).height, greaterThan(0));
-      expect(t.getSize(find.ancestor(of: find.text('Voir le profil').first, matching: find.byType(TextButton)).first).height, greaterThanOrEqualTo(48));
+      expect(t.getSize(find.ancestor(of: find.text('Voir le profil').first, matching: find.byType(InkWell)).first).height, greaterThanOrEqualTo(48));
       await t.tap(find.text('Voir le profil').first);
       await t.pumpAndSettle();
       expect(find.text('profil t0'), findsOneWidget);
@@ -387,7 +386,7 @@ void main() {
       await panneau(t);
       expect(find.textContaining('réservée aux organisations vérifiées'), findsOneWidget);
       expect(find.textContaining('doit être vérifiée par l’administrateur'), findsOneWidget);
-      expect(find.byTooltip('Enregistrer dans une liste du vivier'), findsNothing);
+      expect(find.byTooltip('Ajouter aux favoris (appui long : classer dans une liste)'), findsNothing);
       await t.tap(find.text('Compléter la fiche d’organisation'));
       await t.pumpAndSettle();
       expect(find.text('fiche entreprise'), findsOneWidget);

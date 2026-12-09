@@ -261,6 +261,11 @@ Règle de la mission : rien n'est déployé, poussé ni appliqué en production 
 - **Écran** : `/enseignant/travail`, bouton « Mon espace de travail » dans l'espace enseignant (profil validé).
 - Non fait : dépôt de fichiers (les documents sont des liens), mentorat entrepreneurial, prestations d'expertise, formations/masterclass, relations investisseurs, carnet d'invention, assistant IA, notifications par e-mail.
 
+### Test de sécurité des universités (09/12/2026)
+- Script rejouable : `supabase/tests_securite/universites_droits_refuses.sql` (transaction annulée sur la vraie base, université et partenariat de test créés puis effacés, utilisateur réel simulé sans aucun rôle).
+- Résultat : le test a **révélé une faille** (un compte sans rôle passait les contrôles « rôle parmi … » de 5 fonctions : modification des informations, page publique, ajout de département, proposition et acceptation de partenariat). Corrigée par `20261209140000_universites_correctif_droits.sql`, appliquée. Après correction : 8 actions interdites sur 8 refusées (modifier, activer la page, ajouter un département, proposer ou accepter un partenariat, s'attribuer un rôle, publier, lire le journal) ; page non activée = introuvable.
+- Aussi refusés (essai précédent) : auto-validation d'une demande d'université, liste des demandes par un non-administrateur, publication et lecture de gestion dans un département étranger, ajout de contributeur, lecture de documents d'un encadrement étranger, sujet par un non-enseignant.
+
 ### Corrections d'interface de la session
 - Fait dans le code (non vérifié dans un navigateur) : chargement retiré, moitié image / moitié formulaire sur ordinateur, hamburger retiré, pastille de profil, message de bienvenue d'une ligne, bouton « Publier un besoin », cartes talents, palette (#F7F5FB, #6D4AFF, #6B7280, #E5E7EB, #111827).
 - Non fait : pages Propositions et Devis (maquettes), cahiers des charges département et enseignant (intégration complète), flèches de retour dessinées dans les images des écrans d'inscription.

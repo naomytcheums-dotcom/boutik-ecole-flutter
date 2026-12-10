@@ -132,6 +132,8 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/direction/validations', builder: (_, _) => const RouteGuard(name: '/direction/validations', roles: {'direction', 'dept', 'admin'}, child: DirectionValidationsScreen())),
     GoRoute(path: '/communaute', builder: (_, _) => const CommunityScreen()),
     GoRoute(path: '/departement/page', builder: (_, _) => const RouteGuard(name: '/departement/page', roles: {'dept', 'direction', 'admin'}, child: DepartmentPageScreen())),
+    GoRoute(path: '/departements', builder: (_, _) => const DepartmentSearchScreen()),
+    GoRoute(path: '/projets-innovation', builder: (_, _) => const LoginGuard(child: InnovationCircuitScreen())),
     GoRoute(path: '/departements/:id', builder: (_, state) => DepartmentPublicScreen(id: state.pathParameters['id'] ?? '')),
     GoRoute(path: '/departement', builder: (_, _) => const RouteGuard(name: '/departement', roles: {'dept', 'direction', 'admin'}, child: DepartmentHubScreen())),
     GoRoute(path: '/departement/identite', builder: (_, _) => const RouteGuard(name: '/departement/identite', roles: {'dept', 'direction', 'admin'}, child: DepartmentIdentityScreen())),

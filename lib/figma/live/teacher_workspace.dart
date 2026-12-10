@@ -177,18 +177,28 @@ class _Supervisions extends StatelessWidget {
       ]);
 }
 
-class _Supervision extends ConsumerWidget {
+class _Supervision extends StatelessWidget {
   const _Supervision(this.s);
   final Json s;
   @override
+  Widget build(BuildContext context) => TpCard(
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text('${s['other']}', style: tpSt(14.5, w: FontWeight.w700)),
+          subtitle: Text('${s['topic']}', style: tpSt(12, c: tpGrey)),
+          children: [SupervisionExchanges(id: '${s['id']}')],
+        ),
+      );
+}
+
+/// Réunions, documents, fichiers et corrections d'un encadrement : le même contenu pour l'enseignant et pour l'étudiant concerné.
+/// Le serveur refuse toute autre personne.
+class SupervisionExchanges extends ConsumerWidget {
+  const SupervisionExchanges({super.key, required this.id});
+  final String id;
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final id = '${s['id']}';
-    return TpCard(
-      child: ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        title: Text('${s['other']}', style: tpSt(14.5, w: FontWeight.w700)),
-        subtitle: Text('${s['topic']}', style: tpSt(12, c: tpGrey)),
-        children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Align(alignment: Alignment.centerLeft, child: Text('Réunions', style: tpSt(13, w: FontWeight.w700))),
           DeptData(DeptCall('supervision_meetings_list', {'p_sup': id}), (d) {
             final rows = deptList(d);
@@ -276,10 +286,49 @@ class _Supervision extends ConsumerWidget {
               ),
             ]);
           }),
-        ],
-      ),
-    );
+    ]);
   }
+}
+
+/// Sur la page d'un enseignant : ses sujets ouverts et les ressources que la personne connectée a le droit de voir.
+class TeacherOpenContent extends StatelessWidget {
+  const TeacherOpenContent({super.key, required this.teacherId, this.onAsk});
+  final String teacherId;
+
+  /// Demande d'encadrement sur un sujet (proposée aux étudiants seulement).
+  final void Function(String topic)? onAsk;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        DeptData(DeptCall('teacher_topics_open', {'p_teacher': teacherId}), (d) {
+          final rows = deptList(d);
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            tpSection('Sujets proposés'),
+            if (rows.isEmpty) tpNote('Aucun sujet ouvert pour le moment.'),
+            for (final t in rows)
+              TpCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${t['title']}', style: tpSt(14.5, w: FontWeight.w700)),
+                Text(_topicKinds['${t['kind']}'] ?? '${t['kind']}', style: tpSt(12, c: tpGrey)),
+                if ('${t['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${t['description']}', style: tpSt(13))),
+                if (onAsk != null) TextButton(onPressed: () => onAsk!('${t['title']}'), child: const Text('Demander ce sujet')),
+              ])),
+          ]);
+        }),
+        DeptData(DeptCall('teacher_resources_visible', {'p_teacher': teacherId}), (d) {
+          final rows = deptList(d);
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            tpSection('Ressources pédagogiques'),
+            if (rows.isEmpty) tpNote('Aucune ressource accessible pour le moment.'),
+            for (final r in rows)
+              TpCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${r['title']}', style: tpSt(14.5, w: FontWeight.w700)),
+                if (r['visibility'] == 'students') Text('Réservée aux étudiants encadrés', style: tpSt(12, c: tpGrey)),
+                if ('${r['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${r['description']}', style: tpSt(13))),
+                if ('${r['url'] ?? ''}'.isNotEmpty) TextButton(onPressed: () => openUrl(context, '${r['url']}'), child: const Text('Ouvrir')),
+              ])),
+          ]);
+        }),
+      ]);
 }
 
 const _offerKinds = {'mentoring': 'Mentorat entrepreneurial', 'expertise': 'Prestation d’expertise', 'training': 'Formation ou masterclass'};

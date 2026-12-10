@@ -14,6 +14,7 @@ import 'marche/marche_data.dart';
 import 'marche/marche_widgets.dart';
 import 'share.dart' show openUrl;
 import 'talents.dart' show askText;
+import 'teacher_workspace.dart' show SupervisionExchanges, TeacherOpenContent;
 
 /// Lot 3 : espace enseignant (migration 20261209020000). Le profil est demandé par la personne puis validé par le chef du département ou
 /// l'administration ; il n'accorde aucun droit d'administration. Publications et travaux sont déclarés par l'enseignant et présentés comme tels.
@@ -472,6 +473,8 @@ class _SupervisionStepsState extends ConsumerState<SupervisionStepsScreen> {
                     TextField(key: const Key('step-due'), controller: _due, readOnly: true, onTap: () => pickDateInto(context, _due), decoration: _deco('Échéance (facultatif)')),
                     const SizedBox(height: 8),
                     mButton('Ajouter l’étape', _add, icon: Icons.add),
+                    mSectionTitle('Réunions, documents et corrections', h: 0),
+                    SupervisionExchanges(id: widget.id),
                   ],
                 ]);
               },
@@ -612,9 +615,9 @@ class TeacherSection extends ConsumerWidget {
   const TeacherSection({super.key, required this.userId, required this.tab});
   final String userId, tab;
 
-  Future<void> _request(BuildContext context, WidgetRef ref) async {
+  Future<void> _request(BuildContext context, WidgetRef ref, [String? subject]) async {
     if (!await requireLogin(context, ref, 'demander un encadrement') || !context.mounted) return;
-    final topic = await askText(context, title: 'Demander un encadrement', body: 'Quel est le sujet de votre travail ?', hint: 'Sujet…', ok: 'Envoyer', min: 3);
+    final topic = subject ?? await askText(context, title: 'Demander un encadrement', body: 'Quel est le sujet de votre travail ?', hint: 'Sujet…', ok: 'Envoyer', min: 3);
     if (topic == null || !context.mounted) return;
     final r = await marcheCall('supervision_request', {'p_teacher': userId, 'p_topic': topic.trim()});
     if (!context.mounted) return;
@@ -675,6 +678,7 @@ class TeacherSection extends ConsumerWidget {
                   if ('${t['bio']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text('${t['bio']}', style: mst(14).copyWith(height: 1.5))),
                   if (specialties.isNotEmpty) ...[mSectionTitle('Spécialités', h: 0), Wrap(spacing: 8, runSpacing: 8, children: [for (final s in specialties) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))])],
                   if (student && t['verified'] == true) ...[const SizedBox(height: 14), mButton('Demander un encadrement', () => _request(context, ref), icon: Icons.school_outlined)],
+                  if (me != null && t['verified'] == true) TeacherOpenContent(teacherId: userId, onAsk: student ? (s) => _request(context, ref, s) : null),
                 ]);
             }
           },

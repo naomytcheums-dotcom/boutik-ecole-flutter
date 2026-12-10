@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../gen.dart' show gAlert, gConfirm, gToast;
 import 'backend.dart';
 import 'dept_space.dart' show DeptCall, DeptData, Json, deptCallProvider, deptErrorText, deptInt, deptList, deptMap;
+import 'share.dart' show openUrl;
+import 'teacher_workspace.dart' show teacherPickFile;
 import 'tp_ui.dart';
 
 /// Espace « Université » : compte institutionnel d'une université ou d'un établissement d'enseignement supérieur.
@@ -20,6 +22,51 @@ const _requestStatuses = {'submitted': 'En attente de vérification', 'in_review
 
 String _label(Map<String, String> m, Object? k) => m['$k'] ?? '$k';
 
+const _unitLevels = {'faculte': 'Faculté', 'ecole': 'École', 'institut': 'Institut'};
+const _partnerKinds = {'collaboration': 'Collaboration', 'research': 'Recherche', 'company': 'Entreprise', 'incubator': 'Incubateur', 'exchange': 'Échange'};
+const _partnerStatuses = {'proposed': 'Proposée', 'active': 'Active', 'declined': 'Refusée', 'ended': 'Terminée'};
+const _actions = {
+  'demande_inscription': 'Demande d’inscription', 'demande_refusee': 'Demande refusée', 'universite_validee': 'Université validée',
+  'universite_suspendue': 'Université suspendue', 'universite_retablie': 'Université rétablie', 'informations_modifiees': 'Informations modifiées',
+  'departement_ajoute': 'Département ajouté', 'structure_ajoutee': 'Structure ajoutée', 'filiere_enregistree': 'Filière enregistrée', 'filiere_supprimee': 'Filière supprimée',
+  'publication_draft': 'Brouillon enregistré', 'publication_pending': 'Publication soumise', 'publication_published': 'Publication publiée',
+  'publication_validate': 'Publication validée', 'publication_refuse': 'Publication refusée', 'publication_archive': 'Publication archivée',
+  'partenariat_propose': 'Collaboration proposée', 'partenariat_accept': 'Collaboration acceptée', 'partenariat_decline': 'Collaboration refusée', 'partenariat_end': 'Collaboration terminée',
+};
+
+const _imageMimes = {'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png', 'webp': 'image/webp'};
+
+/// Choisit un fichier (formats [mimes], [maxMo] Mo au plus) et le dépose sous [folder] ; renvoie (chemin, nom) ou null.
+Future<(String, String)?> _upload(BuildContext context, String bucket, String folder, Map<String, String> mimes, int maxMo) async {
+  final f = await teacherPickFile();
+  if (f == null || !context.mounted) return null;
+  final mime = mimes[f.name.split('.').last.toLowerCase()];
+  if (mime == null) {
+    gToast(context, 'Format non accepté : ${mimes.keys.join(', ')}.');
+    return null;
+  }
+  final bytes = await f.readAsBytes();
+  if (!context.mounted) return null;
+  if (bytes.length > maxMo * 1024 * 1024) {
+    gToast(context, 'Fichier trop lourd : $maxMo Mo au plus.');
+    return null;
+  }
+  final path = '$folder/${DateTime.now().millisecondsSinceEpoch}-${f.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_')}';
+  final err = await Backend.uploadFile(bucket, path, bytes, mime);
+  if (!context.mounted) return null;
+  if (err != null) {
+    await gAlert(context, 'Envoi impossible', err);
+    return null;
+  }
+  return (path, f.name);
+}
+
+Widget _logo(Object? path, double size) {
+  final url = '${path ?? ''}'.isEmpty ? '' : Backend.publicFileUrl('inst-logos', '$path');
+  final fallback = Icon(Icons.account_balance_outlined, color: tpViolet, size: size * .7);
+  return SizedBox(width: size, height: size, child: url.isEmpty ? fallback : ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(url, fit: BoxFit.contain, errorBuilder: (_, _, _) => fallback)));
+}
+
 Future<bool> _call(BuildContext context, WidgetRef ref, String fn, Json args, {String? ok}) async {
   final r = await Backend.rpc(fn, args);
   if (!context.mounted) return false;
@@ -33,15 +80,33 @@ Future<bool> _call(BuildContext context, WidgetRef ref, String fn, Json args, {S
 }
 
 /// Petite fenêtre de saisie : un champ par entrée ; renvoie les valeurs saisies ou null.
-Future<Map<String, String>?> _ask(BuildContext context, String title, List<(String key, String label, {int lines, String initial})> fields, {String ok = 'Enregistrer'}) {
+Future<Map<String, String>?> _ask(BuildContext context, String title, List<(String key, String label, {int lines, String initial})> fields,
+    {String ok = 'Enregistrer', Map<String, Map<String, String>> choices = const {}}) {
   final ctl = {for (final f in fields) f.$1: TextEditingController(text: f.initial)};
+  Widget field((String, String, {int lines, String initial}) f) {
+    final options = choices[f.$1];
+    if (options == null) return TpField(f.$2, ctl[f.$1]!, lines: f.lines);
+    final c = ctl[f.$1]!;
+    if (!options.containsKey(c.text)) c.text = options.keys.first;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DropdownButtonFormField<String>(
+        isExpanded: true,
+        initialValue: c.text,
+        decoration: InputDecoration(label: Text(f.$2)),
+        items: [for (final o in options.entries) DropdownMenuItem(value: o.key, child: Text(o.value))],
+        onChanged: (v) => c.text = v ?? c.text,
+      ),
+    );
+  }
+
   return showDialog<Map<String, String>>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
       content: SizedBox(
         width: 420,
-        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [for (final f in fields) TpField(f.$2, ctl[f.$1]!, lines: f.lines)])),
+        child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [for (final f in fields) field(f)])),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
@@ -103,12 +168,25 @@ class _UniversiteEspaceState extends ConsumerState<UniversiteEspaceScreen> {
                 ),
                 for (final x in reqs)
                   TpCard(
-                    child: Row(children: [
-                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${x['name']}', style: tpSt(14.5, w: FontWeight.w700)),
-                        if ('${x['decision_reason'] ?? ''}'.isNotEmpty) Text('Motif : ${x['decision_reason']}', style: tpSt(12, c: tpGrey)),
-                      ])),
-                      _chip(_label(_requestStatuses, x['status']), c: x['status'] == 'rejected' ? tpRed : tpViolet),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Expanded(child: Text('${x['name']}', style: tpSt(14.5, w: FontWeight.w700))),
+                        _chip(_label(_requestStatuses, x['status']), c: x['status'] == 'rejected' ? tpRed : tpViolet),
+                      ]),
+                      if ('${x['decision_reason'] ?? ''}'.isNotEmpty) Text('Motif : ${x['decision_reason']}', style: tpSt(12, c: tpGrey)),
+                      for (final f in deptList(x['proofs'])) Text('Justificatif joint : ${f['name']}', style: tpSt(12, c: tpGrey)),
+                      if ((x['status'] == 'submitted' || x['status'] == 'in_review') && deptList(x['proofs']).length < 5)
+                        TextButton.icon(
+                          icon: const Icon(Icons.upload_file_rounded, size: 18),
+                          label: const Text('Joindre un justificatif (PDF ou image, 10 Mo au plus)'),
+                          onPressed: () async {
+                            final me = Backend.userId;
+                            if (me == null) return;
+                            final up = await _upload(context, 'inst-proofs', me, const {..._imageMimes, 'pdf': 'application/pdf'}, 10);
+                            if (up == null || !context.mounted) return;
+                            await _call(context, ref, 'inst_request_attach', {'p_id': x['id'], 'p_path': up.$1, 'p_name': up.$2}, ok: 'Justificatif ajouté');
+                          },
+                        ),
                     ]),
                   ),
               ]);
@@ -119,11 +197,16 @@ class _UniversiteEspaceState extends ConsumerState<UniversiteEspaceScreen> {
             if (mine.length > 1)
               TpSelect('Université', '${cur['name']}', [for (final x in mine) '${x['name']}'], (v) => setState(() => _id = '${mine.firstWhere((x) => x['name'] == v)['id']}'), allowCustom: false),
             _Header(cur),
-            _Stats('${cur['id']}'),
-            _Posts('${cur['id']}', '${cur['role']}'),
-            _Structure('${cur['id']}', '${cur['role']}'),
-            _Partnerships('${cur['id']}', '${cur['role']}'),
-            if (cur['role'] == 'admin') _Journal('${cur['id']}'),
+            if (cur['account_status'] == 'suspended')
+              TpCard(child: Text('Université suspendue : ${cur['suspended_reason']}. La page publique et les actions sont fermées.', style: tpSt(13.5, w: FontWeight.w700, c: tpRed)))
+            else ...[
+              _Stats('${cur['id']}'),
+              if (const {'admin', 'head', 'manager'}.contains(cur['role'])) _DeptOfficial('${cur['id']}'),
+              _Posts('${cur['id']}', '${cur['role']}'),
+              _Structure('${cur['id']}', '${cur['role']}'),
+              _Partnerships('${cur['id']}', '${cur['role']}'),
+              if (cur['role'] == 'admin' || cur['role'] == 'head') _Journal('${cur['id']}'),
+            ],
           ]);
         }),
       ]);
@@ -139,6 +222,8 @@ class _Header extends ConsumerWidget {
     return TpCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
+          _logo(u['logo_path'], 44),
+          const SizedBox(width: 10),
           Expanded(child: Text('${u['name']}', style: tpSt(18, w: FontWeight.w800))),
           _chip(_label(_levels, u['level'])),
         ]),
@@ -154,6 +239,8 @@ class _Header extends ConsumerWidget {
             TpButton('Modifier les informations', () async {
               final v = await _ask(context, 'Informations officielles', [
                 ('description', 'Présentation', lines: 4, initial: '${u['description']}'),
+                ('history', 'Historique', lines: 4, initial: '${u['history'] ?? ''}'),
+                ('mission', 'Mission', lines: 3, initial: '${u['mission'] ?? ''}'),
                 ('address', 'Adresse', lines: 1, initial: '${u['address']}'),
                 ('website', 'Site Internet', lines: 1, initial: '${u['website']}'),
                 ('contact_email', 'E-mail', lines: 1, initial: '${u['contact_email']}'),
@@ -161,6 +248,11 @@ class _Header extends ConsumerWidget {
               ]);
               if (v == null || !context.mounted) return;
               await _call(context, ref, 'inst_update', {'p_inst': id, 'p': v}, ok: 'Informations enregistrées');
+            }, dark: false, compact: true),
+            TpButton('Changer le logo', () async {
+              final up = await _upload(context, 'inst-logos', id, _imageMimes, 2);
+              if (up == null || !context.mounted) return;
+              await _call(context, ref, 'inst_update', {'p_inst': id, 'p': {'logo_path': up.$1}}, ok: 'Logo enregistré');
             }, dark: false, compact: true),
             TpButton(u['public_page'] == true ? 'Masquer la page publique' : 'Activer la page publique', () async {
               final on = u['public_page'] != true;
@@ -232,6 +324,7 @@ class _Posts extends ConsumerWidget {
                       child: const Text('Refuser'),
                     ),
                   ],
+                  if ((p['status'] == 'draft' || p['status'] == 'refused') && (validator || p['mine'] == true)) TextButton(onPressed: () => _edit(context, ref, p), child: const Text('Corriger et soumettre')),
                   if (p['status'] == 'published' && validator) TextButton(onPressed: () => _call(context, ref, 'inst_post_review', {'p_post': p['id'], 'p_decision': 'archive'}, ok: 'Publication archivée'), child: const Text('Archiver')),
                 ]),
               ]),
@@ -241,18 +334,23 @@ class _Posts extends ConsumerWidget {
     ]);
   }
 
-  Future<void> _edit(BuildContext context, WidgetRef ref) async {
-    final v = await _ask(context, 'Nouvelle publication', [
-      ('kind', 'Type (news, announcement, official, event, project, innovation, call, opportunity, publication, production)', lines: 1, initial: 'news'),
-      ('title', 'Titre *', lines: 1, initial: ''),
-      ('body', 'Texte', lines: 5, initial: ''),
-    ], ok: 'Publier / soumettre');
+  Future<void> _edit(BuildContext context, WidgetRef ref, [Json? old]) async {
+    final st = await Backend.rpc('inst_structure', {'p_inst': id});
+    if (!context.mounted) return;
+    final deps = {'': 'Toute l’université', for (final d in deptList(deptMap(st.data)['departments'])) '${d['id']}': '${d['name']}'};
+    final v = await _ask(context, old == null ? 'Nouvelle publication' : 'Corriger la publication', [
+      ('kind', 'Type', lines: 1, initial: '${old?['kind'] ?? 'news'}'),
+      ('department_id', 'Département concerné', lines: 1, initial: '${old?['department_id'] ?? ''}'),
+      ('title', 'Titre *', lines: 1, initial: '${old?['title'] ?? ''}'),
+      ('body', 'Texte', lines: 5, initial: '${old?['body'] ?? ''}'),
+      ('send', 'Envoi', lines: 1, initial: 'submit'),
+    ], ok: 'Enregistrer', choices: {'kind': _kinds, 'department_id': deps, 'send': const {'submit': 'Publier ou soumettre à validation', 'draft': 'Garder en brouillon'}});
     if (v == null || !context.mounted) return;
     if (v['title']!.length < 3) {
       await gAlert(context, 'Titre manquant', 'Indiquez un titre d’au moins 3 caractères.');
       return;
     }
-    await _call(context, ref, 'inst_post_save', {'p_inst': id, 'p_id': null, 'p': v, 'p_submit': true}, ok: 'Publication enregistrée');
+    await _call(context, ref, 'inst_post_save', {'p_inst': id, 'p_id': old?['id'], 'p': {...v}..remove('send'), 'p_submit': v['send'] == 'submit'}, ok: 'Publication enregistrée');
   }
 }
 
@@ -279,7 +377,7 @@ class _Structure extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: TpButton('Ajouter une faculté, école ou institut', () async {
-                  final v = await _ask(context, 'Nouvelle structure', [('name', 'Nom *', lines: 1, initial: ''), ('level', 'Niveau (faculte, ecole, institut)', lines: 1, initial: 'faculte')], ok: 'Ajouter');
+                  final v = await _ask(context, 'Nouvelle structure', [('name', 'Nom *', lines: 1, initial: ''), ('level', 'Niveau', lines: 1, initial: 'faculte')], ok: 'Ajouter', choices: const {'level': _unitLevels});
                   if (v == null || !context.mounted) return;
                   await _call(context, ref, 'inst_unit_add', {'p_inst': id, 'p_name': v['name'], 'p_level': v['level']}, ok: 'Structure ajoutée');
                 }, dark: false, compact: true),
@@ -292,6 +390,28 @@ class _Structure extends ConsumerWidget {
             for (final u in deptList(m['units'])) TpCard(child: Row(children: [Expanded(child: Text('${u['name']}', style: tpSt(14, w: FontWeight.w700))), _chip(_label(_levels, u['level']), c: tpGrey)])),
             if (deps.isEmpty) tpNote('Aucun département configuré.'),
             for (final x in deps) TpCard(child: Text('${x['name']}', style: tpSt(14, w: FontWeight.w700))),
+            tpSection('Filières'),
+            if (canAdd) TpButton('Ajouter une filière', () => _program(context, ref, deps, null), dark: false, compact: true),
+            const SizedBox(height: 8),
+            if (deptList(m['programs']).isEmpty) tpNote('Aucune filière enregistrée.'),
+            for (final g in deptList(m['programs']))
+              TpCard(child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${g['name']}', style: tpSt(14, w: FontWeight.w700)),
+                  Text(['${g['level']}', '${g['department'] ?? ''}'].where((e) => e.isNotEmpty).join(' · '), style: tpSt(12, c: tpGrey)),
+                ])),
+                if (canAdd) IconButton(tooltip: 'Modifier la filière', icon: const Icon(Icons.edit_outlined, size: 20), onPressed: () => _program(context, ref, deps, g)),
+                if (canAdd)
+                  IconButton(
+                    tooltip: 'Supprimer la filière',
+                    icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                    onPressed: () async {
+                      if (!await gConfirm(context, 'Supprimer cette filière ?', '« ${g['name']} » ne sera plus affichée.', yes: 'Supprimer')) return;
+                      if (!context.mounted) return;
+                      await _call(context, ref, 'inst_program_delete', {'p_inst': id, 'p_id': g['id']}, ok: 'Filière supprimée');
+                    },
+                  ),
+              ])),
             if (members.isNotEmpty) tpSection('Responsables et contributeurs'),
             for (final x in members)
               TpCard(child: Row(children: [
@@ -314,6 +434,21 @@ class _Structure extends ConsumerWidget {
 }
 
 extension on _Structure {
+  Future<void> _program(BuildContext context, WidgetRef ref, List<Json> deps, Json? old) async {
+    final v = await _ask(context, old == null ? 'Nouvelle filière' : 'Modifier la filière', [
+      ('name', 'Nom de la filière *', lines: 1, initial: '${old?['name'] ?? ''}'),
+      ('level', 'Diplôme ou niveau (Licence, Master, BTS…)', lines: 1, initial: '${old?['level'] ?? ''}'),
+      ('department_id', 'Département', lines: 1, initial: '${old?['department_id'] ?? ''}'),
+      ('description', 'Description', lines: 3, initial: '${old?['description'] ?? ''}'),
+    ], choices: {'department_id': {'': 'Aucun département', for (final d in deps) '${d['id']}': '${d['name']}'}});
+    if (v == null || !context.mounted) return;
+    if (v['name']!.length < 2) {
+      await gAlert(context, 'Nom manquant', 'Indiquez le nom de la filière.');
+      return;
+    }
+    await _call(context, ref, 'inst_program_save', {'p_inst': id, 'p_id': old?['id'], 'p': v}, ok: 'Filière enregistrée');
+  }
+
   /// Recherche un compte (nom ou e-mail exact), puis lui attribue un rôle ; le serveur refuse tout rôle égal ou supérieur au sien.
   Future<void> _grant(BuildContext context, WidgetRef ref, List<Json> deps) async {
     final q = await _ask(context, 'Trouver le compte', [('q', 'Nom ou e-mail exact (3 caractères au moins)', lines: 1, initial: '')], ok: 'Chercher');
@@ -371,20 +506,82 @@ extension on _Structure {
 class _Partnerships extends ConsumerWidget {
   const _Partnerships(this.id, this.role);
   final String id, role;
+
+  Future<void> _propose(BuildContext context, WidgetRef ref) async {
+    final dir = await Backend.rpc('inst_directory', const <String, dynamic>{});
+    if (!context.mounted) return;
+    final others = {'': 'Partenaire non inscrit (nom à saisir)', for (final x in deptList(dir.data)) if ('${x['id']}' != id) '${x['id']}': '${x['name']}'};
+    final v = await _ask(context, 'Proposer une collaboration', [
+      ('partner', 'Université inscrite', lines: 1, initial: ''),
+      ('name', 'Nom du partenaire non inscrit', lines: 1, initial: ''),
+      ('kind', 'Nature', lines: 1, initial: 'collaboration'),
+      ('note', 'Objet de la collaboration', lines: 3, initial: ''),
+    ], ok: 'Proposer', choices: {'partner': others, 'kind': _partnerKinds});
+    if (v == null || !context.mounted) return;
+    await _call(context, ref, 'inst_partnership_propose', {'p_inst': id, 'p_partner': v['partner']!.isEmpty ? null : v['partner'], 'p_partner_name': v['name'], 'p_kind': v['kind'], 'p_note': v['note']}, ok: 'Collaboration proposée');
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         tpSection('Collaborations', hint: 'Une collaboration entre universités devient active quand l’autre université l’accepte.'),
-        if (role == 'admin' || role == 'head')
-          TpButton('Proposer une collaboration', () async {
-            final v = await _ask(context, 'Proposer une collaboration', [
-              ('name', 'Nom du partenaire *', lines: 1, initial: ''),
-              ('note', 'Objet de la collaboration', lines: 3, initial: ''),
-            ], ok: 'Proposer');
-            if (v == null || !context.mounted) return;
-            await _call(context, ref, 'inst_partnership_propose', {'p_inst': id, 'p_partner': null, 'p_partner_name': v['name'], 'p_kind': 'collaboration', 'p_note': v['note']}, ok: 'Collaboration proposée');
-          }, dark: false, compact: true),
+        if (role == 'admin' || role == 'head') TpButton('Proposer une collaboration', () => _propose(context, ref), dark: false, compact: true),
         const SizedBox(height: 8),
-        tpNote('Les collaborations proposées apparaissent dans les indicateurs ci-dessus ; la page publique ne montre que celles qui sont actives.'),
+        DeptData(DeptCall('inst_partnerships_list', {'p_inst': id}), (d) {
+          final rows = deptList(d);
+          if (rows.isEmpty) return tpNote('Aucune collaboration pour le moment.');
+          Future<void> decide(Json x, String decision, String done) => _call(context, ref, 'inst_partnership_decide', {'p_id': x['id'], 'p_decision': decision}, ok: done);
+          return Column(children: [
+            for (final x in rows)
+              TpCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text('${x['partner']}', style: tpSt(14.5, w: FontWeight.w700))),
+                  _chip(_label(_partnerStatuses, x['status']), c: tpGrey),
+                ]),
+                Text('${_label(_partnerKinds, x['kind'])} · ${x['incoming'] == true ? 'reçue' : 'envoyée'}', style: tpSt(12, c: tpGrey)),
+                if ('${x['note']}'.isNotEmpty) Text('${x['note']}', style: tpSt(12.5)),
+                Wrap(spacing: 8, children: [
+                  if (x['can_decide'] == true) ...[
+                    TextButton(onPressed: () => decide(x, 'accept', 'Collaboration acceptée'), child: const Text('Accepter')),
+                    TextButton(onPressed: () => decide(x, 'decline', 'Collaboration refusée'), child: const Text('Refuser')),
+                  ],
+                  if (x['can_end'] == true) TextButton(onPressed: () => decide(x, 'end', 'Collaboration terminée'), child: const Text('Mettre fin')),
+                ]),
+              ])),
+          ]);
+        }),
+      ]);
+}
+
+/// Communiqués officiels des départements, qui attendent la validation de l'université.
+class _DeptOfficial extends ConsumerWidget {
+  const _DeptOfficial(this.id);
+  final String id;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        tpSection('Communiqués officiels des départements à valider'),
+        DeptData(DeptCall('inst_dept_posts_pending', {'p_inst': id}), (d) {
+          final rows = deptList(d);
+          if (rows.isEmpty) return tpNote('Aucun communiqué en attente.');
+          return Column(children: [
+            for (final p in rows)
+              TpCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${p['title']}', style: tpSt(14.5, w: FontWeight.w700)),
+                Text('${p['department']} · ${p['author']}', style: tpSt(12, c: tpGrey)),
+                if ('${p['body']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${p['body']}', style: tpSt(13))),
+                Wrap(spacing: 8, children: [
+                  TextButton(onPressed: () => _call(context, ref, 'dept_post_review', {'p_post': p['id'], 'p_decision': 'validate'}, ok: 'Communiqué validé et publié'), child: const Text('Valider')),
+                  TextButton(
+                    onPressed: () async {
+                      final v = await _ask(context, 'Refuser le communiqué', [('reason', 'Motif du refus', lines: 2, initial: '')], ok: 'Refuser');
+                      if (v == null || !context.mounted) return;
+                      await _call(context, ref, 'dept_post_review', {'p_post': p['id'], 'p_decision': 'refuse', 'p_reason': v['reason']}, ok: 'Communiqué refusé');
+                    },
+                    child: const Text('Refuser'),
+                  ),
+                ]),
+              ])),
+          ]);
+        }),
       ]);
 }
 
@@ -393,11 +590,11 @@ class _Journal extends StatelessWidget {
   final String id;
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        tpSection('Journal des actions', hint: 'Qui a fait quoi : réservé aux administrateurs.'),
-        DeptData(DeptCall('inst_audit_list', {'p_inst': id, 'p_limit': 30}), (d) {
+        tpSection('Journal des actions', hint: 'Qui a fait quoi : réservé aux responsables.'),
+        DeptData(DeptCall('inst_audit_list', {'p_inst': id, 'p_limit': 50}), (d) {
           final rows = deptList(d);
           if (rows.isEmpty) return tpNote('Aucune action enregistrée.');
-          return Column(children: [for (final a in rows) TpCard(child: Text('${a['action']} · ${a['actor'] ?? ''} · ${'${a['at']}'.split('T').first}', style: tpSt(12.5)))]);
+          return Column(children: [for (final a in rows) TpCard(child: Text('${_label(_actions, a['action'])} · ${a['actor'] ?? ''} · ${'${a['at']}'.split('T').first}', style: tpSt(12.5)))]);
         }),
       ]);
 }
@@ -429,37 +626,65 @@ class UniversiteAnnuaireScreen extends StatelessWidget {
 }
 
 /// Page publique d'une université (route /universites/:id). Aucune donnée inventée : tout vient de l'enregistrement de l'université.
+/// Une rubrique sans contenu n'est pas affichée.
 class UniversitePubliqueScreen extends StatelessWidget {
   const UniversitePubliqueScreen({super.key, required this.id});
   final String id;
+
+  static const _sections = <(String, Set<String>)>[
+    ('Actualités et annonces', {'news', 'announcement'}),
+    ('Communiqués officiels', {'official'}),
+    ('Événements', {'event'}),
+    ('Projets', {'project'}),
+    ('Innovations', {'innovation'}),
+    ('Appels à projets', {'call'}),
+    ('Opportunités', {'opportunity'}),
+    ('Publications scientifiques', {'publication'}),
+    ('Productions', {'production'}),
+  ];
+
   @override
   Widget build(BuildContext context) => TpPage(title: 'Université', children: [
         DeptData(DeptCall('inst_public_get', {'p_inst': id}), (d) {
           final u = deptMap(d);
           if (u.isEmpty) return const TpEmpty(title: 'Page introuvable', text: 'Cette université n’a pas de page publique active.', icon: Icons.search_off_rounded);
-          final deps = deptList(u['departments']);
           final posts = deptList(u['posts']);
-          final partners = deptList(u['partnerships']);
+          List<Widget> text(String title, Object? v) => '${v ?? ''}'.isEmpty ? const [] : [tpSection(title), Text('$v', style: tpSt(14, c: tpGrey, h: 1.5))];
+          List<Widget> list(String title, Object? v, Widget Function(Json) row) {
+            final rows = deptList(v);
+            return rows.isEmpty ? const [] : [tpSection(title), for (final x in rows) row(x)];
+          }
+
+          Widget simple(Json x, [String sub = '', VoidCallback? onTap]) => TpCard(
+                onTap: onTap,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${x['name']}', style: tpSt(14, w: FontWeight.w700)),
+                  if (sub.isNotEmpty) Text(sub, style: tpSt(12, c: tpGrey)),
+                ]),
+              );
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${u['name']}', style: tpSt(24, w: FontWeight.w800)),
+            Row(children: [_logo(u['logo_path'], 56), const SizedBox(width: 12), Expanded(child: Text('${u['name']}', style: tpSt(24, w: FontWeight.w800)))]),
             Padding(padding: const EdgeInsets.only(top: 6, bottom: 8), child: Wrap(spacing: 8, children: [_chip(_label(_levels, u['level'])), _chip('Université vérifiée', c: const Color(0xFF1B8A5A))])),
-            if ('${u['description']}'.isNotEmpty) Text('${u['description']}', style: tpSt(14, c: tpGrey, h: 1.5)),
-            if (deps.isNotEmpty) tpSection('Départements'),
-            for (final x in deps) TpCard(child: Text('${x['name']}', style: tpSt(14, w: FontWeight.w700))),
-            if (posts.isNotEmpty) tpSection('Actualités et publications'),
-            for (final p in posts)
-              TpCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${p['title']}', style: tpSt(14.5, w: FontWeight.w700)),
-                Text('${_label(_kinds, p['kind'])} · ${'${p['published_at']}'.split('T').first}', style: tpSt(12, c: tpGrey)),
-                if ('${p['body']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${p['body']}', style: tpSt(13))),
-              ])),
-            if (partners.isNotEmpty) tpSection('Collaborations'),
-            for (final x in partners) TpCard(child: Text('${x['name']}', style: tpSt(14, w: FontWeight.w700))),
+            ...text('Présentation', u['description']),
+            ...text('Mission', u['mission']),
+            ...text('Historique', u['history']),
+            ...list('Facultés, écoles et instituts', u['units'], (x) => simple(x, _label(_levels, x['level']))),
+            ...list('Départements', u['departments'], (x) => simple(x, 'Voir la page du département', () => context.push('/departements/${x['id']}'))),
+            ...list('Filières', u['programs'], (x) => simple(x, ['${x['level']}', '${x['description']}'].where((e) => e.isNotEmpty).join(' · '))),
+            for (final section in _sections)
+              if (posts.any((p) => section.$2.contains(p['kind']))) ...[
+                tpSection(section.$1),
+                for (final p in posts.where((p) => section.$2.contains(p['kind'])))
+                  TpCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${p['title']}', style: tpSt(14.5, w: FontWeight.w700)),
+                    Text('${p['published_at']}'.split('T').first, style: tpSt(12, c: tpGrey)),
+                    if ('${p['body']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${p['body']}', style: tpSt(13))),
+                  ])),
+              ],
+            ...list('Collaborations', u['partnerships'], (x) => simple(x, _label(_partnerKinds, x['kind']))),
             tpSection('Contact'),
-            if ('${u['address']}'.isNotEmpty) tpNote('${u['address']}'),
-            if ('${u['website']}'.isNotEmpty) tpNote('${u['website']}'),
-            if ('${u['contact_email']}'.isNotEmpty) tpNote('${u['contact_email']}'),
-            if ('${u['contact_phone']}'.isNotEmpty) tpNote('${u['contact_phone']}'),
+            for (final k in const ['address', 'website', 'contact_email', 'contact_phone'])
+              if ('${u[k] ?? ''}'.isNotEmpty) tpNote('${u[k]}'),
           ]);
         }),
       ]);
@@ -483,6 +708,21 @@ class UniversiteDemandesScreen extends ConsumerWidget {
                   Text('Demandeur : ${r['applicant_name']} (${r['applicant_title']})', style: tpSt(12.5)),
                   if ('${r['website']}'.isNotEmpty) Text('Site : ${r['website']}', style: tpSt(12.5)),
                   if ('${r['contact_email']}'.isNotEmpty) Text('E-mail : ${r['contact_email']}', style: tpSt(12.5)),
+                  if (deptList(r['proofs']).isEmpty) Text('Aucun justificatif joint.', style: tpSt(12.5, c: tpRed)),
+                  for (final f in deptList(r['proofs']))
+                    TextButton.icon(
+                      icon: const Icon(Icons.attach_file_rounded, size: 18),
+                      label: Text('${f['name']}'),
+                      onPressed: () async {
+                        final url = await Backend.signedFileUrl('inst-proofs', '${f['path']}');
+                        if (!context.mounted) return;
+                        if (url == null) {
+                          gToast(context, 'Fichier indisponible pour le moment.');
+                          return;
+                        }
+                        await openUrl(context, url);
+                      },
+                    ),
                   Wrap(spacing: 8, children: [
                     if (s == 'submitted') TextButton(onPressed: () => _call(context, ref, 'inst_request_review', {'p_id': r['id'], 'p_decision': 'in_review'}, ok: 'Demande en cours de vérification'), child: const Text('Commencer la vérification')),
                     TextButton(
@@ -505,5 +745,33 @@ class UniversiteDemandesScreen extends ConsumerWidget {
                 ])),
             ]);
           }),
+        DeptData(const DeptCall('inst_admin_list'), (d) {
+          final rows = deptList(d);
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            tpSection('Universités enregistrées'),
+            if (rows.isEmpty) tpNote('Aucune université validée.'),
+            for (final x in rows)
+              TpCard(child: Row(children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${x['name']}', style: tpSt(14.5, w: FontWeight.w700)),
+                  if (x['account_status'] == 'suspended') Text('Suspendue : ${x['reason']}', style: tpSt(12, c: tpRed)),
+                ])),
+                TextButton(
+                  onPressed: () async {
+                    if (x['account_status'] == 'suspended') {
+                      if (!await gConfirm(context, 'Rétablir cette université ?', 'Ses membres retrouvent leurs droits.', yes: 'Rétablir')) return;
+                      if (!context.mounted) return;
+                      await _call(context, ref, 'inst_suspend', {'p_inst': x['id'], 'p_suspend': false}, ok: 'Université rétablie');
+                      return;
+                    }
+                    final v = await _ask(context, 'Suspendre l’université', [('reason', 'Motif de la suspension *', lines: 2, initial: '')], ok: 'Suspendre');
+                    if (v == null || !context.mounted) return;
+                    await _call(context, ref, 'inst_suspend', {'p_inst': x['id'], 'p_suspend': true, 'p_reason': v['reason']}, ok: 'Université suspendue');
+                  },
+                  child: Text(x['account_status'] == 'suspended' ? 'Rétablir' : 'Suspendre'),
+                ),
+              ])),
+          ]);
+        }),
       ]);
 }

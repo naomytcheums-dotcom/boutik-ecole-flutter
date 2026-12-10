@@ -72,6 +72,9 @@ Future<void> _profilCreateur(BuildContext context, WidgetRef ref) async => GoRou
 Future<void> _mesAbonnes(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/abonnes/moi');
 Future<void> _mesAbonnements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/abonnements/moi');
 Future<void> _etablissements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/etablissements');
+Future<void> _universites(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/universites');
+Future<void> _monUniversite(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/universite');
+Future<void> _adminUniversites(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/admin/universites');
 Future<void> _suggestions(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/suggestions');
 Future<void> _passeportActivite(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/passeport-activite/${ref.read(authProvider).current?.serverId ?? ''}');
 Future<void> _mesPaiements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/paiements');
@@ -156,6 +159,9 @@ final _groups = <_Group>[
   const _Group('Découvrir et participer', [
     _Entry('Suggestions pour moi', action: _suggestions, connected: true),
     _Entry('Établissements', action: _etablissements),
+    _Entry('Universités', action: _universites),
+    _Entry('Mon université (inscription et gestion)', action: _monUniversite, roles: {'client', 'dept', 'direction'}, connected: true),
+    _Entry('Universités : demandes et suspensions', action: _adminUniversites, roles: {'admin'}, connected: true),
     _Entry('Mon passeport d’activité', action: _passeportActivite, roles: {'client', 'company', 'dept', 'direction'}, connected: true),
     _Entry('Mentors', action: _mentors),
     _Entry('Enseignants', action: _annuaireEnseignants, connected: true),

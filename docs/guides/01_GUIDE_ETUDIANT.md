@@ -172,7 +172,7 @@ Il s’ouvre par le bouton « ⋯ » ou par l’icône de menu. Les outils de ve
 | Conditions générales | Texte des conditions. |
 | Se déconnecter | Fermer la session. |
 
-## Nouveautés du 10/12/2026 (pas encore en ligne)
+## Nouveautés du 10/12/2026 (en ligne)
 
 | Où | Ce qui se passe |
 |---|---|

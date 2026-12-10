@@ -3,8 +3,8 @@
 Rédigé d'après le code et les fonctions serveur. Les droits sont toujours contrôlés par le serveur : cacher un bouton ne suffit
 jamais, et modifier un identifiant dans une requête ne donne accès à rien.
 
-> **Pas encore en ligne.** Les nouveautés du 10/12 (migrations `20261210010000`, `20261210020000`, `20261210030000`) sont testées
-> sur une base jetable, mais ne seront disponibles sur le site qu'après votre accord. Non vérifié sur un appareil avec un compte réel.
+> **En ligne depuis le 10/12/2026.** Les nouveautés (migrations `20261210010000` à `20261210040000`) sont testées
+> sur une base jetable. Non vérifié sur un appareil avec un compte réel.
 
 ## 1. Université
 

@@ -290,16 +290,18 @@ Règle de la mission : rien n'est déployé, poussé ni appliqué en production 
 Aucune migration en production, aucun déploiement, aucune publication sans accord explicite. Point de départ : `cursor-travail`
 `9a299662` (en ligne ; 372 migrations appliquées, dernière `20261209180000`). Production au 10/12 : 0 département, 0 université.
 
-**État : tout le travail ci-dessous est enregistré en local, rien n'est poussé ni en ligne.** Migrations écrites, testées sur base
-jetable, **non appliquées** : `20261210010000` (université, sécurité), `20261210020000` (département), `20261210030000`
-(enseignant), `20261210040000` (index). Avant application : sauvegarde, puis ces quatre fichiers dans l'ordre, puis le site.
+**Mise en ligne du 10/12/2026 (accord du ou de la propriétaire).** Sauvegarde dans `%USERPROFILE%\boutik_backups\avant_maj_20261210`
+(structure, données, rôles ; les fichiers du stockage ne sont pas recopiés, la mise à jour n'y touche pas) ; répétition à blanc ;
+migrations `202612100…` appliquées (376 au total) ; site publié et fichier servi identique ; `/#/universites` et `/#/departements`
+vus en ligne sans connexion. Le dépôt distant (GitHub) n'a pas été mis à jour. Les mentions « non appliqué » et « pas encore
+en ligne » plus bas et dans les guides datent d'avant cette mise en ligne.
 
 (C) code écrit · (T) test automatique de l'application · (B) testé sur base jetable. Rien n'est « testé sur le vrai service ».
 
 ### 1. Sécurité et accès
 - [x] `inst_user_find` : e-mail exact, ou nom limité aux comptes de l'université (C, B)
-- [x] Demandes d'université et justificatifs réservés à la permission « établissements » (C, B). **En production aujourd'hui**,
-      la liste et la décision des demandes d'université restent ouvertes à tout agent d'administration : corrigé par `010000`.
+- [x] Demandes d'université et justificatifs réservés à la permission « établissements » (C, B). Avant le 10/12,
+      la liste et la décision des demandes d'université étaient ouvertes à tout agent d'administration : corrigé en ligne.
 - [x] Accès Université dans les menus (C, T)
 - [x] Étudiants : sujets, ressources, demande d'encadrement, réunions, documents, fichiers, corrections (C, B)
 - [x] Validation des publications officielles d'un département par l'université (C, B)

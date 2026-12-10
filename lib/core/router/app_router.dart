@@ -39,6 +39,7 @@ import '../../figma/live/dept_space.dart';
 import '../../figma/live/universite_space.dart';
 import '../../figma/live/dept_publications.dart';
 import '../../figma/live/teacher_workspace.dart';
+import '../../figma/live/teacher_academic.dart';
 import '../../figma/live/communities.dart' show CommunityScreen;
 import '../../figma/live/community_explore.dart';
 import '../../figma/live/concours_screens.dart';
@@ -264,6 +265,13 @@ GoRouter buildRouter({String initial = '/s/01'}) => GoRouter(
     GoRoute(path: '/abonnements/:id', builder: (_, s) => FollowListScreen(userId: s.pathParameters['id'] ?? '', kind: FollowListKind.following)),
     GoRoute(path: '/enseignant', builder: (_, _) => const LoginGuard(child: TeacherSpaceScreen())),
     GoRoute(path: '/enseignant/travail', builder: (_, _) => const LoginGuard(child: TeacherWorkspaceScreen())),
+    GoRoute(path: '/enseignant/tableau', builder: (_, _) => const LoginGuard(child: TeacherHomeScreen())),
+    GoRoute(path: '/enseignant/recherche', builder: (_, _) => const LoginGuard(child: TeacherResearchLabScreen())),
+    GoRoute(path: '/collaborations-enseignants', builder: (_, _) => const LoginGuard(child: TeacherPartnersScreen())),
+    GoRoute(path: '/soutenances', builder: (_, _) => const LoginGuard(child: DefensesScreen())),
+    GoRoute(path: '/prestations', builder: (_, _) => const LoginGuard(child: MissionsScreen())),
+    GoRoute(path: '/carnet/:id', builder: (_, state) => LoginGuard(child: NoteDetailScreen(id: state.pathParameters['id'] ?? ''))),
+    GoRoute(path: '/enseignants/:id/profil', builder: (_, state) => TeacherAcademicProfileScreen(id: state.pathParameters['id'] ?? '')),
     GoRoute(path: '/enseignants/offres', builder: (_, _) => const LoginGuard(child: TeacherOffersPublicScreen())),
     GoRoute(path: '/enseignant/evenements', builder: (_, _) => const LoginGuard(child: EventsManageScreen(teacher: true))),
     GoRoute(path: '/enseignants', builder: (_, _) => const LoginGuard(child: TeacherDirectoryScreen())),

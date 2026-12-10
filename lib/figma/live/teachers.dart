@@ -166,6 +166,8 @@ class _TeacherSpaceScreenState extends ConsumerState<TeacherSpaceScreen> {
               mButton('Voir ma page publique', () => context.push('/etudiant/${Backend.userId}?apercu=1'), dark: false, icon: Icons.visibility_outlined),
               if (status == 'approved') ...[
                 const SizedBox(height: 8),
+                mButton('Tableau de bord et agenda', () => context.push('/enseignant/tableau'), icon: Icons.dashboard_outlined),
+                const SizedBox(height: 8),
                 mButton('Mon espace de travail (sujets, ressources, encadrements)', () => context.push('/enseignant/travail'), icon: Icons.work_outline_rounded),
                 mButton('Mes ateliers et conférences', () => context.push('/enseignant/evenements'), dark: false, icon: Icons.event_outlined),
               ],
@@ -474,7 +476,7 @@ class _SupervisionStepsState extends ConsumerState<SupervisionStepsScreen> {
                     const SizedBox(height: 8),
                     mButton('Ajouter l’étape', _add, icon: Icons.add),
                     mSectionTitle('Réunions, documents et corrections', h: 0),
-                    SupervisionExchanges(id: widget.id),
+                    SupervisionExchanges(id: widget.id, asTeacher: teacher),
                   ],
                 ]);
               },
@@ -494,6 +496,10 @@ class SupervisionsScreen extends StatelessWidget {
           mButton('Trouver un enseignant', () => context.push('/enseignants'), icon: Icons.search),
           const SizedBox(height: 8),
           mButton('Offres des enseignants (mentorat, expertise, formations)', () => context.push('/enseignants/offres'), dark: false, icon: Icons.workspace_premium_outlined),
+          const SizedBox(height: 8),
+          mButton('Mes prestations et séances', () => context.push('/prestations'), dark: false, icon: Icons.handshake_outlined),
+          const SizedBox(height: 8),
+          mButton('Mes soutenances', () => context.push('/soutenances'), dark: false, icon: Icons.school_outlined),
           const SizedBox(height: 12),
           const SupervisionList(),
         ]),
@@ -677,6 +683,7 @@ class TeacherSection extends ConsumerWidget {
                   Text(['${t['grade']}', '${t['department']}', '${t['institution']}', '${t['field']}'].where((e) => e.isNotEmpty).join(' · '), style: mst(13, c: kGrey)),
                   if ('${t['bio']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text('${t['bio']}', style: mst(14).copyWith(height: 1.5))),
                   if (specialties.isNotEmpty) ...[mSectionTitle('Spécialités', h: 0), Wrap(spacing: 8, runSpacing: 8, children: [for (final s in specialties) Chip(label: Text(s, style: mst(12, w: FontWeight.w600)))])],
+                  if (t['verified'] == true) ...[const SizedBox(height: 14), mButton('Profil académique complet', () => context.push('/enseignants/$userId/profil'), dark: false, icon: Icons.badge_outlined)],
                   if (student && t['verified'] == true) ...[const SizedBox(height: 14), mButton('Demander un encadrement', () => _request(context, ref), icon: Icons.school_outlined)],
                   if (me != null && t['verified'] == true) TeacherOpenContent(teacherId: userId, onAsk: student ? (s) => _request(context, ref, s) : null),
                 ]);

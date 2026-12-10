@@ -2,11 +2,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart' hide Text;
 import '../i18n.dart' show Text;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../gen.dart' show gAlert, gConfirm, gToast;
 import 'backend.dart';
 import 'dept_space.dart' show DeptCall, DeptData, Json, deptCallProvider, deptErrorText, deptList;
 import 'share.dart' show openUrl;
+import 'teacher_academic.dart' show EvaluationsPanel, OfferSessions;
 import 'tp_ui.dart';
 
 /// Espace de travail de l'enseignant (route /enseignant/travail) : sujets proposés, ressources, projets de recherche,
@@ -28,13 +30,31 @@ Future<bool> _call(BuildContext context, WidgetRef ref, String fn, Json args, {S
   return true;
 }
 
-Future<Map<String, String>?> _ask(BuildContext context, String title, List<(String key, String label, {int lines, String initial})> fields, {String ok = 'Enregistrer'}) {
+Future<Map<String, String>?> _ask(BuildContext context, String title, List<(String key, String label, {int lines, String initial})> fields,
+    {String ok = 'Enregistrer', Map<String, Map<String, String>> choices = const {}}) {
   final ctl = {for (final f in fields) f.$1: TextEditingController(text: f.initial)};
+  Widget field((String, String, {int lines, String initial}) f) {
+    final options = choices[f.$1];
+    if (options == null) return TpField(f.$2, ctl[f.$1]!, lines: f.lines);
+    final c = ctl[f.$1]!;
+    if (!options.containsKey(c.text)) c.text = options.keys.first;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DropdownButtonFormField<String>(
+        isExpanded: true,
+        initialValue: c.text,
+        decoration: InputDecoration(label: Text(f.$2)),
+        items: [for (final o in options.entries) DropdownMenuItem(value: o.key, child: Text(o.value, overflow: TextOverflow.ellipsis))],
+        onChanged: (v) => c.text = v ?? c.text,
+      ),
+    );
+  }
+
   return showDialog<Map<String, String>>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
-      content: SizedBox(width: 420, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [for (final f in fields) TpField(f.$2, ctl[f.$1]!, lines: f.lines)]))),
+      content: SizedBox(width: 420, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [for (final f in fields) field(f)]))),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
         TextButton(onPressed: () => Navigator.pop(ctx, {for (final e in ctl.entries) e.key: e.value.text.trim()}), child: Text(ok)),
@@ -101,8 +121,8 @@ class _Resources extends ConsumerWidget {
             ('title', 'Titre *', lines: 1, initial: ''),
             ('url', 'Lien (document, vidéo, dépôt…)', lines: 1, initial: ''),
             ('description', 'Description', lines: 3, initial: ''),
-            ('visibility', 'Visibilité (private, students, public)', lines: 1, initial: 'private'),
-          ]);
+            ('visibility', 'Visibilité', lines: 1, initial: 'private'),
+          ], choices: const {'visibility': _vis});
           if (v == null || !context.mounted) return;
           await _call(context, ref, 'teacher_resource_save', {'p_id': null, 'p': v}, ok: 'Ressource enregistrée');
         }, compact: true),
@@ -186,7 +206,7 @@ class _Supervision extends StatelessWidget {
           tilePadding: EdgeInsets.zero,
           title: Text('${s['other']}', style: tpSt(14.5, w: FontWeight.w700)),
           subtitle: Text('${s['topic']}', style: tpSt(12, c: tpGrey)),
-          children: [SupervisionExchanges(id: '${s['id']}')],
+          children: [SupervisionExchanges(id: '${s['id']}', asTeacher: true)],
         ),
       );
 }
@@ -194,8 +214,9 @@ class _Supervision extends StatelessWidget {
 /// Réunions, documents, fichiers et corrections d'un encadrement : le même contenu pour l'enseignant et pour l'étudiant concerné.
 /// Le serveur refuse toute autre personne.
 class SupervisionExchanges extends ConsumerWidget {
-  const SupervisionExchanges({super.key, required this.id});
+  const SupervisionExchanges({super.key, required this.id, this.asTeacher = false});
   final String id;
+  final bool asTeacher;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -286,6 +307,8 @@ class SupervisionExchanges extends ConsumerWidget {
               ),
             ]);
           }),
+          const Divider(),
+          EvaluationsPanel(supervisionId: id, asTeacher: asTeacher),
     ]);
   }
 }
@@ -344,12 +367,12 @@ class _Offers extends ConsumerWidget {
         tpSection('Mes offres', hint: 'Mentorat entrepreneurial, prestations d’expertise, formations. Elles sont visibles des comptes connectés.'),
         TpButton('Publier une offre', () async {
           final v = await _ask(context, 'Nouvelle offre', [
-            ('kind', 'Type (mentoring, expertise, training)', lines: 1, initial: 'mentoring'),
+            ('kind', 'Type', lines: 1, initial: 'mentoring'),
             ('title', 'Titre *', lines: 1, initial: ''),
             ('description', 'Description', lines: 4, initial: ''),
             ('price_fcfa', 'Prix en FCFA (vide = à discuter)', lines: 1, initial: ''),
-            ('mode', 'Mode (online, onsite, both)', lines: 1, initial: 'online'),
-          ]);
+            ('mode', 'Mode', lines: 1, initial: 'online'),
+          ], choices: const {'kind': _offerKinds, 'mode': _offerModes});
           if (v == null || !context.mounted) return;
           await _call(context, ref, 'teacher_offer_save', {'p_id': null, 'p': v}, ok: 'Offre publiée');
         }, compact: true),
@@ -363,8 +386,10 @@ class _Offers extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${o['title']}', style: tpSt(14.5, w: FontWeight.w700)),
                   Text('${_offerKinds['${o['kind']}'] ?? o['kind']} · ${_offerModes['${o['mode']}'] ?? o['mode']} · ${_price(o['price_fcfa'])} · ${o['status'] == 'published' ? 'Publiée' : 'Fermée'}', style: tpSt(12, c: tpGrey)),
+                  OfferSessions(offerId: '${o['id']}', mine: true),
                   Wrap(spacing: 8, children: [
                     TextButton(onPressed: () => _requests(context, ref, '${o['id']}'), child: Text('Demandes (${o['requests']})')),
+                    TextButton(onPressed: () => context.push('/prestations'), child: const Text('Suivi des prestations')),
                     if (o['status'] == 'published') TextButton(onPressed: () => _call(context, ref, 'teacher_offer_close', {'p_id': o['id']}, ok: 'Offre fermée'), child: const Text('Fermer')),
                   ]),
                 ]),
@@ -423,10 +448,10 @@ class _Notebook extends ConsumerWidget {
         tpSection('Carnet d’idées et d’inventions', hint: 'Privé : vous seul pouvez lire ces notes.'),
         TpButton('Nouvelle note', () async {
           final v = await _ask(context, 'Nouvelle note', [
-            ('kind', 'Type (idea, invention)', lines: 1, initial: 'idea'),
+            ('kind', 'Type', lines: 1, initial: 'idea'),
             ('title', 'Titre *', lines: 1, initial: ''),
             ('body', 'Contenu', lines: 6, initial: ''),
-          ]);
+          ], choices: const {'kind': {'idea': 'Idée', 'invention': 'Invention'}});
           if (v == null || !context.mounted) return;
           await _call(context, ref, 'teacher_note_save', {'p_id': null, 'p': v}, ok: 'Note enregistrée');
         }, compact: true),
@@ -439,9 +464,22 @@ class _Notebook extends ConsumerWidget {
               TpCard(child: Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${n['title']}', style: tpSt(14.5, w: FontWeight.w700)),
+                  TextButton(onPressed: () => context.push('/carnet/${n['id']}'), child: const Text('Versions, preuves et coauteurs')),
                   Text(n['kind'] == 'invention' ? 'Invention' : 'Idée', style: tpSt(12, c: tpGrey)),
                   if ('${n['body']}'.isNotEmpty) Text('${n['body']}', maxLines: 3, overflow: TextOverflow.ellipsis, style: tpSt(13, c: tpGrey)),
                 ])),
+                IconButton(
+                  tooltip: 'Modifier (nouvelle version)',
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  onPressed: () async {
+                    final v = await _ask(context, 'Modifier la note', [
+                      ('title', 'Titre *', lines: 1, initial: '${n['title']}'),
+                      ('body', 'Contenu', lines: 6, initial: '${n['body']}'),
+                    ]);
+                    if (v == null || !context.mounted) return;
+                    await _call(context, ref, 'teacher_note_save', {'p_id': n['id'], 'p': {...v, 'kind': n['kind']}}, ok: 'Nouvelle version enregistrée');
+                  },
+                ),
                 IconButton(
                   tooltip: 'Supprimer',
                   icon: const Icon(Icons.delete_outline_rounded, size: 20),
@@ -472,6 +510,7 @@ class TeacherOffersPublicScreen extends ConsumerWidget {
                   Text('${o['title']}', style: tpSt(15, w: FontWeight.w800)),
                   Text('${o['teacher']} · ${_offerKinds['${o['kind']}'] ?? o['kind']} · ${_offerModes['${o['mode']}'] ?? o['mode']} · ${_price(o['price_fcfa'])}', style: tpSt(12, c: tpGrey)),
                   if ('${o['description']}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${o['description']}', style: tpSt(13))),
+                  OfferSessions(offerId: '${o['id']}'),
                   const SizedBox(height: 8),
                   if (o['requested'] == true)
                     Text('Demande envoyée', style: tpSt(12.5, w: FontWeight.w700, c: tpGrey))

@@ -74,6 +74,8 @@ Future<void> _mesAbonnements(BuildContext context, WidgetRef ref) async => GoRou
 Future<void> _etablissements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/etablissements');
 Future<void> _pagesDepartements(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/departements');
 Future<void> _projetsInnovation(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/projets-innovation');
+Future<void> _soutenances(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/soutenances');
+Future<void> _collabEnseignants(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/collaborations-enseignants');
 Future<void> _universites(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/universites');
 Future<void> _monUniversite(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/universite');
 Future<void> _adminUniversites(BuildContext context, WidgetRef ref) async => GoRouter.of(context).push('/admin/universites');
@@ -162,6 +164,8 @@ final _groups = <_Group>[
     _Entry('Suggestions pour moi', action: _suggestions, connected: true),
     _Entry('Établissements', action: _etablissements),
     _Entry('Universités', action: _universites),
+    _Entry('Soutenances et jurys', action: _soutenances, roles: {'student', 'client', 'dept'}, connected: true),
+    _Entry('Collaborations avec les enseignants', action: _collabEnseignants, roles: {'company', 'client'}, connected: true),
     _Entry('Pages des départements', action: _pagesDepartements),
     _Entry('Projets d’innovation (département, direction)', action: _projetsInnovation, roles: {'student', 'client', 'dept', 'direction'}, connected: true),
     _Entry('Mon université (inscription et gestion)', action: _monUniversite, roles: {'client', 'dept', 'direction'}, connected: true),

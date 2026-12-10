@@ -84,7 +84,7 @@ for (const [k, nom] of noms.entries()) {
   let casse = '';
   try {
     const m = await import(pathToFileURL(path.join(dir, path.basename(nom))).href);
-    await Promise.race([m.run(db), new Promise((_, ko) => setTimeout(() => ko(new Error('délai dépassé (900 s)')), 900000).unref())]);
+    await Promise.race([m.run(db), new Promise((_, ko) => setTimeout(() => ko(new Error('délai dépassé')), Number(process.env.ESSAI_DELAI || 900) * 1000).unref())]);
   } catch (e) {
     casse = `${String(e.message).slice(0, 250)} ${String(e.where || '').slice(0, 150)}`;
   }

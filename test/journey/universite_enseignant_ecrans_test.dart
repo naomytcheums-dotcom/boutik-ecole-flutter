@@ -67,7 +67,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(ProviderScope(
       overrides: [deptCallProvider.overrideWith((ref, c) async => _reponse(c))],
-      child: RepaintBoundary(key: const Key('capture'), child: MaterialApp(debugShowCheckedModeBanner: false, home: ecran)),
+      child: RepaintBoundary(key: const Key('capture'), child: MaterialApp(debugShowCheckedModeBanner: false, theme: ThemeData(fontFamily: 'PlusJakartaSans'), home: ecran)),
     ));
     await t.pumpAndSettle();
     ProviderScope.containerOf(t.element(find.byWidget(ecran))).read(authProvider.notifier).login(demoAccount);

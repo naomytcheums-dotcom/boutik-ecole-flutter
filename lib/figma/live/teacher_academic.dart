@@ -100,7 +100,7 @@ Widget _facts(Json f) => tpGrid([
         ('sessions_done', 'Séances données'),
         ('collaborations', 'Collaborations'),
       ])
-        TpCard(margin: EdgeInsets.zero, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${deptInt(f[i.$1])}', style: tpSt(22, w: FontWeight.w800)), Text(i.$2, style: tpSt(12, c: tpGrey))])),
+        TpCard(margin: const EdgeInsets.only(bottom: 8), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${deptInt(f[i.$1])}', style: tpSt(22, w: FontWeight.w800)), Text(i.$2, style: tpSt(12, c: tpGrey))])),
     ], minWidth: 150);
 
 /// Route /enseignant/tableau : ce qui attend une réponse, les prochaines dates et l'accès à chaque module.

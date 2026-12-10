@@ -16,7 +16,7 @@
 - **C** : capture d'écran relue.
 - **R** : essayé sur le vrai service avec un vrai compte. *Rien n'a encore ce niveau.*
 
-## ⚠ Correctif de sécurité en attente d'autorisation
+## Correctif de sécurité (historique : appliqué depuis, voir le suivi de reprise)
 `20261207030000` (appliquée le 08/12) a recréé `ann_decide` en écrasant ses protections : un responsable de département peut
 décider l'annonce d'un autre département, et la décision n'est plus journalisée. Correctif écrit et vérifié (base jetable, 4/4) :
 `20261209000000_correctif_annonce_departement.sql`. **Non appliqué** : attend l'accord explicite.
@@ -286,39 +286,57 @@ Règle de la mission : rien n'est déployé, poussé ni appliqué en production 
 
 ## SUIVI DE REPRISE (à lire en premier ; remplace les états antérieurs de ce document)
 
-**Règles du 10/12/2026.** Réservé au ou à la propriétaire : assistant IA, tests utilisateurs, paiements (ne rien développer).
-Aucune migration en production, aucun déploiement, aucune publication sans accord explicite. Point de départ : `cursor-travail` `9a299662`
-(en ligne ; 372 migrations appliquées, dernière `20261209180000`). Production au 10/12 : 0 département, 0 université, 0 rattachement.
-Les migrations `202612100…` sont écrites mais **non appliquées** et **non testées sur une base** tant que PGlite n'est pas installé.
+**Règles du 10/12/2026.** Réservé au ou à la propriétaire : assistant IA, tests utilisateurs, paiements (rien développé).
+Aucune migration en production, aucun déploiement, aucune publication sans accord explicite. Point de départ : `cursor-travail`
+`9a299662` (en ligne ; 372 migrations appliquées, dernière `20261209180000`). Production au 10/12 : 0 département, 0 université.
 
-Cocher seulement avec une preuve. (C) = code écrit, (A) = analysé, (T) = test automatique, (B) = testé sur base.
+**État : tout le travail ci-dessous est enregistré en local, rien n'est poussé ni en ligne.** Migrations écrites, testées sur base
+jetable, **non appliquées** : `20261210010000` (université, sécurité), `20261210020000` (département), `20261210030000`
+(enseignant), `20261210040000` (index). Avant application : sauvegarde, puis ces quatre fichiers dans l'ordre, puis le site.
+
+(C) code écrit · (T) test automatique de l'application · (B) testé sur base jetable. Rien n'est « testé sur le vrai service ».
 
 ### 1. Sécurité et accès
-- [ ] `inst_user_find` : e-mail exact, ou nom limité aux comptes de l'université
-- [ ] Accès Université dans les menus (`/universite`, `/universites`, `/admin/universites`)
-- [ ] Étudiants : sujets, ressources, demande d'encadrement
-- [ ] Étudiants : réunions, documents, fichiers, corrections de leurs encadrements
-- [ ] Validation des publications officielles d'un département par l'université
-- [ ] Collaborations : choisir l'université partenaire, accepter, suivre
-- [ ] Tests de permissions (départements, encadrements, universités, documents, publications en attente)
+- [x] `inst_user_find` : e-mail exact, ou nom limité aux comptes de l'université (C, B)
+- [x] Demandes d'université et justificatifs réservés à la permission « établissements » (C, B). **En production aujourd'hui**,
+      la liste et la décision des demandes d'université restent ouvertes à tout agent d'administration : corrigé par `010000`.
+- [x] Accès Université dans les menus (C, T)
+- [x] Étudiants : sujets, ressources, demande d'encadrement, réunions, documents, fichiers, corrections (C, B)
+- [x] Validation des publications officielles d'un département par l'université (C, B)
+- [x] Collaborations entre universités : choisir, accepter, suivre (C, B)
+- [x] Permissions départements, encadrements, universités, documents, publications en attente (B : 83 vérifications)
+- [x] Fonctions recréées par les nouvelles migrations : aucune protection retirée, aucun droit modifié (comparaison avant/après)
+- [ ] À décider : `dept_page_mine` (déjà en ligne) laisse tout agent d'administration lire la présentation d'un département
 
 ### 2. Université
-- [ ] Logo et justificatifs (envoi de fichiers) · [ ] Filières · [ ] Historique et mission
-- [ ] Rubriques de la page publique · [ ] Projets, innovations, opportunités · [ ] Suspension · [ ] Statistiques et historique
+- [x] Logo, justificatifs, filières, historique, mission, rubriques publiques, projets, innovations, opportunités, suspension,
+      statistiques et journal (C, B ; envoi réel de fichiers non essayé sur le vrai service)
 
 ### 3. Département
-- [ ] Publications dans le réseau social général · [ ] Images, vidéos, documents · [ ] « Publié par / Validé par »
-- [ ] Circuit des projets d'innovation et transmission à la direction
-- [ ] Onglets filières, enseignants, projets, événements, réalisations, collaborations · [ ] Suivre un département
-- [ ] Portées de visibilité · [ ] Permissions fines des contributeurs · [ ] Recherche générale
+- [x] Réseau social général, images, vidéos, documents, « Publié par / Validé par » (C, B)
+- [x] Circuit des projets d'innovation, transmission à la direction (C, B)
+- [x] Onglets publics, suivi, portées de visibilité, droits des contributeurs, recherche (C, B)
 
 ### 4. Enseignant (sans assistant IA)
-- [ ] Profil public complet · [ ] Tableau de bord · [ ] Évaluation et soutenances · [ ] Laboratoire et prototypes
-- [ ] Publications scientifiques · [ ] Entreprises · [ ] Investisseurs · [ ] Jurys · [ ] Passeport d'expertise · [ ] Agenda
-- [ ] Séances de mentorat et inscriptions aux formations · [ ] Missions et prestations · [ ] Carnet : versions, preuves, coauteurs
+- [x] Profil académique, tableau de bord, agenda, évaluations, soutenances, jurys, laboratoire, publications, expertise,
+      entreprises et investisseurs, séances et inscriptions, prestations, carnet (versions, preuves, coauteurs) (C, T, B)
+- Limites : pas de paiement, pas de rappel par e-mail, expertise déclarative, le carnet n'est pas un dépôt de brevet.
 
 ### 5. Propositions, devis, vérifications, documentation
-- [ ] Propositions et devis : mobile, tablette, statuts, notifications, erreurs, parcours complet
-- [ ] Écrans connectés vus dans le navigateur · [ ] Icônes 3D demandées · [ ] Contrastes
-- [ ] Guides des acteurs · [ ] Revérification des sept lots · [ ] Suite complète de tests
+- [x] Cartes lisibles sur tablette ; écrans testés à 390, 620, 820 et 1 400 px (T)
+- [x] Parcours besoin, proposition, devis, mission côté serveur (B : `etu_devis`, `devis_litige`, `besoin_media`)
+- [x] Message de réussite avec l'icône 3D « cible » (C). La troisième icône (« roue ») n'est utilisée nulle part.
+- [x] Contrastes mesurés : tout passe le seuil 4,5 sauf le gris `#6B7280` sur le fond `#F7F5FB` (4,47). Couleur non changée
+      (c'est la palette demandée).
+- [x] Nouveaux écrans relus sur captures (rendu de test, données d'essai)
+- [x] Guides des acteurs et E9 mis à jour
+- [x] Sept lots initiaux rejoués : suite complète et scénarios serveur (voir ci-dessous)
+- [ ] Écrans connectés essayés dans le navigateur avec de vrais comptes (impossible : mot de passe)
 
+### Tests du 10/12
+- Application : analyse sans erreur ; 13 522 tests réussis (3 ignorés) ; 322 images de référence réussies.
+- Base jetable : `bash supabase/tests/docker_essai/replay.sh tests/docker_essai/droits_institutions.sql` (83 vérifications)
+  puis `node supabase/tests/docker_essai/scenarios.mjs` (scénarios existants, sans PGlite).
+- Scénarios serveur sur la version finale : 11 443 vérifications réussies sur 140 scénarios, 2 échecs, tous deux dans
+  `h131_validate_ecriture` (identiques sans les nouvelles migrations ; cause non établie, probablement l'adaptateur).
+- Non exécuté : `h12_stock_concurrence` (module `pg` non installé).

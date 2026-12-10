@@ -284,9 +284,41 @@ Règle de la mission : rien n'est déployé, poussé ni appliqué en production 
 - Essais de sécurité : `universite_recherche_structure_refuses.sql` (6 contrôles réussis).
 - Non fait : assistant IA de l'enseignant (le propriétaire règle le fournisseur plus tard), relations investisseurs côté enseignant, parcours avec de vrais comptes (à tester par le propriétaire), dépôt du logo et du justificatif d'université.
 
-## Prochaine tâche
-Le développement et les vérifications possibles sans le vrai service sont terminés. La suite dépend du ou de la propriétaire :
-1. Autoriser la mise à jour du site existant (`docs/MISE_A_JOUR_DU_SITE.md`) : elle comprend le correctif de sécurité.
-2. Après mise à jour : essais avec de vrais comptes et paiements en mode test.
-3. Préciser les deux points non reproduits du lot 1 (« rester sur la page », « bio répétée »).
-Ne pas proposer d'autre environnement.
+## SUIVI DE REPRISE (à lire en premier ; remplace les états antérieurs de ce document)
+
+**Règles du 10/12/2026.** Réservé au ou à la propriétaire : assistant IA, tests utilisateurs, paiements (ne rien développer).
+Aucune migration en production, aucun déploiement, aucune publication sans accord explicite. Point de départ : `cursor-travail` `9a299662`
+(en ligne ; 372 migrations appliquées, dernière `20261209180000`). Production au 10/12 : 0 département, 0 université, 0 rattachement.
+Les migrations `202612100…` sont écrites mais **non appliquées** et **non testées sur une base** tant que PGlite n'est pas installé.
+
+Cocher seulement avec une preuve. (C) = code écrit, (A) = analysé, (T) = test automatique, (B) = testé sur base.
+
+### 1. Sécurité et accès
+- [ ] `inst_user_find` : e-mail exact, ou nom limité aux comptes de l'université
+- [ ] Accès Université dans les menus (`/universite`, `/universites`, `/admin/universites`)
+- [ ] Étudiants : sujets, ressources, demande d'encadrement
+- [ ] Étudiants : réunions, documents, fichiers, corrections de leurs encadrements
+- [ ] Validation des publications officielles d'un département par l'université
+- [ ] Collaborations : choisir l'université partenaire, accepter, suivre
+- [ ] Tests de permissions (départements, encadrements, universités, documents, publications en attente)
+
+### 2. Université
+- [ ] Logo et justificatifs (envoi de fichiers) · [ ] Filières · [ ] Historique et mission
+- [ ] Rubriques de la page publique · [ ] Projets, innovations, opportunités · [ ] Suspension · [ ] Statistiques et historique
+
+### 3. Département
+- [ ] Publications dans le réseau social général · [ ] Images, vidéos, documents · [ ] « Publié par / Validé par »
+- [ ] Circuit des projets d'innovation et transmission à la direction
+- [ ] Onglets filières, enseignants, projets, événements, réalisations, collaborations · [ ] Suivre un département
+- [ ] Portées de visibilité · [ ] Permissions fines des contributeurs · [ ] Recherche générale
+
+### 4. Enseignant (sans assistant IA)
+- [ ] Profil public complet · [ ] Tableau de bord · [ ] Évaluation et soutenances · [ ] Laboratoire et prototypes
+- [ ] Publications scientifiques · [ ] Entreprises · [ ] Investisseurs · [ ] Jurys · [ ] Passeport d'expertise · [ ] Agenda
+- [ ] Séances de mentorat et inscriptions aux formations · [ ] Missions et prestations · [ ] Carnet : versions, preuves, coauteurs
+
+### 5. Propositions, devis, vérifications, documentation
+- [ ] Propositions et devis : mobile, tablette, statuts, notifications, erreurs, parcours complet
+- [ ] Écrans connectés vus dans le navigateur · [ ] Icônes 3D demandées · [ ] Contrastes
+- [ ] Guides des acteurs · [ ] Revérification des sept lots · [ ] Suite complète de tests
+

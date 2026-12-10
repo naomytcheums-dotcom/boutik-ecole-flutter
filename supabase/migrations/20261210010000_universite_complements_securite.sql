@@ -134,7 +134,7 @@ end $$;
 create or replace function inst_suspend(p_inst uuid, p_suspend boolean, p_reason text default '') returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  if not coalesce(is_admin_team_member(), false) then raise exception 'Accès réservé à l''équipe d''administration'; end if;
+  if not coalesce(has_admin_permission('institutions.manage'), false) then raise exception 'Accès réservé à la gestion des établissements'; end if;
   if p_suspend then
     if char_length(trim(coalesce(p_reason, ''))) < 3 then raise exception 'Indiquez le motif de la suspension'; end if;
     update institutions set account_status = 'suspended', suspended_reason = left(trim(p_reason), 500) where id = p_inst and account_status = 'verified';
@@ -148,7 +148,7 @@ end $$;
 create or replace function inst_admin_list() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if not coalesce(is_admin_team_member(), false) then raise exception 'Accès réservé à l''équipe d''administration'; end if;
+  if not coalesce(has_admin_permission('institutions.manage'), false) then raise exception 'Accès réservé à la gestion des établissements'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('id', i.id, 'name', i.name, 'level', i.level, 'account_status', i.account_status, 'reason', i.suspended_reason) order by i.name)
     from institutions i where i.account_status in ('verified', 'suspended') and i.parent_id is null), '[]'::jsonb);
 end $$;
@@ -192,7 +192,7 @@ create policy "justificatifs : depot" on storage.objects for insert to authentic
   with check (bucket_id = 'inst-proofs' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "justificatifs : lecture" on storage.objects;
 create policy "justificatifs : lecture" on storage.objects for select to authenticated
-  using (bucket_id = 'inst-proofs' and ((storage.foldername(name))[1] = auth.uid()::text or coalesce(is_admin_team_member(), false)));
+  using (bucket_id = 'inst-proofs' and ((storage.foldername(name))[1] = auth.uid()::text or coalesce(has_admin_permission('institutions.manage'), false)));
 
 create or replace function inst_request_attach(p_id uuid, p_path text, p_name text) returns void
 language plpgsql security definer set search_path = public as $$
@@ -228,3 +228,20 @@ do $$ declare f text; begin
     execute format('grant execute on function %s to authenticated', f);
   end loop;
 end $$;
+
+-- Les demandes d'université (et leurs justificatifs) étaient ouvertes à tout agent d'administration (Support, Finance…) : elles sont
+-- réservées à l'administrateur et aux agents ayant la permission « institutions.manage ». Modification en place des fonctions en vigueur.
+do $patch$
+declare t record; v_def text;
+begin
+  for t in select * from (values
+      ('inst_request_list', 'not is_admin_team_member()', 'not has_admin_permission(''institutions.manage'')'),
+      ('inst_request_review', 'not is_admin_team_member()', 'not has_admin_permission(''institutions.manage'')'),
+      ('inst_partnership_decide', 'coalesce(is_admin_team_member(), false)', 'coalesce(has_admin_permission(''institutions.manage''), false)')
+    ) x(fn, ancien, nouveau) loop
+    select pg_get_functiondef(p.oid) into strict v_def from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = t.fn;
+    if position(t.nouveau in v_def) > 0 then continue; end if;
+    if position(t.ancien in v_def) = 0 then raise exception 'Protection attendue introuvable dans %', t.fn; end if;
+    execute replace(v_def, t.ancien, t.nouveau);
+  end loop;
+end $patch$;

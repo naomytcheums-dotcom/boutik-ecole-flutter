@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:boutik_ecole/figma/live/auth.dart';
 import 'package:boutik_ecole/figma/live/backend.dart';
 import 'package:boutik_ecole/figma/live/dept_publications.dart';
@@ -5,6 +8,8 @@ import 'package:boutik_ecole/figma/live/dept_space.dart' show DeptCall, deptCall
 import 'package:boutik_ecole/figma/live/teacher_academic.dart';
 import 'package:boutik_ecole/figma/live/universite_space.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,7 +38,26 @@ Object? _reponse(DeptCall c) => switch (c.fn) {
     };
 
 void main() {
-  setUpAll(loadAppFonts);
+  // Relecture à l'œil : $env:CAPTURE_INST='1' écrit les images dans build/captures/ (jamais versionnées).
+  final capturer = Platform.environment['CAPTURE_INST'] == '1';
+  setUpAll(() async {
+    await loadAppFonts();
+    final racine = Platform.environment['FLUTTER_ROOT'] ?? '';
+    final icones = File('$racine/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    if (icones.existsSync()) await (FontLoader('MaterialIcons')..addFont(Future.value(ByteData.view(icones.readAsBytesSync().buffer)))).load();
+  });
+  Future<void> image(WidgetTester t, String nom) async {
+    if (!capturer) return;
+    await t.runAsync(() async {
+      final zone = t.renderObject<RenderRepaintBoundary>(find.byKey(const Key('capture')));
+      final img = await zone.toImage();
+      final octets = await img.toByteData(format: ui.ImageByteFormat.png);
+      File('build/captures/inst_$nom.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(octets!.buffer.asUint8List());
+    });
+  }
+
   tearDown(() => Backend.ready = false);
 
   Future<void> monter(WidgetTester t, Widget ecran, double largeur) async {
@@ -43,7 +67,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(ProviderScope(
       overrides: [deptCallProvider.overrideWith((ref, c) async => _reponse(c))],
-      child: MaterialApp(home: ecran),
+      child: RepaintBoundary(key: const Key('capture'), child: MaterialApp(debugShowCheckedModeBanner: false, home: ecran)),
     ));
     await t.pumpAndSettle();
     ProviderScope.containerOf(t.element(find.byWidget(ecran))).read(authProvider.notifier).login(demoAccount);
@@ -65,6 +89,7 @@ void main() {
         await monter(t, e.$2, largeur);
         expect(t.takeException(), isNull);
         expect(find.textContaining(e.$3), findsWidgets);
+        await image(t, '${e.$1.replaceAll(' ', '_')}_${largeur.toInt()}');
       });
     }
   }

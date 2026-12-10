@@ -1,43 +1,64 @@
-# E9 · Université, département, enseignant (09/12/2026)
+# E9 · Université, département, enseignant (10/12/2026)
 
-Rédigé d'après le code et les fonctions serveur (migrations `20261209110000`, `20261209120000`, `20261209130000`).
-Les droits sont toujours contrôlés par le serveur : cacher un bouton ne suffit jamais, et modifier un identifiant dans une requête ne donne accès à rien.
-Non vérifié sur un appareil avec un compte réel (saisie de mot de passe impossible pour l'assistant).
+Rédigé d'après le code et les fonctions serveur. Les droits sont toujours contrôlés par le serveur : cacher un bouton ne suffit
+jamais, et modifier un identifiant dans une requête ne donne accès à rien.
 
-## 1. Université (`/universite`, `/universites`, `/universites/:id`, `/admin/universites`)
+> **Pas encore en ligne.** Les nouveautés du 10/12 (migrations `20261210010000`, `20261210020000`, `20261210030000`) sont testées
+> sur une base jetable, mais ne seront disponibles sur le site qu'après votre accord. Non vérifié sur un appareil avec un compte réel.
 
-| Écran / bouton | Acteur | Conditions | Comportement | Résultat | Limites |
-|---|---|---|---|---|---|
-| Mon université | Tout compte connecté | Connexion | Sans rattachement : explique la procédure et propose « Inscrire mon université ». | Voir le statut de ma demande. | Un seul dossier en cours à la fois. |
-| Inscrire mon université | Responsable demandeur | Connexion, nom officiel et fonction renseignés | Enregistre la demande (statut « En attente de vérification »). | L'équipe d'administration est saisie ; rien n'est « vérifié » à ce stade. | Les justificatifs (pièces jointes) ne sont pas encore reliés au stockage. |
-| Demandes des universités (`/admin/universites`) | Équipe d'administration | Droit d'administration (vérifié par le serveur) | Commencer la vérification, valider, refuser (motif obligatoire). | À la validation : l'université est créée vérifiée, le demandeur devient administrateur, il est notifié. | — |
-| Modifier les informations | Administrateur, responsable | Université vérifiée | Présentation, adresse, site, contacts. | Enregistré et inscrit au journal. | Logo : champ prévu, envoi de fichier non relié. |
-| Activer / masquer la page publique | Administrateur, responsable | Université vérifiée | Rend visible la présentation, les départements, les publications « publiées » et les collaborations actives. | Page `/universites/:id`. | Aucune donnée inventée : une page vide reste vide. |
-| Départements | Administrateur, responsable, gestionnaire | Université vérifiée | Ajoute un département de CETTE université. | Département vérifié. | Pas de facultés/écoles imbriquées dans l'écran (le modèle serveur les prévoit : `level`, `parent_id`). |
-| Rôles (retirer) | Administrateur, responsable, gestionnaire | Rang supérieur au rôle retiré | Retire un rôle ; il doit rester un administrateur. | Journal tenu. | L'attribution d'un rôle à une personne choisie n'a pas encore d'écran de recherche de compte (la fonction serveur existe). |
-| Publications | Selon le rôle | Université vérifiée | Responsables : publient directement. Chef de département : publie ses contenus ordinaires, jamais « officiel ». Autres : en attente. | Statuts : brouillon, en attente, publiée, refusée, archivée. En attente = jamais public. | — |
-| Collaborations | Administrateur, responsable | Université vérifiée | Propose ; l'AUTRE université (ou l'administration si elle n'a pas de compte) accepte. | Active = visible sur la page publique. | — |
-| Journal des actions | Administrateur | — | Liste qui a fait quoi. | — | — |
+## 1. Université
 
-## 2. Département (`/departement/page`, `/departements/:id`)
+Accès par le menu : « Universités », « Mon université (inscription et gestion) », et « Universités : demandes et suspensions »
+(administration).
 
-| Écran / bouton | Acteur | Conditions | Comportement | Résultat | Limites |
-|---|---|---|---|---|---|
-| En attente de rattachement | Compte Département non rattaché | — | Explique les 3 étapes et propose d'écrire à l'administrateur. | À son rattachement, tous les onglets s'ouvrent. | Pas de lecture partielle avant rattachement (volontaire : aucune donnée d'un département n'est montrée sans rattachement). |
-| Mon profil (chef de département) | Chef de département | — | Profil de responsable : personne, fonction, département, accès à son espace. | — | Pas de compétences/portfolio/CV étudiants. |
-| Modifier la présentation | Responsable de CE département | Rattachement valide | Présentation, mission, e-mail, site. | Journal tenu. | — |
-| Activer la page publique | Responsable | Département vérifié | Rend la page visible. | `/departements/:id`. | — |
-| Nouvelle publication | Responsable ou contributeur | — | Responsable : publiée tout de suite sauf « Information officielle ». Contributeur : en attente. | Le responsable valide ou refuse (motif). | Information officielle : validation par un responsable de l'université. |
-| Contributeurs | Responsable | Personne rattachée à CE département | Ajoute / retire ; la personne est notifiée. | Peut proposer des publications. | Pas d'autre droit (ni validation, ni page). |
+| Écran / bouton | Acteur | Comportement | Limites |
+|---|---|---|---|
+| Inscrire mon université (`/universite`) | Compte connecté | Demande « En attente de vérification » ; on peut joindre jusqu'à 5 justificatifs (privés). | Un seul dossier en cours. |
+| Demandes (`/admin/universites`) | Administration | Ouvrir les justificatifs, vérifier, valider ou refuser (motif obligatoire). | — |
+| Suspendre / rétablir | Administration | Suspension motivée : la page publique et les droits des responsables sont retirés. | — |
+| Modifier les informations, changer le logo | Administrateur, responsable | Présentation, mission, historique, adresse, contacts, logo (image, 2 Mo). | — |
+| Départements et filières | Administrateur, responsable, gestionnaire | Ajoute, modifie, supprime les filières rattachées à un département. | — |
+| Publications | Selon le rôle | Actualité, annonce, communiqué, événement, projet, innovation, appel à projets, opportunité. En attente = jamais public. | — |
+| Communiqués officiels des départements | Administrateur, responsable | Valider ou refuser (motif) les « Informations officielles » proposées par les départements. | — |
+| Collaborations | Administrateur, responsable | Choisir une université inscrite ; l'AUTRE accepte ou refuse ; on peut mettre fin. | — |
+| Statistiques et journal | Administrateur, responsable | Chiffres calculés sur les données ; journal des actions. | — |
+| Page publique (`/universites/:id`) | Tous | Présentation, mission, historique, structure, filières, publications par rubrique, collaborations, contact. | Une rubrique vide ne s'affiche pas. |
+| Attribuer un rôle | Administrateur, responsable | Recherche par e-mail exact, ou par nom parmi les seuls comptes rattachés à l'université. | — |
 
-## 3. Enseignant (`/enseignant/travail`)
+## 2. Département
 
-| Bloc | Acteur | Conditions | Comportement | Limites |
-|---|---|---|---|---|
-| Sujets proposés | Enseignant validé | Profil approuvé | Crée, ferme, rouvre ses sujets ; les étudiants voient les sujets ouverts. | La demande d'encadrement passe par l'écran existant. |
-| Ressources pédagogiques | Enseignant validé | — | Privée, étudiants encadrés ou publique ; suppression. | Lien seulement (pas de dépôt de fichier). |
-| Projets de recherche | Enseignant validé | — | Privé par défaut ; public sur choix. | Pas de liste de co-auteurs. |
-| Réunions | Enseignant et étudiant d'un encadrement accepté | — | Proposition, puis confirmation par l'AUTRE partie. | Pas de rappel automatique par e-mail. |
-| Documents et commentaires | Mêmes parties | — | Même titre = nouvelle version ; commentaires de correction. | Liens seulement. |
+Accès : « Pages des départements » (`/departements`, avec recherche), « Projets d'innovation » (`/projets-innovation`).
 
-Non couvert : mentorat entrepreneurial, prestations d'expertise rémunérées, formations et masterclass, relations investisseurs, carnet d'invention, assistant IA d'accompagnement.
+| Écran / bouton | Acteur | Comportement | Limites |
+|---|---|---|---|
+| Nouvelle publication | Responsable, contributeur autorisé | Type, public visé (tous, université, département), images et vidéos (public), documents (selon le public visé), brouillon ou envoi. | Les images et vidéos ne sont possibles que pour une publication publique. |
+| Réseau social | — | Une publication publique publiée apparaît dans le fil commun avec « Publié par » et « Validé par » ; elle en sort si elle est archivée ou refusée. | — |
+| Information officielle | Responsable de l'université | Reste en attente jusqu'à la validation de l'université. | Le département ne peut pas se valider lui-même. |
+| Droits des contributeurs | Responsable | Choisir les types autorisés et le droit de joindre des fichiers. | Un contributeur ne valide rien. |
+| Page publique (`/departements/:id`) | Selon le public visé | Onglets Présentation, Actualités, Filières, Enseignants, Projets, Événements, Réalisations, Collaborations ; bouton Suivre. | — |
+| Projets d'innovation | Étudiant → responsable → direction | Proposer, examiner (retenir, demander des corrections, refuser), transmettre à la direction, qui décide. | La direction ne voit un projet qu'après transmission. |
+
+## 3. Enseignant
+
+Accès : « Espace enseignant » puis « Tableau de bord et agenda » (`/enseignant/tableau`).
+
+| Écran | Acteur | Comportement | Limites |
+|---|---|---|---|
+| Tableau de bord et agenda | Enseignant | Ce qui attend une réponse, chiffres constatés, prochaines dates. | Pas de rappel par e-mail. |
+| Espace de travail (`/enseignant/travail`) | Enseignant validé | Sujets, ressources (privée, étudiants encadrés, publique), recherche, offres, carnet, encadrements (réunions, documents, fichiers, corrections, évaluations). | — |
+| Publications, laboratoire, expertise (`/enseignant/recherche`) | Enseignant validé | Publications scientifiques détaillées, prototypes avec journal, domaines d'expertise. | L'expertise est « déclarée par l'enseignant », pas certifiée. |
+| Entreprises et investisseurs (`/collaborations-enseignants`) | Enseignant validé, entreprise ou investisseur validé | Proposer ; l'autre partie accepte ou refuse ; terminer. | — |
+| Soutenances et jurys (`/soutenances`) | Encadrant, jurés, étudiant | Programmer, préparer, inviter, accepter, noter sur 20, publier le résultat. | L'étudiant ne voit notes et moyenne qu'après publication. |
+| Prestations et séances (`/prestations`) | Enseignant et demandeur | Séances avec places et inscriptions ; suivi à démarrer, en cours, livrée, clôturée. | Aucun paiement géré ici. Pour le mentorat et l'expertise, l'inscription suit l'acceptation de la demande. |
+| Carnet d'invention (`/carnet/:id`) | Auteur, coauteurs | Versions datées avec empreinte, preuves (privées), coauteurs par e-mail exact. | Ce n'est pas un dépôt de brevet ni une preuve légale. |
+| Profil académique (`/enseignants/:id/profil`) | Tous (selon visibilité) | Parcours, sujets, publications, travaux, innovations, expertise, encadrements, offres, événements, activité. | Seuls les éléments publics sont montrés. |
+
+## 4. Côté étudiant
+
+| Où | Ce qui est possible | Limites |
+|---|---|---|
+| Page d'un enseignant | Voir ses sujets ouverts et ressources autorisées, demander un sujet. | Les ressources réservées s'ouvrent après acceptation de l'encadrement. |
+| Suivi d'un encadrement | Étapes, réunions, documents, fichiers, corrections, évaluations partagées. | Seulement ses propres encadrements. |
+| `/soutenances`, `/prestations` (depuis « Enseignants ») | Ses soutenances, ses inscriptions et prestations. | — |
+
+Non couvert : assistant IA d'accompagnement et paiements (réservés au ou à la propriétaire).

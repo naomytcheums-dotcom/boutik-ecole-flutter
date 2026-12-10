@@ -140,3 +140,17 @@ Il s’ouvre par le bouton « ⋯ » ou par l’icône de menu. Le menu est celu
 | Centre de confiance | Sécurité des achats. |
 | Conditions générales | Texte des conditions. |
 | Se déconnecter | Fermer la session. |
+
+## Nouveautés du 10/12/2026 (pas encore en ligne)
+
+| Où | Ce qui se passe |
+|---|---|
+| Tableau de bord et agenda | Demandes à traiter et prochaines dates. |
+| Publications, laboratoire et expertise | Publications scientifiques, prototypes, domaines. |
+| Entreprises et investisseurs | Propositions de collaboration. |
+| Soutenances et jurys | Programmer, inviter, noter, publier. |
+| Prestations et séances | Places, inscriptions, suivi. |
+| Carnet : versions, preuves et coauteurs | Depuis une note du carnet. |
+| Profil académique complet | Votre page publique par onglets. |
+
+Détail écran par écran : [E9](ecrans/E9_UNIVERSITE_DEPARTEMENT_ENSEIGNANT.md).

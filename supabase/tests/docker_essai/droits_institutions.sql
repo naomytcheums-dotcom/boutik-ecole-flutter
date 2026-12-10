@@ -22,7 +22,7 @@ end $$;
 
 -- ------------------------------------------------------------------ données
 set session_replication_role = replica;
-insert into ids select k, gen_random_uuid() from unnest(array['admin', 'univ', 'univb', 'inconnu', 'chef', 'chef2', 'etu', 'etu2', 'prof', 'prof2', 'entreprise', 'direction', 'inst', 'instb', 'dept', 'dept2']) k;
+insert into ids select k, gen_random_uuid() from unnest(array['admin', 'univ', 'univb', 'inconnu', 'chef', 'chef2', 'etu', 'etu2', 'prof', 'prof2', 'entreprise', 'direction', 'support', 'inst', 'instb', 'dept', 'dept2']) k;
 insert into institutions (id, name, status, account_status, public_page) values (pg_temp.id('inst'), 'Université Essai', 'verified', 'verified', true), (pg_temp.id('instb'), 'Université Autre', 'verified', 'verified', true);
 insert into departments (id, institution_id, name, status, public_page) values (pg_temp.id('dept'), pg_temp.id('inst'), 'Génie informatique', 'verified', true), (pg_temp.id('dept2'), pg_temp.id('instb'), 'Génie civil', 'verified', true);
 insert into auth.users (id, email) select v, k || '@essai.cm' from ids where k not in ('inst', 'instb', 'dept', 'dept2');
@@ -30,7 +30,9 @@ insert into profiles (id, name, email, role, institution_id, department_id)
 select pg_temp.id(x.k), x.n, x.k || '@essai.cm', x.r::app_role, case when x.i = '' then null else pg_temp.id(x.i) end, case when x.d = '' then null else pg_temp.id(x.d) end
 from (values ('admin', 'Ada Admin', 'admin', '', ''), ('univ', 'Ulysse Univ', 'client', '', ''), ('univb', 'Ursule Autre', 'client', '', ''), ('inconnu', 'Zoe Inconnue', 'client', '', ''),
   ('chef', 'Chef Info', 'dept', 'inst', 'dept'), ('chef2', 'Chef Civil', 'dept', 'instb', 'dept2'), ('etu', 'Eve Etu', 'student', 'inst', 'dept'), ('etu2', 'Marc Etu', 'student', 'instb', 'dept2'),
-  ('prof', 'Paul Prof', 'client', 'inst', 'dept'), ('prof2', 'Pia Prof', 'client', 'instb', 'dept2'), ('entreprise', 'Chantiers SA', 'company', '', ''), ('direction', 'Dora Direction', 'direction', 'inst', '')) x(k, n, r, i, d);
+  ('prof', 'Paul Prof', 'client', 'inst', 'dept'), ('prof2', 'Pia Prof', 'client', 'instb', 'dept2'), ('entreprise', 'Chantiers SA', 'company', '', ''), ('direction', 'Dora Direction', 'direction', 'inst', ''), ('support', 'Sam Support', 'support', '', '')) x(k, n, r, i, d);
+insert into admin_team_members (user_id, team_code, permissions) values (pg_temp.id('support'), 'support', array['support.tickets']);
+insert into storage.objects (bucket_id, name) values ('inst-proofs', pg_temp.id('univ') || '/piece.pdf');
 insert into department_accounts (user_id, department_id) values (pg_temp.id('chef'), pg_temp.id('dept')), (pg_temp.id('chef2'), pg_temp.id('dept2'));
 insert into inst_members (institution_id, user_id, role) values (pg_temp.id('inst'), pg_temp.id('univ'), 'admin'), (pg_temp.id('instb'), pg_temp.id('univb'), 'admin');
 insert into teacher_profiles (user_id, status, institution, department, grade) values (pg_temp.id('prof'), 'approved', 'Université Essai', 'Génie informatique', 'Docteur'), (pg_temp.id('prof2'), 'approved', 'Université Autre', 'Génie civil', '');
@@ -61,6 +63,12 @@ select pg_temp.refus('collaboration acceptée par l’émetteur', format('select
 select pg_temp.act('univb');
 select inst_partnership_decide((inst_partnerships_list(pg_temp.id('instb'))->0->>'id')::uuid, 'accept');
 select pg_temp.ok('collaboration active visible des deux côtés', jsonb_array_length(inst_public_get(pg_temp.id('instb'))->'partnerships') = 1 and jsonb_array_length(inst_public_get(pg_temp.id('inst'))->'partnerships') = 1);
+select pg_temp.act('univ');
+select inst_post_save(pg_temp.id('inst'), null, '{"kind":"opportunity","title":"Bourses ouvertes","body":"Texte"}', true);
+select pg_temp.ok('rubrique opportunités publiée', inst_public_get(pg_temp.id('inst'))->'posts' @> '[{"kind":"opportunity"}]');
+select pg_temp.ok('statistiques calculées pour son université', inst_stats(pg_temp.id('inst')) is not null);
+select pg_temp.refus('statistiques d’une autre université', format('select inst_stats(%L)', pg_temp.id('instb')));
+select pg_temp.act('univb');
 select pg_temp.refus('une autre université lit mes publications', format('select inst_posts_manage(%L)', pg_temp.id('inst')));
 select pg_temp.refus('un responsable d’université ne suspend pas', format('select inst_suspend(%L, true, ''motif'')', pg_temp.id('inst')));
 
@@ -238,6 +246,16 @@ select pg_temp.ok('visiteur : page université visible', inst_public_get(pg_temp
 select pg_temp.ok('visiteur : pas de contenu restreint', not (dept_page_public(pg_temp.id('dept'))->'posts' @> '[{"title":"Interne au département"}]'));
 select pg_temp.refus('visiteur : recherche de comptes', format('select inst_user_find(%L, ''Eve'')', pg_temp.id('inst')));
 select pg_temp.refus('visiteur : tableau de bord enseignant', 'select teacher_dashboard()');
+
+-- agent sans la permission « établissements »
+reset role;
+set role authenticated;
+select pg_temp.act('support');
+select pg_temp.ok('agent Support : aucun justificatif d’université lisible', (select count(*) from storage.objects where bucket_id = 'inst-proofs') = 0);
+select pg_temp.refus('agent Support : liste des demandes d’université', 'select inst_request_list()');
+select pg_temp.refus('agent Support : suspendre une université', format('select inst_suspend(%L, true, ''motif'')', pg_temp.id('inst')));
+select pg_temp.act('admin');
+select pg_temp.ok('administrateur : justificatifs lisibles', (select count(*) from storage.objects where bucket_id = 'inst-proofs') = 1);
 
 -- suspension
 reset role;

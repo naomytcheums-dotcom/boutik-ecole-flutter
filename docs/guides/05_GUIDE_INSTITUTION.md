@@ -282,3 +282,14 @@ Il s’ouvre par le bouton « ⋯ » ou par l’icône de menu.
 | Centre de confiance | Sécurité des achats. |
 | Conditions générales | Texte des conditions. |
 | Se déconnecter | Fermer la session. |
+
+## Nouveautés du 10/12/2026 (pas encore en ligne)
+
+| Où | Ce qui se passe |
+|---|---|
+| Mon université (menu) | Inscription avec justificatifs, logo, filières, publications, collaborations, statistiques. |
+| Pages des départements, publications | Images, documents, public visé, « Publié par » et « Validé par ». |
+| Droits des contributeurs | Types autorisés et fichiers. |
+| Projets d’innovation (menu) | Examiner puis transmettre à la direction, qui décide. |
+
+Détail écran par écran : [E9](ecrans/E9_UNIVERSITE_DEPARTEMENT_ENSEIGNANT.md).

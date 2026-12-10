@@ -1471,13 +1471,25 @@ class _GToastViewState extends State<_GToastView> with SingleTickerProviderState
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
               decoration: BoxDecoration(color: const Color(0xFF111015), borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4))]),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF3DD68C)), const SizedBox(width: 10), Flexible(child: Text(widget.message, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: _jakarta, fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white, decoration: TextDecoration.none)))]),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [const GSuccessBadge(), const SizedBox(width: 10), Flexible(child: Text(widget.message, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: _jakarta, fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white, decoration: TextDecoration.none)))]),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Pictogramme de réussite en volume (icône 3D fournie pour le projet), sur une pastille claire.
+class GSuccessBadge extends StatelessWidget {
+  const GSuccessBadge({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 30,
+        height: 30,
+        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+        child: Image.asset('assets/images/icone3d_cible.png', cacheWidth: 120, errorBuilder: (_, _, _) => const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF1B8A5A))),
+      );
 }
 
 void gToast(BuildContext context, String message) {
@@ -1494,7 +1506,7 @@ void gToast(BuildContext context, String message) {
   m?.showSnackBar(SnackBar(
     // une seule ligne : pictogramme de réussite puis le message
     content: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-      const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF3DD68C)),
+      const GSuccessBadge(),
       const SizedBox(width: 10),
       Flexible(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: _jakarta, fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.white))),
     ]),

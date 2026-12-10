@@ -171,3 +171,15 @@ Il s’ouvre par le bouton « ⋯ » ou par l’icône de menu. Les outils de ve
 | Centre de confiance | Sécurité des achats. |
 | Conditions générales | Texte des conditions. |
 | Se déconnecter | Fermer la session. |
+
+## Nouveautés du 10/12/2026 (pas encore en ligne)
+
+| Où | Ce qui se passe |
+|---|---|
+| Page d’un enseignant | Voir ses sujets et ressources, demander un sujet, ouvrir son profil académique. |
+| Suivi d’un encadrement | Réunions, documents, fichiers, corrections et évaluations partagées. |
+| Soutenances et jurys (menu) | Date, consignes, jury ; résultat après publication. |
+| Projets d’innovation (menu) | Proposer un projet à son département et suivre la décision. |
+| Pages des départements (menu) | Chercher un département, le suivre. |
+
+Détail écran par écran : [E9](ecrans/E9_UNIVERSITE_DEPARTEMENT_ENSEIGNANT.md).

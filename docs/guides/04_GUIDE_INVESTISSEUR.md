@@ -140,3 +140,11 @@ Il s’ouvre par le bouton « ⋯ » ou par l’icône de menu. Une organisation
 | Centre de confiance | Sécurité des achats. |
 | Conditions générales | Texte des conditions. |
 | Se déconnecter | Fermer la session. |
+
+## Nouveautés du 10/12/2026 (pas encore en ligne)
+
+| Où | Ce qui se passe |
+|---|---|
+| Profil académique d’un enseignant | Un investisseur validé propose une collaboration ; l’enseignant accepte ou refuse. |
+
+Détail écran par écran : [E9](ecrans/E9_UNIVERSITE_DEPARTEMENT_ENSEIGNANT.md).

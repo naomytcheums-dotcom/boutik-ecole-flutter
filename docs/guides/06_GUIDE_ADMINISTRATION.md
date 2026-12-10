@@ -344,3 +344,11 @@ Il s’ouvre par le bouton « ⋯ » ou par l’icône de menu.
 | Centre de confiance | Sécurité des achats. |
 | Conditions générales | Texte des conditions. |
 | Se déconnecter | Fermer la session. |
+
+## Nouveautés du 10/12/2026 (pas encore en ligne)
+
+| Où | Ce qui se passe |
+|---|---|
+| Universités : demandes et suspensions (menu) | Vérifier les justificatifs, valider, refuser, suspendre ou rétablir. |
+
+Détail écran par écran : [E9](ecrans/E9_UNIVERSITE_DEPARTEMENT_ENSEIGNANT.md).

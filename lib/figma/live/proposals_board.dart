@@ -19,6 +19,17 @@ const _violet = Color(0xFF6D4AFF);
 const _gris = Color(0xFF6B7280);
 const _bord = Color(0xFFE5E7EB);
 
+/// Carte de liste (propositions, devis) : une seule ligne à partir de 620 px, sinon statut et bouton passent sous le texte.
+Widget boardRow({required Widget leading, required Widget body, required Widget status, required Widget action}) => LayoutBuilder(
+      builder: (context, c) => c.maxWidth >= 620
+          ? Row(children: [leading, const SizedBox(width: 14), Expanded(child: body), const SizedBox(width: 12), status, const SizedBox(width: 12), action])
+          : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [leading, const SizedBox(width: 12), Expanded(child: body)]),
+              const SizedBox(height: 10),
+              Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [status, action]),
+            ]),
+    );
+
 class _ProposalsBoardState extends ConsumerState<ProposalsBoard> {
   int _chip = 0;
 
@@ -108,26 +119,21 @@ class _Card extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: wideCard(
-        child: Row(children: [
-          CircleAvatar(radius: 24, backgroundColor: _violet.withValues(alpha: .12), child: Text(author.isEmpty ? '?' : author.characters.first.toUpperCase(), style: wideStyle(context, 18, w: FontWeight.w800, color: _violet))),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: boardRow(
+          leading: CircleAvatar(radius: 24, backgroundColor: _violet.withValues(alpha: .12), child: Text(author.isEmpty ? '?' : author.characters.first.toUpperCase(), style: wideStyle(context, 18, w: FontWeight.w800, color: _violet))),
+          body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(author, maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 15.5, w: FontWeight.w700, color: const Color(0xFF111827))),
               Text('Besoin : ${r['mission']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: wideStyle(context, 13, color: _gris)),
               const SizedBox(height: 4),
               Text('${fcfa(amount)} · ${daysLabel(r['delay_days'])}', style: wideStyle(context, 14, w: FontWeight.w700, color: const Color(0xFF111827))),
-            ]),
-          ),
-          const SizedBox(width: 12),
-          Container(
+          ]),
+          status: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(100)),
             child: Text(proposalStatus(status), style: wideStyle(context, 12, w: FontWeight.w700, color: color)),
           ),
-          const SizedBox(width: 12),
-          wideButton(context, 'Voir les détails', () => openProposal(context, ref, r), dark: false),
-        ]),
+          action: wideButton(context, 'Voir les détails', () => openProposal(context, ref, r), dark: false),
+        ),
       ),
     );
   }

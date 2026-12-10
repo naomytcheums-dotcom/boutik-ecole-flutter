@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'desktop_pages.dart' show WidePage, wideButton, wideCard, wideStyle;
 import 'entreprise.dart' show daysLabel, quoteStatus, quotesListProvider;
+import 'proposals_board.dart' show boardRow;
 import 'quote_negotiation.dart' show openQuoteNegotiation;
 import 'store.dart' show fcfa;
 
@@ -113,25 +114,20 @@ class _QuoteCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: wideCard(
-        child: Row(children: [
-          Container(width: 48, height: 48, decoration: BoxDecoration(color: _violet.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.request_quote_outlined, color: _violet)),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: boardRow(
+          leading: Container(width: 48, height: 48, decoration: BoxDecoration(color: _violet.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.request_quote_outlined, color: _violet)),
+          body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${r['brief']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: wideStyle(context, 15, w: FontWeight.w700, color: const Color(0xFF111827))),
               const SizedBox(height: 4),
               Text(quoted ? '${fcfa(amount)} · ${daysLabel(r['quote_delay_days'])}' : 'En attente de devis', style: wideStyle(context, 13.5, w: FontWeight.w600, color: quoted ? const Color(0xFF111827) : _gris)),
-            ]),
-          ),
-          const SizedBox(width: 12),
-          Container(
+          ]),
+          status: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(100)),
             child: Text(quoteStatus(status), style: wideStyle(context, 12, w: FontWeight.w700, color: color)),
           ),
-          const SizedBox(width: 12),
-          wideButton(context, status == 'quoted' ? 'Négocier' : 'Voir', () => openQuoteNegotiation(context, ref, r), dark: status == 'quoted'),
-        ]),
+          action: wideButton(context, status == 'quoted' ? 'Négocier' : 'Voir', () => openQuoteNegotiation(context, ref, r), dark: status == 'quoted'),
+        ),
       ),
     );
   }
